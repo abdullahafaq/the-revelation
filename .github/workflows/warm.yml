@@ -1,10 +1,10 @@
 name: Warm
 
 # QF content may be cached for at most a week, so pages revalidate every 6 days (D-023). This
-# visits every surah page weekly, so even pages nobody opened re-render within the week.
+# visits every page daily, so even pages nobody opened re-render well within the week.
 on:
   schedule:
-    - cron: "17 3 * * 1"
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions:

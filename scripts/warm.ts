@@ -1,5 +1,5 @@
 // Visits the landing page and all 114 surah pages so none is cold when someone opens it, and so
-// pages past their 6-day revalidate (D-023) re-render. `pnpm warm` after a deploy; a weekly GitHub
+// pages past their 6-day revalidate (D-023) re-render. `pnpm warm` after a deploy; a daily GitHub
 // Actions job (.github/workflows/warm.yml) runs it too. Pass another origin to warm a preview:
 //   pnpm warm http://localhost:8787
 import { SURAH_COUNT } from '../lib/quran/verse-key.ts';

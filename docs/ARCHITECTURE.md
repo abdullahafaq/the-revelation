@@ -15,7 +15,7 @@ flowchart LR
 
 - **No database of our own.** Our content is JSON in the repo. A user's data lives in their Quran ID (QF User APIs), or in `localStorage` when signed out.
 - **Secrets stay on the Worker.** The browser never talks to QF's authenticated APIs directly. It calls our `/api/*` routes, which add the tokens.
-- **Quran pages are cached, not all built up front.** A short list of surahs (`content/site.json` → `prerenderSurahs`) is pre-rendered at build; every other surah renders on its first visit and is then cached in Workers KV (`dynamicParams = true`). QF lets us keep its content for at most a week, so pages revalidate every 6 days (D-023). `pnpm warm` visits all 114 after a deploy, and a weekly GitHub Actions job does the same, so judges never hit a cold page.
+- **Quran pages are cached, not all built up front.** A short list of surahs (`content/site.json` → `prerenderSurahs`) is pre-rendered at build; every other surah renders on its first visit and is then cached in Workers KV (`dynamicParams = true`). QF lets us keep its content for at most a week, so pages revalidate every 6 days (D-023). `pnpm warm` visits all 114 after a deploy, and a daily GitHub Actions job does the same, so judges never hit a cold page.
 
 ## Folder structure
 
@@ -123,7 +123,7 @@ Redirect URIs registered with QF: `http://localhost:3000/callback` and `https://
 ## Deployment
 
 - `pnpm run deploy` = `opennextjs-cloudflare build && opennextjs-cloudflare deploy`, run by the owner from `main`, then `pnpm warm`.
-- Stale pages re-render through OpenNext's memory queue (`open-next.config.ts`, the `WORKER_SELF_REFERENCE` binding); `.github/workflows/warm.yml` visits every page weekly (D-023).
+- Stale pages re-render through OpenNext's memory queue (`open-next.config.ts`, the `WORKER_SELF_REFERENCE` binding); `.github/workflows/warm.yml` visits every page daily (D-023).
 - `quranrevelation.org` is a Workers Custom Domain. The free plan allows a 3 MiB Worker; switch to Workers Paid (10 MiB) if the bundle grows past that.
 - Images are pre-sized WebP with `images.unoptimized` (no image optimisation service).
 
