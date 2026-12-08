@@ -130,4 +130,4 @@ Redirect URIs registered with QF: `http://localhost:3000/callback` and `https://
 
 ## Performance budget
 
-LCP under 2.5s on 4G for `/` and `/quran/1` (on `/`, Chrome ignores the full-screen still as a background, so the LCP is اقرأ at the end of the opening; see the M2 landing PR) · JS per route under 150 KB gzipped (Motion loaded only where used) · hero paintings served as AVIF/WebP with explicit sizes · audio never preloaded until play.
+LCP under 2.5s on 4G for `/` and `/quran/1` (on `/` the first visit is the exception, by choice: Chrome ignores the full-screen still as a background, so the LCP is اقرأ when the opening reveals it, D-028) · JS per route under 150 KB gzipped (Motion loaded only where used) · hero paintings served as AVIF/WebP with explicit sizes · audio never preloaded until play.

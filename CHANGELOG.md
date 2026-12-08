@@ -4,6 +4,8 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08 · Foundations, the Quran Foundation client and the landing page (M1, M2)
+
 ### Added
 
 - The landing page at `/`, ported from the Landing board:

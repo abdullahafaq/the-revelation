@@ -29,7 +29,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] Images copied into `public/images/` (WebP, sized)
 - [x] Nav, the gradient footer, PaintedHero, loading/error/not-found states, security headers
 
-## M2 · Quran Foundation client (Wed 9)
+## M2 · Quran Foundation client + landing → `v0.1.1` (Wed 9)
 
 - [x] Token cache, typed content getters, zod parsing, error handling (`pnpm qf:smoke` live check)
 - [x] QF metadata snapshot (114 chapters, ayah counts) for `content:check`; every verse key in range, revelation order matches QF
