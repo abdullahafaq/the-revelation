@@ -120,12 +120,46 @@
 
 .chips {
   display: flex;
-  justify-content: flex-end;
-  margin: 16px -10px 0 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 2px;
+  margin: 16px 0 0 -10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  /* The board's icon grey (--reader-icon) fails AA as text; the muted ink passes in both themes. */
+  color: var(--reader-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--reader-seg);
+    color: var(--reader-ink);
+  }
+}
+
+.dot {
+  color: var(--reader-dot);
 }
 
 .story {
   display: inline-flex;
+  margin-left: auto;
   align-items: center;
   gap: 6px;
   min-height: var(--tap);

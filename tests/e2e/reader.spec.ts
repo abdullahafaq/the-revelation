@@ -120,4 +120,50 @@ test.describe('surah reader', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(moment).toBeHidden();
   });
+
+  test('the sheet shows Tafsir, Lessons and Reflections for a verse, with no violations', async ({
+    page,
+  }) => {
+    test.slow();
+    await page.goto('/quran/68');
+    await page.getByRole('button', { name: 'Tafsirs on 68:4', exact: true }).click();
+    // The dialog's name follows the verse, so it is found by state, not by name.
+    const sheet = page.locator('dialog[open]');
+    const panel = sheet.getByRole('tabpanel');
+    await expect(sheet.getByRole('tab', { name: 'Tafsir' })).toHaveAttribute('aria-selected', 'true');
+    await expect(panel.locator('p').nth(1)).toBeVisible({ timeout: 15_000 });
+    await axe(page);
+
+    await sheet.getByRole('tab', { name: 'Lessons' }).click();
+    await expect(sheet.getByRole('link', { name: /on QuranReflect/ }).first()).toBeVisible({
+      timeout: 15_000,
+    });
+    // Every link out is built by us on QuranReflect's origin and opens in a new tab.
+    for (const link of await sheet.getByRole('link', { name: /QuranReflect/ }).all()) {
+      await expect(link).toHaveAttribute('href', /^https:\/\/quranreflect\.com\//);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+    await axe(page);
+
+    await sheet.getByRole('tab', { name: 'Reflections' }).click();
+    await expect(sheet.getByLabel('What does 68:4 say to you?')).toBeVisible();
+    await sheet.getByRole('button', { name: /Next verse/ }).click();
+    await expect(sheet).toHaveAccessibleName(/68:5/);
+  });
+
+  test('when QF fails the sheet shows a quiet error, and Try again recovers', async ({ page }) => {
+    await page.route('**/api/tafsir/68/2', (route) =>
+      route.fulfill({ status: 502, json: { error: 'upstream' } }),
+    );
+    await page.goto('/quran/68');
+    await page.getByRole('button', { name: 'Tafsirs on 68:2', exact: true }).click();
+    const sheet = page.getByRole('dialog', { name: /68:2/ });
+    const retry = sheet.getByRole('button', { name: 'Try again' });
+    await expect(retry).toBeVisible();
+    await page.unroute('**/api/tafsir/68/2');
+    await retry.click();
+    await expect(retry).toBeHidden({ timeout: 15_000 });
+    await expect(sheet.getByRole('tabpanel').locator('p').nth(1)).toBeVisible();
+  });
 });

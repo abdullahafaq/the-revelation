@@ -23,6 +23,8 @@ interface SurahEndProps {
   onUndo(): void;
   onInfo(): void;
   onStory(): void;
+  /** Opens the sheet on the surah's first verse (board: "Tafsir of the surah", "Reflections"). */
+  onVerseSheet(tab: 'tafsir' | 'reflections'): void;
 }
 
 /** How much of the block must show before the surah counts as finished (board: 0.25). */
@@ -39,6 +41,7 @@ export function SurahEnd({
   onUndo,
   onInfo,
   onStory,
+  onVerseSheet,
 }: SurahEndProps) {
   const s = t.surah;
   const { surah, era, neighbours } = data;
@@ -178,6 +181,12 @@ export function SurahEnd({
               {s.exploreStory}
             </Button>
           ) : null}
+          <Button variant="glass" size="sm" onClick={() => onVerseSheet('tafsir')}>
+            {s.exploreTafsir}
+          </Button>
+          <Button variant="glass" size="sm" onClick={() => onVerseSheet('reflections')}>
+            {s.exploreReflections}
+          </Button>
         </div>
       </div>
 

@@ -248,7 +248,7 @@ export function Reader({ data, t }: ReaderProps) {
         void copyText(text, fill(t.toasts.copiedWithTranslation, { key: verse.key }));
       }
     },
-    note: (key) => openSheet({ kind: 'note', ayah: Number(key.split(':')[1]) }),
+    sheet: (key, tab) => openSheet({ kind: 'verse', ayah: Number(key.split(':')[1]), tab }),
     story: (index) => openSheet({ kind: 'verse-story', index }),
     word: (verse, position) => {
       const url = verse.words.find((w) => w.position === position)?.audioUrl;
@@ -270,7 +270,7 @@ export function Reader({ data, t }: ReaderProps) {
       bookmark: (key) => latest.current.bookmark(key),
       copy: (verse, translation) => latest.current.copy(verse, translation),
       share: (verse) => latest.current.share(verse),
-      note: (key) => latest.current.note(key),
+      sheet: (key, tab) => latest.current.sheet(key, tab),
       story: (index) => latest.current.story(index),
       word: (verse, position) => latest.current.word(verse, position),
     }),
@@ -519,6 +519,7 @@ export function Reader({ data, t }: ReaderProps) {
             onUndo={() => void unmarkRead()}
             onInfo={() => openSheet({ kind: 'info' })}
             onStory={() => openSheet({ kind: 'story' })}
+            onVerseSheet={(tab) => openSheet({ kind: 'verse', ayah: 1, tab })}
           />
         ) : null}
       </div>
