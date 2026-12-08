@@ -119,7 +119,7 @@ export default async function LandingPage() {
               ? [
                   {
                     kicker: copy('landing.storyStepWhenWhereKicker'),
-                    title: copy('landing.storyStepWhenWhereTitle', { year: moment.year }),
+                    title: landing.story.title.replace('{year}', moment.year),
                     text: copy('landing.storyStepWhenWhereText', { stage: moment.stage }),
                   },
                   {
@@ -233,7 +233,8 @@ export default async function LandingPage() {
             weekdays: copy('landing.weekdays').split(' '),
             surahArabic: everyDayChapter?.nameArabic ?? null,
             surahLine: copy('landing.everyDaySurah', {
-              name: everyDayChapter?.nameSimple ?? String(landing.everyDay.surah),
+              // A non-breaking hyphen keeps a name like Ad-Duhaa whole when the line wraps on a phone.
+              name: everyDayChapter?.nameSimple.replaceAll('-', '\u2011') ?? String(landing.everyDay.surah),
             }),
             surahMeta: copy('landing.everyDayMeta', {
               ayahs: String(everyDayAyahs),

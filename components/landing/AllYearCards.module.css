@@ -34,12 +34,16 @@
 
 .dayVisual,
 .nightVisual {
+  --visual-h: 220px;
   box-sizing: border-box;
-  height: 220px;
+  height: var(--visual-h);
   border-radius: 20px;
 }
 
 .dayVisual {
+  /* The board's height, but allowed to grow: the surah's name and length can wrap on a phone. */
+  height: auto;
+  min-height: var(--visual-h);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -104,6 +108,7 @@
 .todayText {
   display: flex;
   flex: 1;
+  min-width: 0;
   flex-direction: column;
   gap: var(--space-0-5);
 }
@@ -240,7 +245,16 @@
 
   .dayVisual,
   .nightVisual {
-    height: 190px;
+    --visual-h: 190px;
+  }
+
+  .dayVisual {
+    padding: var(--space-4);
+  }
+
+  .todayRow {
+    gap: var(--space-2-5);
+    padding: var(--space-3);
   }
 
   .dayDot {
