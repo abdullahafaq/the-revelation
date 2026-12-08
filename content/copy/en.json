@@ -4,7 +4,8 @@
     "mainNavLabel": "Main",
     "tabNavLabel": "Sections",
     "footerNavLabel": "Footer",
-    "logoMark": "اقرأ"
+    "logoMark": "اقرأ",
+    "searchLabel": "Search"
   },
   "nav": {
     "today": "Today",
@@ -24,8 +25,8 @@
     "report": "Report an error",
     "privacy": "Privacy",
     "backToTop": "Back to top",
-    "credit": "Quran text and translation from Quran Foundation · Translation: {translation}{recitation} · Revelation order: Tanzil · Built for BuildGood 2026",
-    "creditRecitation": " · Recitation: {recitation}",
+    "credit": "Quran text and translation from Quran Foundation · Translation: {translation}{recitation} · Revelation order: Tanzil · Built for BuildGood 2026",
+    "creditRecitation": " · Recitation: {recitation}",
     "defaultTranslation": "Saheeh International"
   },
   "common": {

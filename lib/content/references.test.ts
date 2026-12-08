@@ -20,6 +20,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       description: 'd',
       url: 'https://x.test',
       nav: [{ id: 'quran', href: '/quran', icon: 'quran' }],
+      search: { href: '/search' },
       footerLinks: [{ id: 'privacy', href: '/privacy' }],
     },
     copy: { nav: { quran: 'Quran' }, footer: { privacy: 'Privacy' } },

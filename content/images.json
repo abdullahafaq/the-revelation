@@ -5,6 +5,7 @@
     "focal": "68% 38%",
     "width": 2000,
     "height": 1125,
+    "base": "#141e2a",
     "alt": "A rocky peak under the Milky Way at night, a faint light glowing in a cave near its top"
   },
   "scene.makkah-predawn": {
@@ -12,6 +13,7 @@
     "portrait": "/images/scenes/makkah-predawn-9x16.webp",
     "width": 2000,
     "height": 1125,
+    "base": "#475269",
     "alt": "Rocky mountains around a dusty road at first light, the sky turning pink before dawn"
   },
   "scene.hijrah-dusk": {
@@ -19,6 +21,7 @@
     "portrait": "/images/scenes/hijrah-dusk-9x16.webp",
     "width": 2000,
     "height": 1125,
+    "base": "#5b596b",
     "alt": "A track winding across the desert at dusk, past acacia trees, under a single bright star"
   },
   "scene.madinah-golden": {
@@ -26,6 +29,7 @@
     "portrait": "/images/scenes/madinah-golden-9x16.webp",
     "width": 2000,
     "height": 1125,
+    "base": "#bcb3a0",
     "alt": "Palm groves, gardens, a well and mud-brick houses below red mountains in golden evening light"
   },
   "scene.morning-plain": {
@@ -33,6 +37,7 @@
     "portrait": "/images/scenes/morning-plain-9x16.webp",
     "width": 2000,
     "height": 1125,
+    "base": "#bbcfda",
     "alt": "A wide, pale desert plain in morning light, with a low rocky hill and scattered acacia trees"
   },
   "scene.desert-night": {
@@ -40,6 +45,7 @@
     "portrait": "/images/scenes/desert-night-9x16.webp",
     "width": 2000,
     "height": 1125,
+    "base": "#0e1826",
     "alt": "Sand dunes under a starry night sky, with a last glow along the horizon"
   },
   "calligraphy.iqra": {

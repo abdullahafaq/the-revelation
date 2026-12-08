@@ -26,7 +26,11 @@ function vars(prefix: string, g: HeroGeometry): Record<string, string> {
 /** A painting at the top of an app page that fades into the ivory page (DESIGN.md §1). */
 export function PaintedHero({ imageKey, size = 'page', children, priority = false }: PaintedHeroProps) {
   const image = getImage(imageKey);
-  const style = { ...vars('d', heroGeometry(size, 'desktop')), ...vars('m', heroGeometry(size, 'mobile')) };
+  const style = {
+    ...vars('d', heroGeometry(size, 'desktop')),
+    ...vars('m', heroGeometry(size, 'mobile')),
+    ...(image.base ? { '--hero-base': image.base } : {}),
+  };
   return (
     <section className={styles.hero} style={style as CSSProperties}>
       <div className={styles.paint} aria-hidden="true">

@@ -22,6 +22,8 @@ export const siteSchema = z.strictObject({
   url: z.url({ protocol: /^https$/ }),
   /** Each id needs a label at nav.<id> in copy/en.json; icon is a name from components/ui/Icon. */
   nav: z.array(z.strictObject({ id, href: z.string().startsWith('/'), icon: id })).min(1),
+  /** Where the nav's search button goes; the ⌘K palette replaces it in M5. */
+  search: z.strictObject({ href: z.string().startsWith('/') }),
   /** Each id needs a label at footer.<id> in copy/en.json. */
   footerLinks: z
     .array(
@@ -169,6 +171,11 @@ const imageSchema = z.strictObject({
   portrait: z.string().startsWith('/images/').optional(),
   width: z.int().positive(),
   height: z.int().positive(),
+  /** The colour at the top of a painting, shown behind it until it loads so hero text stays readable. */
+  base: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/, 'write a 6-digit lowercase hex colour, e.g. #101c2c')
+    .optional(),
   alt: text,
   /** CSS object-position, e.g. "50% 40%". */
   focal: z.string().optional(),

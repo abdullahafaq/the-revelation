@@ -35,6 +35,9 @@
       "icon": "profile"
     }
   ],
+  "search": {
+    "href": "/search"
+  },
   "footerLinks": [
     {
       "id": "today",

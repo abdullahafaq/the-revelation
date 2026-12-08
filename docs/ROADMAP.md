@@ -75,5 +75,6 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Assets the boards use but `Assets/` doesn't have: Story's navy أكملت (the ending screen), the reader's night-tint bismillah, Journey's road grain texture
 - [ ] Landing (M2): copy `Assets/video/hero-intro` + `hero-loop` (and add `media-src` if they move off-site)
 - [ ] Footer links need pages: "How we source stories" (`/sources`) and "Privacy" (`/privacy`)
-- [ ] Nav: the search button and ⌘K palette arrive with Search (M5)
+- [ ] Nav: the search button links to `/search` for now; it opens the ⌘K palette once Search lands (M5)
+- [ ] PaintedHero: light paintings (Madinah, the morning plain) need the board's dark-ink hero text (`heroInk`) when a page uses them
 - [ ] Toast sits under an open Sheet (the dialog is in the top layer); move toasts into the top layer if a sheet flow needs one

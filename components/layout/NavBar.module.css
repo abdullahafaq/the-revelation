@@ -8,8 +8,9 @@
   gap: var(--space-3);
   width: min(var(--nav-max), 100vw - 2 * var(--space-6));
   height: var(--nav-h);
-  padding: 0 var(--space-3-5);
-  border-radius: var(--radius-nav);
+  padding: 0 var(--nav-pad);
+  /* A full pill at either height: 64 → 32, 54 → 27, as in the board. */
+  border-radius: calc(var(--nav-h) / 2);
   background: var(--glass-nav);
   -webkit-backdrop-filter: var(--blur-nav);
   backdrop-filter: var(--blur-nav);
@@ -26,6 +27,7 @@
 .bar[data-scrolled] {
   top: var(--nav-top-scrolled);
   height: var(--nav-h-scrolled);
+  border-radius: calc(var(--nav-h-scrolled) / 2);
   background: var(--glass-nav-hi);
 }
 
@@ -98,6 +100,31 @@
   font-weight: var(--weight-semibold);
 }
 
+.search {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin-left: auto;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  transition:
+    background-color var(--dur-base) ease,
+    transform var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .search:hover {
+    background: var(--chip);
+  }
+}
+
+.search:active {
+  transform: scale(var(--press-scale));
+}
+
 .avatar {
   display: inline-flex;
   flex: none;
@@ -128,7 +155,6 @@
 @media (max-width: 743px) {
   .bar {
     width: calc(100vw - var(--space-5));
-    border-radius: var(--radius-lg);
   }
 
   .tabs,

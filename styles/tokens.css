@@ -215,6 +215,7 @@
   --nav-h: 64px;
   --nav-h-scrolled: 54px;
   --nav-top: 16px;
+  --nav-pad: var(--space-3-5);
   --nav-top-scrolled: 10px;
   --nav-reserve: 96px;
   --tabbar-h: 64px;
@@ -230,6 +231,8 @@
   :root {
     --gutter: 20px;
     --nav-h: 54px;
+    --nav-top: 10px;
+    --nav-pad: var(--space-2);
     --nav-reserve: 76px;
     --dusk-h: 110px;
   }

@@ -15,6 +15,7 @@ export interface NavItem {
 
 interface NavBarProps {
   items: NavItem[];
+  search: { href: string; label: string };
   mainLabel: string;
   tabsLabel: string;
   logoFull: ReactNode;
@@ -27,7 +28,7 @@ function isCurrent(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function NavBar({ items, mainLabel, tabsLabel, logoFull, logoMark }: NavBarProps) {
+export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark }: NavBarProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
@@ -64,6 +65,9 @@ export function NavBar({ items, mainLabel, tabsLabel, logoFull, logoMark }: NavB
             );
           })}
         </nav>
+        <Link href={search.href} className={styles.search} aria-label={search.label}>
+          <Icon name="search" size={19} />
+        </Link>
         {profile ? (
           <Link
             href={profile.href}

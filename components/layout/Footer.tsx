@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { Fragment } from 'react';
+import { FooterLinks } from '@/components/layout/FooterLinks';
 import { Logo } from '@/components/layout/Logo';
 import { Button } from '@/components/ui/Button';
 import { copy, pageCopy } from '@/lib/content/copy';
@@ -36,29 +35,15 @@ export function Footer({ translation, recitation }: FooterProps) {
               <p className={styles.tagline}>{site.tagline}</p>
             </div>
             <nav aria-label={copy('shell.footerNavLabel')} className={styles.nav}>
-              <ul className={styles.links}>
-                {site.footerLinks.map((link, index) => {
-                  const external = isExternalHref(link.href);
-                  return (
-                    <Fragment key={link.id}>
-                      {index === PHONE_ROW_BREAK ? (
-                        <li aria-hidden="true" className={styles.rowBreak} />
-                      ) : null}
-                      <li className={styles.item} data-row-start={index === PHONE_ROW_BREAK || undefined}>
-                        {external ? (
-                          <a href={link.href} className={styles.link} rel="noopener noreferrer">
-                            {pageCopy('footer', link.id)}
-                          </a>
-                        ) : (
-                          <Link href={link.href} className={styles.link}>
-                            {pageCopy('footer', link.id)}
-                          </Link>
-                        )}
-                      </li>
-                    </Fragment>
-                  );
-                })}
-              </ul>
+              <FooterLinks
+                phoneRowBreak={PHONE_ROW_BREAK}
+                links={site.footerLinks.map((link) => ({
+                  id: link.id,
+                  href: link.href,
+                  label: pageCopy('footer', link.id),
+                  external: isExternalHref(link.href),
+                }))}
+              />
             </nav>
             <Button
               variant="glass"
