@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "the-revelation",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "the-revelation" }],
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "668a497e0cd7404e90bddd9d3492c2ab" }],
+  "routes": [{ "pattern": "quranrevelation.org", "custom_domain": true }],
+  "vars": {
+    "QF_ENV": "production",
+    "APP_URL": "https://quranrevelation.org"
+  },
+  "observability": { "enabled": true }
+}

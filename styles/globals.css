@@ -1,0 +1,13 @@
+/* Placeholder base for the M0 skeleton. M1 replaces this with styles/tokens.css from the design boards. */
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}

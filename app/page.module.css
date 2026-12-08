@@ -1,0 +1,17 @@
+.main {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 0.5rem;
+  padding: 2rem;
+}
+
+.title {
+  margin: 0;
+}
+
+.tagline {
+  margin: 0;
+  opacity: 0.7;
+}
