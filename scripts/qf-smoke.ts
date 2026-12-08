@@ -119,6 +119,7 @@ const ARABIC = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
 const TEXT_KEYS = new Set([
   'text',
   'text_uthmani',
+  'text_qpc_hafs',
   'text_imlaei',
   'text_indopak',
   'short_text',
@@ -153,8 +154,7 @@ async function record(): Promise<void> {
   const words = {
     words: true,
     translations: translationId,
-    word_fields: 'text_uthmani',
-    fields: 'text_uthmani',
+    word_fields: 'text_qpc_hafs',
   };
 
   save('chapter-68', await raw(`${v4}/chapters/${SURAH}`));

@@ -92,6 +92,38 @@ describe('content getters', () => {
     expect(page.verses[0]?.words.length).toBe((raw.verses[0]?.words.length ?? 0) - 1);
   });
 
+  it('asks for the QPC Hafs script on every word and no verse-level text', async () => {
+    const { getVersesPage, getVerse } = await load();
+    await getVersesPage(68);
+    await getVerse('96:1');
+    for (const url of requested) {
+      expect(url.searchParams.get('word_fields')).toBe('text_qpc_hafs');
+      expect(url.searchParams.has('fields')).toBe(false);
+    }
+  });
+
+  it('keeps the verse-end word out of both words and the joined verse text', async () => {
+    const raw = fixture('verses-68-p1') as {
+      verses: { words: { char_type_name: string; text_qpc_hafs: string }[] }[];
+    };
+    const ends = raw.verses.map((verse) => verse.words.filter((w) => w.char_type_name === 'end'));
+    expect(ends.every((e) => e.length === 1)).toBe(true);
+    for (const verse of raw.verses) {
+      verse.words.forEach((w, i) => {
+        w.text_qpc_hafs = w.char_type_name === 'end' ? 'VERSE-END' : `w${i + 1}`;
+      });
+    }
+    override = raw;
+    const { getVersesPage } = await load();
+    const { verses } = await getVersesPage(68);
+    for (const verse of verses) {
+      expect(verse.words.map((w) => w.text)).not.toContain('VERSE-END');
+      expect(verse.text).not.toContain('VERSE-END');
+      expect(verse.text).toBe(verse.words.map((w) => w.text).join(' '));
+    }
+    expect(verses[0]?.words[0]?.text).toBe('w1');
+  });
+
   it('turns tafsir HTML into plain paragraphs and lists the ayahs it covers', async () => {
     const { getTafsir } = await load();
     const tafsir = await getTafsir('68:4', 169);

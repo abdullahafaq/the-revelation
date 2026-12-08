@@ -34,7 +34,7 @@ export const chapterInfoResponse = z.object({
 const word = z.object({
   position: z.int().positive(),
   char_type_name: z.string(),
-  text_uthmani: z.string(),
+  text_qpc_hafs: z.string(),
   audio_url: z.string().nullish(),
   translation: z.object({ text: z.string().nullish() }).nullish(),
   transliteration: z.object({ text: z.string().nullish() }).nullish(),
@@ -43,7 +43,6 @@ const word = z.object({
 const verse = z.object({
   verse_number: z.int().positive(),
   verse_key: z.string(),
-  text_uthmani: z.string(),
   page_number: z.int(),
   juz_number: z.int(),
   hizb_number: z.int(),

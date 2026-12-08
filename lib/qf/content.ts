@@ -69,19 +69,22 @@ function absoluteAudio(path: string | null | undefined): string | null {
 }
 
 function toVerse(raw: z.infer<typeof versesResponse>['verses'][number]): Verse {
+  // QF sends the verse number as a final "end" word; the reader draws its own ayah mark, so it
+  // is dropped here and the verse text is rebuilt from the kept words.
+  const words = raw.words
+    .filter((word) => word.char_type_name === 'word')
+    .map((word) => ({
+      position: word.position,
+      text: word.text_qpc_hafs,
+      translation: word.translation?.text ?? null,
+      transliteration: word.transliteration?.text ?? null,
+      audioUrl: absoluteAudio(word.audio_url),
+    }));
   return {
     key: raw.verse_key,
     number: raw.verse_number,
-    text: raw.text_uthmani,
-    words: raw.words
-      .filter((word) => word.char_type_name === 'word')
-      .map((word) => ({
-        position: word.position,
-        text: word.text_uthmani,
-        translation: word.translation?.text ?? null,
-        transliteration: word.transliteration?.text ?? null,
-        audioUrl: absoluteAudio(word.audio_url),
-      })),
+    text: words.map((word) => word.text).join(' '),
+    words,
     translation: raw.translations.map((t) => htmlToText(t.text)).join(' '),
     page: raw.page_number,
     juz: raw.juz_number,
@@ -147,8 +150,7 @@ export async function getVersesPage(
     {
       language: 'en',
       words: true,
-      word_fields: 'text_uthmani',
-      fields: 'text_uthmani',
+      word_fields: 'text_qpc_hafs',
       translations: translationId === undefined ? undefined : positiveInt(translationId, 'translation id'),
       per_page: VERSES_PER_PAGE,
       page: positiveInt(page, 'page'),
@@ -174,8 +176,7 @@ export async function getVerse(
     {
       language: 'en',
       words: true,
-      word_fields: 'text_uthmani',
-      fields: 'text_uthmani',
+      word_fields: 'text_qpc_hafs',
       translations: translationId === undefined ? undefined : positiveInt(translationId, 'translation id'),
     },
     verseResponse,

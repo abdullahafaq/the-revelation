@@ -71,8 +71,7 @@
   --font-sans: var(--font-inter), -apple-system, "SF Pro Text", system-ui, sans-serif;
   --font-arabic: var(--font-noto-naskh), serif;
   --font-surah-name: var(--font-aref-ruqaa), var(--font-noto-naskh), serif;
-  /* M3 swaps in QF's Uthmani Hafs; until then Quran Arabic falls back to Naskh. */
-  --font-quran: var(--font-noto-naskh), serif;
+  --font-quran: var(--font-uthmanic), var(--font-noto-naskh), serif;
 
   --text-2xs: 11px;
   --text-xs: 12px;

@@ -24,7 +24,7 @@ export function Footer({ translation, recitation, painted = false }: FooterProps
   const credit = copy('footer.credit', {
     translation: translation ?? copy('footer.defaultTranslation'),
     recitation: recitation ? copy('footer.creditRecitation', { recitation }) : '',
-  });
+  }).concat(copy('footer.fontsCredit'));
 
   return (
     <>

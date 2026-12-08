@@ -26,6 +26,7 @@
     "privacy": "Privacy",
     "backToTop": "Back to top",
     "credit": "Quran text and translation from Quran Foundation · Translation: {translation}{recitation} · Revelation order: Tanzil · Built for BuildGood 2026",
+    "fontsCredit": " · Quran fonts provided by Quran Foundation",
     "creditRecitation": " · Recitation: {recitation}",
     "defaultTranslation": "Saheeh International"
   },
