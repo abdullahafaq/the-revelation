@@ -1,0 +1,28 @@
+.panel {
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+}
+
+.md {
+  border-radius: var(--radius-md);
+}
+
+.lg {
+  border-radius: var(--radius-lg);
+}
+
+.navy {
+  background: var(--glass-navy);
+  color: var(--on-dark);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge-on-dark),
+    var(--shadow-sm);
+}
+
+.ivory {
+  background: var(--glass-ivory);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-edge),
+    var(--shadow-sm);
+}

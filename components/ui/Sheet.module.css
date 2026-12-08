@@ -1,0 +1,145 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity var(--dur-medium) var(--ease-out);
+}
+
+.dialog[data-phase="open"]::backdrop {
+  opacity: 1;
+}
+
+.panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: var(--ivory-100);
+  box-shadow: var(--shadow-float);
+  outline: none;
+}
+
+.side {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 440px;
+  max-width: 100%;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+
+.bottom {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-height: 88dvh;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.handleZone {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  height: var(--tap);
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: var(--space-5-5) var(--space-6) var(--space-3-5);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.bottom .header {
+  padding-top: 0;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-top: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-heading);
+  color: var(--ink);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--ink-muted);
+}
+
+.close {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.close:hover {
+  background: var(--glass-pill-hover);
+}
+
+.close:active {
+  transform: scale(var(--press-scale));
+}
+
+.close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

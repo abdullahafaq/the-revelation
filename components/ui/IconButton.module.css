@@ -1,0 +1,87 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.glass {
+  --bg: var(--glass-pill-bg);
+  --edge: var(--glass-pill-edge);
+  --hover: var(--glass-pill-hover);
+  background: var(--bg);
+  backdrop-filter: var(--blur-pill);
+  -webkit-backdrop-filter: var(--blur-pill);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.glass.art {
+  --bg: var(--glass-pill-bg-on-art);
+  --edge: var(--glass-pill-edge-on-art);
+  --hover: var(--glass-pill-hover-on-art);
+}
+
+.glyph {
+  display: inline-flex;
+}
+
+@media (hover: hover) {
+  .plain:hover:not(:disabled) {
+    color: var(--gold-600);
+    background: var(--gold-tint);
+  }
+
+  .glass:hover:not(:disabled) {
+    background: var(--hover);
+  }
+
+  .art.plain:hover:not(:disabled) {
+    color: var(--gold-300);
+  }
+}
+
+.button:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.on {
+  color: var(--gold-500);
+}
+
+.on .glyph {
+  animation: pop var(--dur-medium) var(--ease-overshoot);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.7);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .on .glyph {
+    animation: none;
+  }
+}
