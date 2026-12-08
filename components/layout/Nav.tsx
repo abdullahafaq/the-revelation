@@ -26,7 +26,6 @@ export function Nav() {
   return (
     <NavBar
       items={items}
-      homeLabel={copy('shell.homeLabel')}
       mainLabel={copy('shell.mainNavLabel')}
       tabsLabel={copy('shell.tabNavLabel')}
       logoFull={<Logo name={site.name} mark={mark} variant="full" size={36} />}

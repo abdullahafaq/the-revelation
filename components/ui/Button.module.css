@@ -73,7 +73,8 @@
 }
 
 .covered {
-  visibility: hidden;
+  /* Hidden from sight only: the label must stay the button's accessible name while it's busy. */
+  opacity: 0;
 }
 
 .overlay {

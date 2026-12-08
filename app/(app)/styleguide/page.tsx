@@ -137,6 +137,7 @@ export default async function StyleguidePage() {
 
         <Section id="glass" title={copy('styleguide.glass')}>
           <div className={styles.art}>
+            {/* biome-ignore lint/performance/noImgElement: images are pre-sized WebP with no optimiser on Workers (ARCHITECTURE.md). */}
             <img src={glassBackdrop.src} alt="" className={styles.artImage} loading="lazy" decoding="async" />
             <GlassPanel tone="navy" className={styles.panel}>
               <p>{site.tagline}</p>

@@ -15,7 +15,6 @@ export interface NavItem {
 
 interface NavBarProps {
   items: NavItem[];
-  homeLabel: string;
   mainLabel: string;
   tabsLabel: string;
   logoFull: ReactNode;
@@ -28,7 +27,7 @@ function isCurrent(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function NavBar({ items, homeLabel, mainLabel, tabsLabel, logoFull, logoMark }: NavBarProps) {
+export function NavBar({ items, mainLabel, tabsLabel, logoFull, logoMark }: NavBarProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
@@ -45,7 +44,8 @@ export function NavBar({ items, homeLabel, mainLabel, tabsLabel, logoFull, logoM
   return (
     <>
       <header className={styles.bar} data-scrolled={scrolled || undefined}>
-        <Link href="/" className={styles.home} aria-label={homeLabel}>
+        {/* The logo's own accessible name (the site's name) names this link, matching its visible text. */}
+        <Link href="/" className={styles.home}>
           <span className={styles.full}>{logoFull}</span>
           <span className={styles.mark}>{logoMark}</span>
         </Link>
