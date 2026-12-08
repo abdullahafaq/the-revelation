@@ -37,6 +37,22 @@ describe('isReaderPath', () => {
     expect(isReaderPath('/api/audio/x/1')).toBe(false);
   });
 
+  it('accepts tafsir and reflect paths for real ayahs only', () => {
+    expect(isReaderPath('/api/tafsir/1/7')).toBe(true);
+    expect(isReaderPath('/api/tafsir/1/8')).toBe(false);
+    expect(isReaderPath('/api/tafsir/1/0')).toBe(false);
+    expect(isReaderPath('/api/tafsir/115/1')).toBe(false);
+    expect(isReaderPath('/api/tafsir/1/7/')).toBe(true);
+    expect(isReaderPath('/api/tafsir/1/7/extra')).toBe(false);
+    expect(isReaderPath('/api/reflect/68/4/lessons')).toBe(true);
+    expect(isReaderPath('/api/reflect/68/4/reflections/')).toBe(true);
+    expect(isReaderPath('/api/reflect/1/8/lessons')).toBe(false);
+    expect(isReaderPath('/api/reflect/115/1/lessons')).toBe(false);
+    expect(isReaderPath('/api/reflect/68/4/tafsir')).toBe(false);
+    expect(isReaderPath('/api/reflect/68/4')).toBe(false);
+    expect(isReaderPath('/api/reflect/68/4/lessons/extra')).toBe(false);
+  });
+
   it('refuses anything else it is asked about', () => {
     expect(isReaderPath('/api/verses/2')).toBe(false);
     expect(isReaderPath('/quran')).toBe(false);

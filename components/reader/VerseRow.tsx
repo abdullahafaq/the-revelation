@@ -3,6 +3,7 @@
 import { memo } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { Verse } from '@/lib/qf/types';
+import type { SheetTab } from '@/lib/reader/sheet-data';
 import type { ReaderCopy } from '@/lib/reader/types';
 import { fill } from '@/lib/text/template';
 import { ArabicLine } from './ArabicLine';
@@ -14,7 +15,8 @@ export interface VerseActions {
   bookmark(key: string): void;
   copy(verse: Verse, withTranslation: boolean): void;
   share(verse: Verse): void;
-  note(key: string): void;
+  /** Opens the side sheet on this verse at one tab. */
+  sheet(key: string, tab: SheetTab): void;
   story(index: number): void;
   word(verse: Verse, position: number): void;
 }
@@ -52,11 +54,17 @@ export const VerseRow = memo(function VerseRow({
   const narrowItems: VerseMenuItem[] = [
     { label: t.menuCopy, icon: 'copy', onSelect: () => actions.copy(verse, false), narrowOnly: true },
     { label: t.menuShare, icon: 'share', onSelect: () => actions.share(verse), narrowOnly: true },
-    { label: t.menuWriteReflection, icon: 'pen', onSelect: () => actions.note(key), narrowOnly: true },
+    {
+      label: t.menuWriteReflection,
+      icon: 'pen',
+      onSelect: () => actions.sheet(key, 'reflections'),
+      narrowOnly: true,
+    },
   ];
   const items: VerseMenuItem[] = [
     ...narrowItems,
     { label: t.menuCopyWithTranslation, icon: 'copy', onSelect: () => actions.copy(verse, true) },
+    { label: t.menuGoToTafsir, icon: 'tafsir', onSelect: () => actions.sheet(key, 'tafsir') },
     { label: t.menuReportError, icon: 'flag', href: reportHref },
   ];
 
@@ -110,7 +118,7 @@ export const VerseRow = memo(function VerseRow({
           <button
             type="button"
             className={`${styles.tool} ${styles.wide}`}
-            onClick={() => actions.note(key)}
+            onClick={() => actions.sheet(key, 'reflections')}
             aria-label={fill(t.reflectAyahAria, { key })}
           >
             <Icon name="pen" size={16} />
@@ -122,14 +130,47 @@ export const VerseRow = memo(function VerseRow({
         <ArabicLine verse={verse} activeWord={activeWord} wordByWord={wordByWord} onWord={actions.word} />
       </p>
       <p className={styles.translation}>{verse.translation}</p>
-      {storyIndex !== null ? (
-        <div className={styles.chips}>
+      <div className={styles.chips}>
+        <button
+          type="button"
+          className={styles.chip}
+          onClick={() => actions.sheet(key, 'tafsir')}
+          aria-label={fill(t.chipTafsirsAria, { key })}
+        >
+          <Icon name="tafsir" size={14} />
+          {t.chipTafsirs}
+        </button>
+        <span aria-hidden="true" className={styles.dot}>
+          ·
+        </span>
+        <button
+          type="button"
+          className={styles.chip}
+          onClick={() => actions.sheet(key, 'lessons')}
+          aria-label={fill(t.chipLessonsAria, { key })}
+        >
+          <Icon name="lessons" size={14} />
+          {t.chipLessons}
+        </button>
+        <span aria-hidden="true" className={styles.dot}>
+          ·
+        </span>
+        <button
+          type="button"
+          className={styles.chip}
+          onClick={() => actions.sheet(key, 'reflections')}
+          aria-label={fill(t.chipReflectionsAria, { key })}
+        >
+          <Icon name="reflections" size={14} />
+          {t.chipReflections}
+        </button>
+        {storyIndex !== null ? (
           <button type="button" className={styles.story} onClick={() => actions.story(storyIndex)}>
             <Icon name="story" size={14} />
             {t.chipStory}
           </button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </article>
   );
 });

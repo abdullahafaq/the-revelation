@@ -128,3 +128,26 @@ export const juzsResponse = z.object({
     }),
   ),
 });
+
+const reflectAuthor = z.object({
+  fullName: z.string().nullish(),
+  firstName: z.string().nullish(),
+  lastName: z.string().nullish(),
+  username: z.string().nullish(),
+});
+
+// Ids are kept as number | string and checked in reflect.ts; QF ids stay below 2^53 today.
+const reflectPost = z.object({
+  id: z.union([z.number(), z.string()]),
+  body: z.string().nullish(),
+  postTypeId: z.number().nullish(),
+  reviewStatus: z.number().nullish(),
+  verified: z.boolean().nullish(),
+  draft: z.boolean().nullish(),
+  reported: z.boolean().nullish(),
+  author: reflectAuthor.nullish(),
+});
+
+export const reflectFeedResponse = z.object({
+  data: z.array(reflectPost).default([]),
+});

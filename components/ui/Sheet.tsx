@@ -23,6 +23,12 @@ interface SheetProps {
   title: string;
   description?: string;
   closeLabel: string;
+  /** Stays above the scrolling body, under the title (tabs). */
+  toolbar?: ReactNode;
+  /** Stays below the scrolling body (previous / next). */
+  footer?: ReactNode;
+  /** When this changes the body scrolls back to the top (a new verse or tab in the same sheet). */
+  scrollKey?: string;
   children: ReactNode;
 }
 
@@ -61,7 +67,22 @@ const variants: Variants = {
 const SPRING = { type: 'spring', duration: 0.35, bounce: 0 } as const;
 const FADE = { duration: 0.2, ease: 'easeOut' } as const;
 
-export function Sheet({ open, onClose, title, description, closeLabel, children }: SheetProps) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  description,
+  closeLabel,
+  toolbar,
+  footer,
+  scrollKey,
+  children,
+}: SheetProps) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scrollKey is the trigger, not a value read here.
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [scrollKey]);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>('closed');
@@ -163,7 +184,7 @@ export function Sheet({ open, onClose, title, description, closeLabel, children 
             <span className={styles.handle} aria-hidden="true" />
           </div>
         ) : null}
-        <header className={styles.header}>
+        <header className={styles.header} data-toolbar={toolbar ? '' : undefined}>
           <div className={styles.heading}>
             <h2 id={titleId} className={styles.title}>
               {title}
@@ -178,7 +199,11 @@ export function Sheet({ open, onClose, title, description, closeLabel, children 
             <Icon name="close" size={16} />
           </button>
         </header>
-        <div className={styles.body}>{children}</div>
+        {toolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
+        <div ref={bodyRef} className={styles.body}>
+          {children}
+        </div>
+        {footer ? <div className={styles.footer}>{footer}</div> : null}
       </motion.div>
     </dialog>
   );

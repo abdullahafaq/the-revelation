@@ -1,0 +1,53 @@
+.list {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--reader-seg);
+}
+
+.tab {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--reader-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-base) ease,
+    box-shadow var(--dur-base) ease;
+}
+
+/* The pill is 32px as on the board; the hit area reaches the 44px target. */
+.tab::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+.tab:active {
+  transform: scale(var(--press-scale));
+}
+
+.tab[aria-selected="true"] {
+  background: var(--reader-seg-on);
+  box-shadow: var(--reader-seg-on-shadow);
+  font-weight: var(--weight-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+
+  .tab:active {
+    transform: none;
+  }
+}

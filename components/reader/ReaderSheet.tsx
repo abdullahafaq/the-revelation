@@ -2,20 +2,28 @@
 
 import { type ReactNode, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { useProgress } from '@/lib/progress/ProgressProvider';
-import type { Verse } from '@/lib/qf/types';
+import type { ReflectFeed, ReflectKind, Tafsir, Verse } from '@/lib/qf/types';
+import { coveredRange, isReflectFeed, isTafsir, type SheetTab, sheetUrl } from '@/lib/reader/sheet-data';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
+import { type SheetData, useSheetData } from '@/lib/reader/use-sheet-data';
 import { ordinal } from '@/lib/text/ordinal';
+import { isMostlyArabic } from '@/lib/text/script';
 import { fill } from '@/lib/text/template';
 import styles from './ReaderSheet.module.css';
+import { SheetTabs } from './SheetTabs';
+
+const PANEL_ID = 'reader-sheet-panel';
 
 export type SheetView =
   | { kind: 'story' }
   | { kind: 'verse-story'; index: number }
   | { kind: 'info' }
-  | { kind: 'note'; ayah: number };
+  | { kind: 'verse'; ayah: number; tab: SheetTab };
 
 interface ReaderSheetProps {
   view: SheetView | null;
@@ -31,8 +39,8 @@ interface ReaderSheetProps {
 }
 
 /**
- * Board §6, the parts that ship in PR 1: the surah's story, one passage's story, Surah info and
- * your own note on a verse. Tafsir, Lessons and QuranReflect join this sheet in PR 2.
+ * Board §6: the surah's story, one passage's story, Surah info, and one verse's Tafsir, Lessons
+ * and Reflections (your own note above reviewed QuranReflect posts), stepped verse by verse.
  */
 export function ReaderSheet({
   view,
@@ -51,6 +59,8 @@ export function ReaderSheet({
   // The Sheet stays mounted (closed) even before the first view, so it opens with its entrance.
   let title = '';
   let body: ReactNode = null;
+  let toolbar: ReactNode = null;
+  let footer: ReactNode = null;
   if (view?.kind === 'story') {
     title = fill(s.sheetTitleSurahStory, { surah: surah.name });
     body = <SurahStory data={data} t={s} onReplayMoment={onReplayMoment} />;
@@ -67,29 +77,117 @@ export function ReaderSheet({
   } else if (view?.kind === 'info') {
     title = fill(s.sheetTitleInfo, { surah: surah.name });
     body = <SurahInfo data={data} t={s} onStory={() => onView({ kind: 'story' })} />;
-  } else if (view?.kind === 'note') {
-    const key = `${surah.number}:${view.ayah}`;
-    title = fill(s.sheetTitleReflections, { key });
-    body = (
-      <Note
-        key={key}
-        verseKey={key}
-        verse={verses.find((v) => v.number === view.ayah) ?? null}
-        t={t}
-        onStep={(dir) => {
-          const next = view.ayah + dir;
-          if (next < 1 || next > surah.versesCount) return;
-          void ensureLoaded(next);
-          onView({ kind: 'note', ayah: next });
-        }}
-        first={view.ayah === 1}
-        last={view.ayah === surah.versesCount}
+  } else if (view?.kind === 'verse') {
+    const { ayah, tab } = view;
+    const key = `${surah.number}:${ayah}`;
+    const tabs: { value: SheetTab; label: string }[] = [
+      { value: 'tafsir', label: s.sheetTabTafsir },
+      { value: 'lessons', label: s.sheetTabLessons },
+      { value: 'reflections', label: s.sheetTabReflections },
+    ];
+    const step = (dir: 1 | -1) => {
+      const next = ayah + dir;
+      if (next < 1 || next > surah.versesCount) return;
+      void ensureLoaded(next);
+      onView({ kind: 'verse', ayah: next, tab });
+    };
+    title = fill(
+      tab === 'tafsir'
+        ? s.sheetTitleTafsir
+        : tab === 'lessons'
+          ? s.sheetTitleLessons
+          : s.sheetTitleReflections,
+      { key },
+    );
+    toolbar = (
+      <SheetTabs
+        label={s.sheetTabsAria}
+        tabs={tabs}
+        value={tab}
+        panelId={PANEL_ID}
+        onChange={(next) => onView({ kind: 'verse', ayah, tab: next })}
       />
+    );
+    footer = (
+      <div className={styles.steps}>
+        {/* aria-disabled, not disabled: the button keeps focus when a step lands on the first or last ayah. */}
+        <button type="button" className={styles.step} onClick={() => step(-1)} aria-disabled={ayah === 1}>
+          {s.sheetPreviousVerse}
+        </button>
+        <button
+          type="button"
+          className={styles.step}
+          onClick={() => step(1)}
+          aria-disabled={ayah === surah.versesCount}
+        >
+          {s.sheetNextVerse}
+        </button>
+      </div>
+    );
+    const verse = verses.find((v) => v.number === ayah) ?? null;
+    body = (
+      <>
+        {verse ? (
+          <div className={styles.verse}>
+            <p lang="ar" dir="rtl" className={styles.arabic}>
+              {verse.text}
+            </p>
+            <p className={styles.translation}>{verse.translation}</p>
+          </div>
+        ) : null}
+        <div id={PANEL_ID} role="tabpanel" aria-labelledby={`${PANEL_ID}-${tab}`} className={styles.panel}>
+          {tab === 'tafsir' ? (
+            <TafsirPanel
+              key={key}
+              surah={surah.number}
+              ayah={ayah}
+              verseKey={key}
+              t={t}
+              href={data.reportHref}
+            />
+          ) : tab === 'lessons' ? (
+            <ReflectPanel key={key} surah={surah.number} ayah={ayah} kind="lessons" verseKey={key} t={t} />
+          ) : (
+            <>
+              <Note key={key} verseKey={key} t={t} />
+              <ReflectPanel
+                key={`${key}-r`}
+                surah={surah.number}
+                ayah={ayah}
+                kind="reflections"
+                verseKey={key}
+                t={t}
+              />
+            </>
+          )}
+          {tab === 'tafsir' ? null : (
+            <SourceLine
+              text={tab === 'lessons' ? s.sourceLessons : s.sourceReflections}
+              t={s}
+              href={data.reportHref}
+            />
+          )}
+        </div>
+      </>
     );
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={title} closeLabel={t.common.close}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={title}
+      closeLabel={t.common.close}
+      toolbar={toolbar}
+      footer={footer}
+      scrollKey={
+        view?.kind === 'verse'
+          ? `${view.ayah}:${view.tab}`
+          : view?.kind === 'verse-story'
+            ? `story:${view.index}`
+            : (view?.kind ?? '')
+      }
+    >
       <div className={styles.body}>{body}</div>
     </Sheet>
   );
@@ -177,21 +275,170 @@ function SurahInfo({ data, t, onStory }: { data: ReaderData; t: ReaderCopy['sura
   );
 }
 
-function Note({
+/** Plain text from QF: Arabic lines (quoted ayahs, duas) are set right to left in Naskh. */
+function Paragraph({ text }: { text: string }) {
+  return isMostlyArabic(text) ? (
+    <p lang="ar" dir="rtl" className={styles.quote}>
+      {text}
+    </p>
+  ) : (
+    <p dir="auto" className={styles.text}>
+      {text}
+    </p>
+  );
+}
+
+function Loading({ t, lines }: { t: ReaderCopy['surah']; lines: number[] }) {
+  return (
+    <div className={styles.loading} role="status">
+      <span className="visually-hidden">{t.sheetLoadingAria}</span>
+      {lines.map((width) => (
+        <Skeleton key={width} shape="text" width={`${width}%`} height={11} />
+      ))}
+    </div>
+  );
+}
+
+function Failed({ t, retry }: { t: ReaderCopy; retry(): void }) {
+  return (
+    <div className={styles.failed} role="status">
+      <p className={styles.quiet}>{t.surah.sheetError}</p>
+      <button type="button" className={styles.retry} onClick={retry}>
+        {t.common.tryAgain}
+      </button>
+    </div>
+  );
+}
+
+function TafsirPanel({
+  surah,
+  ayah,
   verseKey,
-  verse,
   t,
-  onStep,
-  first,
-  last,
+  href,
 }: {
+  surah: number;
+  ayah: number;
   verseKey: string;
-  verse: Verse | null;
   t: ReaderCopy;
-  onStep(dir: 1 | -1): void;
-  first: boolean;
-  last: boolean;
+  href: string;
 }) {
+  const s = t.surah;
+  const { state, retry } = useSheetData<Tafsir>(sheetUrl(surah, ayah, 'tafsir'), isTafsir);
+  const name =
+    state.status === 'ok' && state.data.resourceName ? state.data.resourceName : s.tafsirFallbackName;
+  if (state.status === 'loading') return <Loading t={s} lines={[100, 94, 97, 88, 62]} />;
+  if (state.status === 'error') return <Failed t={t} retry={retry} />;
+  const { paragraphs, verseKeys } = state.data;
+  const range = coveredRange(verseKeys);
+  return (
+    <>
+      {paragraphs.length === 0 ? (
+        <p className={styles.quiet}>{fill(s.tafsirEmpty, { key: verseKey, tafsir: name })}</p>
+      ) : (
+        <>
+          <p className={styles.note}>{fill(s.tafsirNote, { tafsir: name })}</p>
+          {range ? <span className={styles.key}>{fill(s.tafsirCovers, { range })}</span> : null}
+          {paragraphs.map((paragraph, i) => (
+            // Paragraphs can repeat word for word inside one passage, so the index keeps keys unique.
+            // biome-ignore lint/suspicious/noArrayIndexKey: a static list that never reorders.
+            <Paragraph key={i} text={paragraph} />
+          ))}
+        </>
+      )}
+      <SourceLine text={fill(s.sourceTafsir, { tafsir: name })} t={s} href={href} />
+    </>
+  );
+}
+
+function ReflectPanel({
+  surah,
+  ayah,
+  kind,
+  verseKey,
+  t,
+}: {
+  surah: number;
+  ayah: number;
+  kind: ReflectKind;
+  verseKey: string;
+  t: ReaderCopy;
+}) {
+  const s = t.surah;
+  const { state, retry } = useSheetData<ReflectFeed>(sheetUrl(surah, ayah, kind), isReflectFeed);
+  const lessons = kind === 'lessons';
+  return (
+    <section className={lessons ? styles.feed : `${styles.feed} ${styles.community}`}>
+      <p className={styles.note}>{fill(lessons ? s.lessonsNote : s.communityNote, { key: verseKey })}</p>
+      <FeedBody state={state} retry={retry} t={t} verseKey={verseKey} lessons={lessons} />
+    </section>
+  );
+}
+
+function FeedBody({
+  state,
+  retry,
+  t,
+  verseKey,
+  lessons,
+}: {
+  state: SheetData<ReflectFeed>;
+  retry(): void;
+  t: ReaderCopy;
+  verseKey: string;
+  lessons: boolean;
+}) {
+  const s = t.surah;
+  if (state.status === 'loading') return <Loading t={s} lines={[92, 70, 84]} />;
+  if (state.status === 'error') return <Failed t={t} retry={retry} />;
+  const { posts, moreUrl } = state.data;
+  return (
+    <>
+      {posts.length === 0 ? (
+        <p className={styles.quiet}>{fill(lessons ? s.lessonsEmpty : s.communityEmpty, { key: verseKey })}</p>
+      ) : (
+        <ul className={styles.posts}>
+          {posts.map((post) => {
+            const author = post.author ?? s.reflectAuthorFallback;
+            return (
+              <li key={post.id} className={styles.post}>
+                <span dir="auto" className={styles.author}>
+                  {author}
+                </span>
+                {post.paragraphs.map((paragraph, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a static excerpt that never reorders.
+                  <Paragraph key={i} text={paragraph} />
+                ))}
+                <a
+                  href={post.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.out}
+                  aria-label={fill(s.reflectReadOnAria, { author })}
+                >
+                  {s.reflectReadOn}
+                  <Icon name="arrow" size={13} />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <a
+        href={moreUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.out}
+        aria-label={fill(s.reflectMoreAria, { key: verseKey })}
+      >
+        {s.reflectMore}
+        <Icon name="arrow" size={13} />
+      </a>
+    </>
+  );
+}
+
+function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
   const store = useProgress();
   const toast = useToast();
   const [text, setText] = useState('');
@@ -224,14 +471,6 @@ function Note({
 
   return (
     <>
-      {verse ? (
-        <div className={styles.verse}>
-          <p lang="ar" dir="rtl" className={styles.arabic}>
-            {verse.text}
-          </p>
-          <p className={styles.translation}>{verse.translation}</p>
-        </div>
-      ) : null}
       <label htmlFor="reader-note" className={styles.prompt}>
         {fill(s.reflectionPrompt, { key: verseKey })}
       </label>
@@ -248,15 +487,6 @@ function Note({
         <Button variant="primary" size="sm" onClick={() => void save()} loading={saving}>
           {s.reflectionSaveButton}
         </Button>
-      </div>
-      <p className={styles.sourceText}>{s.sourceReflections}</p>
-      <div className={styles.steps}>
-        <button type="button" className={styles.step} onClick={() => onStep(-1)} disabled={first}>
-          {s.sheetPreviousVerse}
-        </button>
-        <button type="button" className={styles.step} onClick={() => onStep(1)} disabled={last}>
-          {s.sheetNextVerse}
-        </button>
       </div>
     </>
   );

@@ -38,7 +38,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 ## M3 · Read → `v0.2.0` (Thu 10)
 
 - [x] Surah reader: intro, bismillah, verse rows, word hover + audio, player, Aa, Reading mode, end block
-- [ ] Tafsir / Lessons / Reflections sheet (QuranReflect `posts/feed` is readable with our credentials, checked 8 Dec)
+- [x] Tafsir / Lessons / Reflections sheet (Ibn Kathir; reviewed QuranReflect posts only, D-035)
 - [ ] Quran index (revelation / mushaf / juz)
 - [ ] Today
 - [ ] **Content:** the 114 one-line surah stories drafted
@@ -80,5 +80,6 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] PaintedHero: light paintings (Madinah, the morning plain) need the board's dark-ink hero text (`heroInk`) when a page uses them
 - [x] Reader: recitations whose timings don't fit QF's file play unhighlighted; default reciter al-Afasy (7); Ali Jabir (158) hidden (D-033)
 - [ ] Reader: a translation picker (QF English translations), Tier 3
+- [ ] Reader: a tafsir picker in the sheet (the board offers Ibn Kathir, Ma'arif al-Qur'an and Tazkirul Quran; M3 ships Ibn Kathir only, D-035), Tier 3
 - [ ] Reader: Saheeh International footnotes (QF `foot_notes`), left out in M3
 - [ ] Toast sits under an open Sheet (the dialog is in the top layer); move toasts into the top layer if a sheet flow needs one

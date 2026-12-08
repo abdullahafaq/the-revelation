@@ -136,6 +136,22 @@
   cursor: not-allowed;
 }
 
+.header[data-toolbar] {
+  border-bottom: 0;
+}
+
+.toolbar {
+  flex: none;
+  padding: 0 var(--space-6) var(--space-3-5);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.footer {
+  flex: none;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--hairline);
+}
+
 .body {
   flex: 1;
   min-height: 0;

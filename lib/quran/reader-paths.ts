@@ -11,11 +11,22 @@ const MAX_RECITER_ID = 100_000;
 
 const versesCount = new Map(meta.chapters.map((c) => [c.number, c.versesCount]));
 
+const KINDS: ReadonlySet<string> = new Set(['lessons', 'reflections']);
+
+function isAyah(surahPart: string, ayahPart: string): boolean {
+  const surah = parseRouteInt(surahPart, 1, SURAH_COUNT);
+  const count = surah === null ? undefined : versesCount.get(surah);
+  return count !== undefined && parseRouteInt(ayahPart, 1, count) !== null;
+}
+
 export function isReaderPath(pathname: string): boolean {
   const parts = pathname.replace(/\/$/, '').split('/').slice(1);
-  const [first = '', second = '', a = '', b = ''] = parts;
+  const [first = '', second = '', a = '', b = '', c = ''] = parts;
   if (first === 'quran' && parts.length === 2) return parseRouteInt(second, 1, SURAH_COUNT) !== null;
-  if (first !== 'api' || parts.length !== 4) return false;
+  if (first !== 'api') return false;
+  if (second === 'reflect') return parts.length === 5 && isAyah(a, b) && KINDS.has(c);
+  if (parts.length !== 4) return false;
+  if (second === 'tafsir') return isAyah(a, b);
   if (second === 'verses') {
     const surah = parseRouteInt(a, 1, SURAH_COUNT);
     const count = surah === null ? undefined : versesCount.get(surah);
