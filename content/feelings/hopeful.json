@@ -1,0 +1,39 @@
+{
+  "slug": "hopeful",
+  "status": "draft",
+  "label": "Hopeful",
+  "arabic": "رجاء",
+  "line": "Looking ahead",
+  "steps": [
+    {
+      "verses": "12:87",
+      "occasion": {
+        "kind": "about",
+        "text": "Ya'qub sends his sons back to look for Yusuf and his brother, years after he lost Yusuf.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "65:2-3",
+      "occasion": {
+        "kind": "about",
+        "text": "At-Talaq came in Madinah, about families in hard situations. In the middle of its rules comes this promise of a way out.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "93:4-5",
+      "occasion": {
+        "kind": "story",
+        "text": "For a while, revelation stopped coming. The Prophet ﷺ was saddened, and some in Makkah mocked him, saying his Lord had abandoned him. Then this surah came down.",
+        "source": "Sahih al-Bukhari 4950; Sahih Muslim 1797"
+      }
+    }
+  ],
+  "dua": {
+    "verses": "18:10",
+    "who": "The dua of the youths of the cave, Al-Kahf 18:10",
+    "context": "The young men said this as they took shelter in the cave, leaving everything behind.",
+    "link": "cave"
+  }
+}

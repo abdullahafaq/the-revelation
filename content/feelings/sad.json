@@ -1,0 +1,38 @@
+{
+  "slug": "sad",
+  "status": "draft",
+  "label": "Sad",
+  "arabic": "حزن",
+  "line": "Grief, heaviness",
+  "steps": [
+    {
+      "verses": "93:3",
+      "occasion": {
+        "kind": "story",
+        "text": "For a while, revelation stopped coming. The Prophet ﷺ was saddened, and some in Makkah mocked him, saying his Lord had abandoned him. Then this surah came down.",
+        "source": "Sahih al-Bukhari 4950; Sahih Muslim 1797"
+      }
+    },
+    {
+      "verses": "12:86",
+      "occasion": {
+        "kind": "about",
+        "text": "Yusuf came in the hard years in Makkah. Here Ya'qub, who has lost Yusuf and then his youngest son, takes his grief to Allah alone.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "9:40",
+      "occasion": {
+        "kind": "story",
+        "text": "During the Hijrah, the Prophet ﷺ and Abu Bakr hid in the cave of Thawr while the Quraysh searched for them. When the trackers came so close that Abu Bakr feared they would be seen, the Prophet ﷺ reassured him that Allah was with them.",
+        "source": "Sahih al-Bukhari 3653"
+      }
+    }
+  ],
+  "dua": {
+    "verses": "12:86",
+    "who": "The dua of Ya'qub, Yusuf 12:86",
+    "context": "Ya'qub said this after years of missing his son."
+  }
+}

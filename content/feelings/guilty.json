@@ -1,0 +1,39 @@
+{
+  "slug": "guilty",
+  "status": "draft",
+  "label": "Guilty",
+  "arabic": "ندم",
+  "line": "Regret",
+  "steps": [
+    {
+      "verses": "39:53",
+      "occasion": {
+        "kind": "story",
+        "text": "People who had done terrible things before Islam, killing among them, came to the Prophet ﷺ. What you call to is good, they said, if only there were a way to make up for what we did. Then these verses came down.",
+        "source": "Sahih al-Bukhari 4810"
+      }
+    },
+    {
+      "verses": "25:70",
+      "occasion": {
+        "kind": "story",
+        "text": "People who had done terrible things before Islam, killing among them, came to the Prophet ﷺ. What you call to is good, they said, if only there were a way to make up for what we did. Then these verses came down.",
+        "source": "Sahih al-Bukhari 4810"
+      }
+    },
+    {
+      "verses": "4:110",
+      "occasion": {
+        "kind": "about",
+        "text": "An-Nisa came in Madinah, much of it about justice between people. In the middle, this ayah leaves the door open.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    }
+  ],
+  "dua": {
+    "verses": "21:87",
+    "who": "The dua of Yunus, Al-Anbiya 21:87",
+    "context": "Yunus called out with these words from the darkness inside the whale.",
+    "link": "yunus"
+  }
+}

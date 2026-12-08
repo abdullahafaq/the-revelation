@@ -1,0 +1,28 @@
+{
+  "number": 17,
+  "status": "draft",
+  "line": "Late Makkah; opens with the Night Journey to Jerusalem.",
+  "short": "the Night Journey",
+  "chapter": 4,
+  "image": "scene.makkah-predawn",
+  "behind": [
+    {
+      "text": "The surah opens with the Night Journey: the Prophet ﷺ was taken by night from Makkah to Jerusalem, and from there through the heavens. The five daily prayers were given on that night.",
+      "source": "Sahih al-Bukhari 3887 (Malik ibn Sa'sa'a); Sahih Muslim 162 (Anas)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620–621",
+    "stage": "Late Makkah, after the Year of Sorrow",
+    "happening": "Khadijah and Abu Talib had died, and Ta'if had turned the Prophet ﷺ away. The Muslims were few and under pressure.",
+    "known": true,
+    "highlight": "17:1",
+    "listen": [
+      "The Night Journey, in one verse",
+      "Kindness to parents (17:23–24)",
+      "The Quran as healing and mercy"
+    ],
+    "prompt": "Which of the commands in 17:23–39 do you want to live more fully?"
+  }
+}

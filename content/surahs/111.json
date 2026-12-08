@@ -1,0 +1,28 @@
+{
+  "number": 111,
+  "status": "draft",
+  "line": "Early Makkah; about Abu Lahab, an uncle who opposed the Prophet ﷺ.",
+  "short": "the call from as-Safa",
+  "chapter": 2,
+  "image": "scene.desert-night",
+  "behind": [
+    {
+      "text": "He climbed the hill of as-Safa and called the clans of Quraysh by name. When he warned them, his uncle Abu Lahab cursed him and asked if that was why they had been gathered. This surah was then revealed.",
+      "source": "Sahih al-Bukhari 4770 (Ibn Abbas)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~613",
+    "stage": "The first public call",
+    "happening": "After about three years of quiet invitation, the Prophet ﷺ was told to warn his nearest kin (26:214).",
+    "known": true,
+    "highlight": "111:1",
+    "listen": [
+      "Wealth and status cannot save a person",
+      "Abu Lahab and his wife, named plainly",
+      "What open hostility to the truth leads to"
+    ],
+    "prompt": "What gives you courage to say what is true, even to family?"
+  }
+}

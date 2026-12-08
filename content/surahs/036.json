@@ -1,0 +1,28 @@
+{
+  "number": 36,
+  "status": "draft",
+  "line": "Makkah; a town that rejected its messengers, and one man who spoke up.",
+  "short": "one man who spoke up",
+  "chapter": 4,
+  "image": "scene.makkah-predawn",
+  "behind": [
+    {
+      "text": "No single occasion is reliably reported for the surah.",
+      "source": "Ibn Kathir, Tafsir"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~616",
+    "stage": "Middle Makkah",
+    "happening": "Most of Makkah's leaders were rejecting the message.",
+    "known": false,
+    "highlight": "36:82",
+    "listen": [
+      "A town that rejected its messengers, and one man who spoke up",
+      "Signs in the night, the sun and the moon",
+      "Be, and it is"
+    ],
+    "prompt": "One man spoke up when his town would not. When have you spoken up, or wished you had?"
+  }
+}

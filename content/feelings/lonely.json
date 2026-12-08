@@ -1,0 +1,39 @@
+{
+  "slug": "lonely",
+  "status": "draft",
+  "label": "Lonely",
+  "arabic": "وحدة",
+  "line": "Unseen, far away",
+  "steps": [
+    {
+      "verses": "2:186",
+      "occasion": {
+        "kind": "about",
+        "text": "This ayah sits in the middle of the verses on fasting in Ramadan, in Al-Baqarah, revealed in Madinah.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "93:3",
+      "occasion": {
+        "kind": "story",
+        "text": "For a while, revelation stopped coming. The Prophet ﷺ was saddened, and some in Makkah mocked him, saying his Lord had abandoned him. Then this surah came down.",
+        "source": "Sahih al-Bukhari 4950; Sahih Muslim 1797"
+      }
+    },
+    {
+      "verses": "50:16",
+      "occasion": {
+        "kind": "about",
+        "text": "Qaf is a Makkan surah about the Resurrection and how near Allah is. The Prophet ﷺ often recited it in the Friday sermon.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    }
+  ],
+  "dua": {
+    "verses": "21:89",
+    "who": "The dua of Zakariyya, Al-Anbiya 21:89",
+    "context": "Zakariyya made this dua in old age, alone and without a child.",
+    "link": "zakariyya-heir"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "slug": "lost",
+  "status": "draft",
+  "label": "Lost",
+  "arabic": "حيرة",
+  "line": "Unsure of the way",
+  "steps": [
+    {
+      "verses": "93:7",
+      "occasion": {
+        "kind": "story",
+        "text": "For a while, revelation stopped coming. The Prophet ﷺ was saddened, and some in Makkah mocked him, saying his Lord had abandoned him. Then this surah came down.",
+        "source": "Sahih al-Bukhari 4950; Sahih Muslim 1797"
+      }
+    },
+    {
+      "verses": "6:125",
+      "occasion": {
+        "kind": "about",
+        "text": "Al-An'am is a long Makkan surah about belief in one God. This ayah speaks of the heart that opens to guidance.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "29:69",
+      "occasion": {
+        "kind": "about",
+        "text": "Al-Ankabut, the Spider, is about being tested. It ends with this promise of guidance.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    }
+  ],
+  "dua": {
+    "verses": "1:6",
+    "who": "From Al-Fatihah 1:6",
+    "context": "Said in every unit of every prayer."
+  }
+}

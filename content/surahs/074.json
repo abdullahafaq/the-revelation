@@ -1,0 +1,33 @@
+{
+  "number": 74,
+  "status": "draft",
+  "line": "Early; after a pause in revelation: Arise and warn.",
+  "short": "arise and warn",
+  "chapter": 2,
+  "image": "scene.desert-night",
+  "behind": [
+    {
+      "text": "Jabir reports that the Prophet ﷺ saw the angel again, went home trembling and asked to be wrapped up. Then came: O you covered in your cloak, arise and warn.",
+      "source": "Sahih al-Bukhari, Book of Tafsir (Jabir ibn Abdullah)"
+    },
+    {
+      "text": "Revealed after a pause, when the Prophet ﷺ asked to be wrapped in a cloak.",
+      "source": "Sahih al-Bukhari (Jabir ibn Abdullah)",
+      "verses": "74:1-5"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~610",
+    "stage": "After the first revelation",
+    "happening": "After the first verses, revelation paused for a time. The Prophet ﷺ was waiting, unsure what would come.",
+    "known": true,
+    "highlight": "74:2",
+    "listen": [
+      "Getting up to carry a message",
+      "Purity and patience",
+      "A warning about one who turned arrogant"
+    ],
+    "prompt": "What is one thing you know you should get up and do?"
+  }
+}

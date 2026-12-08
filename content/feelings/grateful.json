@@ -1,0 +1,39 @@
+{
+  "slug": "grateful",
+  "status": "draft",
+  "label": "Grateful",
+  "arabic": "شكر",
+  "line": "Thankful",
+  "steps": [
+    {
+      "verses": "14:7",
+      "occasion": {
+        "kind": "about",
+        "text": "Ibrahim is a Makkan surah. Here Musa reminds his people how they were saved from Pharaoh, and of Allah's promise.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "16:18",
+      "occasion": {
+        "kind": "about",
+        "text": "An-Nahl, the Bee, is a surah of favours: rain, cattle, the sea, and the bee itself.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "93:11",
+      "occasion": {
+        "kind": "story",
+        "text": "For a while, revelation stopped coming. The Prophet ﷺ was saddened, and some in Makkah mocked him, saying his Lord had abandoned him. Then this surah came down.",
+        "source": "Sahih al-Bukhari 4950; Sahih Muslim 1797"
+      }
+    }
+  ],
+  "dua": {
+    "verses": "27:19",
+    "who": "The dua of Sulayman, An-Naml 27:19",
+    "context": "Sulayman said this when he heard an ant warn the others and smiled.",
+    "link": "sulayman"
+  }
+}

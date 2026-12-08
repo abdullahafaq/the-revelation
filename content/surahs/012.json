@@ -1,0 +1,33 @@
+{
+  "number": 12,
+  "status": "draft",
+  "line": "Late Makkah; often placed in the Year of Sorrow, after the Prophet ﷺ lost his wife and uncle.",
+  "short": "the best of stories",
+  "chapter": 4,
+  "image": "scene.makkah-predawn",
+  "behind": [
+    {
+      "text": "Many scholars place it in this period. One report says the companions asked for stories, and We relate to you the best of stories (12:3) was revealed.",
+      "source": "al-Wahidi, Asbab al-Nuzul (Sa'd ibn Abi Waqqas); timing per later commentators"
+    },
+    {
+      "text": "The companions asked for stories; this verse introduced the best of stories.",
+      "source": "al-Wahidi, Asbab al-Nuzul (Sa'd ibn Abi Waqqas)",
+      "verses": "12:3"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah, the hard years",
+    "happening": "The Prophet ﷺ had recently lost his wife Khadijah and his uncle Abu Talib, a time later called the Year of Sorrow. Opposition was at its height.",
+    "known": true,
+    "highlight": "12:18",
+    "listen": [
+      "Patience through betrayal and loss",
+      "A family torn apart and brought back together",
+      "Forgiveness when you could take revenge"
+    ],
+    "prompt": "Yusuf waited years. What are you being patient about right now?"
+  }
+}
