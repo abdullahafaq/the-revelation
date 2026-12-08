@@ -34,6 +34,11 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
+/** For icon names that come from content (site.json), which can't be typed. */
+export function isIconName(name: string): name is IconName {
+  return Object.hasOwn(PATHS, name);
+}
+
 const FILLED: ReadonlySet<IconName> = new Set(['play', 'pause']);
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {

@@ -10,7 +10,9 @@ interface PageSkeletonProps {
 /** The app pages' loading shape: a hero (eyebrow, title, lead) over a grid of cards. */
 export function PageSkeleton({ label, cards = 6 }: PageSkeletonProps) {
   return (
-    <div className={styles.page} role="status" aria-busy="true" aria-label={label}>
+    <div className={styles.page} role="status" aria-busy="true">
+      {/* Live regions read their text, not aria-label. */}
+      <span className="visually-hidden">{label}</span>
       <div className={styles.hero}>
         <Skeleton shape="text" width="12ch" />
         <Skeleton shape="block" className={styles.title} />

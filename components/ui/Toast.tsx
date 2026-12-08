@@ -20,6 +20,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const remaining = useRef(0);
   const startedAt = useRef(0);
   const holds = useRef({ hover: false, focus: false });
+  // Where focus was before it moved into the toast, so the action can hand it back.
+  const returnFocus = useRef<HTMLElement | null>(null);
   const current = state.current;
   const currentId = current?.id;
   const currentDuration = current?.durationMs;
@@ -74,7 +76,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             className={styles.toast}
             onMouseEnter={() => hold('hover', true)}
             onMouseLeave={() => hold('hover', false)}
-            onFocus={() => hold('focus', true)}
+            onFocus={(event) => {
+              if (
+                event.relatedTarget instanceof HTMLElement &&
+                !event.currentTarget.contains(event.relatedTarget)
+              ) {
+                returnFocus.current = event.relatedTarget;
+              }
+              hold('focus', true);
+            }}
             onBlur={() => hold('focus', false)}
           >
             <span className={styles.dot} aria-hidden="true" />
@@ -86,6 +96,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 onClick={() => {
                   action.onAction();
                   dispatch({ type: 'dismiss', id: current.id });
+                  // The toast unmounts, so put focus back rather than dropping it onto the page.
+                  const target = returnFocus.current?.isConnected
+                    ? returnFocus.current
+                    : document.getElementById('main');
+                  target?.focus();
+                  returnFocus.current = null;
                 }}
               >
                 {action.label}

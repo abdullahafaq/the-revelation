@@ -35,7 +35,7 @@ export function Logo({ name, mark, variant = 'full', tone = 'ink', size = 36, cl
       <svg aria-hidden="true" viewBox="0 0 48 48" className={styles.mark} data-thin={size >= 30 || undefined}>
         <path d={OUTER} className={styles.star} />
         <path d={INNER} className={styles.inner} />
-        <text x="24" y="31.6" direction="rtl" className={styles.word}>
+        <text x="24" y="31.6" lang="ar" direction="rtl" className={styles.word}>
           {mark}
         </text>
         <circle cx="24" cy="1.6" r="4.2" className={styles.halo} />

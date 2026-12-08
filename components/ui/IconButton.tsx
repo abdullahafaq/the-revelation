@@ -1,29 +1,33 @@
 import Link from 'next/link';
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, ComponentProps } from 'react';
+import { isExternalHref } from '@/lib/ui/links';
 import { Icon, type IconName } from './Icon';
 import styles from './IconButton.module.css';
 
-export interface IconButtonProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> {
+interface OwnProps {
+  /** The accessible name; icon-only controls have no visible text. */
   label: string;
   icon: IconName;
   variant?: 'plain' | 'glass';
   tone?: 'light' | 'art';
+  /** Makes it a toggle (aria-pressed) with the gold fill and pop when on. Buttons only. */
   pressed?: boolean;
-  href?: string;
+  className?: string | undefined;
 }
 
-export function IconButton({
-  label,
-  icon,
-  variant = 'plain',
-  tone = 'light',
-  pressed,
-  href,
-  className,
-  type = 'button',
-  ...rest
-}: IconButtonProps) {
+type AsButton = OwnProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof OwnProps | 'children' | 'aria-label'> & {
+    href?: undefined;
+  };
+type AsLink = OwnProps &
+  Omit<ComponentProps<typeof Link>, keyof OwnProps | 'children' | 'aria-label' | 'href'> & {
+    href: string;
+  };
+
+export type IconButtonProps = AsButton | AsLink;
+
+export function IconButton(props: IconButtonProps) {
+  const { label, icon, variant = 'plain', tone = 'light', pressed, className } = props;
   const classes = [
     styles.button,
     styles[variant],
@@ -39,16 +43,43 @@ export function IconButton({
     </span>
   );
 
-  if (href) {
+  if (props.href !== undefined) {
+    const {
+      label: _label,
+      icon: _icon,
+      variant: _variant,
+      tone: _tone,
+      pressed: _pressed,
+      className: _className,
+      href,
+      ...anchor
+    } = props;
     return (
-      <Link href={href} className={classes} aria-label={label} onClick={rest.onClick as never}>
+      <Link
+        href={href}
+        {...(isExternalHref(href) ? { rel: 'noopener noreferrer' } : {})}
+        {...anchor}
+        className={classes}
+        aria-label={label}
+      >
         {glyph}
       </Link>
     );
   }
 
+  const {
+    label: _label,
+    icon: _icon,
+    variant: _variant,
+    tone: _tone,
+    pressed: _pressed,
+    className: _className,
+    href: _href,
+    type = 'button',
+    ...button
+  } = props;
   return (
-    <button type={type} className={classes} aria-label={label} aria-pressed={pressed} {...rest}>
+    <button type={type} {...button} className={classes} aria-label={label} aria-pressed={pressed}>
       {glyph}
     </button>
   );

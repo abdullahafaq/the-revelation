@@ -1,4 +1,6 @@
 const DEFAULT_DURATION_MS = 4000;
+/** A toast with an action (Undo) stays longer so there's time to reach it (WCAG 2.2.1). */
+const ACTION_DURATION_MS = 8000;
 
 export interface ToastInput {
   message: string;
@@ -26,7 +28,7 @@ export function toastReducer(state: ToastState, action: ToastAction): ToastState
     const item: ToastItem = {
       ...action.input,
       id: state.nextId,
-      durationMs: action.input.durationMs ?? DEFAULT_DURATION_MS,
+      durationMs: action.input.durationMs ?? (action.input.action ? ACTION_DURATION_MS : DEFAULT_DURATION_MS),
     };
     return { current: item, nextId: state.nextId + 1 };
   }

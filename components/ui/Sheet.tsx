@@ -1,8 +1,9 @@
 'use client';
 
-import { motion, type PanInfo, useDragControls, useReducedMotion, type Variants } from 'motion/react';
+import { motion, type PanInfo, useDragControls, type Variants } from 'motion/react';
 import {
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   type SyntheticEvent,
   useEffect,
@@ -29,15 +30,23 @@ type Phase = 'closed' | 'open' | 'closing';
 type Mode = 'side' | 'bottom' | 'fade';
 
 const SIDE_QUERY = '(min-width: 744px)';
+const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 
-function subscribeToSide(onChange: () => void) {
-  const query = window.matchMedia(SIDE_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
+// Media queries read through useSyncExternalStore with fixed server snapshots, so the first client
+// render matches the server HTML and only then switches.
+function subscribeTo(query: string) {
+  return (onChange: () => void) => {
+    const list = window.matchMedia(query);
+    list.addEventListener('change', onChange);
+    return () => list.removeEventListener('change', onChange);
+  };
 }
-
+const subscribeToSide = subscribeTo(SIDE_QUERY);
+const subscribeToReduced = subscribeTo(REDUCED_QUERY);
 const readSide = () => window.matchMedia(SIDE_QUERY).matches;
+const readReduced = () => window.matchMedia(REDUCED_QUERY).matches;
 const serverSide = () => true;
+const serverReduced = () => false;
 
 const variants: Variants = {
   closed: (mode: Mode) => ({
@@ -57,12 +66,19 @@ export function Sheet({ open, onClose, title, description, closeLabel, children 
   const panelRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>('closed');
   const isSide = useSyncExternalStore(subscribeToSide, readSide, serverSide);
-  const reduced = useReducedMotion();
+  const reduced = useSyncExternalStore(subscribeToReduced, readReduced, serverReduced);
   const dragControls = useDragControls();
   const titleId = useId();
   const descriptionId = useId();
+  const pressedBackdrop = useRef(false);
+  // Layout follows the viewport; reduced motion only swaps the slide for a fade.
   const mode: Mode = reduced ? 'fade' : isSide ? 'side' : 'bottom';
   const locked = phase !== 'closed';
+
+  // Escape, the backdrop and the close button can race while the exit runs; close once.
+  function requestClose() {
+    if (phase === 'open') onClose();
+  }
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -89,11 +105,18 @@ export function Sheet({ open, onClose, title, description, closeLabel, children 
   function handleCancel(event: SyntheticEvent) {
     // Keep the dialog open so the exit animation can run; the parent flips `open`.
     event.preventDefault();
-    onClose();
+    requestClose();
+  }
+
+  // A text selection that starts in the panel and ends over the backdrop still fires a click on
+  // the dialog, so only a press that both starts and ends on the backdrop closes it.
+  function handleBackdropPointerDown(event: PointerEvent<HTMLDialogElement>) {
+    pressedBackdrop.current = event.target === event.currentTarget;
   }
 
   function handleBackdropClick(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) onClose();
+    if (pressedBackdrop.current && event.target === event.currentTarget) requestClose();
+    pressedBackdrop.current = false;
   }
 
   function handleAnimationComplete(definition: unknown) {
@@ -104,7 +127,7 @@ export function Sheet({ open, onClose, title, description, closeLabel, children 
 
   function handleDragEnd(_event: unknown, info: PanInfo) {
     const height = panelRef.current?.offsetHeight ?? 0;
-    if (shouldDismissSheet({ offset: info.offset.y, velocity: info.velocity.y, height })) onClose();
+    if (shouldDismissSheet({ offset: info.offset.y, velocity: info.velocity.y, height })) requestClose();
   }
 
   return (
@@ -116,25 +139,26 @@ export function Sheet({ open, onClose, title, description, closeLabel, children 
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={handleCancel}
+      onPointerDown={handleBackdropPointerDown}
       onClick={handleBackdropClick}
     >
       <motion.div
         ref={panelRef}
-        className={`${styles.panel} ${mode === 'side' ? styles.side : styles.bottom}`}
+        className={`${styles.panel} ${isSide ? styles.side : styles.bottom}`}
         custom={mode}
         variants={variants}
         initial="closed"
         animate={phase === 'open' ? 'open' : 'closed'}
         transition={mode === 'fade' ? FADE : SPRING}
         onAnimationComplete={handleAnimationComplete}
-        drag={mode === 'bottom' ? 'y' : false}
+        drag={!isSide && !reduced ? 'y' : false}
         dragControls={dragControls}
         dragListener={false}
         dragConstraints={{ top: 0, bottom: 0 }}
         dragElastic={{ top: 0, bottom: 0.6 }}
         onDragEnd={handleDragEnd}
       >
-        {mode === 'bottom' ? (
+        {!isSide ? (
           <div className={styles.handleZone} onPointerDown={(event) => dragControls.start(event)}>
             <span className={styles.handle} aria-hidden="true" />
           </div>
@@ -150,7 +174,7 @@ export function Sheet({ open, onClose, title, description, closeLabel, children 
               </p>
             ) : null}
           </div>
-          <button type="button" className={styles.close} aria-label={closeLabel} onClick={onClose}>
+          <button type="button" className={styles.close} aria-label={closeLabel} onClick={requestClose}>
             <Icon name="close" size={16} />
           </button>
         </header>

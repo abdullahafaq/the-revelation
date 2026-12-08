@@ -61,15 +61,19 @@ export function Popover({ label, trigger, children, placement = 'bottom', trigge
     };
   }, [expanded, place]);
 
+  // Before it opens the popover is display:none and measures 0, so it stays invisible
+  // (no data-placed) until the toggle event, when it has a size and can be placed.
   function handleBeforeToggle(event: ToggleEvent<HTMLDivElement>) {
-    if (event.newState === 'open') place();
+    if (event.newState === 'open') delete event.currentTarget.dataset.placed;
   }
 
   function handleToggle(event: ToggleEvent<HTMLDivElement>) {
     const isOpen = event.newState === 'open';
     setExpanded(isOpen);
-    // Now it is rendered we know its size, so the first guess can be corrected before the fade finishes.
-    if (isOpen) place();
+    if (isOpen) {
+      place();
+      event.currentTarget.dataset.placed = '';
+    }
   }
 
   return (

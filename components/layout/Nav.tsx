@@ -1,17 +1,8 @@
 import { Logo } from '@/components/layout/Logo';
-import type { IconName } from '@/components/ui/Icon';
+import { isIconName } from '@/components/ui/Icon';
 import { copy, pageCopy } from '@/lib/content/copy';
 import { getSite } from '@/lib/content/site';
 import { NavBar, type NavItem } from './NavBar';
-
-const NAV_ICONS: Record<string, IconName> = {
-  today: 'today',
-  quran: 'quran',
-  journey: 'journey',
-  feelings: 'feelings',
-  duas: 'duas',
-  profile: 'profile',
-};
 
 /** The floating glass nav: pill tabs on desktop, a compact bar and a bottom tab bar below 744px. */
 export function Nav() {
@@ -20,7 +11,7 @@ export function Nav() {
     id: item.id,
     href: item.href,
     label: pageCopy('nav', item.id),
-    icon: NAV_ICONS[item.id] ?? 'story',
+    icon: isIconName(item.icon) ? item.icon : 'story',
   }));
   const mark = copy('shell.logoMark');
   return (

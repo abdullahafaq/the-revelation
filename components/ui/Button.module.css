@@ -117,7 +117,7 @@
   }
 }
 
-.button:active:not(:disabled) {
+.button:active:not(:disabled, [aria-busy="true"]) {
   transform: scale(var(--press-scale));
 }
 
@@ -126,8 +126,7 @@
   cursor: default;
 }
 
-.button[aria-busy="true"]:disabled {
-  opacity: 1;
+.button[aria-busy="true"] {
   cursor: progress;
 }
 

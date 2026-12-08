@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ComponentProps, MouseEvent, ReactNode } from 'react';
+import { isExternalHref } from '@/lib/ui/links';
 import styles from './Button.module.css';
 import { Icon } from './Icon';
 
-export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+interface OwnProps {
   variant?: 'primary' | 'glass' | 'link';
   size?: 'sm' | 'md';
   tone?: 'light' | 'art';
@@ -11,11 +12,16 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   iconEnd?: ReactNode;
   loading?: boolean;
   success?: boolean;
-  href?: string;
   children: ReactNode;
+  className?: string | undefined;
 }
 
-const isExternal = (href: string) => /^https?:\/\//i.test(href);
+type AsButton = OwnProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof OwnProps> & { href?: undefined };
+type AsLink = OwnProps & Omit<ComponentProps<typeof Link>, keyof OwnProps | 'href'> & { href: string };
+
+/** A button, or a link styled as one when `href` is set; each keeps its own native attributes. */
+export type ButtonProps = AsButton | AsLink;
 
 function Dots() {
   return (
@@ -27,21 +33,18 @@ function Dots() {
   );
 }
 
-export function Button({
-  variant = 'primary',
-  size = 'md',
-  tone = 'light',
-  icon,
-  iconEnd,
-  loading = false,
-  success = false,
-  href,
-  children,
-  className,
-  disabled,
-  type = 'button',
-  ...rest
-}: ButtonProps) {
+export function Button(props: ButtonProps) {
+  const {
+    variant = 'primary',
+    size = 'md',
+    tone = 'light',
+    icon,
+    iconEnd,
+    loading = false,
+    success = false,
+    children,
+    className,
+  } = props;
   const classes = [
     styles.button,
     styles[variant],
@@ -73,27 +76,65 @@ export function Button({
     </>
   );
 
-  if (href) {
+  if (props.href !== undefined) {
+    const {
+      variant: _variant,
+      size: _size,
+      tone: _tone,
+      icon: _icon,
+      iconEnd: _iconEnd,
+      loading: _loading,
+      success: _success,
+      children: _children,
+      className: _className,
+      href,
+      ...anchor
+    } = props;
     return (
       <Link
         href={href}
+        {...(isExternalHref(href) ? { rel: 'noopener noreferrer' } : {})}
+        {...anchor}
         className={classes}
-        aria-label={rest['aria-label']}
-        onClick={rest.onClick as never}
-        {...(isExternal(href) ? { rel: 'noopener noreferrer' } : {})}
       >
         {content}
       </Link>
     );
   }
 
+  const {
+    variant: _variant,
+    size: _size,
+    tone: _tone,
+    icon: _icon,
+    iconEnd: _iconEnd,
+    loading: _loading,
+    success: _success,
+    children: _children,
+    className: _className,
+    href: _href,
+    type = 'button',
+    onClick,
+    ...button
+  } = props;
+  // A busy button stays focusable (aria-disabled, not disabled) so keyboard focus isn't dropped
+  // onto the page; it just ignores presses until it's done. The handler is only attached when
+  // there is one, so server components can still render a plain Button.
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    if (loading) {
+      event.preventDefault();
+      return;
+    }
+    onClick?.(event);
+  };
   return (
     <button
       type={type}
+      {...button}
       className={classes}
-      disabled={disabled || loading}
+      aria-disabled={loading || button['aria-disabled'] || undefined}
       aria-busy={loading || undefined}
-      {...rest}
+      onClick={onClick ? handleClick : undefined}
     >
       {content}
     </button>

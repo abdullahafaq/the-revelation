@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactElement,
+  useEffect,
   useId,
   useState,
 } from 'react';
@@ -38,6 +39,16 @@ export function Tooltip({ content, children }: TooltipProps) {
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key === 'Escape') setSource(null);
   }
+
+  // A tip shown by hover must close on Escape too, wherever focus is (WCAG 1.4.13).
+  useEffect(() => {
+    if (source !== 'hover') return;
+    const close = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setSource(null);
+    };
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [source]);
 
   const describedBy = [children.props['aria-describedby'], id].filter(Boolean).join(' ');
 

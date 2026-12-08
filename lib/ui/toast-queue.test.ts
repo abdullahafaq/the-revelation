@@ -7,6 +7,15 @@ describe('toastReducer', () => {
     expect(state.current?.durationMs).toBe(4000);
   });
 
+  it('keeps a toast with an action up longer than a plain one', () => {
+    const plain = toastReducer(initialToastState, { type: 'show', input: { message: 'a' } });
+    const withUndo = toastReducer(initialToastState, {
+      type: 'show',
+      input: { message: 'a', action: { label: 'Undo', onAction: () => {} } },
+    });
+    expect(withUndo.current?.durationMs).toBeGreaterThan(plain.current?.durationMs ?? 0);
+  });
+
   it('replaces the current toast with a new one', () => {
     const first = toastReducer(initialToastState, { type: 'show', input: { message: 'a' } });
     const second = toastReducer(first, { type: 'show', input: { message: 'b', durationMs: 1000 } });

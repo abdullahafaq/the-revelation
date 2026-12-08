@@ -4,6 +4,8 @@ import type { Chapter, DuasFile, Feeling, ImageEntry, Site, StoryPart, SurahStor
 /** Everything in content/, already parsed by its schema. */
 export interface ContentBundle {
   site: Site;
+  /** copy/en.json: page → element → text. */
+  copy: Record<string, Record<string, string>>;
   images: Record<string, ImageEntry>;
   revelationOrder: number[];
   surahs: Map<number, SurahStory>;
@@ -56,6 +58,17 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
   const image = (file: string, key: string) => {
     if (!(key in content.images)) error(file, `image "${key}" is not in images.json`);
   };
+
+  // A missing label would throw while rendering the layout, taking down every page.
+  for (const item of content.site.nav) {
+    if (!content.copy.nav?.[item.id])
+      error('site.json', `nav "${item.id}" needs a label at nav.${item.id} in copy/en.json`);
+  }
+  for (const link of content.site.footerLinks) {
+    if (!content.copy.footer?.[link.id]) {
+      error('site.json', `footer link "${link.id}" needs a label at footer.${link.id} in copy/en.json`);
+    }
+  }
 
   for (const [key, entry] of Object.entries(content.images)) {
     for (const src of [entry.src, entry.portrait]) {

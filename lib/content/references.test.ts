@@ -14,7 +14,15 @@ const surah = (n: number, patch: Partial<SurahStory> = {}): SurahStory => ({
 
 function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
   return {
-    site: { name: 'n', tagline: 't', description: 'd', url: 'https://x.test', nav: [], footerLinks: [] },
+    site: {
+      name: 'n',
+      tagline: 't',
+      description: 'd',
+      url: 'https://x.test',
+      nav: [{ id: 'quran', href: '/quran', icon: 'quran' }],
+      footerLinks: [{ id: 'privacy', href: '/privacy' }],
+    },
+    copy: { nav: { quran: 'Quran' }, footer: { privacy: 'Privacy' } },
     images: { 'scene.a': { src: '/images/a.webp', width: 1, height: 1, alt: 'A' } },
     revelationOrder: Array.from({ length: 114 }, (_, i) => i + 1),
     surahs: new Map(Array.from({ length: 114 }, (_, i) => [i + 1, surah(i + 1)])),
@@ -123,6 +131,12 @@ describe('checkReferences', () => {
     });
     expect(found.some((m) => m.includes("which isn't in public/"))).toBe(true);
     expect(found.some((m) => m.startsWith('must list every surah once'))).toBe(true);
+  });
+
+  it('needs a copy label for every nav and footer link', () => {
+    expect(messages(bundle({ copy: { nav: {}, footer: { privacy: 'Privacy' } } }))).toEqual([
+      'nav "quran" needs a label at nav.quran in copy/en.json',
+    ]);
   });
 
   it('keeps feelings/index.json and the feeling files in step', () => {

@@ -65,7 +65,7 @@ function listJson(dir: string): string[] {
 
 const site = load('site.json', siteSchema);
 const images = load('images.json', imagesSchema);
-load('copy/en.json', copySchema);
+const copy = load('copy/en.json', copySchema);
 const revelationOrder = load('revelation-order.json', revelationOrderSchema);
 const chapters = load('journey/chapters.json', chaptersSchema);
 const storyParts = load('story/parts.json', storyPartsSchema);
@@ -99,10 +99,11 @@ for (const path of walk(contentDir)) {
   }
 }
 
-const parsed = site && images && revelationOrder && chapters && storyParts && duas && feelingsIndex;
+const parsed = site && copy && images && revelationOrder && chapters && storyParts && duas && feelingsIndex;
 if (parsed) {
   const bundle: ContentBundle = {
     site,
+    copy,
     images,
     revelationOrder,
     surahs,

@@ -20,8 +20,14 @@ export const siteSchema = z.strictObject({
   tagline: text,
   description: text,
   url: z.url({ protocol: /^https$/ }),
-  nav: z.array(z.strictObject({ id, href: z.string().startsWith('/') })).min(1),
-  footerLinks: z.array(z.strictObject({ id, href: z.string() })).min(1),
+  /** Each id needs a label at nav.<id> in copy/en.json; icon is a name from components/ui/Icon. */
+  nav: z.array(z.strictObject({ id, href: z.string().startsWith('/'), icon: id })).min(1),
+  /** Each id needs a label at footer.<id> in copy/en.json. */
+  footerLinks: z
+    .array(
+      z.strictObject({ id, href: z.string().regex(/^(\/|https:\/\/)/, 'use a /path or an https:// URL') }),
+    )
+    .min(1),
 });
 
 export const surahSchema = z.strictObject({

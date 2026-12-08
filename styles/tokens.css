@@ -251,6 +251,10 @@
     --glass-ivory-hi: var(--ivory-100);
     --glass-nav: var(--ivory-200);
     --glass-nav-hi: var(--ivory-200);
+    --glass-pill-bg: var(--ivory-100);
+    --glass-pill-hover: var(--ivory-50);
+    --glass-pill-bg-on-art: var(--navy-600);
+    --glass-pill-hover-on-art: var(--navy-500);
     --blur-glass: none;
     --blur-nav: none;
     --blur-pill: none;

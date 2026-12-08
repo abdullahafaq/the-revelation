@@ -1,7 +1,7 @@
 import { Aref_Ruqaa, Fraunces, Inter, Noto_Naskh_Arabic } from 'next/font/google';
 
-// Self-hosted at build time by next/font. The Arabic faces aren't preloaded: only
-// pages that show Arabic pay for them.
+// Self-hosted at build time by next/font. Naskh isn't preloaded: only pages that show
+// Arabic text pay for it.
 export const fraunces = Fraunces({
   subsets: ['latin'],
   axes: ['opsz'],
@@ -24,11 +24,11 @@ export const notoNaskh = Noto_Naskh_Arabic({
   variable: '--font-noto-naskh',
 });
 
-// Surah-name labels and the logo mark only (docs/DESIGN.md §8).
+// The logo mark is on every page, so this one is preloaded. Only the logo's weight for now;
+// surah names add 400 in M3 (docs/DESIGN.md §8).
 export const arefRuqaa = Aref_Ruqaa({
   subsets: ['arabic'],
-  weight: ['400', '700'],
+  weight: '700',
   display: 'swap',
-  preload: false,
   variable: '--font-aref-ruqaa',
 });
