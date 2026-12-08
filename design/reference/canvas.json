@@ -1,0 +1,914 @@
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-07T21:00:00Z"
+},
+"title": "The Revelation · v4",
+"launch": {
+"view": "canvas",
+"page": "prototype"
+},
+"pages": [
+{
+"id": "prototype",
+"name": "Prototype 1440"
+},
+{
+"id": "mobile",
+"name": "390 wide"
+},
+{
+"id": "components",
+"name": "Components"
+}
+],
+"boards": {
+"Main.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "Start here · working prototype",
+"page": "prototype",
+"expand": "fill",
+"is_interactive": true
+},
+"D-Landing.dc.html": {
+"x": 1520,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "Landing page (first visit, signed out)",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Onboarding.dc.html": {
+"x": 3040,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "Onboarding · 1 of 4",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Onboarding-Goal.dc.html": {
+"x": 4560,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "Onboarding · reading goal",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Onboarding-2.dc.html": {
+"x": 0,
+"y": 1100,
+"w": 1440,
+"h": 900,
+"title": "Onboarding · How do you read?",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Today.dc.html": {
+"x": 1520,
+"y": 1100,
+"w": 1440,
+"h": 900,
+"title": "Today · countdown to Ramadan, night",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Today-Friday.dc.html": {
+"x": 3040,
+"y": 1100,
+"w": 1440,
+"h": 900,
+"title": "Today · Friday morning, juz-a-week goal",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Today-Normal.dc.html": {
+"x": 4560,
+"y": 1100,
+"w": 1440,
+"h": 900,
+"title": "Today · normal afternoon, finish in 6 months",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Today-Ramadan.dc.html": {
+"x": 0,
+"y": 2200,
+"w": 1440,
+"h": 900,
+"title": "Today · Preview Ramadan mode, iftar time",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Today-Predawn.dc.html": {
+"x": 1520,
+"y": 2200,
+"w": 1440,
+"h": 900,
+"title": "Today · before dawn",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Quran.dc.html": {
+"x": 3040,
+"y": 2200,
+"w": 1440,
+"h": 900,
+"title": "Quran · mushaf order",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Quran-Rev.dc.html": {
+"x": 4560,
+"y": 2200,
+"w": 1440,
+"h": 900,
+"title": "Quran · revelation order",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Quran-Juz.dc.html": {
+"x": 0,
+"y": 3300,
+"w": 1440,
+"h": 900,
+"title": "Quran · juz",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Quran-Juz-Ramadan.dc.html": {
+"x": 1520,
+"y": 3300,
+"w": 1440,
+"h": 900,
+"title": "Quran · juz, Preview Ramadan mode",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Moment.dc.html": {
+"x": 3040,
+"y": 3300,
+"w": 1440,
+"h": 900,
+"title": "Surah · The Moment (Al-Alaq)",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Surah.dc.html": {
+"x": 4560,
+"y": 3300,
+"w": 1440,
+"h": 900,
+"title": "Reader · The intro (Al-Qalam)",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Surah-Play.dc.html": {
+"x": 0,
+"y": 4400,
+"w": 1440,
+"h": 900,
+"title": "Reader · Verse by verse, 68:3 playing",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Surah-Tafsir.dc.html": {
+"x": 1520,
+"y": 4400,
+"w": 1440,
+"h": 900,
+"title": "Reader · Tafsir side sheet",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Surah-Aa.dc.html": {
+"x": 3040,
+"y": 4400,
+"w": 1440,
+"h": 900,
+"title": "Reader · Aa settings",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Journey.dc.html": {
+"x": 4560,
+"y": 4400,
+"w": 1440,
+"h": 900,
+"title": "Journey · order of revelation, chapters",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Journey-30.dc.html": {
+"x": 0,
+"y": 5500,
+"w": 1440,
+"h": 900,
+"title": "Journey · 30 nights, mushaf order",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Reading.dc.html": {
+"x": 1520,
+"y": 5500,
+"w": 1440,
+"h": 900,
+"title": "Reader · Reading mode, Arabic",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Reading-Tr.dc.html": {
+"x": 3040,
+"y": 5500,
+"w": 1440,
+"h": 900,
+"title": "Reader · Reading mode, Translation",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Surah-Partial.dc.html": {
+"x": 4560,
+"y": 5500,
+"w": 1440,
+"h": 900,
+"title": "Reader · a surah still loading (Al-Baqarah)",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Complete.dc.html": {
+"x": 0,
+"y": 6600,
+"w": 1440,
+"h": 900,
+"title": "Reader · The end of the surah",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Patterns.dc.html": {
+"x": 1520,
+"y": 6600,
+"w": 1440,
+"h": 900,
+"title": "Journey · Patterns lens",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Story-1.dc.html": {
+"x": 3040,
+"y": 6600,
+"w": 1440,
+"h": 900,
+"title": "Story · Part 1 opener",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Story-Ayah.dc.html": {
+"x": 4560,
+"y": 6600,
+"w": 1440,
+"h": 900,
+"title": "Story · Part 1 key ayah",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Story-3.dc.html": {
+"x": 0,
+"y": 7700,
+"w": 1440,
+"h": 900,
+"title": "Story · Part 3 step",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Story-4.dc.html": {
+"x": 1520,
+"y": 7700,
+"w": 1440,
+"h": 900,
+"title": "Story · Part 4 Hijrah map",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Story-End.dc.html": {
+"x": 3040,
+"y": 7700,
+"w": 1440,
+"h": 900,
+"title": "Story · end of Part 2",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Story-Final.dc.html": {
+"x": 4560,
+"y": 7700,
+"w": 1440,
+"h": 900,
+"title": "Story · the ending",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Orders.dc.html": {
+"x": 0,
+"y": 8800,
+"w": 1440,
+"h": 900,
+"title": "Explainer · Two orders, rearranged",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Feelings.dc.html": {
+"x": 1520,
+"y": 8800,
+"w": 1440,
+"h": 900,
+"title": "Feelings",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Comfort.dc.html": {
+"x": 3040,
+"y": 8800,
+"w": 1440,
+"h": 900,
+"title": "Feelings · Sad",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Feelings-Afraid.dc.html": {
+"x": 4560,
+"y": 8800,
+"w": 1440,
+"h": 900,
+"title": "Feelings · Afraid",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Duas.dc.html": {
+"x": 0,
+"y": 9900,
+"w": 1440,
+"h": 900,
+"title": "Duas",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Duas-Need.dc.html": {
+"x": 1520,
+"y": 9900,
+"w": 1440,
+"h": 900,
+"title": "Duas · By need",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Dua.dc.html": {
+"x": 3040,
+"y": 9900,
+"w": 1440,
+"h": 900,
+"title": "Duas · Musa, before Pharaoh",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Profile.dc.html": {
+"x": 4560,
+"y": 9900,
+"w": 1440,
+"h": 900,
+"title": "Profile · Overview",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Profile-Journal.dc.html": {
+"x": 0,
+"y": 11000,
+"w": 1440,
+"h": 900,
+"title": "Profile · Journal",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Profile-Bookmarks.dc.html": {
+"x": 1520,
+"y": 11000,
+"w": 1440,
+"h": 900,
+"title": "Profile · Bookmarks",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Profile-Settings.dc.html": {
+"x": 3040,
+"y": 11000,
+"w": 1440,
+"h": 900,
+"title": "Profile · Settings",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Share.dc.html": {
+"x": 4560,
+"y": 11000,
+"w": 1440,
+"h": 900,
+"title": "Wrapped · Your Ramadan, after Eid",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Wrapped-Card.dc.html": {
+"x": 0,
+"y": 12100,
+"w": 1440,
+"h": 900,
+"title": "Wrapped · share card (1:1 and 9:16)",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Wrapped-Year.dc.html": {
+"x": 1520,
+"y": 12100,
+"w": 1440,
+"h": 900,
+"title": "Wrapped · Your year with the Quran",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Palette.dc.html": {
+"x": 3040,
+"y": 12100,
+"w": 1440,
+"h": 900,
+"title": "Search · ⌘K palette",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Dark.dc.html": {
+"x": 4560,
+"y": 12100,
+"w": 1440,
+"h": 900,
+"title": "Today · dark appearance",
+"page": "prototype",
+"is_interactive": true
+},
+"D-Dark-Surah.dc.html": {
+"x": 0,
+"y": 13200,
+"w": 1440,
+"h": 900,
+"title": "Reader · Night theme",
+"page": "prototype",
+"is_interactive": true
+},
+"M-Landing.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "390 · Landing page",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Onboarding.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "390 · Onboarding goal",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Today.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "390 · Today",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Today-Ramadan.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "390 · Today in Ramadan",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Quran.dc.html": {
+"x": 1880,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "390 · Quran",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Moment.dc.html": {
+"x": 0,
+"y": 1040,
+"w": 390,
+"h": 844,
+"title": "390 · The Moment",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Surah.dc.html": {
+"x": 470,
+"y": 1040,
+"w": 390,
+"h": 844,
+"title": "390 · Reader intro",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Surah-Play.dc.html": {
+"x": 940,
+"y": 1040,
+"w": 390,
+"h": 844,
+"title": "390 · Verse by verse, playing",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Journey.dc.html": {
+"x": 1410,
+"y": 1040,
+"w": 390,
+"h": 844,
+"title": "390 · Journey",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Journey-30.dc.html": {
+"x": 1880,
+"y": 1040,
+"w": 390,
+"h": 844,
+"title": "390 · 30 nights",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Complete.dc.html": {
+"x": 0,
+"y": 2080,
+"w": 390,
+"h": 844,
+"title": "390 · The end of the surah",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Story.dc.html": {
+"x": 470,
+"y": 2080,
+"w": 390,
+"h": 844,
+"title": "390 · Story, Hijrah map",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Story-Open.dc.html": {
+"x": 940,
+"y": 2080,
+"w": 390,
+"h": 844,
+"title": "390 · Story, Part 1 opener",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Story-Step.dc.html": {
+"x": 1410,
+"y": 2080,
+"w": 390,
+"h": 844,
+"title": "390 · Story, a step",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Story-Final.dc.html": {
+"x": 1880,
+"y": 2080,
+"w": 390,
+"h": 844,
+"title": "390 · Story, the ending",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Feelings.dc.html": {
+"x": 0,
+"y": 3120,
+"w": 390,
+"h": 844,
+"title": "390 · Feelings",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Comfort.dc.html": {
+"x": 470,
+"y": 3120,
+"w": 390,
+"h": 844,
+"title": "390 · Feelings · Sad",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Duas.dc.html": {
+"x": 940,
+"y": 3120,
+"w": 390,
+"h": 844,
+"title": "390 · Duas",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Duas-Need.dc.html": {
+"x": 1410,
+"y": 3120,
+"w": 390,
+"h": 844,
+"title": "390 · Duas · By need",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Dua.dc.html": {
+"x": 1880,
+"y": 3120,
+"w": 390,
+"h": 844,
+"title": "390 · Duas · Yunus",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Profile.dc.html": {
+"x": 0,
+"y": 4160,
+"w": 390,
+"h": 844,
+"title": "390 · Profile",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Profile-Settings.dc.html": {
+"x": 470,
+"y": 4160,
+"w": 390,
+"h": 844,
+"title": "390 · Profile · Settings",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Wrapped.dc.html": {
+"x": 940,
+"y": 4160,
+"w": 390,
+"h": 844,
+"title": "390 · Wrapped, full-screen story",
+"page": "mobile",
+"is_interactive": true
+},
+"M-Dark.dc.html": {
+"x": 1410,
+"y": 4160,
+"w": 390,
+"h": 844,
+"title": "390 · Today, dark",
+"page": "mobile",
+"is_interactive": true
+},
+"SkyPath.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 560,
+"title": "Component · SkyPath",
+"page": "components",
+"is_interactive": true
+},
+"Scene.dc.html": {
+"x": 1520,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "Component · Scene (painted art, parallax layers)",
+"page": "components",
+"is_interactive": true
+},
+"Landing.dc.html": {
+"x": 0,
+"y": 1020,
+"w": 1440,
+"h": 900,
+"title": "Screen · Landing (component, default props)",
+"page": "components",
+"is_interactive": true
+},
+"Footer.dc.html": {
+"x": 1520,
+"y": 1020,
+"w": 1440,
+"h": 900,
+"title": "Component · Footer (component, default props)",
+"page": "components",
+"is_interactive": true
+},
+"Today.dc.html": {
+"x": 3040,
+"y": 1020,
+"w": 1440,
+"h": 900,
+"title": "Screen · Today (component, default props)",
+"page": "components",
+"is_interactive": true
+},
+"QuranIndex.dc.html": {
+"x": 0,
+"y": 2040,
+"w": 1440,
+"h": 900,
+"title": "Screen · Quran index (component, default props)",
+"page": "components",
+"is_interactive": true
+},
+"Surah.dc.html": {
+"x": 1520,
+"y": 2040,
+"w": 1440,
+"h": 900,
+"title": "Screen · Surah (component, default props)",
+"page": "components",
+"is_interactive": true
+},
+"Journey.dc.html": {
+"x": 3040,
+"y": 2040,
+"w": 1440,
+"h": 900,
+"title": "Screen · Journey (component, default props)",
+"page": "components",
+"is_interactive": true
+},
+"Comfort.dc.html": {
+"x": 0,
+"y": 3060,
+"w": 1440,
+"h": 900,
+"title": "Screen · Feelings (component, default props)",
+"page": "components",
+"is_interactive": true
+},
+"Profile.dc.html": {
+"x": 1520,
+"y": 3060,
+"w": 1440,
+"h": 900,
+"title": "Screen · Profile (component, default props)",
+"page": "components",
+"is_interactive": true
+},
+"Story.dc.html": {
+"x": 3040,
+"y": 3060,
+"w": 1440,
+"h": 900,
+"title": "Screen · Story (component, default props)",
+"page": "components",
+"is_interactive": true
+}
+},
+"order": [
+"Main.dc.html",
+"D-Landing.dc.html",
+"D-Onboarding.dc.html",
+"D-Onboarding-Goal.dc.html",
+"D-Onboarding-2.dc.html",
+"D-Today.dc.html",
+"D-Today-Friday.dc.html",
+"D-Today-Normal.dc.html",
+"D-Today-Ramadan.dc.html",
+"D-Today-Predawn.dc.html",
+"D-Quran.dc.html",
+"D-Quran-Rev.dc.html",
+"D-Quran-Juz.dc.html",
+"D-Quran-Juz-Ramadan.dc.html",
+"D-Moment.dc.html",
+"D-Surah.dc.html",
+"D-Surah-Play.dc.html",
+"D-Surah-Tafsir.dc.html",
+"D-Surah-Aa.dc.html",
+"D-Journey.dc.html",
+"D-Journey-30.dc.html",
+"D-Reading.dc.html",
+"D-Reading-Tr.dc.html",
+"D-Surah-Partial.dc.html",
+"D-Complete.dc.html",
+"D-Patterns.dc.html",
+"D-Story-1.dc.html",
+"D-Story-Ayah.dc.html",
+"D-Story-3.dc.html",
+"D-Story-4.dc.html",
+"D-Story-End.dc.html",
+"D-Story-Final.dc.html",
+"D-Orders.dc.html",
+"D-Feelings.dc.html",
+"D-Comfort.dc.html",
+"D-Feelings-Afraid.dc.html",
+"D-Duas.dc.html",
+"D-Duas-Need.dc.html",
+"D-Dua.dc.html",
+"D-Profile.dc.html",
+"D-Profile-Journal.dc.html",
+"D-Profile-Bookmarks.dc.html",
+"D-Profile-Settings.dc.html",
+"D-Share.dc.html",
+"D-Wrapped-Card.dc.html",
+"D-Wrapped-Year.dc.html",
+"D-Palette.dc.html",
+"D-Dark.dc.html",
+"D-Dark-Surah.dc.html",
+"M-Landing.dc.html",
+"M-Onboarding.dc.html",
+"M-Today.dc.html",
+"M-Today-Ramadan.dc.html",
+"M-Quran.dc.html",
+"M-Moment.dc.html",
+"M-Surah.dc.html",
+"M-Surah-Play.dc.html",
+"M-Journey.dc.html",
+"M-Journey-30.dc.html",
+"M-Complete.dc.html",
+"M-Story.dc.html",
+"M-Story-Open.dc.html",
+"M-Story-Step.dc.html",
+"M-Story-Final.dc.html",
+"M-Feelings.dc.html",
+"M-Comfort.dc.html",
+"M-Duas.dc.html",
+"M-Duas-Need.dc.html",
+"M-Dua.dc.html",
+"M-Profile.dc.html",
+"M-Profile-Settings.dc.html",
+"M-Wrapped.dc.html",
+"M-Dark.dc.html",
+"SkyPath.dc.html",
+"Scene.dc.html",
+"Landing.dc.html",
+"Footer.dc.html",
+"Today.dc.html",
+"QuranIndex.dc.html",
+"Surah.dc.html",
+"Journey.dc.html",
+"Comfort.dc.html",
+"Profile.dc.html",
+"Story.dc.html"
+],
+"notes": {
+"t1": {
+"x": 0,
+"y": -280,
+"text": "The Revelation · v4 · 1440",
+"kind": "title1",
+"maxW": 6000,
+"page": "prototype"
+},
+"t2": {
+"x": 0,
+"y": -280,
+"text": "390 wide",
+"kind": "title1",
+"maxW": 2400,
+"page": "mobile"
+},
+"t3": {
+"x": 0,
+"y": -280,
+"text": "Components",
+"kind": "title1",
+"maxW": 4480,
+"page": "components"
+},
+"n1": {
+"x": 6080,
+"y": 0,
+"w": 460,
+"fill": "blue",
+"page": "prototype",
+"text": "v4: the v3 look, with new buttons and fixes. Buttons are pills: ivory primary, glass secondary, soft-teal text links and focus ring. Journey has 9 chapters, at most 12 stops per screen (3 at 390) split into parts with a Part pager (arrow keys or swipe), and a slim chapter stepper on the left. Feelings (formerly Comfort) answers each feeling only from the Quran: three ayahs and a dua, each with the story of when it came down. New footer on every page. Today's progress card and Profile's reading calendar are rebuilt. Start here: the first frame is the real prototype; the others open one screen with demo data."
+},
+"n2": {
+"x": 6080,
+"y": 520,
+"w": 460,
+"fill": "yellow",
+"page": "prototype",
+"text": "Content status: Al-Qalam (68) is in the build in full, with word by word and Saheeh footnotes; other surahs carry their first ayah (full text loads from Quran Foundation). Context, Moment cards, story text and Feelings stories are drafts with named sources, marked for scholar review. Tafsir and audio are placeholders; playback timing is simulated."
+}
+},
+"designSystems": []
+}

@@ -1,0 +1,1572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Revelation · Every surah has a story</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..500&amp;family=Aref+Ruqaa:wght@400;700&amp;family=Reem+Kufi:wght@400..700&amp;family=Inter:opsz,wght@14..32,400..700&amp;family=Noto+Naskh+Arabic:wght@400;600&amp;family=Amiri+Quran&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="rv-onart rv-land" style="position: absolute; inset: 0; overflow: hidden; background: #0B0D1E; color: #F5EFE4; font-family: Inter, -apple-system, 'SF Pro Text', system-ui, sans-serif; font-optical-sizing: auto">
+
+  <!-- Nav: transparent on the hero; hides going down, slides back in going up -->
+  <header class="rv-lnav" style="position: absolute; z-index: 10; left: 0; right: 0; top: 0; height: {{navH}}px; background: {{navBg}}; -webkit-backdrop-filter: {{navBlur}}; backdrop-filter: {{navBlur}}; transform: translateY({{navY}}); opacity: {{navOp}}; transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease, background-color 300ms ease, height 300ms ease">
+    <div style="height: 100%; max-width: {{cmax}}px; margin: 0 auto; box-sizing: border-box; padding: 0 {{side}}px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <button type="button" class="rv-press" onClick="{{toTop}}" aria-label="The Revelation, back to the top" style="display: flex; align-items: center; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer">
+        <dc-import name="Logo" variant="full" size="{{logoS}}" tone="light" hint-size="200px,32px"></dc-import>
+      </button>
+      <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+        <nav aria-label="Landing" style="display: flex; align-items: center; gap: 28px">
+          <button type="button" class="rv-nlink" onClick="{{toInside}}">How it works</button>
+          <sc-if value="{{showSign}}" hint-placeholder-val="{{ true }}"><button type="button" class="rv-nlink" onClick="{{signIn}}">Sign in</button></sc-if>
+          <button type="button" class="rv-nlink" onClick="{{start}}">Open the app <span aria-hidden="true">↗</span></button>
+        </nav>
+      </sc-if>
+      <sc-if value="{{nar}}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="rv-press" onClick="{{toggleMenu}}" aria-label="Menu" aria-expanded="{{menuOpen}}" style="width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: #F5EFE4; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round"><path d="{{menuIcon}}"></path></svg></button>
+      </sc-if>
+    </div>
+  </header>
+  <sc-if value="{{menuShown}}" hint-placeholder-val="{{ false }}">
+    <nav aria-label="Landing" style="position: absolute; z-index: 11; top: {{navH}}px; right: 12px; left: 12px; padding: 8px; border-radius: 22px; display: flex; flex-direction: column; background: rgba(14,16,36,0.88); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgba(245,239,228,0.12), 0 24px 50px -20px rgba(0,0,0,0.8); animation: rv-fade 200ms ease">
+      <button type="button" class="rv-press" onClick="{{toInside}}" style="height: 52px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: #F5EFE4; font-family: inherit; font-size: 17px; text-align: left; cursor: pointer">How it works</button>
+      <sc-if value="{{showSign}}" hint-placeholder-val="{{ true }}"><button type="button" class="rv-press" onClick="{{signIn}}" style="height: 52px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: #F5EFE4; font-family: inherit; font-size: 17px; text-align: left; cursor: pointer">Sign in</button></sc-if>
+      <button type="button" class="rv-press" onClick="{{start}}" style="height: 52px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: #F5EFE4; font-family: inherit; font-size: 17px; text-align: left; cursor: pointer">Open the app ↗</button>
+    </nav>
+  </sc-if>
+
+  <div ref="{{scRef}}" onScroll="{{onScroll}}" style="position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden">
+
+    <!-- 1 · Hero: one image, one word -->
+    <section ref="{{heroRef}}" aria-labelledby="l-hero" style="position: relative; height: {{heroH}}px; overflow: hidden; background: #05060F">
+      <div ref="{{heroBgRef}}" aria-hidden="true" style="position: absolute; inset: 0">
+        <img src="{{heroStill}}" alt="" class="{{stillCls}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%">
+        <sc-if value="{{hasVideo}}" hint-placeholder-val="{{ false }}">
+          <video ref="{{vidRef}}" src="{{vid}}" muted="{{ true }}" playsInline="{{ true }}" preload="auto" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; opacity: {{vIOp}}"></video>
+          <video ref="{{loopRef}}" src="{{loopVid}}" muted="{{ true }}" playsInline="{{ true }}" preload="auto" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; opacity: {{vLOp}}; transition: opacity {{vLDur}}ms ease-in-out"></video>
+          <svg aria-hidden="true" class="rv-grain" width="100%" height="100%" style="position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; opacity: {{grainOp}}; transition: opacity 1200ms ease; mix-blend-mode: overlay; pointer-events: none">
+            <filter id="lgrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter>
+            <rect width="100%" height="100%" filter="url(#lgrain)" style="opacity: 0.1"></rect>
+          </svg>
+        </sc-if>
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: {{skyH}}px; opacity: {{starsOp}}; transition: opacity 1600ms ease; pointer-events: none">
+        <sc-for list="{{stars}}" as="s" hint-placeholder-count="40"><span class="rv-twinkle" style="position: absolute; left: {{s.x}}%; top: {{s.y}}%; width: {{s.r}}px; height: {{s.r}}px; border-radius: 50%; background: #FFF6E2; box-shadow: 0 0 {{s.g}}px rgba(255,246,226,0.9); animation-duration: {{s.dur}}s; animation-delay: {{s.del}}s"></span></sc-for>
+      </div>
+      <div aria-hidden="true" class="rv-hbreathe" style="position: absolute; left: -10%; right: -10%; top: {{glowTop}}px; height: {{glowH}}px; background: radial-gradient(50% 50% at 50% 50%, rgba(255,190,120,0.42) 0%, rgba(240,150,80,0.16) 45%, rgba(240,150,80,0) 75%); opacity: {{hgOp}}; transition: opacity 2400ms ease; pointer-events: none"></div>
+      <div ref="{{dawnRef}}" aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(255,172,96,0.42) 0%, rgba(255,172,96,0.12) 45%, rgba(120,110,170,0.1) 100%); opacity: 0; pointer-events: none"></div>
+      <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(120% 95% at 50% 42%, rgba(5,6,15,0) 55%, rgba(5,6,15,0.62) 100%); pointer-events: none"></div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: {{blendH}}px; background: linear-gradient(180deg, rgba(11,13,30,0) 0%, rgba(11,13,30,0.55) 55%, #0B0D1E 100%); pointer-events: none"></div>
+      <div aria-hidden="true" style="position: absolute; inset: 0; background: #03040B; opacity: {{darkOp}}; transition: opacity 2200ms ease; pointer-events: none"></div>
+
+      <span aria-hidden="true" style="position: absolute; left: 50%; top: {{threadTop}}px; width: 2px; height: {{threadH}}px; margin-left: -1px; border-radius: 1px; background: linear-gradient(0deg, rgba(255,200,130,0) 0%, rgba(255,214,150,0.95) 30%, rgba(255,236,200,1) 100%); box-shadow: 0 0 12px rgba(255,200,130,0.8); transform-origin: 50% 100%; transform: scaleY({{threadS}}); opacity: {{threadOp}}; transition: transform 1000ms cubic-bezier(0.5, 0, 0.2, 1), opacity 900ms ease; pointer-events: none"></span>
+
+      <div ref="{{wordRef}}" style="position: absolute; left: 0; right: 0; top: {{wordTop}}px; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none">
+        <div style="position: relative; height: {{wordH}}px; display: flex; align-items: center; justify-content: center">
+          <sc-if value="{{showRipples}}" hint-placeholder-val="{{ false }}">
+            <span aria-hidden="true" class="rv-ripple" style="position: absolute; left: 50%; top: 50%; width: {{ringS}}px; height: {{ringS}}px; margin: calc({{ringS}}px / -2) 0 0 calc({{ringS}}px / -2); animation-delay: 0s"></span>
+            <span aria-hidden="true" class="rv-ripple" style="position: absolute; left: 50%; top: 50%; width: {{ringS}}px; height: {{ringS}}px; margin: calc({{ringS}}px / -2) 0 0 calc({{ringS}}px / -2); animation-delay: 3s"></span>
+            <span aria-hidden="true" class="rv-ripple" style="position: absolute; left: 50%; top: 50%; width: {{ringS}}px; height: {{ringS}}px; margin: calc({{ringS}}px / -2) 0 0 calc({{ringS}}px / -2); animation-delay: 6s"></span>
+          </sc-if>
+          <span aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: {{glowS}}px; height: {{glowS}}px; margin: calc({{glowS}}px / -2) 0 0 calc({{glowS}}px / -2); border-radius: 50%; background: radial-gradient(circle, rgba(255,214,160,0.2) 0%, rgba(255,214,160,0) 65%); opacity: {{wordOp}}; transition: opacity 1200ms ease"></span>
+          <img src="{{iqra}}" alt="Iqra, Read" class="{{wordCls}}" style="position: relative; height: {{wordH}}px; width: auto; opacity: {{wordOp}}; filter: drop-shadow(0 0 26px rgba(255,214,160,0.28))">
+        </div>
+        <h1 id="l-hero" class="{{tagCls}}" style="margin: {{tagGap}}px 0 0; font-family: Fraunces, Georgia, serif; font-size: {{tagFs}}px; line-height: 1.3; font-weight: 300; letter-spacing: -0.01em; color: rgba(245,239,228,0.92); text-shadow: 0 2px 20px rgba(5,6,15,0.8); opacity: {{tagOp}}">Every surah has a story.</h1>
+      </div>
+
+      <div style="position: absolute; left: 0; right: 0; bottom: {{cueBot}}px; display: flex; flex-direction: column; align-items: center; gap: 14px; opacity: {{cueOp}}; transition: opacity 900ms ease">
+        <button type="button" class="rv-press rv-cuebtn" onClick="{{toInside}}" aria-label="Scroll to what's inside" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1px rgba(245,239,228,0.5); color: #F5EFE4; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round"><path d="M12 5v14M6 13l6 6 6-6"></path></svg></button>
+        <img src="{{bism}}" alt="Bismillah ir-Rahman ir-Rahim" style="width: {{bismW}}px; height: auto; opacity: 0.82">
+      </div>
+    </section>
+
+    <!-- 2 · What's inside -->
+    <section ref="{{s1}}" aria-labelledby="l-inside" style="position: relative; margin-top: -1px; padding: {{secPadT}}px 0 {{secPad}}px; background: #0B0D1E">
+      <div aria-hidden="true" style="position: absolute; left: 50%; top: {{glowY}}px; width: 1200px; height: 900px; margin-left: -600px; border-radius: 50%; background: radial-gradient(closest-side, rgba(47,74,138,0.22), rgba(47,74,138,0)); pointer-events: none"></div>
+      <div style="position: relative; max-width: {{cmax}}px; margin: 0 auto; box-sizing: border-box; padding: 0 {{side}}px; display: flex; flex-direction: column; gap: {{introGap}}px">
+        <div class="rv-rev" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px">
+          <p class="rv-eyebrow" style="margin: 0; color: #D9A441">WHAT'S INSIDE</p>
+          <h2 id="l-inside" class="rv-lh2" style="margin: 0; font-size: {{h2}}px">The Quran, and the twenty-three years<br><em>around it.</em></h2>
+          <p style="margin: 0; max-width: 60ch; font-size: {{leadFs}}px; line-height: 1.6; color: rgba(245,239,228,0.8)">Read the Quran with the story of when, where and why each surah came down. In the mushaf order you know, by juz, or in the order it was revealed.</p>
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px">
+            <button type="button" class="rv-btnp" onClick="{{start}}">Begin reading<svg class="rv-arr" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+            <button type="button" class="rv-btns" onClick="{{toYears}}" style="color: #F5EFE4">See how it works</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: {{grid}}; grid-template-rows: {{gridRows}}; gap: 20px">
+          <!-- The story behind it -->
+          <article class="rv-lcard rv-rev" style="--i: 0; grid-column: {{gStory}}; min-height: {{storyH}}px; background: #0B1022">
+            <img src="{{img1}}" alt="" aria-hidden="true" class="{{kenCls}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%">
+            <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,26,0.7) 0%, rgba(8,10,26,0.08) 38%, rgba(8,10,26,0.1) 55%, rgba(8,10,26,0.82) 100%)"></div>
+            <div style="position: relative; height: 100%; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px">
+              <div class="rv-chead"><h3>The story behind it</h3><p>When, where and why each surah came down, with the source.</p></div>
+              <div style="max-width: 440px; padding: 22px 22px 18px; border-radius: 20px; background: rgba(14,16,36,0.6); -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); box-shadow: inset 0 0 0 1px rgba(245,239,228,0.14)">
+                <div aria-hidden="true" style="display: flex; gap: 4px; margin-bottom: 14px"><sc-for list="{{mSegs}}" as="g" hint-placeholder-count="3"><span style="flex: 1; height: 3px; border-radius: 2px; background: {{g.bg}}; transition: background-color 400ms ease"></span></sc-for></div>
+                <div class="{{mFx}}" style="display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: #E2B257">{{mKick}}</span>
+                  <span style="font-family: Fraunces, Georgia, serif; font-size: 22px; line-height: 1.2">{{mTitle}}</span>
+                  <span class="rv-clamp2" style="font-size: 15px; line-height: 1.5; color: rgba(245,239,228,0.88)">{{mText}}</span>
+                  <span style="font-size: 13px; color: rgba(245,239,228,0.7)">{{mSrc}}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- A reader made for listening -->
+          <article class="rv-lcard rv-rev" style="--i: 1; grid-column: {{gReader}}; min-height: {{readerH}}px">
+            <div style="position: relative; height: 100%; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+              <div class="rv-chead"><h3>A reader made for listening</h3><p>Arabic, translation and recitation, word by word.</p></div>
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 22px 22px; border-radius: 20px; background: rgba(245,239,228,0.04); box-shadow: inset 0 0 0 1px rgba(245,239,228,0.07)">
+                <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: rgba(245,239,228,0.7)">AL-ALAQ · 96:1</span>
+                <p lang="ar" dir="rtl" style="margin: 0; font-family: 'Amiri Quran', Amiri, serif; font-size: {{arFs}}px; line-height: 2.05; text-align: right">
+                  <sc-for list="{{words}}" as="w" hint-placeholder-count="5"><span style="padding: 2px 4px; border-radius: 8px; background: {{w.bg}}; color: {{w.fg}}; transition: background-color 300ms ease, color 300ms ease">{{w.t}}</span> </sc-for>
+                </p>
+                <p style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 19px; line-height: 1.5; color: rgba(245,239,228,0.92)">{{en961}}</p>
+              </div>
+              <div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 16px 0 8px; border-radius: 999px; background: rgba(245,239,228,0.08)">
+                <span style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #F5EFE4; color: #12142B; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" style="fill: currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg></span>
+                <span style="flex: 1; display: flex; align-items: center; gap: 3px; height: 28px"><sc-for list="{{wave}}" as="v" hint-placeholder-count="24"><span class="{{v.cls}}" style="flex: 1; height: {{v.h}}%; border-radius: 2px; background: {{v.c}}; animation-delay: {{v.d}}ms"></span></sc-for></span>
+                <span style="font-size: 12px; color: rgba(245,239,228,0.7); font-variant-numeric: tabular-nums">0:04</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Two orders (the one ivory card) -->
+          <article class="rv-lcard rv-lcard-iv rv-rev" onMouseEnter="{{oHoverOn}}" onMouseLeave="{{oHoverOff}}" style="--i: 2; grid-column: {{gOrders}}">
+            <div style="height: 100%; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+              <div class="rv-chead"><h3>Two orders</h3><p>The mushaf you know, or the order it came down.</p></div>
+              <div role="radiogroup" aria-label="Order" style="align-self: flex-start; display: flex; padding: 4px; border-radius: 999px; background: rgba(27,26,46,0.07)">
+                <sc-for list="{{oBtns}}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{o.on}}" class="rv-press" onClick="{{o.pick}}" style="height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: {{o.bg}}; color: {{o.fg}}; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 300ms ease, color 300ms ease">{{o.label}}</button></sc-for>
+              </div>
+              <div style="flex: 1; display: flex; align-items: flex-end">
+                <div role="img" aria-label="{{tilesAria}}" style="position: relative; width: {{tileAreaW}}px; max-width: 100%; height: {{tileAreaH}}px">
+                  <sc-for list="{{tiles}}" as="t" hint-placeholder-count="20"><span style="position: absolute; left: {{t.x}}px; top: {{t.y}}px; width: {{t.w}}px; height: {{t.h}}px; border-radius: 2px; background: {{t.bg}}; transition: {{tileTr}}; transition-delay: {{t.delay}}ms"></span></sc-for>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: rgba(27,26,46,0.72)">
+                <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #2F4A8A"></span>Makkah</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #4F6B4A"></span>Madinah</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #C8922E"></span>Al-Alaq, the first</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- How are you feeling? -->
+          <article class="rv-lcard rv-rev" style="--i: 3; grid-column: {{gFeel}}">
+            <div style="height: 100%; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+              <div class="rv-chead"><h3>How are you feeling?</h3><p>Ayahs for the moment you're in, with the story of when they came down.</p></div>
+              <div class="{{fFx}}" style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 18px 20px; border-radius: 20px; background: rgba(245,239,228,0.04); box-shadow: inset 0 0 0 1px rgba(245,239,228,0.07)">
+                <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: #E2B257">{{fKick}}</span>
+                <p lang="ar" dir="rtl" style="margin: 0; font-family: 'Amiri Quran', Amiri, serif; font-size: 22px; line-height: 1.9; text-align: right">{{fAr}}</p>
+                <p class="rv-clamp2" style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 16px; line-height: 1.45; color: rgba(245,239,228,0.9)">{{fEn}}</p>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{feelings}}" as="f" hint-placeholder-count="5"><button type="button" class="rv-press" onClick="{{f.go}}" style="height: 38px; padding: 0 15px; border: 0; border-radius: 999px; background: {{f.bg}}; opacity: {{f.op}}; color: #F5EFE4; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: inset 0 0 0 1px {{f.ring}}; transition: opacity 400ms ease, box-shadow 400ms ease">{{f.label}}</button></sc-for>
+              </div>
+            </div>
+          </article>
+
+          <!-- Your year, wrapped -->
+          <article class="rv-lcard rv-rev" style="--i: 4; grid-column: {{gWrap}}">
+            <div style="height: 100%; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+              <div class="rv-chead"><h3>Your year, wrapped</h3><p>After Eid, your nights as a story.</p></div>
+              <div style="flex: 1; display: flex; align-items: flex-end; justify-content: center">
+                <div aria-hidden="true" style="position: relative; height: {{phoneH}}px; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; background: #12142B; box-shadow: 0 24px 40px -20px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(245,239,228,0.14)">
+                  <img src="{{wsImg}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.8">
+                  <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,11,26,0.35), rgba(10,11,26,0.8))"></div>
+                  <div style="position: absolute; left: 8px; right: 8px; top: 8px; display: flex; gap: 3px"><sc-for list="{{wsBars}}" as="b" hint-placeholder-count="3"><span style="flex: 1; height: 2px; border-radius: 1px; background: {{b.bg}}"></span></sc-for></div>
+                  <div class="{{wsCls}}" style="position: absolute; left: 12px; right: 12px; bottom: 18px; display: flex; flex-direction: column; gap: 4px; color: #FBF6EC">
+                    <span style="font-family: Fraunces, Georgia, serif; font-size: 40px; line-height: 1; font-weight: 300">{{wsBig}}</span>
+                    <span style="font-size: 12px; line-height: 1.35">{{wsLine}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="rv-rev" style="margin: 0; text-align: center"><button type="button" class="rv-btnt" onClick="{{signIn}}" style="font-size: 15px; white-space: normal; line-height: 1.5; color: rgba(245,239,228,0.86)!important">Sign in with Quran ID to sync bookmarks and progress with Quran.com <span class="rv-arr" aria-hidden="true">→</span></button></p>
+      </div>
+    </section>
+
+    <!-- 3 · The 23 years -->
+    <sc-if value="{{pinned}}" hint-placeholder-val="{{ true }}">
+      <section ref="{{s2}}" aria-labelledby="l-years" style="position: relative; height: {{scrollyH}}px; background: #0B0D1E">
+        <div style="position: sticky; top: 0; height: {{L.H}}px; overflow: hidden">
+          <sc-for list="{{sty}}" as="s" hint-placeholder-count="5">
+            <img src="{{s.src}}" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{s.pos}}; opacity: {{s.op}}; transform: scale({{s.sc}}); transition: opacity 800ms ease, transform {{s.zt}}ms linear">
+          </sc-for>
+          <div aria-hidden="true" style="position: absolute; inset: 0; background: {{styShade}}; transition: background 800ms ease"></div>
+          <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: {{dissH}}%; background: linear-gradient(180deg, rgba(245,239,228,0) 0%, rgba(245,239,228,0.75) 45%, #F5EFE4 70%); pointer-events: none"></div>
+          <div style="position: absolute; inset: 0; box-sizing: border-box; padding: 0 0 {{styPadB}}px; display: flex; flex-direction: column; justify-content: flex-end; opacity: {{styOp}}; visibility: {{styVis}}">
+            <div style="width: 100%; max-width: {{cmax}}px; margin: 0 auto; box-sizing: border-box; padding: 0 {{side}}px; display: flex; flex-direction: column; gap: {{styGap}}px">
+              <h2 id="l-years" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">The 23 years</h2>
+              <div style="display: flex; justify-content: {{capJust}}">
+                <div class="{{capFx}}" style="max-width: 560px; display: flex; flex-direction: column; align-items: {{capAlign}}; text-align: {{capText2}}; gap: 14px; text-shadow: 0 2px 24px rgba(5,6,15,0.65)">
+                  <p style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: {{capFs}}px; line-height: 1.02; font-weight: 300; letter-spacing: -0.03em"><span style="color: #E2B257; font-variant-numeric: tabular-nums">{{capYear}}</span> · {{capTitle}}</p>
+                  <p style="margin: 0; max-width: 45ch; font-size: {{leadFs}}px; line-height: 1.55; color: rgba(245,239,228,0.92)">{{capText}}</p>
+                  <sc-if value="{{isLast}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; flex-direction: column; align-items: {{capAlign}}; gap: 22px; margin-top: 8px; text-shadow: none">
+                      <button type="button" class="rv-btnp" onClick="{{toJourney}}">Walk the 23 years<svg class="rv-arr" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+                      <div style="display: grid; grid-template-columns: {{numCols}}; gap: 14px 0; text-shadow: 0 2px 20px rgba(5,6,15,0.7)">
+                        <sc-for list="{{nums}}" as="n" hint-placeholder-count="4">
+                          <div style="display: flex; flex-direction: column; align-items: {{n.al}}; gap: 2px; padding: 0 {{n.pr}}px 0 {{n.pl}}px; border-left: {{n.bd}}">
+                            <span style="font-family: Fraunces, Georgia, serif; font-size: 32px; line-height: 1.1; font-weight: 300; font-variant-numeric: tabular-nums">{{n.v}}</span>
+                            <span style="font-size: 12px; letter-spacing: 0.08em; color: rgba(245,239,228,0.78)">{{n.label}}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+              <div role="group" aria-label="The 23 years, from 610 to 632" style="position: relative; height: {{tlH}}px">
+                <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 9px; height: 1px; background: rgba(245,239,228,0.3)"></div>
+                <div aria-hidden="true" style="position: absolute; left: 0; top: 9px; height: 1px; width: {{tlPct}}%; background: #D9A441; box-shadow: 0 0 10px rgba(217,164,65,0.7); transition: width 220ms linear"></div>
+                <sc-for list="{{tlMarks}}" as="m" hint-placeholder-count="5">
+                  <button type="button" class="rv-press" onClick="{{m.go}}" aria-label="{{m.aria}}" aria-current="{{m.cur}}" style="position: absolute; left: {{m.x}}%; top: -12px; width: 64px; margin-left: -32px; padding: 12px 0 0; border: 0; background: transparent; color: #F5EFE4; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px">
+                    <span style="width: {{m.s}}px; height: {{m.s}}px; box-sizing: border-box; border-radius: 50%; background: {{m.bg}}; border: 1.5px solid {{m.bd}}; box-shadow: {{m.glow}}; transition: all 300ms ease"></span>
+                    <sc-if value="{{m.showLabel}}" hint-placeholder-val="{{ true }}">
+                      <span style="font-size: 13px; font-weight: 600; color: {{m.fg}}; font-variant-numeric: tabular-nums">{{m.y}}</span>
+                      <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: rgba(245,239,228,0.72)">{{m.place}}</span>
+                    </sc-if>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div aria-hidden="true" style="position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: {{fadeTop}}px; background: linear-gradient(180deg, #0B0D1E 0%, rgba(11,13,30,0.85) 30%, rgba(11,13,30,0) 100%); pointer-events: none"></div>
+      </section>
+    </sc-if>
+    <sc-if value="{{stacked}}" hint-placeholder-val="{{ false }}">
+      <section ref="{{s2}}" aria-labelledby="l-years2" style="position: relative; background: #0B0D1E">
+        <h2 id="l-years2" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">The 23 years</h2>
+        <sc-for list="{{styStack}}" as="s" hint-placeholder-count="5">
+          <div class="rv-rev" style="position: relative; height: {{stackH}}px; overflow: hidden">
+            <img src="{{s.src}}" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{s.pos}}">
+            <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, #0B0D1E 0%, rgba(11,13,30,0.15) 20%, rgba(11,13,30,0.05) 45%, rgba(11,13,30,0.8) 85%, #0B0D1E 100%)"></div>
+            <div style="position: absolute; left: 0; right: 0; bottom: 48px; max-width: {{cmax}}px; margin: 0 auto; box-sizing: border-box; padding: 0 {{side}}px; display: flex; flex-direction: column; gap: 12px">
+              <p style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: {{capFs}}px; line-height: 1.02; font-weight: 300"><span style="color: #E2B257">{{s.y}}</span> · {{s.title}}</p>
+              <p style="margin: 0; max-width: 45ch; font-size: {{leadFs}}px; line-height: 1.55">{{s.text}}</p>
+              <sc-if value="{{s.last}}" hint-placeholder-val="{{ false }}"><button type="button" class="rv-btnp" onClick="{{toJourney}}" style="align-self: flex-start; margin-top: 8px">Walk the 23 years →</button>
+                <p style="margin: 6px 0 0; font-family: Fraunces, Georgia, serif; font-size: 20px">114 surahs · 23 years · 2 cities · 1 story</p></sc-if>
+            </div>
+          </div>
+        </sc-for>
+        <div aria-hidden="true" style="height: {{stackFade}}px; background: linear-gradient(180deg, #0B0D1E 0%, #2A2744 30%, #B98363 62%, #F5EFE4 100%)"></div>
+      </section>
+    </sc-if>
+
+    <!-- 4 · All year -->
+    <section ref="{{s4}}" aria-labelledby="l-days" class="rv-onlight" style="position: relative; margin-top: -1px; padding: {{secPad}}px 0; background: #F5EFE4; color: #1B1A2E">
+      <div style="max-width: {{cmax}}px; margin: 0 auto; box-sizing: border-box; padding: 0 {{side}}px; display: flex; flex-direction: column; gap: {{introGap}}px">
+        <div class="rv-rev" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px">
+          <p class="rv-eyebrow" style="margin: 0; color: #855F12">ALL YEAR</p>
+          <h2 id="l-days" class="rv-lh2" style="margin: 0; font-size: {{h2}}px">A gentle portion every day.<br><em>Thirty nights in Ramadan.</em></h2>
+        </div>
+        <div style="display: grid; grid-template-columns: {{cols2}}; gap: 20px">
+          <article class="rv-rev rv-lift" style="--i: 0; display: flex; flex-direction: column; gap: 24px; padding: 28px; border-radius: 28px; background: #FFFDF8; box-shadow: inset 0 0 0 1px rgba(27,26,46,0.06), 0 30px 60px -40px rgba(60,40,10,0.4)">
+            <div aria-hidden="true" style="height: {{visH}}px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 22px; border-radius: 20px; background: #EFE4CF">
+              <div style="display: flex; justify-content: space-between">
+                <sc-for list="{{week}}" as="d" hint-placeholder-count="7"><span style="display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: rgba(27,26,46,0.62)">{{d.l}}<span style="width: {{dayS}}px; height: {{dayS}}px; box-sizing: border-box; border-radius: 50%; background: {{d.bg}}; border: {{d.bd}}; transform: scale({{d.sc}}); transition: background-color 400ms ease, transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1)"></span></span></sc-for>
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: #FFFDF8">
+                <span lang="ar" style="font-family: 'Noto Naskh Arabic', 'Amiri', serif; font-size: 22px; line-height: 1.5">الضحى</span>
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Today · Ad-Duha</span><span style="font-size: 13px; color: rgba(27,26,46,0.65)">11 ayahs · about 3 minutes</span></span>
+                <span style="width: 38px; height: 38px; border-radius: 50%; background: #12142B; color: #F5EFE4; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" style="fill: currentColor"><path d="M7 4l13 8-13 8z"></path></svg></span>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <h3 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 28px; line-height: 1.1; font-weight: 300">Every day</h3>
+              <p style="margin: 0; font-size: 16px; line-height: 1.55; color: rgba(27,26,46,0.76)">A daily portion set by your own goal, and Al-Kahf with its story on Fridays.</p>
+            </div>
+          </article>
+          <article class="rv-rev rv-lift" style="--i: 1; display: flex; flex-direction: column; gap: 24px; padding: 28px; border-radius: 28px; background: #12142B; color: #F5EFE4; box-shadow: 0 30px 60px -40px rgba(18,20,43,0.8)">
+            <div aria-hidden="true" style="position: relative; height: {{visH}}px; border-radius: 20px; overflow: hidden; background: radial-gradient(90% 120% at 75% 0%, #2A2D5C, #12142B 70%)">
+              <svg width="100%" height="100%" viewBox="0 0 {{rjW}} {{rjH}}" preserveAspectRatio="xMidYMid meet" style="position: absolute; inset: 0; overflow: visible">
+                <defs>
+                  <filter id="lrj-feather" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2.2"></feGaussianBlur></filter>
+                  <filter id="lrj-glow" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3.5"></feGaussianBlur></filter>
+                </defs>
+                <path d="{{rjD}}" style="fill: none; stroke: rgba(25,18,10,0.45); stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; filter: url(#lrj-feather)"></path>
+                <path d="{{rjD}}" style="fill: none; stroke: rgba(228,208,170,0.5); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; filter: url(#lrj-feather)"></path>
+                <path d="{{rjD}}" pathLength="100" style="fill: none; stroke: #F0C46A; stroke-width: 3.5; stroke-linecap: round; filter: url(#lrj-glow); stroke-dasharray: {{rjGold}} 100; transition: stroke-dasharray 300ms linear"></path>
+                <sc-for list="{{rjStops}}" as="s" hint-placeholder-count="30"><circle cx="{{s.x}}" cy="{{s.y}}" r="{{s.r}}" style="fill: {{s.fill}}; stroke: {{s.ring}}; stroke-width: 2; transition: fill 400ms ease"></circle></sc-for>
+                <circle cx="{{rjTx}}" cy="{{rjTy}}" r="15" class="rv-hbreathe" style="fill: rgba(255,214,150,0.35); filter: url(#lrj-glow)"></circle>
+              </svg>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <h3 style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 28px; line-height: 1.1; font-weight: 300">In Ramadan</h3>
+              <p style="margin: 0; font-size: 16px; line-height: 1.55; color: rgba(245,239,228,0.82)">Tonight's juz, ready after iftar, on one road lit as you read.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · Built with care -->
+    <section ref="{{s5}}" aria-labelledby="l-trust" class="rv-onlight" style="position: relative; margin-top: -1px; padding: 0 0 {{secPad}}px; background: #F5EFE4; color: #1B1A2E">
+      <div style="max-width: {{cmax}}px; margin: 0 auto; box-sizing: border-box; padding: 0 {{side}}px; display: flex; flex-direction: column; gap: {{introGap}}px">
+        <div class="rv-rev" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px">
+          <p class="rv-eyebrow" style="margin: 0; color: #855F12">BUILT WITH CARE</p>
+          <h2 id="l-trust" class="rv-lh2" style="margin: 0; font-size: {{h2}}px">Made with the care<br><em>it deserves.</em></h2>
+        </div>
+        <div style="display: grid; grid-template-columns: {{cols4}}; gap: 20px">
+          <sc-for list="{{trust}}" as="t" hint-placeholder-count="4">
+            <div class="rv-rev rv-lift" style="--i: {{t.i}}; display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 28px; background: #FFFDF8; box-shadow: inset 0 0 0 1px rgba(27,26,46,0.07)">
+              <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 50%; background: rgba(217,164,65,0.14); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" style="fill: none; stroke: #A87B22; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round"><path d="{{t.icon}}"></path></svg></span>
+              <h3 style="margin: 0; font-size: 17px; font-weight: 600">{{t.title}}</h3>
+              <p style="margin: 0; font-size: 15px; line-height: 1.55; color: rgba(27,26,46,0.74)">{{t.text}}</p>
+            </div>
+          </sc-for>
+        </div>
+        <p class="rv-rev" style="margin: 0; text-align: center; font-size: 15px; color: rgba(27,26,46,0.72)">Spotted a mistake? <button type="button" class="rv-btnt" onClick="{{report}}" style="min-height: 0; padding: 0; font-size: 15px">Report an error <span class="rv-arr" aria-hidden="true">→</span></button></p>
+      </div>
+    </section>
+
+    <!-- 6 · Footer: the page ends where it began -->
+    <div aria-hidden="true" style="position: relative; margin-top: -1px; height: {{sunsetH}}px; background: linear-gradient(180deg, #F5EFE4 0%, #EFDDBE 18%, #DDB284 36%, #B98363 50%, #6C4F60 66%, #2A2744 83%, #0B0D1E 100%)"></div>
+    <section ref="{{footRef}}" aria-labelledby="l-final" style="position: relative; margin-top: -1px; min-height: {{footH}}px; overflow: hidden; background: #0B0D1E; display: flex; flex-direction: column">
+      <div ref="{{footBgRef}}" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: -6%; height: 112%">
+        <img src="{{footImg}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%">
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: {{skyH}}px; pointer-events: none">
+        <sc-for list="{{stars2}}" as="s" hint-placeholder-count="30"><span class="rv-twinkle" style="position: absolute; left: {{s.x}}%; top: {{s.y}}%; width: {{s.r}}px; height: {{s.r}}px; border-radius: 50%; background: #FFF6E2; box-shadow: 0 0 {{s.g}}px rgba(255,246,226,0.9); animation-duration: {{s.dur}}s; animation-delay: {{s.del}}s"></span></sc-for>
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 32%; background: linear-gradient(180deg, #0B0D1E 0%, rgba(11,13,30,0) 100%); pointer-events: none"></div>
+      <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(120% 95% at 50% 40%, rgba(5,6,15,0) 55%, rgba(5,6,15,0.6) 100%); pointer-events: none"></div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: linear-gradient(180deg, rgba(6,7,18,0) 0%, rgba(6,7,18,0.72) 55%, rgba(6,7,18,0.92) 100%); pointer-events: none"></div>
+
+      <div style="position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: {{footPadT}}px {{side}}px 40px">
+        <div class="rv-rev" style="--i: 0; position: relative; display: flex; justify-content: center">
+          <span aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: {{wGlow}}px; height: {{wGlow}}px; margin: calc({{wGlow}}px / -2) 0 0 calc({{wGlow}}px / -2); border-radius: 50%; background: radial-gradient(circle, rgba(255,200,140,0.22) 0%, rgba(255,200,140,0) 65%)"></span>
+          <img src="{{wahy}}" alt="Al-Wahy, the Revelation" style="position: relative; height: {{wahyH}}px; width: auto; filter: drop-shadow(0 0 22px rgba(255,214,160,0.25))">
+        </div>
+        <p class="rv-rev" style="--i: 1; margin: 14px 0 0; font-family: Fraunces, Georgia, serif; font-size: 17px; letter-spacing: 0.02em; color: rgba(245,239,228,0.82)">The Revelation</p>
+        <h2 id="l-final" class="rv-rev" style="--i: 2; margin: 26px 0 0; font-family: Fraunces, Georgia, serif; font-size: {{finalFs}}px; line-height: 1.1; font-weight: 300; letter-spacing: -0.02em; text-shadow: 0 2px 20px rgba(5,6,15,0.7)">Begin with the first word.</h2>
+        <button type="button" class="rv-btnp rv-rev" onClick="{{start}}" style="--i: 3; margin-top: 24px">Open the app<svg class="rv-arr" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+      </div>
+      <div style="position: relative">
+        <dc-import name="Footer" app="{{A}}" t="{{T}}" act="{{X}}" lay="{{L0}}" landing="{{ true }}" hint-size="100%,160px"></dc-import>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"t":{"editor":null},"act":{"editor":null},"lay":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+var RV_ORDER = [96,68,73,74,1,111,81,87,92,89,93,94,103,100,108,102,107,109,105,113,114,112,53,80,97,91,85,95,106,101,75,104,77,50,90,86,54,38,7,72,36,25,35,19,20,56,26,27,28,17,10,11,12,15,6,37,31,34,39,40,41,42,43,44,45,46,51,88,18,16,71,14,21,23,32,52,67,69,70,78,79,82,84,30,29,83,2,8,3,33,60,4,99,57,47,13,55,76,65,98,59,24,22,63,58,49,66,64,61,62,48,5,9,110];
+var RV_AY = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+var RV_EN = "Al-Fatihah|Al-Baqarah|Aal-Imran|An-Nisa|Al-Maidah|Al-Anam|Al-Araf|Al-Anfal|At-Tawbah|Yunus|Hud|Yusuf|Ar-Rad|Ibrahim|Al-Hijr|An-Nahl|Al-Isra|Al-Kahf|Maryam|Ta-Ha|Al-Anbiya|Al-Hajj|Al-Muminun|An-Nur|Al-Furqan|Ash-Shuara|An-Naml|Al-Qasas|Al-Ankabut|Ar-Rum|Luqman|As-Sajdah|Al-Ahzab|Saba|Fatir|Ya-Sin|As-Saffat|Sad|Az-Zumar|Ghafir|Fussilat|Ash-Shura|Az-Zukhruf|Ad-Dukhan|Al-Jathiyah|Al-Ahqaf|Muhammad|Al-Fath|Al-Hujurat|Qaf|Adh-Dhariyat|At-Tur|An-Najm|Al-Qamar|Ar-Rahman|Al-Waqiah|Al-Hadid|Al-Mujadilah|Al-Hashr|Al-Mumtahanah|As-Saff|Al-Jumuah|Al-Munafiqun|At-Taghabun|At-Talaq|At-Tahrim|Al-Mulk|Al-Qalam|Al-Haqqah|Al-Maarij|Nuh|Al-Jinn|Al-Muzzammil|Al-Muddaththir|Al-Qiyamah|Al-Insan|Al-Mursalat|An-Naba|An-Naziat|Abasa|At-Takwir|Al-Infitar|Al-Mutaffifin|Al-Inshiqaq|Al-Buruj|At-Tariq|Al-Ala|Al-Ghashiyah|Al-Fajr|Al-Balad|Ash-Shams|Al-Layl|Ad-Duha|Ash-Sharh|At-Tin|Al-Alaq|Al-Qadr|Al-Bayyinah|Az-Zalzalah|Al-Adiyat|Al-Qariah|At-Takathur|Al-Asr|Al-Humazah|Al-Fil|Quraysh|Al-Maun|Al-Kawthar|Al-Kafirun|An-Nasr|Al-Masad|Al-Ikhlas|Al-Falaq|An-Nas".split("|");
+var RV_AR = "الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبأ|فاطر|يس|الصافات|ص|الزمر|غافر|فصلت|الشورى|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|ق|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبأ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس".split("|");
+var RV_RIDX = {};
+RV_ORDER.forEach(function (n, i) { RV_RIDX[n] = i; });
+var RV_TAILS = { 2: 632, 3: 3, 4: 4 };
+var RV_EVENTS = [[610, "First revelation", "Cave Hira, near Makkah"], [622, "Hijrah", "The move from Makkah to Madinah"], [624, "Badr", "The first major battle"], [630, "Conquest of Makkah", "Makkah opened with little fighting"], [632, "Farewell Pilgrimage", "The last revelations"]];
+
+/* Canonical path: built once in a 1260 x 300 reference frame, so every
+   surah gets one fixed year (t) and one fixed cross offset (c) at any size. */
+var RV_GEO = (function () {
+  var Lr = 1260, A = 150, mkEnd = Lr * 12 / 22, step = 1.5;
+  var raw = [], ph = 0.9;
+  for (var u = 0; u <= Lr + 0.001; u += step) {
+    var lam = u < mkEnd - 70 ? 262 : (u > mkEnd + 70 ? 560 : 262 + (560 - 262) * ((u - (mkEnd - 70)) / 140));
+    ph += 2 * Math.PI / lam * step;
+    var a = A * (0.86 + 0.14 * Math.sin(u / 210 + 0.5));
+    raw.push([u, a * Math.sin(ph)]);
+  }
+  var cum = [0];
+  for (var i = 1; i < raw.length; i++) cum.push(cum[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+  function atArc(s) {
+    var lo = 0, hi = cum.length - 1;
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (cum[m] < s) lo = m; else hi = m; }
+    var f = (s - cum[lo]) / ((cum[hi] - cum[lo]) || 1);
+    return [raw[lo][0] + (raw[hi][0] - raw[lo][0]) * f, raw[lo][1] + (raw[hi][1] - raw[lo][1]) * f];
+  }
+  var iMk = Math.round(mkEnd / step), sMk = cum[iMk], sEnd = cum[cum.length - 1];
+  var stars = {};
+  RV_ORDER.forEach(function (n, k) {
+    var s = k < 86 ? (k + 0.5) / 86 * sMk : sMk + (k - 86 + 0.5) / 28 * (sEnd - sMk);
+    var p = atArc(s);
+    stars[n] = { t: p[0] / Lr * 22, c: p[1] / A, yr: 610 + p[0] / Lr * 22, k: k, era: k < 86 ? 0 : 1 };
+  });
+  var pts = [];
+  for (var j = 0; j < raw.length; j += 3) pts.push([raw[j][0] / Lr * 22, raw[j][1] / A]);
+  var last = raw[raw.length - 1];
+  pts.push([last[0] / Lr * 22, last[1] / A]);
+  return { stars: stars, pts: pts };
+})();
+function rvYear(n) { return RV_GEO.stars[n].yr; }
+function rvEra(n) { return RV_GEO.stars[n].era; }
+function rvCrossAt(t) {
+  var P = RV_GEO.pts, lo = 0, hi = P.length - 1;
+  if (t <= P[0][0]) return P[0][1];
+  if (t >= P[hi][0]) return P[hi][1];
+  while (hi - lo > 1) { var m = (lo + hi) >> 1; if (P[m][0] < t) lo = m; else hi = m; }
+  var f = (t - P[lo][0]) / ((P[hi][0] - P[lo][0]) || 1);
+  return P[lo][1] + (P[hi][1] - P[lo][1]) * f;
+}
+/* Map canonical (t years since 610, c in -1..1) to pixels for a box. */
+function rvMapper(W, H, V, pad) {
+  var L = V ? H : W, X = V ? W : H;
+  var s0 = pad.s, s1 = L - pad.e, a = pad.a, b = X - pad.b, mid = (a + b) / 2, amp = (b - a) / 2;
+  return function (t, c) {
+    var u = s0 + t / 22 * (s1 - s0), w = mid + c * amp;
+    return V ? [w, u] : [u, w];
+  };
+}
+function rvPathD(map, t0, t1) {
+  var P = RV_GEO.pts, d = "", first = true;
+  var q0 = map(t0, rvCrossAt(t0));
+  d = "M" + q0[0].toFixed(1) + " " + q0[1].toFixed(1);
+  for (var i = 0; i < P.length; i++) {
+    if (P[i][0] <= t0 || P[i][0] >= t1) continue;
+    var q = map(P[i][0], P[i][1]);
+    d += " L" + q[0].toFixed(1) + " " + q[1].toFixed(1);
+  }
+  var q1 = map(t1, rvCrossAt(t1));
+  d += " L" + q1[0].toFixed(1) + " " + q1[1].toFixed(1);
+  return d;
+}
+function rvRadius(n, scale) { return (1.8 + Math.sqrt(RV_AY[n - 1]) * 0.33) * scale; }
+function rvRnd(n, k) { var x = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
+
+var RV_MEAN = "The Opening|The Cow|The Family of Imran|The Women|The Table Spread|The Cattle|The Heights|The Spoils of War|The Repentance|Jonah|Hud|Joseph|The Thunder|Abraham|The Rocky Tract|The Bee|The Night Journey|The Cave|Mary|Ta-Ha|The Prophets|The Pilgrimage|The Believers|The Light|The Criterion|The Poets|The Ant|The Stories|The Spider|The Romans|Luqman|The Prostration|The Combined Forces|Sheba|The Originator|Ya-Sin|Those Ranged in Rows|Sad|The Groups|The Forgiver|Explained in Detail|The Consultation|The Gold Adornments|The Smoke|The Kneeling|The Sand Dunes|Muhammad|The Victory|The Rooms|Qaf|The Scattering Winds|The Mount|The Star|The Moon|The Most Merciful|The Inevitable|The Iron|The Pleading Woman|The Exile|The Woman Examined|The Ranks|Friday|The Hypocrites|Mutual Loss and Gain|Divorce|The Prohibition|The Sovereignty|The Pen|The Reality|The Ascending Stairways|Noah|The Jinn|The Enwrapped One|The Cloaked One|The Resurrection|Man|Those Sent Forth|The Tidings|Those Who Pull Out|He Frowned|The Folding Up|The Cleaving|Those Who Give Short Measure|The Splitting Open|The Great Stars|The Night Comer|The Most High|The Overwhelming|The Dawn|The City|The Sun|The Night|The Morning Brightness|The Relief|The Fig|The Clinging Clot|The Night of Decree|The Clear Proof|The Earthquake|The Chargers|The Striking Hour|Competing for More|Time|The Slanderer|The Elephant|Quraysh|Small Kindnesses|Abundance|The Disbelievers|The Help|The Palm Fibre|Sincerity|The Daybreak|Mankind".split("|");
+
+/* Full text for four surahs. Arabic entered for the prototype; English is a plain-language rendering. Replace both with Quran Foundation data. */
+var RV_FULL = {
+  1: [
+    ["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", "In the name of Allah, the Most Gracious, the Most Merciful."],
+    ["الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", "All praise is for Allah, Lord of all the worlds,"],
+    ["الرَّحْمَٰنِ الرَّحِيمِ", "the Most Gracious, the Most Merciful,"],
+    ["مَالِكِ يَوْمِ الدِّينِ", "Master of the Day of Judgement."],
+    ["إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "You alone we worship, and You alone we ask for help."],
+    ["اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", "Guide us along the straight path,"],
+    ["صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", "the path of those You have blessed, not of those who earned Your anger, nor of those who went astray."]
+  ],
+  96: [
+    ["اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ", "Read in the name of your Lord who created,"],
+    ["خَلَقَ الْإِنسَانَ مِنْ عَلَقٍ", "created man from a clinging clot."],
+    ["اقْرَأْ وَرَبُّكَ الْأَكْرَمُ", "Read, and your Lord is the Most Generous,"],
+    ["الَّذِي عَلَّمَ بِالْقَلَمِ", "who taught by the pen,"],
+    ["عَلَّمَ الْإِنسَانَ مَا لَمْ يَعْلَمْ", "taught man what he did not know."],
+    ["كَلَّا إِنَّ الْإِنسَانَ لَيَطْغَىٰ", "No! Man truly oversteps the bounds"],
+    ["أَن رَّآهُ اسْتَغْنَىٰ", "when he sees himself as needing no one."],
+    ["إِنَّ إِلَىٰ رَبِّكَ الرُّجْعَىٰ", "Surely to your Lord is the return."],
+    ["أَرَأَيْتَ الَّذِي يَنْهَىٰ", "Have you seen the one who forbids"],
+    ["عَبْدًا إِذَا صَلَّىٰ", "a servant when he prays?"],
+    ["أَرَأَيْتَ إِن كَانَ عَلَى الْهُدَىٰ", "Have you seen whether he is rightly guided,"],
+    ["أَوْ أَمَرَ بِالتَّقْوَىٰ", "or calls others to be mindful of God?"],
+    ["أَرَأَيْتَ إِن كَذَّبَ وَتَوَلَّىٰ", "Have you seen whether he denies and turns away?"],
+    ["أَلَمْ يَعْلَم بِأَنَّ اللَّهَ يَرَىٰ", "Does he not know that Allah sees?"],
+    ["كَلَّا لَئِن لَّمْ يَنتَهِ لَنَسْفَعًا بِالنَّاصِيَةِ", "No! If he does not stop, We will seize him by the forelock,"],
+    ["نَاصِيَةٍ كَاذِبَةٍ خَاطِئَةٍ", "a lying, sinful forelock."],
+    ["فَلْيَدْعُ نَادِيَهُ", "So let him call his council;"],
+    ["سَنَدْعُ الزَّبَانِيَةَ", "We will call the guards of Hell."],
+    ["كَلَّا لَا تُطِعْهُ وَاسْجُدْ وَاقْتَرِب", "No! Do not obey him. Bow down in prayer and draw near."]
+  ],
+  112: [
+    ["قُلْ هُوَ اللَّهُ أَحَدٌ", "Say: He is Allah, the One."],
+    ["اللَّهُ الصَّمَدُ", "Allah, the Eternal Refuge."],
+    ["لَمْ يَلِدْ وَلَمْ يُولَدْ", "He has no child, and He was not born,"],
+    ["وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ", "and there is none like Him."]
+  ],
+  67: [
+    ["تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", "Blessed is the One in whose hand is all dominion, and He has power over all things."],
+    ["الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا وَهُوَ الْعَزِيزُ الْغَفُورُ", "He created death and life to test which of you is best in deeds. He is the Mighty, the Forgiving."],
+    ["الَّذِي خَلَقَ سَبْعَ سَمَاوَاتٍ طِبَاقًا مَّا تَرَىٰ فِي خَلْقِ الرَّحْمَٰنِ مِن تَفَاوُتٍ فَارْجِعِ الْبَصَرَ هَلْ تَرَىٰ مِن فُطُورٍ", "He created seven heavens, one above another. You will see no flaw in the creation of the Most Merciful. Look again: do you see any cracks?"],
+    ["ثُمَّ ارْجِعِ الْبَصَرَ كَرَّتَيْنِ يَنقَلِبْ إِلَيْكَ الْبَصَرُ خَاسِئًا وَهُوَ حَسِيرٌ", "Then look again and again: your sight will come back to you tired and humbled."],
+    ["وَلَقَدْ زَيَّنَّا السَّمَاءَ الدُّنْيَا بِمَصَابِيحَ وَجَعَلْنَاهَا رُجُومًا لِّلشَّيَاطِينِ وَأَعْتَدْنَا لَهُمْ عَذَابَ السَّعِيرِ", "We have adorned the nearest heaven with lamps and made them missiles against the devils, and prepared for them the punishment of the Blaze."],
+    ["وَلِلَّذِينَ كَفَرُوا بِرَبِّهِمْ عَذَابُ جَهَنَّمَ وَبِئْسَ الْمَصِيرُ", "For those who reject their Lord is the punishment of Hell, a wretched destination."],
+    ["إِذَا أُلْقُوا فِيهَا سَمِعُوا لَهَا شَهِيقًا وَهِيَ تَفُورُ", "When they are thrown into it, they will hear it roaring as it boils up,"],
+    ["تَكَادُ تَمَيَّزُ مِنَ الْغَيْظِ كُلَّمَا أُلْقِيَ فِيهَا فَوْجٌ سَأَلَهُمْ خَزَنَتُهَا أَلَمْ يَأْتِكُمْ نَذِيرٌ", "almost bursting with rage. Each time a group is thrown in, its keepers ask them: Did no warner come to you?"],
+    ["قَالُوا بَلَىٰ قَدْ جَاءَنَا نَذِيرٌ فَكَذَّبْنَا وَقُلْنَا مَا نَزَّلَ اللَّهُ مِن شَيْءٍ إِنْ أَنتُمْ إِلَّا فِي ضَلَالٍ كَبِيرٍ", "They will say: Yes, a warner did come to us, but we denied him and said, Allah has sent down nothing; you are only in great error."],
+    ["وَقَالُوا لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ مَا كُنَّا فِي أَصْحَابِ السَّعِيرِ", "And they will say: If only we had listened or used our reason, we would not be among the people of the Blaze."],
+    ["فَاعْتَرَفُوا بِذَنبِهِمْ فَسُحْقًا لِّأَصْحَابِ السَّعِيرِ", "So they will admit their sin. Far away be the people of the Blaze!"],
+    ["إِنَّ الَّذِينَ يَخْشَوْنَ رَبَّهُم بِالْغَيْبِ لَهُم مَّغْفِرَةٌ وَأَجْرٌ كَبِيرٌ", "Those who stand in awe of their Lord, though He is unseen, will have forgiveness and a great reward."],
+    ["وَأَسِرُّوا قَوْلَكُمْ أَوِ اجْهَرُوا بِهِ إِنَّهُ عَلِيمٌ بِذَاتِ الصُّدُورِ", "Whether you keep your words secret or say them aloud, He knows what is in every heart."],
+    ["أَلَا يَعْلَمُ مَنْ خَلَقَ وَهُوَ اللَّطِيفُ الْخَبِيرُ", "Would the One who created not know? He is the Subtle, the All-Aware."],
+    ["هُوَ الَّذِي جَعَلَ لَكُمُ الْأَرْضَ ذَلُولًا فَامْشُوا فِي مَنَاكِبِهَا وَكُلُوا مِن رِّزْقِهِ وَإِلَيْهِ النُّشُورُ", "He is the One who made the earth easy for you, so walk its paths and eat of His provision. To Him is the rising."],
+    ["أَأَمِنتُم مَّن فِي السَّمَاءِ أَن يَخْسِفَ بِكُمُ الْأَرْضَ فَإِذَا هِيَ تَمُورُ", "Do you feel safe from the One above the heavens, that He will not make the earth swallow you as it shakes?"],
+    ["أَمْ أَمِنتُم مَّن فِي السَّمَاءِ أَن يُرْسِلَ عَلَيْكُمْ حَاصِبًا فَسَتَعْلَمُونَ كَيْفَ نَذِيرِ", "Or do you feel safe from the One above the heavens, that He will not send a storm of stones against you? Then you will know how serious My warning was."],
+    ["وَلَقَدْ كَذَّبَ الَّذِينَ مِن قَبْلِهِمْ فَكَيْفَ كَانَ نَكِيرِ", "Those before them also denied, and how severe was My response!"],
+    ["أَوَلَمْ يَرَوْا إِلَى الطَّيْرِ فَوْقَهُمْ صَافَّاتٍ وَيَقْبِضْنَ مَا يُمْسِكُهُنَّ إِلَّا الرَّحْمَٰنُ إِنَّهُ بِكُلِّ شَيْءٍ بَصِيرٌ", "Have they not seen the birds above them, spreading and folding their wings? Nothing holds them up but the Most Merciful. He sees all things."],
+    ["أَمَّنْ هَٰذَا الَّذِي هُوَ جُندٌ لَّكُمْ يَنصُرُكُم مِّن دُونِ الرَّحْمَٰنِ إِنِ الْكَافِرُونَ إِلَّا فِي غُرُورٍ", "Who could be an army to help you other than the Most Merciful? Those who reject are only deceived."],
+    ["أَمَّنْ هَٰذَا الَّذِي يَرْزُقُكُمْ إِنْ أَمْسَكَ رِزْقَهُ بَل لَّجُّوا فِي عُتُوٍّ وَنُفُورٍ", "Who could provide for you if He held back His provision? Yet they persist in pride and turning away."],
+    ["أَفَمَن يَمْشِي مُكِبًّا عَلَىٰ وَجْهِهِ أَهْدَىٰ أَمَّن يَمْشِي سَوِيًّا عَلَىٰ صِرَاطٍ مُّسْتَقِيمٍ", "Is the one who walks stumbling on his face better guided, or the one who walks upright on a straight path?"],
+    ["قُلْ هُوَ الَّذِي أَنشَأَكُمْ وَجَعَلَ لَكُمُ السَّمْعَ وَالْأَبْصَارَ وَالْأَفْئِدَةَ قَلِيلًا مَّا تَشْكُرُونَ", "Say: He is the One who brought you into being and gave you hearing, sight and hearts. How little you give thanks!"],
+    ["قُلْ هُوَ الَّذِي ذَرَأَكُمْ فِي الْأَرْضِ وَإِلَيْهِ تُحْشَرُونَ", "Say: He is the One who spread you across the earth, and to Him you will be gathered."],
+    ["وَيَقُولُونَ مَتَىٰ هَٰذَا الْوَعْدُ إِن كُنتُمْ صَادِقِينَ", "And they say: When will this promise come, if you are truthful?"],
+    ["قُلْ إِنَّمَا الْعِلْمُ عِندَ اللَّهِ وَإِنَّمَا أَنَا نَذِيرٌ مُّبِينٌ", "Say: Knowledge of it is with Allah alone, and I am only a clear warner."],
+    ["فَلَمَّا رَأَوْهُ زُلْفَةً سِيئَتْ وُجُوهُ الَّذِينَ كَفَرُوا وَقِيلَ هَٰذَا الَّذِي كُنتُم بِهِ تَدَّعُونَ", "When they see it drawing near, the faces of those who rejected will darken, and it will be said: This is what you kept asking for."],
+    ["قُلْ أَرَأَيْتُمْ إِنْ أَهْلَكَنِيَ اللَّهُ وَمَن مَّعِيَ أَوْ رَحِمَنَا فَمَن يُجِيرُ الْكَافِرِينَ مِنْ عَذَابٍ أَلِيمٍ", "Say: Think about it. Whether Allah destroys me and those with me or has mercy on us, who will protect those who reject from a painful punishment?"],
+    ["قُلْ هُوَ الرَّحْمَٰنُ آمَنَّا بِهِ وَعَلَيْهِ تَوَكَّلْنَا فَسَتَعْلَمُونَ مَنْ هُوَ فِي ضَلَالٍ مُّبِينٍ", "Say: He is the Most Merciful. We believe in Him and put our trust in Him. You will come to know who is clearly astray."],
+    ["قُلْ أَرَأَيْتُمْ إِنْ أَصْبَحَ مَاؤُكُمْ غَوْرًا فَمَن يَأْتِيكُم بِمَاءٍ مَّعِينٍ", "Say: Think about it. If your water sank deep into the earth, who could bring you flowing water?"]
+  ]
+};
+
+/* First ayah for every other surah. A trailing "…" marks an opening phrase of a long ayah. */
+var RV_FIRST = {
+  2: ["الم", "Alif, Lam, Mim."],
+  3: ["الم", "Alif, Lam, Mim."],
+  4: ["يَا أَيُّهَا النَّاسُ اتَّقُوا رَبَّكُمُ الَّذِي خَلَقَكُم مِّن نَّفْسٍ وَاحِدَةٍ…", "O people, be mindful of your Lord, who created you from a single soul…"],
+  5: ["يَا أَيُّهَا الَّذِينَ آمَنُوا أَوْفُوا بِالْعُقُودِ…", "O you who believe, keep your agreements…"],
+  6: ["الْحَمْدُ لِلَّهِ الَّذِي خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ وَجَعَلَ الظُّلُمَاتِ وَالنُّورَ…", "All praise is for Allah, who created the heavens and the earth and made darkness and light…"],
+  7: ["المص", "Alif, Lam, Mim, Sad."],
+  8: ["يَسْأَلُونَكَ عَنِ الْأَنفَالِ…", "They ask you about the spoils of war…"],
+  9: ["بَرَاءَةٌ مِّنَ اللَّهِ وَرَسُولِهِ…", "A declaration of release from Allah and His Messenger…"],
+  10: ["الر تِلْكَ آيَاتُ الْكِتَابِ الْحَكِيمِ", "Alif, Lam, Ra. These are the verses of the wise Book."],
+  11: ["الر كِتَابٌ أُحْكِمَتْ آيَاتُهُ ثُمَّ فُصِّلَتْ مِن لَّدُنْ حَكِيمٍ خَبِيرٍ", "Alif, Lam, Ra. A Book whose verses are made firm, then explained in detail, from One who is Wise and All-Aware."],
+  12: ["الر تِلْكَ آيَاتُ الْكِتَابِ الْمُبِينِ", "Alif, Lam, Ra. These are the verses of the clear Book."],
+  13: ["المر تِلْكَ آيَاتُ الْكِتَابِ…", "Alif, Lam, Mim, Ra. These are the verses of the Book…"],
+  14: ["الر كِتَابٌ أَنزَلْنَاهُ إِلَيْكَ لِتُخْرِجَ النَّاسَ مِنَ الظُّلُمَاتِ إِلَى النُّورِ…", "Alif, Lam, Ra. A Book We sent down to you so you may bring people out of darkness into light…"],
+  15: ["الر تِلْكَ آيَاتُ الْكِتَابِ وَقُرْآنٍ مُّبِينٍ", "Alif, Lam, Ra. These are the verses of the Book and a clear Quran."],
+  16: ["أَتَىٰ أَمْرُ اللَّهِ فَلَا تَسْتَعْجِلُوهُ سُبْحَانَهُ وَتَعَالَىٰ عَمَّا يُشْرِكُونَ", "The command of Allah is coming, so do not try to hurry it. Glory be to Him, high above what they set up as partners."],
+  17: ["سُبْحَانَ الَّذِي أَسْرَىٰ بِعَبْدِهِ لَيْلًا مِّنَ الْمَسْجِدِ الْحَرَامِ إِلَى الْمَسْجِدِ الْأَقْصَى…", "Glory be to the One who took His servant by night from the Sacred Mosque to the Farthest Mosque…"],
+  18: ["الْحَمْدُ لِلَّهِ الَّذِي أَنزَلَ عَلَىٰ عَبْدِهِ الْكِتَابَ وَلَمْ يَجْعَل لَّهُ عِوَجًا", "All praise is for Allah, who sent down the Book to His servant and put no crookedness in it."],
+  19: ["كهيعص", "Kaf, Ha, Ya, Ayn, Sad."],
+  20: ["طه", "Ta, Ha."],
+  21: ["اقْتَرَبَ لِلنَّاسِ حِسَابُهُمْ وَهُمْ فِي غَفْلَةٍ مُّعْرِضُونَ", "People's reckoning has drawn near, yet they turn away, heedless."],
+  22: ["يَا أَيُّهَا النَّاسُ اتَّقُوا رَبَّكُمْ إِنَّ زَلْزَلَةَ السَّاعَةِ شَيْءٌ عَظِيمٌ", "O people, be mindful of your Lord. The quaking of the Hour is a tremendous thing."],
+  23: ["قَدْ أَفْلَحَ الْمُؤْمِنُونَ", "The believers have truly succeeded."],
+  24: ["سُورَةٌ أَنزَلْنَاهَا وَفَرَضْنَاهَا وَأَنزَلْنَا فِيهَا آيَاتٍ بَيِّنَاتٍ لَّعَلَّكُمْ تَذَكَّرُونَ", "A surah We sent down and made binding, with clear verses in it, so that you may remember."],
+  25: ["تَبَارَكَ الَّذِي نَزَّلَ الْفُرْقَانَ عَلَىٰ عَبْدِهِ لِيَكُونَ لِلْعَالَمِينَ نَذِيرًا", "Blessed is the One who sent down the Criterion to His servant, to be a warner to all the worlds."],
+  26: ["طسم", "Ta, Sin, Mim."],
+  27: ["طس تِلْكَ آيَاتُ الْقُرْآنِ وَكِتَابٍ مُّبِينٍ", "Ta, Sin. These are the verses of the Quran and a clear Book."],
+  28: ["طسم", "Ta, Sin, Mim."],
+  29: ["الم", "Alif, Lam, Mim."],
+  30: ["الم", "Alif, Lam, Mim."],
+  31: ["الم", "Alif, Lam, Mim."],
+  32: ["الم", "Alif, Lam, Mim."],
+  33: ["يَا أَيُّهَا النَّبِيُّ اتَّقِ اللَّهَ وَلَا تُطِعِ الْكَافِرِينَ وَالْمُنَافِقِينَ إِنَّ اللَّهَ كَانَ عَلِيمًا حَكِيمًا", "O Prophet, be mindful of Allah and do not obey those who reject and the hypocrites. Allah is All-Knowing, All-Wise."],
+  34: ["الْحَمْدُ لِلَّهِ الَّذِي لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ…", "All praise is for Allah, to whom belongs whatever is in the heavens and the earth…"],
+  35: ["الْحَمْدُ لِلَّهِ فَاطِرِ السَّمَاوَاتِ وَالْأَرْضِ…", "All praise is for Allah, Originator of the heavens and the earth…"],
+  36: ["يس", "Ya, Sin."],
+  37: ["وَالصَّافَّاتِ صَفًّا", "By those ranged in rows,"],
+  38: ["ص وَالْقُرْآنِ ذِي الذِّكْرِ", "Sad. By the Quran, full of reminder."],
+  39: ["تَنزِيلُ الْكِتَابِ مِنَ اللَّهِ الْعَزِيزِ الْحَكِيمِ", "The sending down of the Book is from Allah, the Mighty, the Wise."],
+  40: ["حم", "Ha, Mim."],
+  41: ["حم", "Ha, Mim."],
+  42: ["حم", "Ha, Mim."],
+  43: ["حم", "Ha, Mim."],
+  44: ["حم", "Ha, Mim."],
+  45: ["حم", "Ha, Mim."],
+  46: ["حم", "Ha, Mim."],
+  47: ["الَّذِينَ كَفَرُوا وَصَدُّوا عَن سَبِيلِ اللَّهِ أَضَلَّ أَعْمَالَهُمْ", "Those who reject and turn others from the way of Allah, He makes their deeds come to nothing."],
+  48: ["إِنَّا فَتَحْنَا لَكَ فَتْحًا مُّبِينًا", "Indeed, We have given you a clear victory."],
+  49: ["يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تُقَدِّمُوا بَيْنَ يَدَيِ اللَّهِ وَرَسُولِهِ…", "O you who believe, do not put yourselves ahead of Allah and His Messenger…"],
+  50: ["ق وَالْقُرْآنِ الْمَجِيدِ", "Qaf. By the glorious Quran."],
+  51: ["وَالذَّارِيَاتِ ذَرْوًا", "By the winds that scatter,"],
+  52: ["وَالطُّورِ", "By the Mount,"],
+  53: ["وَالنَّجْمِ إِذَا هَوَىٰ", "By the star when it sets,"],
+  54: ["اقْتَرَبَتِ السَّاعَةُ وَانشَقَّ الْقَمَرُ", "The Hour has drawn near, and the moon has split."],
+  55: ["الرَّحْمَٰنُ", "The Most Merciful"],
+  56: ["إِذَا وَقَعَتِ الْوَاقِعَةُ", "When the inevitable event comes to pass,"],
+  57: ["سَبَّحَ لِلَّهِ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ وَهُوَ الْعَزِيزُ الْحَكِيمُ", "Whatever is in the heavens and the earth glorifies Allah. He is the Mighty, the Wise."],
+  58: ["قَدْ سَمِعَ اللَّهُ قَوْلَ الَّتِي تُجَادِلُكَ فِي زَوْجِهَا…", "Allah has heard the words of the woman who pleaded with you about her husband…"],
+  59: ["سَبَّحَ لِلَّهِ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ وَهُوَ الْعَزِيزُ الْحَكِيمُ", "Whatever is in the heavens and whatever is on the earth glorifies Allah. He is the Mighty, the Wise."],
+  60: ["يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تَتَّخِذُوا عَدُوِّي وَعَدُوَّكُمْ أَوْلِيَاءَ…", "O you who believe, do not take My enemies and yours as close allies…"],
+  61: ["سَبَّحَ لِلَّهِ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ وَهُوَ الْعَزِيزُ الْحَكِيمُ", "Whatever is in the heavens and whatever is on the earth glorifies Allah. He is the Mighty, the Wise."],
+  62: ["يُسَبِّحُ لِلَّهِ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ الْمَلِكِ الْقُدُّوسِ الْعَزِيزِ الْحَكِيمِ", "Whatever is in the heavens and the earth glorifies Allah, the King, the Most Pure, the Mighty, the Wise."],
+  63: ["إِذَا جَاءَكَ الْمُنَافِقُونَ قَالُوا نَشْهَدُ إِنَّكَ لَرَسُولُ اللَّهِ…", "When the hypocrites come to you, they say: We bear witness that you are the Messenger of Allah…"],
+  64: ["يُسَبِّحُ لِلَّهِ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", "Whatever is in the heavens and the earth glorifies Allah. His is the kingdom and His is the praise, and He has power over all things."],
+  65: ["يَا أَيُّهَا النَّبِيُّ إِذَا طَلَّقْتُمُ النِّسَاءَ فَطَلِّقُوهُنَّ لِعِدَّتِهِنَّ…", "O Prophet, when you divorce women, divorce them at the start of their waiting period…"],
+  66: ["يَا أَيُّهَا النَّبِيُّ لِمَ تُحَرِّمُ مَا أَحَلَّ اللَّهُ لَكَ…", "O Prophet, why do you forbid yourself what Allah has made lawful for you…"],
+  68: ["ن وَالْقَلَمِ وَمَا يَسْطُرُونَ", "Nun. By the pen and what they write."],
+  69: ["الْحَاقَّةُ", "The Reality!"],
+  70: ["سَأَلَ سَائِلٌ بِعَذَابٍ وَاقِعٍ", "Someone asked about a punishment bound to fall,"],
+  71: ["إِنَّا أَرْسَلْنَا نُوحًا إِلَىٰ قَوْمِهِ أَنْ أَنذِرْ قَوْمَكَ مِن قَبْلِ أَن يَأْتِيَهُمْ عَذَابٌ أَلِيمٌ", "We sent Noah to his people: Warn your people before a painful punishment comes to them."],
+  72: ["قُلْ أُوحِيَ إِلَيَّ أَنَّهُ اسْتَمَعَ نَفَرٌ مِّنَ الْجِنِّ فَقَالُوا إِنَّا سَمِعْنَا قُرْآنًا عَجَبًا", "Say: It has been revealed to me that a group of jinn listened and said: We have heard a wonderful Quran."],
+  73: ["يَا أَيُّهَا الْمُزَّمِّلُ", "O you wrapped in your garments,"],
+  74: ["يَا أَيُّهَا الْمُدَّثِّرُ", "O you covered in your cloak,"],
+  75: ["لَا أُقْسِمُ بِيَوْمِ الْقِيَامَةِ", "I swear by the Day of Resurrection,"],
+  76: ["هَلْ أَتَىٰ عَلَى الْإِنسَانِ حِينٌ مِّنَ الدَّهْرِ لَمْ يَكُن شَيْئًا مَّذْكُورًا", "Was there not a long stretch of time when man was nothing worth mentioning?"],
+  77: ["وَالْمُرْسَلَاتِ عُرْفًا", "By the winds sent forth one after another,"],
+  78: ["عَمَّ يَتَسَاءَلُونَ", "What are they asking one another about?"],
+  79: ["وَالنَّازِعَاتِ غَرْقًا", "By those who pull out harshly,"],
+  80: ["عَبَسَ وَتَوَلَّىٰ", "He frowned and turned away"],
+  81: ["إِذَا الشَّمْسُ كُوِّرَتْ", "When the sun is folded up,"],
+  82: ["إِذَا السَّمَاءُ انفَطَرَتْ", "When the sky splits open,"],
+  83: ["وَيْلٌ لِّلْمُطَفِّفِينَ", "Woe to those who give short measure,"],
+  84: ["إِذَا السَّمَاءُ انشَقَّتْ", "When the sky is torn apart,"],
+  85: ["وَالسَّمَاءِ ذَاتِ الْبُرُوجِ", "By the sky with its great stars,"],
+  86: ["وَالسَّمَاءِ وَالطَّارِقِ", "By the sky and the night comer,"],
+  87: ["سَبِّحِ اسْمَ رَبِّكَ الْأَعْلَى", "Glorify the name of your Lord, the Most High,"],
+  88: ["هَلْ أَتَاكَ حَدِيثُ الْغَاشِيَةِ", "Has the news of the Overwhelming Event reached you?"],
+  89: ["وَالْفَجْرِ", "By the dawn,"],
+  90: ["لَا أُقْسِمُ بِهَٰذَا الْبَلَدِ", "I swear by this city,"],
+  91: ["وَالشَّمْسِ وَضُحَاهَا", "By the sun and its morning brightness,"],
+  92: ["وَاللَّيْلِ إِذَا يَغْشَىٰ", "By the night when it covers,"],
+  93: ["وَالضُّحَىٰ", "By the morning brightness,"],
+  94: ["أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ", "Did We not open up your heart for you,"],
+  95: ["وَالتِّينِ وَالزَّيْتُونِ", "By the fig and the olive,"],
+  97: ["إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ", "We sent it down on the Night of Decree."],
+  98: ["لَمْ يَكُنِ الَّذِينَ كَفَرُوا مِنْ أَهْلِ الْكِتَابِ وَالْمُشْرِكِينَ مُنفَكِّينَ حَتَّىٰ تَأْتِيَهُمُ الْبَيِّنَةُ", "Those who rejected, among the People of the Book and the idol worshippers, were not going to let go until the clear proof came to them."],
+  99: ["إِذَا زُلْزِلَتِ الْأَرْضُ زِلْزَالَهَا", "When the earth is shaken with its great quake,"],
+  100: ["وَالْعَادِيَاتِ ضَبْحًا", "By the panting chargers,"],
+  101: ["الْقَارِعَةُ", "The Striking Hour!"],
+  102: ["أَلْهَاكُمُ التَّكَاثُرُ", "Competing for more distracts you"],
+  103: ["وَالْعَصْرِ", "By time,"],
+  104: ["وَيْلٌ لِّكُلِّ هُمَزَةٍ لُّمَزَةٍ", "Woe to every slanderer and fault-finder,"],
+  105: ["أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ", "Have you not seen how your Lord dealt with the people of the elephant?"],
+  106: ["لِإِيلَافِ قُرَيْشٍ", "For the security of Quraysh,"],
+  107: ["أَرَأَيْتَ الَّذِي يُكَذِّبُ بِالدِّينِ", "Have you seen the one who denies the Judgement?"],
+  108: ["إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ", "We have given you abundance."],
+  109: ["قُلْ يَا أَيُّهَا الْكَافِرُونَ", "Say: O you who reject,"],
+  110: ["إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ", "When the help of Allah and the victory come,"],
+  111: ["تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ", "May the hands of Abu Lahab perish, and he has perished."],
+  113: ["قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", "Say: I seek refuge in the Lord of daybreak,"],
+  114: ["قُلْ أَعُوذُ بِرَبِّ النَّاسِ", "Say: I seek refuge in the Lord of mankind,"]
+};
+var RV_BISMILLAH = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
+
+/* Al-Qalam (68), full: Uthmani text and Saheeh International via Quran Foundation (footnotes and word by word from quran.com) */
+RV_FULL[68] = [["نٓ ۚ وَٱلْقَلَمِ وَمَا يَسْطُرُونَ", "Nūn. By the pen and what they inscribe,"], ["مَآ أَنتَ بِنِعْمَةِ رَبِّكَ بِمَجْنُونٍۢ", "You are not, [O Muḥammad], by the favor of your Lord, a madman."], ["وَإِنَّ لَكَ لَأَجْرًا غَيْرَ مَمْنُونٍۢ", "And indeed, for you is a reward uninterrupted."], ["وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍۢ", "And indeed, you are of a great moral character."], ["فَسَتُبْصِرُ وَيُبْصِرُونَ", "So you will see and they will see."], ["بِأَييِّكُمُ ٱلْمَفْتُونُ", "Which of you is the afflicted [by a devil]."], ["إِنَّ رَبَّكَ هُوَ أَعْلَمُ بِمَن ضَلَّ عَن سَبِيلِهِۦ وَهُوَ أَعْلَمُ بِٱلْمُهْتَدِينَ", "Indeed, your Lord is most knowing of who has gone astray from His way, and He is most knowing of the [rightly] guided."], ["فَلَا تُطِعِ ٱلْمُكَذِّبِينَ", "Then do not obey the deniers."], ["وَدُّوا۟ لَوْ تُدْهِنُ فَيُدْهِنُونَ", "They wish that you would soften [in your position], so they would soften [toward you]."], ["وَلَا تُطِعْ كُلَّ حَلَّافٍۢ مَّهِينٍ", "And do not obey every worthless habitual swearer"], ["هَمَّازٍۢ مَّشَّآءٍۭ بِنَمِيمٍۢ", "[And] scorner, going about with malicious gossip -"], ["مَّنَّاعٍۢ لِّلْخَيْرِ مُعْتَدٍ أَثِيمٍ", "A preventer of good, transgressing and sinful,"], ["عُتُلٍّۭ بَعْدَ ذَٰلِكَ زَنِيمٍ", "Cruel, moreover, and an illegitimate pretender."], ["أَن كَانَ ذَا مَالٍۢ وَبَنِينَ", "Because he is a possessor of wealth and children,"], ["إِذَا تُتْلَىٰ عَلَيْهِ ءَايَٰتُنَا قَالَ أَسَٰطِيرُ ٱلْأَوَّلِينَ", "When Our verses are recited to him, he says, \"Legends of the former peoples.\""], ["سَنَسِمُهُۥ عَلَى ٱلْخُرْطُومِ", "We will brand him upon the snout."], ["إِنَّا بَلَوْنَٰهُمْ كَمَا بَلَوْنَآ أَصْحَٰبَ ٱلْجَنَّةِ إِذْ أَقْسَمُوا۟ لَيَصْرِمُنَّهَا مُصْبِحِينَ", "Indeed, We have tried them as We tried the companions of the garden, when they swore to cut its fruit in the [early] morning"], ["وَلَا يَسْتَثْنُونَ", "Without making exception."], ["فَطَافَ عَلَيْهَا طَآئِفٌۭ مِّن رَّبِّكَ وَهُمْ نَآئِمُونَ", "So there came upon it [i.e., the garden] an affliction from your Lord while they were asleep."], ["فَأَصْبَحَتْ كَٱلصَّرِيمِ", "And it became as though reaped."], ["فَتَنَادَوْا۟ مُصْبِحِينَ", "And they called one another at morning,"], ["أَنِ ٱغْدُوا۟ عَلَىٰ حَرْثِكُمْ إِن كُنتُمْ صَٰرِمِينَ", "[Saying], \"Go early to your crop if you would cut the fruit.\""], ["فَٱنطَلَقُوا۟ وَهُمْ يَتَخَٰفَتُونَ", "So they set out, while lowering their voices,"], ["أَن لَّا يَدْخُلَنَّهَا ٱلْيَوْمَ عَلَيْكُم مِّسْكِينٌۭ", "[Saying], \"There will surely not enter it today upon you [any] poor person.\""], ["وَغَدَوْا۟ عَلَىٰ حَرْدٍۢ قَٰدِرِينَ", "And they went early in determination, [assuming themselves] able."], ["فَلَمَّا رَأَوْهَا قَالُوٓا۟ إِنَّا لَضَآلُّونَ", "But when they saw it, they said, \"Indeed, we are lost;"], ["بَلْ نَحْنُ مَحْرُومُونَ", "Rather, we have been deprived.\""], ["قَالَ أَوْسَطُهُمْ أَلَمْ أَقُل لَّكُمْ لَوْلَا تُسَبِّحُونَ", "The most moderate of them said, \"Did I not say to you, 'Why do you not exalt [Allāh]?'\""], ["قَالُوا۟ سُبْحَٰنَ رَبِّنَآ إِنَّا كُنَّا ظَٰلِمِينَ", "They said, \"Exalted is our Lord! Indeed, we were wrongdoers.\""], ["فَأَقْبَلَ بَعْضُهُمْ عَلَىٰ بَعْضٍۢ يَتَلَٰوَمُونَ", "Then they approached one another, blaming each other."], ["قَالُوا۟ يَٰوَيْلَنَآ إِنَّا كُنَّا طَٰغِينَ", "They said, \"O woe to us; indeed we were transgressors."], ["عَسَىٰ رَبُّنَآ أَن يُبْدِلَنَا خَيْرًۭا مِّنْهَآ إِنَّآ إِلَىٰ رَبِّنَا رَٰغِبُونَ", "Perhaps our Lord will substitute for us [one] better than it. Indeed, we are toward our Lord desirous.\""], ["كَذَٰلِكَ ٱلْعَذَابُ ۖ وَلَعَذَابُ ٱلْءَاخِرَةِ أَكْبَرُ ۚ لَوْ كَانُوا۟ يَعْلَمُونَ", "Such is the punishment [of this world]. And the punishment of the Hereafter is greater, if they only knew."], ["إِنَّ لِلْمُتَّقِينَ عِندَ رَبِّهِمْ جَنَّٰتِ ٱلنَّعِيمِ", "Indeed, for the righteous with their Lord are the Gardens of Pleasure."], ["أَفَنَجْعَلُ ٱلْمُسْلِمِينَ كَٱلْمُجْرِمِينَ", "Then will We treat the Muslims like the criminals?"], ["مَا لَكُمْ كَيْفَ تَحْكُمُونَ", "What is [the matter] with you? How do you judge?"], ["أَمْ لَكُمْ كِتَٰبٌۭ فِيهِ تَدْرُسُونَ", "Or do you have a scripture in which you learn"], ["إِنَّ لَكُمْ فِيهِ لَمَا تَخَيَّرُونَ", "That indeed for you is whatever you choose?"], ["أَمْ لَكُمْ أَيْمَٰنٌ عَلَيْنَا بَٰلِغَةٌ إِلَىٰ يَوْمِ ٱلْقِيَٰمَةِ ۙ إِنَّ لَكُمْ لَمَا تَحْكُمُونَ", "Or do you have oaths [binding] upon Us, extending until the Day of Resurrection, that indeed for you is whatever you judge?"], ["سَلْهُمْ أَيُّهُم بِذَٰلِكَ زَعِيمٌ", "Ask them which of them, for that [claim], is responsible."], ["أَمْ لَهُمْ شُرَكَآءُ فَلْيَأْتُوا۟ بِشُرَكَآئِهِمْ إِن كَانُوا۟ صَٰدِقِينَ", "Or do they have partners? Then let them bring their partners, if they should be truthful."], ["يَوْمَ يُكْشَفُ عَن سَاقٍۢ وَيُدْعَوْنَ إِلَى ٱلسُّجُودِ فَلَا يَسْتَطِيعُونَ", "The Day the shin will be uncovered and they are invited to prostration but they [i.e., the disbelievers] will not be able,"], ["خَٰشِعَةً أَبْصَٰرُهُمْ تَرْهَقُهُمْ ذِلَّةٌۭ ۖ وَقَدْ كَانُوا۟ يُدْعَوْنَ إِلَى ٱلسُّجُودِ وَهُمْ سَٰلِمُونَ", "Their eyes humbled, humiliation will cover them. And they used to be invited to prostration while they were sound."], ["فَذَرْنِى وَمَن يُكَذِّبُ بِهَٰذَا ٱلْحَدِيثِ ۖ سَنَسْتَدْرِجُهُم مِّنْ حَيْثُ لَا يَعْلَمُونَ", "So leave Me, [O Muḥammad], with [the matter of] whoever denies this statement [i.e., the Qur’ān]. We will progressively lead them [to punishment] from where they do not know."], ["وَأُمْلِى لَهُمْ ۚ إِنَّ كَيْدِى مَتِينٌ", "And I will give them time. Indeed, My plan is firm."], ["أَمْ تَسْـَٔلُهُمْ أَجْرًۭا فَهُم مِّن مَّغْرَمٍۢ مُّثْقَلُونَ", "Or do you ask of them a payment, so they are by debt burdened down?"], ["أَمْ عِندَهُمُ ٱلْغَيْبُ فَهُمْ يَكْتُبُونَ", "Or have they [knowledge of] the unseen, so they write [it] down?"], ["فَٱصْبِرْ لِحُكْمِ رَبِّكَ وَلَا تَكُن كَصَاحِبِ ٱلْحُوتِ إِذْ نَادَىٰ وَهُوَ مَكْظُومٌۭ", "Then be patient for the decision of your Lord, [O Muḥammad], and be not like the companion of the fish [i.e., Jonah] when he called out while he was distressed."], ["لَّوْلَآ أَن تَدَٰرَكَهُۥ نِعْمَةٌۭ مِّن رَّبِّهِۦ لَنُبِذَ بِٱلْعَرَآءِ وَهُوَ مَذْمُومٌۭ", "If not that a favor [i.e., mercy] from his Lord overtook him, he would have been thrown onto the naked shore while he was censured."], ["فَٱجْتَبَٰهُ رَبُّهُۥ فَجَعَلَهُۥ مِنَ ٱلصَّٰلِحِينَ", "And his Lord chose him and made him of the righteous."], ["وَإِن يَكَادُ ٱلَّذِينَ كَفَرُوا۟ لَيُزْلِقُونَكَ بِأَبْصَٰرِهِمْ لَمَّا سَمِعُوا۟ ٱلذِّكْرَ وَيَقُولُونَ إِنَّهُۥ لَمَجْنُونٌۭ", "And indeed, those who disbelieve would almost make you slip with their eyes [i.e., looks] when they hear the message, and they say, \"Indeed, he is mad.\""], ["وَمَا هُوَ إِلَّا ذِكْرٌۭ لِّلْعَٰلَمِينَ", "But it is not except a reminder to the worlds."]];
+var RV_FOOT = { 68: {"1": [4, "See footnote to 2:1."], "13": [47, "i.e., claiming a particular lineage falsely. The description given in these verses is of al-Waleed bin al-Mugheerah (see also 74:11-25) or possibly, as asserted by Ibn Katheer, al-Akhnas bin Shurayq."], "16": [33, "Literally, \"trunk,\" meaning the nose of an elephant or pig."], "18": [25, "i.e., without conceding that nothing can be accomplished unless Allāh wills, saying, \"...if Allāh wills\" (\"in-shā’-Allāh\"). See 18:23-24."], "25": [65, "To carry out their plan, confident of their ability."], "28": [87, "i.e., remember or mention Him by saying, \"...if Allāh wills.\" An additional meaning is \"praise\" or \"thank\" Him for His bounty."], "32": [103, "Of His mercy, forgiveness and bounty."], "41": [25, "i.e., those to whom they attribute divinity other than Allāh or partners from among themselves."], "42": [34, "i.e., when everyone will find before him great difficulty. In accordance with authentic ḥadīths, \"the shin\" might also refer to that of Allāh (subḥānahu wa taʿālā), before which every believer will prostrate on the Day of Judgement. See footnote to 2:19."], "43": [114, "During worldly life."], "44": [174, "Allāh will increase His favors to them in this world by way of trial, whereby they will sink deeper into sin and thus into destruction."], "49": [131, "But instead, Allāh accepted his repentance and provided means for his recovery. See 37:139-148."]} };
+var RV_WBW = { 68: [[["noon", "Nun"], ["wal-qalami", "By the pen"], ["wamā", "and what"], ["yasṭurūna", "they write"]], [["mā", "Not"], ["anta", "you (are)"], ["biniʿ'mati", "by (the) Grace"], ["rabbika", "(of) your Lord"], ["bimajnūnin", "a madman"]], [["wa-inna", "And indeed"], ["laka", "for you"], ["la-ajran", "surely (is) a reward"], ["ghayra", "without"], ["mamnūnin", "end"]], [["wa-innaka", "And indeed, you"], ["laʿalā", "surely (are)"], ["khuluqin", "(of) a moral character"], ["ʿaẓīmin", "great"]], [["fasatub'ṣiru", "So you will see"], ["wayub'ṣirūna", "and they will see"]], [["bi-ayyikumu", "Which of you"], ["l-maftūnu", "(is) the afflicted one"]], [["inna", "Indeed"], ["rabbaka", "your Lord"], ["huwa", "He"], ["aʿlamu", "(is) most knowing"], ["biman", "of (he) who"], ["ḍalla", "has strayed"], ["ʿan", "from"], ["sabīlihi", "His way"], ["wahuwa", "and He"], ["aʿlamu", "(is) most knowing"], ["bil-muh'tadīna", "of the guided ones"]], [["falā", "So (do) not"], ["tuṭiʿi", "obey"], ["l-mukadhibīna", "the deniers"]], [["waddū", "They wish"], ["law", "that"], ["tud'hinu", "you should compromise"], ["fayud'hinūna", "so they would compromise"]], [["walā", "And (do) not"], ["tuṭiʿ", "obey"], ["kulla", "every"], ["ḥallāfin", "habitual swearer"], ["mahīnin", "worthless"]], [["hammāzin", "Defamer"], ["mashāin", "going about"], ["binamīmin", "with malicious gossip"]], [["mannāʿin", "A preventer"], ["lil'khayri", "of (the) good"], ["muʿ'tadin", "transgressor"], ["athīmin", "sinful"]], [["ʿutullin", "Cruel"], ["baʿda", "after"], ["dhālika", "(all) that"], ["zanīmin", "utterly useless"]], [["an", "Because"], ["kāna", "(he) is"], ["dhā", "a possessor"], ["mālin", "(of) wealth"], ["wabanīna", "and children"]], [["idhā", "When"], ["tut'lā", "are recited"], ["ʿalayhi", "to him"], ["āyātunā", "Our Verses"], ["qāla", "he says"], ["asāṭīru", "Stories"], ["l-awalīna", "(of) the former (people)"]], [["sanasimuhu", "We will brand him"], ["ʿalā", "on"], ["l-khur'ṭūmi", "the snout"]], [["innā", "Indeed, We"], ["balawnāhum", "have tried them"], ["kamā", "as"], ["balawnā", "We tried"], ["aṣḥāba", "(the) companions"], ["l-janati", "(of) the garden"], ["idh", "when"], ["aqsamū", "they swore"], ["layaṣrimunnahā", "to pluck its fruit"], ["muṣ'biḥīna", "(in the) morning"]], [["walā", "And not"], ["yastathnūna", "making exception"]], [["faṭāfa", "So there came"], ["ʿalayhā", "upon it"], ["ṭāifun", "a visitation"], ["min", "from"], ["rabbika", "your Lord"], ["wahum", "while they"], ["nāimūna", "were asleep"]], [["fa-aṣbaḥat", "So it became"], ["kal-ṣarīmi", "as if reaped"]], [["fatanādaw", "And they called one another"], ["muṣ'biḥīna", "(at) morning"]], [["ani", "That"], ["igh'dū", "Go early"], ["ʿalā", "to"], ["ḥarthikum", "your crop"], ["in", "if"], ["kuntum", "you would"], ["ṣārimīna", "pluck (the) fruit"]], [["fa-inṭalaqū", "So they went"], ["wahum", "while they"], ["yatakhāfatūna", "lowered (their) voices"]], [["an", "That"], ["lā", "Not"], ["yadkhulannahā", "will enter it"], ["l-yawma", "today"], ["ʿalaykum", "upon you"], ["mis'kīnun", "any poor person"]], [["waghadaw", "And they went early"], ["ʿalā", "with"], ["ḥardin", "determination"], ["qādirīna", "able"]], [["falammā", "But when"], ["ra-awhā", "they saw it"], ["qālū", "they said"], ["innā", "Indeed, we"], ["laḍāllūna", "(are) surely lost"]], [["bal", "Nay"], ["naḥnu", "We"], ["maḥrūmūna", "(are) deprived"]], [["qāla", "Said"], ["awsaṭuhum", "(the) most moderate of them"], ["alam", "Did not"], ["aqul", "I tell"], ["lakum", "you"], ["lawlā", "'Why not"], ["tusabbiḥūna", "you glorify (Allah)?'"]], [["qālū", "They said"], ["sub'ḥāna", "Glory be"], ["rabbinā", "(to) our Lord"], ["innā", "Indeed, we"], ["kunnā", "[we] were"], ["ẓālimīna", "wrongdoers"]], [["fa-aqbala", "Then approached"], ["baʿḍuhum", "some of them"], ["ʿalā", "to"], ["baʿḍin", "others"], ["yatalāwamūna", "blaming each other"]], [["qālū", "They said"], ["yāwaylanā", "O woe to us"], ["innā", "Indeed, we"], ["kunnā", "[we] were"], ["ṭāghīna", "transgressors"]], [["ʿasā", "Perhaps"], ["rabbunā", "our Lord"], ["an", "[that]"], ["yub'dilanā", "will substitute for us"], ["khayran", "a better"], ["min'hā", "than it"], ["innā", "Indeed, we"], ["ilā", "to"], ["rabbinā", "our Lord"], ["rāghibūna", "turn devoutly"]], [["kadhālika", "Such"], ["l-ʿadhābu", "(is) the punishment"], ["walaʿadhābu", "And surely the punishment"], ["l-ākhirati", "(of) the Hereafter"], ["akbaru", "(is) greater"], ["law", "if"], ["kānū", "they"], ["yaʿlamūna", "know"]], [["inna", "Indeed"], ["lil'muttaqīna", "for the righteous"], ["ʿinda", "with"], ["rabbihim", "their Lord"], ["jannāti", "(are) Gardens"], ["l-naʿīmi", "(of) Delight"]], [["afanajʿalu", "Then will We treat"], ["l-mus'limīna", "the Muslims"], ["kal-muj'rimīna", "like the criminals"]], [["mā", "What"], ["lakum", "(is) for you"], ["kayfa", "How"], ["taḥkumūna", "(do) you judge"]], [["am", "Or"], ["lakum", "(is) for you"], ["kitābun", "a book"], ["fīhi", "wherein"], ["tadrusūna", "you learn"]], [["inna", "Indeed"], ["lakum", "for you"], ["fīhi", "in it"], ["lamā", "what"], ["takhayyarūna", "you choose"]], [["am", "Or"], ["lakum", "for you"], ["aymānun", "oaths"], ["ʿalaynā", "from us"], ["bālighatun", "reaching"], ["ilā", "to"], ["yawmi", "(the) Day"], ["l-qiyāmati", "(of) the Resurrection"], ["inna", "indeed"], ["lakum", "for you"], ["lamā", "(is) what"], ["taḥkumūna", "you judge"]], [["salhum", "Ask them"], ["ayyuhum", "which of them"], ["bidhālika", "for that"], ["zaʿīmun", "(is) responsible"]], [["am", "Or"], ["lahum", "(are) for them"], ["shurakāu", "partners"], ["falyatū", "Then let them bring"], ["bishurakāihim", "their partners"], ["in", "if"], ["kānū", "they are"], ["ṣādiqīna", "truthful"]], [["yawma", "(The) Day"], ["yuk'shafu", "will be uncovered"], ["ʿan", "from"], ["sāqin", "the shin"], ["wayud'ʿawna", "and they will be called"], ["ilā", "to"], ["l-sujūdi", "prostrate"], ["falā", "but not"], ["yastaṭīʿūna", "they will be able"]], [["khāshiʿatan", "Humbled"], ["abṣāruhum", "their eyes"], ["tarhaquhum", "will cover them"], ["dhillatun", "humiliation"], ["waqad", "And indeed"], ["kānū", "they were"], ["yud'ʿawna", "called"], ["ilā", "to"], ["l-sujūdi", "prostrate"], ["wahum", "while they"], ["sālimūna", "(were) sound"]], [["fadharnī", "So leave Me"], ["waman", "and whoever"], ["yukadhibu", "denies"], ["bihādhā", "this"], ["l-ḥadīthi", "Statement"], ["sanastadrijuhum", "We will progressively lead them"], ["min", "from"], ["ḥaythu", "where"], ["lā", "not"], ["yaʿlamūna", "they know"]], [["wa-um'lī", "And I will give respite"], ["lahum", "to them"], ["inna", "Indeed"], ["kaydī", "My plan"], ["matīnun", "(is) firm"]], [["am", "Or"], ["tasaluhum", "you ask them"], ["ajran", "a payment"], ["fahum", "so they"], ["min", "from"], ["maghramin", "(the) debt"], ["muth'qalūna", "(are) burdened"]], [["am", "Or"], ["ʿindahumu", "(is) with them"], ["l-ghaybu", "the unseen"], ["fahum", "so they"], ["yaktubūna", "write it"]], [["fa-iṣ'bir", "So be patient"], ["liḥuk'mi", "for (the) decision"], ["rabbika", "(of) your Lord"], ["walā", "and (do) not"], ["takun", "be"], ["kaṣāḥibi", "like (the) companion"], ["l-ḥūti", "(of) the fish"], ["idh", "when"], ["nādā", "he called out"], ["wahuwa", "while he"], ["makẓūmun", "(was) distressed"]], [["lawlā", "If not"], ["an", "that"], ["tadārakahu", "overtook him"], ["niʿ'matun", "a Favor"], ["min", "from"], ["rabbihi", "his Lord"], ["lanubidha", "surely he would have been thrown"], ["bil-ʿarāi", "onto (the) naked shore"], ["wahuwa", "while he"], ["madhmūmun", "(was) blamed"]], [["fa-ij'tabāhu", "But chose him"], ["rabbuhu", "his Lord"], ["fajaʿalahu", "and made him"], ["mina", "of"], ["l-ṣāliḥīna", "the righteous"]], [["wa-in", "And indeed"], ["yakādu", "would almost"], ["alladhīna", "those who"], ["kafarū", "disbelieve"], ["layuz'liqūnaka", "surely make you slip"], ["bi-abṣārihim", "with their look"], ["lammā", "when"], ["samiʿū", "they hear"], ["l-dhik'ra", "the Message"], ["wayaqūlūna", "and they say"], ["innahu", "Indeed, he"], ["lamajnūnun", "(is) surely mad"]], [["wamā", "And not"], ["huwa", "it (is)"], ["illā", "but"], ["dhik'run", "a Reminder"], ["lil'ʿālamīna", "to the worlds"]]] };
+/* Madani mushaf pages: each surah's first and last page; and the ayah each later page starts on */
+var RV_PAGES = [null, [1, 1], [2, 49], [50, 76], [77, 106], [106, 127], [128, 150], [151, 176], [177, 186], [187, 207], [208, 221], [221, 235], [235, 248], [249, 255], [255, 261], [262, 267], [267, 281], [282, 293], [293, 304], [305, 312], [312, 321], [322, 331], [332, 341], [342, 349], [350, 359], [359, 366], [367, 376], [377, 385], [385, 396], [396, 404], [404, 410], [411, 414], [415, 417], [418, 427], [428, 434], [434, 440], [440, 445], [446, 452], [453, 458], [458, 467], [467, 476], [477, 482], [483, 489], [489, 495], [496, 498], [499, 502], [502, 506], [507, 510], [511, 515], [515, 517], [518, 520], [520, 523], [523, 525], [526, 528], [528, 531], [531, 534], [534, 537], [537, 541], [542, 545], [545, 548], [549, 551], [551, 552], [553, 554], [554, 555], [556, 557], [558, 559], [560, 561], [562, 564], [564, 566], [566, 568], [568, 570], [570, 571], [572, 573], [574, 575], [575, 577], [577, 578], [578, 580], [580, 581], [582, 583], [583, 584], [585, 585], [586, 586], [587, 587], [587, 589], [589, 589], [590, 590], [591, 591], [591, 592], [592, 592], [593, 594], [594, 594], [595, 595], [595, 596], [596, 596], [596, 596], [597, 597], [597, 597], [598, 598], [598, 599], [599, 599], [599, 600], [600, 600], [600, 600], [601, 601], [601, 601], [601, 601], [602, 602], [602, 602], [602, 602], [603, 603], [603, 603], [603, 603], [604, 604], [604, 604], [604, 604]];
+var RV_PAGE_AT = { 68: { 564: 1, 565: 16, 566: 43 } };
+var RV_HIZB = { 68: 57 };
+var RV_BISM_EN = "In the name of Allāh, the Entirely Merciful, the Especially Merciful.";
+/* A few more verses, for bookmarks in the demo (Uthmani / Saheeh International, via Quran Foundation): the opening clause of each */
+var RV_AYAH_X = {
+  "2:286": ["لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًۭا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَٰفِرِينَ", "Allah does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it has gained, and it will bear [the consequence of] what [evil] it has earned. \"Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people.\""],
+  "94:5": ["فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", "For indeed, with hardship [will be] ease."],
+  "12:18": ["وَجَآءُو عَلَىٰ قَمِيصِهِۦ بِدَمٍۢ كَذِبٍۢ ۚ قَالَ بَلْ سَوَّلَتْ لَكُمْ أَنفُسُكُمْ أَمْرًۭا ۖ فَصَبْرٌۭ جَمِيلٌۭ ۖ وَٱللَّهُ ٱلْمُسْتَعَانُ عَلَىٰ مَا تَصِفُونَ", "And they brought upon his shirt false blood. [Jacob] said, \"Rather, your souls have enticed you to something, so patience is most fitting. And Allah is the one sought for help against that which you describe.\""]
+};
+
+/* ===== Content layer. Everything here that describes context is a DRAFT for scholar review. ===== */
+var RV_JUZ = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+function rvJuzParts(j) {
+  var s = RV_JUZ[j - 1], e = j < 30 ? RV_JUZ[j] : [115, 1], out = [];
+  for (var n = s[0]; n <= Math.min(114, e[0]); n++) {
+    var a0 = n === s[0] ? s[1] : 1, a1 = n === e[0] ? e[1] - 1 : RV_AY[n - 1];
+    if (a1 >= a0) out.push({ n: n, a0: a0, a1: a1 });
+  }
+  return out;
+}
+function rvJuzOf(n) { for (var j = 30; j >= 1; j--) { var s = RV_JUZ[j - 1]; if (s[0] < n || (s[0] === n && s[1] === 1)) return j; } return 1; }
+
+var RV_HOOK = {
+1:"The opening prayer, recited in every unit of prayer.",
+2:"The first long surah of Madinah, revealed in parts over many years.",
+3:"Madinah; speaks to a community tested at Badr and Uhud.",
+4:"Madinah; family, orphans and justice, after Uhud.",
+5:"Among the last revealed; includes 5:3 from the Farewell Pilgrimage.",
+6:"Late Makkah; a sustained call to reflect on signs in creation.",
+7:"Late Makkah; earlier prophets and the peoples they called.",
+8:"Revealed after the Battle of Badr, 624.",
+9:"Late Madinah, around Tabuk; the only surah without Bismillah.",
+10:"Late Makkah; Yunus, whose people turned back in time.",
+11:"Late Makkah, the hard years; prophets who stood firm.",
+12:"Late Makkah; often placed in the Year of Sorrow, after the Prophet ﷺ lost his wife and uncle.",
+13:"Thunder, signs in nature, and hearts that find rest in remembrance.",
+14:"Ibrahim's prayer for a safe Makkah.",
+15:"Makkah; reassurance to the Prophet ﷺ as the call was rejected.",
+16:"Late Makkah; the bee and the blessings of daily life.",
+17:"Late Makkah; opens with the Night Journey to Jerusalem.",
+18:"Makkah; answers questions Quraysh asked to test the Prophet ﷺ.",
+19:"Makkah; its opening was recited before the king of Abyssinia.",
+20:"Makkah; Musa's story, linked in reports to Umar accepting Islam.",
+21:"Makkah; many prophets and their trust in Allah.",
+22:"Opens with the Hour; pilgrimage, and permission to defend.",
+23:"Makkah; the qualities of those who truly succeed.",
+24:"Madinah; the verse of light, modesty and trust.",
+25:"Makkah; the Criterion between truth and falsehood.",
+26:"Makkah; prophet after prophet, each told with one refrain.",
+27:"Makkah; Sulayman, the ant and the Queen of Sheba.",
+28:"Late Makkah; the fullest telling of Musa's early life.",
+29:"Late Makkah; faith tested, and the fragile web of the spider.",
+30:"Makkah; foretold the Romans' victory after their defeat.",
+31:"Makkah; a father's gentle advice to his son.",
+32:"Makkah; creation, resurrection and those who bow in prayer.",
+33:"Madinah, around the Battle of the Trench, 627.",
+34:"Makkah; the kingdom of Sheba and the gifts it forgot.",
+35:"Makkah; Allah as Originator of the heavens and the earth.",
+36:"Makkah; a town that rejected its messengers, and one man who spoke up.",
+37:"Makkah; Ibrahim's readiness to sacrifice his son.",
+38:"Makkah; Dawud and Sulayman, kings who turned back to Allah.",
+39:"Late Makkah; sincere worship, and the groups on the Last Day.",
+40:"Makkah; a believer in Pharaoh's court who spoke up.",
+41:"Makkah; reported as recited to a Quraysh envoy who was moved by it.",
+42:"Makkah; consultation, and how revelation reaches people.",
+43:"Makkah; gold and status, and what truly lasts.",
+44:"Makkah; the smoke, and a blessed night of revelation.",
+45:"Makkah; every community kneeling on the Last Day.",
+46:"Makkah; the people of Ad, and jinn who listened.",
+47:"Madinah; early battles and steadfastness.",
+48:"Revealed on the way back from Hudaybiyyah, 628, calling it a clear victory.",
+49:"Madinah; manners, brotherhood and checking news before acting.",
+50:"Makkah; resurrection, and Allah's nearness to every soul.",
+51:"Makkah; winds, provision and the guests of Ibrahim.",
+52:"Makkah; the Mount, and questions for those who deny.",
+53:"Early Makkah; reported as the first surah with a prostration revealed.",
+54:"Makkah; the moon split, and nations that were warned.",
+55:"Its date is debated; a refrain on Allah's favours, reported recited to the jinn.",
+56:"Makkah; the three groups of people on the inevitable day.",
+57:"Madinah; iron, generosity and the hardness of hearts.",
+58:"Madinah; opens with a woman whose plea Allah heard.",
+59:"Madinah; after the exile of Banu Nadir, ~625.",
+60:"Madinah; women who migrated, and loyalty before the Conquest.",
+61:"Madinah; standing together, and words matched by deeds.",
+62:"Madinah; the Friday prayer.",
+63:"Madinah; the hypocrites and what they hid.",
+64:"Madinah; the day of mutual loss and gain.",
+65:"Madinah; divorce handled with fairness and patience.",
+66:"Madinah; a matter in the Prophet's household ﷺ.",
+67:"Makkah; Allah's dominion over all things. Many read it each night.",
+68:"One of the first surahs; defends the Prophet's character ﷺ.",
+69:"Makkah; the Reality that cannot be denied.",
+70:"Makkah; patience, and the stairways of ascent.",
+71:"Makkah; Nuh's long, patient call to his people.",
+72:"Makkah; jinn who heard the Quran and believed.",
+73:"One of the first surahs; a call to pray at night.",
+74:"Early; after a pause in revelation: Arise and warn.",
+75:"Early Makkah; the Day of Resurrection.",
+76:"The righteous who feed others for Allah's sake.",
+77:"Reported as revealed in a cave at Mina.",
+78:"Makkah; the great news people argued about.",
+79:"Makkah; Musa sent to Pharaoh, and the Hour.",
+80:"Makkah; a gentle correction about a blind man who came to learn.",
+81:"Early Makkah; the end of the world in vivid images.",
+82:"Makkah; the sky splitting open.",
+83:"Those who give short measure.",
+84:"Makkah; the sky torn apart, and each soul's toil.",
+85:"Makkah; believers persecuted for their faith in an earlier time.",
+86:"Makkah; every soul has a guardian over it.",
+87:"Early Makkah; often recited in the Friday and Eid prayers.",
+88:"Makkah; look at the camel, the sky, the mountains.",
+89:"Makkah; the dawn and the ten nights.",
+90:"Makkah; the steep path of freeing and feeding others.",
+91:"Makkah; the soul and the one who purifies it.",
+92:"Early Makkah; giving and holding back.",
+93:"Revealed after a pause in revelation, when the Prophet ﷺ was saddened.",
+94:"Early; with hardship comes ease.",
+95:"Makkah; humans created in the best form.",
+96:"The first revelation, in Cave Hira, ~610.",
+97:"The night the Quran was first sent down.",
+98:"The clear proof.",
+99:"The day the earth tells its news.",
+100:"Makkah; the chargers, and human ingratitude.",
+101:"Makkah; the striking hour and the scales.",
+102:"Makkah; competing for more distracts you.",
+103:"Three verses on time, faith and patience.",
+104:"Makkah; the slanderer who counts his wealth.",
+105:"Makkah; the army of the elephant, in the year of the Prophet's birth ﷺ.",
+106:"Makkah; the trade journeys of winter and summer.",
+107:"Makkah; neglecting small kindnesses.",
+108:"The shortest surah: abundance given to the Prophet ﷺ.",
+109:"Makkah; you have your religion and I have mine.",
+110:"Among the last revealed, read as a sign the mission ﷺ was complete.",
+111:"Early Makkah; about Abu Lahab, an uncle who opposed the Prophet ﷺ.",
+112:"Revealed when people asked the Prophet ﷺ to describe his Lord.",
+113:"Seeking refuge in the Lord of daybreak.",
+114:"Seeking refuge in the Lord of mankind."
+};
+
+/* The Moment: 4 cards per surah. hl = a short highlighted ayah or phrase. */
+var RV_MOMENT = {
+96: { place: "Makkah", year: "~610", stage: "The very first revelation",
+  happening: "Muhammad ﷺ, about forty, often withdrew to a cave on Mount Hira to reflect. Makkah was a busy trading town that worshipped many idols.",
+  happeningK: "Before the first revelation, Muhammad ﷺ liked to go to a quiet cave on a mountain to think.",
+  why: "The first five verses came in the cave with the command: Read. He returned home shaken, and his wife Khadijah comforted him. Verses 6–19 are reported to concern Abu Jahl, who tried to stop him praying at the Kaaba.",
+  whyK: "In the cave, the first words came to him: Read! He went home, and his wife Khadijah comforted him.",
+  known: true, source: "Sahih al-Bukhari, Book of Revelation (Aisha); Sahih Muslim (Abu Hurayrah, on Abu Jahl)",
+  listen: ["Reading and learning as a gift", "People created from something tiny", "Do not obey arrogance: bow down and draw near"],
+  hl: ["96:1", "اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ", "Read in the name of your Lord who created"],
+  prompt: "The first word was Read. What would you like to learn more about this Ramadan?" },
+1: { place: "Makkah", year: "~611", stage: "The early years",
+  happening: "The Muslims were a small group, many praying quietly at home.",
+  happeningK: "The first Muslims were a small group who prayed together quietly.",
+  why: "No single occasion is reliably reported. Most scholars hold it is Makkan; some say it was revealed in Madinah, or twice.",
+  whyK: "We don't know a special event for this surah. It became the prayer Muslims say in every prayer.",
+  known: false, source: "Ibn Kathir, Tafsir (introduction to Al-Fatihah)",
+  listen: ["Praise before asking", "Worship and help belong to Allah alone", "A request for the straight path"],
+  hl: ["1:5", "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "You alone we worship, and You alone we ask for help"],
+  prompt: "Which line of Al-Fatihah do you want to mean more in your prayers?" },
+74: { place: "Makkah", year: "~610", stage: "After the first revelation",
+  happening: "After the first verses, revelation paused for a time. The Prophet ﷺ was waiting, unsure what would come.",
+  happeningK: "After the first words, there was a quiet time with no new verses.",
+  why: "Jabir reports that the Prophet ﷺ saw the angel again, went home trembling and asked to be wrapped up. Then came: O you covered in your cloak, arise and warn.",
+  whyK: "He went home and asked to be covered with a cloak. Then the verses came: Get up and warn the people.",
+  known: true, source: "Sahih al-Bukhari, Book of Tafsir (Jabir ibn Abdullah)",
+  listen: ["Getting up to carry a message", "Purity and patience", "A warning about one who turned arrogant"],
+  hl: ["74:2", "قُمْ فَأَنذِرْ", "Arise and warn"],
+  prompt: "What is one thing you know you should get up and do?" },
+93: { place: "Makkah", year: "~612", stage: "The early years",
+  happening: "Revelation paused for some days. Some in Makkah mocked the Prophet ﷺ, saying his Lord had left him.",
+  happeningK: "For a few days no new verses came, and some people teased the Prophet ﷺ about it.",
+  why: "Jundub ibn Sufyan reports that when revelation paused and a woman taunted him, Ad-Duha was revealed.",
+  whyK: "Then this surah came to tell him: your Lord has not left you.",
+  known: true, source: "Sahih al-Bukhari, Book of Tafsir (Jundub ibn Sufyan)",
+  listen: ["You have not been abandoned", "What comes later is better", "Care for the orphan and the one who asks"],
+  hl: ["93:3", "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ", "Your Lord has not left you, nor is He displeased"],
+  prompt: "When have you felt alone, and what helped you see you weren't?" },
+94: { place: "Makkah", year: "~612", stage: "The early years",
+  happening: "The message was heavy, and opposition in Makkah was growing.",
+  happeningK: "Telling people about Islam was hard, and many people were against it.",
+  why: "No specific occasion is reliably reported. It is often read together with Ad-Duha, which came just before it.",
+  whyK: "We don't know a special event for this surah. It came soon after Ad-Duha.",
+  known: false, source: "Ibn Kathir, Tafsir",
+  listen: ["Relief after strain", "Ease comes with hardship, said twice", "Turn to your Lord when you are free"],
+  hl: ["94:5", "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", "For truly, with hardship comes ease"],
+  prompt: "What hard thing in your life might already have some ease inside it?" },
+12: { place: "Makkah", year: "~620", stage: "Late Makkah, the hard years",
+  happening: "The Prophet ﷺ had recently lost his wife Khadijah and his uncle Abu Talib, a time later called the Year of Sorrow. Opposition was at its height.",
+  happeningK: "The Prophet ﷺ had just lost two people he loved very much, his wife and his uncle.",
+  why: "Many scholars place it in this period. One report says the companions asked for stories, and We relate to you the best of stories (12:3) was revealed.",
+  whyK: "His friends asked him for a story, and Allah sent the best of stories: Yusuf.",
+  known: true, source: "al-Wahidi, Asbab al-Nuzul (Sa'd ibn Abi Waqqas); timing per later commentators",
+  listen: ["Patience through betrayal and loss", "A family torn apart and brought back together", "Forgiveness when you could take revenge"],
+  hl: ["12:18", "فَصَبْرٌ جَمِيلٌ", "So patience is most fitting"],
+  prompt: "Yusuf waited years. What are you being patient about right now?" },
+18: { place: "Makkah", year: "~617", stage: "Middle Makkah",
+  happening: "Quraysh were looking for ways to show the Prophet ﷺ was not a true messenger.",
+  happeningK: "Some leaders in Makkah wanted to trick the Prophet ﷺ with hard questions.",
+  why: "Quraysh sent two men to the rabbis of Yathrib, who suggested three questions: young men who disappeared, a great traveller, and the spirit. Al-Kahf answers the first two.",
+  whyK: "They asked about young men who hid in a cave and a traveller who went far. This surah tells both stories.",
+  known: true, source: "Ibn Ishaq, Sirah; cited in Ibn Kathir, Tafsir",
+  listen: ["Young people holding to faith in a hostile town", "Wealth that does not last", "Knowledge beyond what we can see"],
+  hl: ["18:10", "رَبَّنَا آتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا", "Our Lord, give us mercy from You and guide us rightly in our affair"],
+  prompt: "The young men left everything for their faith. What would be hard for you to let go of?" },
+19: { place: "Makkah", year: "~615", stage: "Before the migration to Abyssinia",
+  happening: "Persecution was severe. Some Muslims fled to Abyssinia, ruled by a Christian king.",
+  happeningK: "Some Muslims were treated badly, so a group travelled across the sea to a kind king in Abyssinia.",
+  why: "No occasion of revelation is reliably reported. Reports say Ja'far ibn Abi Talib recited its opening before the king of Abyssinia, who wept.",
+  whyK: "We don't know a special event for it. But Ja'far recited it to the king, and the king cried.",
+  known: false, source: "Ibn Ishaq, Sirah; Musnad Ahmad (Umm Salamah)",
+  listen: ["Mercy, mentioned again and again", "Zakariyya's quiet prayer", "Maryam's courage"],
+  hl: ["19:2", "ذِكْرُ رَحْمَتِ رَبِّكَ عَبْدَهُ زَكَرِيَّا", "A mention of your Lord's mercy to His servant Zakariyya"],
+  prompt: "Zakariyya prayed quietly for something that seemed impossible. What would you ask for?" },
+36: { place: "Makkah", year: "~616", stage: "Middle Makkah",
+  happening: "Most of Makkah's leaders were rejecting the message.",
+  happeningK: "Most important people in Makkah did not want to listen.",
+  why: "No single occasion is reliably reported for the surah.",
+  whyK: "We don't know a special event for this surah.",
+  known: false, source: "Ibn Kathir, Tafsir",
+  listen: ["A town that rejected its messengers, and one man who spoke up", "Signs in the night, the sun and the moon", "Be, and it is"],
+  hl: ["36:82", "إِنَّمَا أَمْرُهُ إِذَا أَرَادَ شَيْئًا أَن يَقُولَ لَهُ كُن فَيَكُونُ", "When He wills something, He only says to it: Be, and it is"],
+  prompt: "One man spoke up when his town would not. When have you spoken up, or wished you had?" },
+55: { place: "Disputed", year: "~", stage: "Classed Madani in this order; many hold it is Makkan",
+  happening: "Its date is debated. Reports place its recitation in Makkah.",
+  happeningK: "People are not sure exactly when it came.",
+  why: "No occasion of revelation is reliably reported. Jabir reports the Prophet ﷺ recited it to his companions and said the jinn had answered each 'Which of the favours' with praise.",
+  whyK: "The Prophet ﷺ said that when the jinn heard it, they answered each question with thanks.",
+  known: false, source: "Jami' at-Tirmidhi (Jabir ibn Abdullah)",
+  listen: ["A refrain asking which favours you deny", "Balance in all creation", "Two gardens"],
+  hl: ["55:13", "فَبِأَيِّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ", "So which of the favours of your Lord will you deny?"],
+  prompt: "Name three favours from today you almost didn't notice." },
+67: { place: "Makkah", year: "~620", stage: "Late Makkah",
+  happening: "The Muslims were few and under pressure in Makkah.",
+  happeningK: "The Muslims in Makkah were few and life was hard for them.",
+  why: "No specific occasion is reliably reported. A hadith says this surah of thirty verses intercedes for whoever reads it.",
+  whyK: "We don't know a special event for it. The Prophet ﷺ said this surah helps the people who read it.",
+  known: false, source: "Jami' at-Tirmidhi; Sunan Abi Dawud (Abu Hurayrah)",
+  listen: ["Life and death as a test", "Look again at the sky: no flaw", "Who could bring you water?"],
+  hl: ["67:2", "الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا", "He created death and life to test which of you is best in deeds"],
+  prompt: "Look up at the sky tonight. What do you notice?" },
+8: { place: "Madinah", year: "624", stage: "After the Battle of Badr",
+  happening: "A small Muslim force had just won at Badr against a larger army from Makkah, and they disagreed about the spoils.",
+  happeningK: "A small group of Muslims won against a much bigger army at Badr.",
+  why: "Reports say it was revealed after Badr, when companions differed over the spoils; it opens by assigning them to Allah and the Messenger.",
+  whyK: "After the battle, people argued about who should get what. This surah settled it.",
+  known: true, source: "Musnad Ahmad; Sunan Abi Dawud (Ubadah ibn as-Samit; Sa'd ibn Abi Waqqas)",
+  listen: ["Victory comes from Allah", "Setting things right between you", "Patience and steadfastness"],
+  hl: ["8:46", "وَاصْبِرُوا إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "Be patient: Allah is with those who are patient"],
+  prompt: "Is there a disagreement you could help set right this week?" },
+48: { place: "Madinah", year: "628", stage: "The Treaty of Hudaybiyyah",
+  happening: "The Muslims set out for Makkah on pilgrimage but were stopped, and signed a treaty at Hudaybiyyah that seemed unfavourable. Many were disappointed.",
+  happeningK: "The Muslims wanted to visit Makkah but were stopped, and they made a peace deal that seemed unfair.",
+  why: "Revealed on the way back from Hudaybiyyah, calling the treaty a clear victory.",
+  whyK: "On the way home, this surah came and said the deal was really a victory.",
+  known: true, source: "Sahih al-Bukhari, Book of Tafsir (Umar; Anas)",
+  listen: ["A setback that was really an opening", "Calm sent down into hearts", "The pledge under the tree"],
+  hl: ["48:1", "إِنَّا فَتَحْنَا لَكَ فَتْحًا مُّبِينًا", "Indeed, We have given you a clear victory"],
+  prompt: "Think of a setback that later turned out well. What did it teach you?" },
+97: { place: "Makkah", year: "~613", stage: "Early Makkah",
+  happening: "The early years in Makkah. Some scholars class it as Madani.",
+  happeningK: "It came in the early years.",
+  why: "No reliable report names an occasion; reports about one are weak. It describes the night the Quran was first sent down, in Ramadan.",
+  whyK: "It tells us about the special night in Ramadan when the Quran first came down.",
+  known: false, source: "Ibn Kathir, Tafsir",
+  listen: ["One night better than a thousand months", "Angels and the Spirit descend", "Peace until dawn"],
+  hl: ["97:3", "لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ", "The Night of Decree is better than a thousand months"],
+  prompt: "If tonight were Laylat al-Qadr, what would you ask for?" },
+112: { place: "Makkah", year: "~611", stage: "Early Makkah",
+  happening: "People in Makkah worshipped many gods, each imagined with a family line.",
+  happeningK: "People in Makkah believed in many gods with families.",
+  why: "Ubayy ibn Ka'b reports that the idolaters asked the Prophet ﷺ to describe the lineage of his Lord, and this surah was revealed.",
+  whyK: "People asked: who is your Lord's family? This surah answered: He is One.",
+  known: true, source: "Jami' at-Tirmidhi (Ubayy ibn Ka'b)",
+  listen: ["Allah is One", "He needs no one; everyone needs Him", "Nothing is like Him"],
+  hl: ["112:1", "قُلْ هُوَ اللَّهُ أَحَدٌ", "Say: He is Allah, the One"],
+  prompt: "How would you explain Al-Ikhlas to a child, in your own words?" },
+110: { place: "Madinah", year: "~631", stage: "The final years",
+  happening: "Makkah had been opened and people were entering Islam in crowds.",
+  happeningK: "Lots of people were becoming Muslim, in big groups.",
+  why: "Ibn Abbas understood it, with Umar's agreement, as a sign that the Prophet's ﷺ life was nearing its end.",
+  whyK: "Ibn Abbas understood it as a sign that the Prophet's ﷺ work was nearly done.",
+  known: true, source: "Sahih al-Bukhari, Book of Tafsir (Ibn Abbas)",
+  listen: ["Help and victory come from Allah", "Crowds entering the faith", "Praise and seek forgiveness at the moment of success"],
+  hl: ["110:3", "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ إِنَّهُ كَانَ تَوَّابًا", "So glorify your Lord with praise and ask His forgiveness; He always accepts repentance"],
+  prompt: "After your last success, did you stop to give thanks?" }
+};
+/* Ayah-level stories (reasons for revelation) shown with a Story marker. */
+var RV_STORY = {
+96: [["96:6–19", "Abu Jahl threatened to stop the Prophet ﷺ from praying at the Kaaba.", "Sahih Muslim (Abu Hurayrah)"]],
+74: [["74:1–5", "Revealed after a pause, when the Prophet ﷺ asked to be wrapped in a cloak.", "Sahih al-Bukhari (Jabir ibn Abdullah)"]],
+93: [["93:3", "Revealed when revelation paused and he was taunted that his Lord had left him.", "Sahih al-Bukhari (Jundub ibn Sufyan)"]],
+12: [["12:3", "The companions asked for stories; this verse introduced the best of stories.", "al-Wahidi, Asbab al-Nuzul (Sa'd ibn Abi Waqqas)"]],
+18: [["18:23–24", "Asked the three questions, the Prophet ﷺ said he would answer tomorrow without saying 'if Allah wills', and revelation was delayed.", "Ibn Ishaq, Sirah"]],
+8: [["8:1", "Revealed when the companions differed over the spoils of Badr.", "Musnad Ahmad (Ubadah ibn as-Samit)"]],
+48: [["48:1", "Revealed on the return from Hudaybiyyah; Umar asked if it was truly a victory and was told yes.", "Sahih al-Bukhari (Umar)"]],
+112: [["112:1–4", "Revealed when the idolaters asked about his Lord's lineage.", "Jami' at-Tirmidhi (Ubayy ibn Ka'b)"]],
+110: [["110:1–3", "Ibn Abbas read it as a sign the Prophet's ﷺ life was nearing its end, and Umar agreed.", "Sahih al-Bukhari (Ibn Abbas)"]]
+};
+/* Word-by-word for first ayahs of the featured surahs. */
+var RV_WORDS = {
+1: ["in the name", "of Allah", "the Most Gracious", "the Most Merciful"],
+96: ["Read", "in the name", "of your Lord", "who", "created"],
+74: ["O", "you", "the one covered in a cloak"],
+93: ["By the morning brightness"],
+94: ["Did We not", "open up", "for you", "your heart"],
+12: ["Alif Lam Ra (letters)", "these", "are the verses", "of the Book", "the clear"],
+18: ["All praise", "is for Allah", "who", "sent down", "upon", "His servant", "the Book", "and did not", "put", "in it", "any crookedness"],
+19: ["Kaf Ha Ya Ayn Sad (letters)"],
+36: ["Ya Sin (letters)"],
+55: ["The Most Merciful"],
+67: ["Blessed is", "the One", "in whose hand", "is dominion", "and He", "over", "all", "things", "has power"],
+8: ["They ask you", "about", "the spoils of war"],
+48: ["Indeed We", "have opened", "for you", "an opening", "clear"],
+97: ["Indeed We", "sent it down", "on", "the night", "of Decree"],
+112: ["Say", "He is", "Allah", "the One"],
+110: ["When", "comes", "the help", "of Allah", "and the victory"]
+};
+var RV_FEATURED = [1, 96, 74, 93, 94, 12, 18, 19, 36, 55, 67, 8, 48, 97, 112, 110];
+
+var RV_CHAPTERS = [
+  { n: 1, years: "610", y0: 609.9, y1: 610.6, title: "The first words: Read", line: "In a cave on Mount Hira, the first verses came down.", src: "https://quran.com/96" },
+  { n: 2, years: "611–613", y0: 610.6, y1: 613, title: "Calling the people of Makkah", line: "Quiet teaching at first, then the call went public.", src: "https://quran.com/26/214" },
+  { n: 3, years: "613–621", y0: 613, y1: 622, title: "The hard years", line: "Mockery, a boycott, and the Year of Sorrow.", src: "https://www.britannica.com/biography/Muhammad" },
+  { n: 4, years: "622", y0: 622, y1: 622, title: "The Hijrah", line: "A journey north to Madinah, and a new calendar.", src: "https://www.aramcoworld.com/articles/2023/hijrah-a-journey-that-changed-the-world" },
+  { n: 5, years: "622–630", y0: 622, y1: 630, title: "Building Madinah", line: "A first mosque, a community, and years of testing.", src: "https://www.britannica.com/event/Battle-of-Badr" },
+  { n: 6, years: "630–632", y0: 630, y1: 632.1, title: "The last revelation", line: "Makkah opened, the Farewell Pilgrimage, and the final verses.", src: "https://quran.com/5/3" }
+];
+var RV_MILESTONES = [[610, "Cave Hira"], [613, "The public call"], [619.5, "Year of Sorrow"], [622, "Hijrah"], [624, "Badr"], [630, "Conquest of Makkah"], [632, "Farewell Pilgrimage"]];
+
+var RV_PATTERNS = [
+  { id: "oath", label: "Opens with an oath", list: [37,51,52,53,77,79,85,86,89,91,92,93,95,100,103,75,90],
+    line: "17 surahs open with an oath: 15 with 'By…' (wa-) and 2 with 'I swear by…' (la uqsimu).", exc: "Exceptions: 38, 50 and 68 open with letters, then an oath." },
+  { id: "letters", label: "Opens with mysterious letters", list: [2,3,7,10,11,12,13,14,15,19,20,26,27,28,29,30,31,32,36,38,40,41,42,43,44,45,46,50,68],
+    line: "29 surahs open with separate letters (huruf muqatta'at), like Alif Lam Mim. Their meaning is not known for certain.", exc: "In this order 3 of the 29 are Madani: 2, 3 and 13 (13 is debated)." },
+  { id: "believe", label: "O you who believe", list: [2,3,4,5,8,9,22,24,33,47,49,57,58,59,60,61,62,63,64,66],
+    line: "'O you who believe' appears in Madani surahs: a general tendency, by this prototype's count, 20 surahs.", exc: "Not a rule: 'O mankind' also appears in Madani surahs, e.g. 2:21." },
+  { id: "mankind", label: "O mankind", list: [2,4,7,10,22,31,35,49],
+    line: "'O mankind' addresses everyone. It is common in Makkan surahs: a general tendency, 8 surahs here.", exc: "Exceptions: 2:21, 4:1, 22:1 and 49:13 are in Madani surahs." },
+  { id: "musa", label: "Stories of Musa", list: [2,7,10,18,20,26,27,28,40,79],
+    line: "Musa is named more than any other prophet. These 10 surahs tell his story at length.", exc: "He is mentioned briefly in many others." },
+  { id: "length", label: "Surah length over time", list: [],
+    line: "Early surahs are mostly short; Madani surahs are mostly long. Bar length shows ayah count.", exc: "Exceptions: short Madani surahs like 110, and long Makkan ones like 26 (227 ayahs)." }
+];
+
+var RV_EMOTIONS = ["Anxious", "Sad", "Lonely", "Grateful", "Overwhelmed", "Guilty", "Hopeful", "Angry", "Lost", "Afraid"];
+var RV_COMFORT = {
+Anxious: {
+  ayahs: [
+    ["13:28", "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", "Truly, in the remembrance of Allah hearts find rest.", "From Ar-Ra'd, which speaks of signs in nature and of those who turn back to Allah.", 13],
+    ["94:5–6", "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا", "For truly, with hardship comes ease. Truly, with hardship comes ease.", "Ash-Sharh came in the early years in Makkah, when the message felt heavy and opposition was growing.", 94],
+    ["2:286", "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", "Allah does not burden a soul beyond what it can bear.", "From the last verses of Al-Baqarah, reported as revealed when the companions felt overwhelmed by what was asked of them (Sahih Muslim).", 2],
+    ["65:3", "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ", "Whoever puts their trust in Allah, He is enough for them.", "From At-Talaq, in a passage about hard family situations in Madinah.", 65]
+  ],
+  duas: [
+    ["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ", "O Allah, I seek refuge in You from worry and grief, from helplessness and laziness, from miserliness and cowardice, from the burden of debt and from being overpowered by others.", "Sahih al-Bukhari (Anas ibn Malik)"],
+    ["حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", "Allah is enough for us, and He is the best One to rely on.", "Quran 3:173; Sahih al-Bukhari reports Ibrahim and the Prophet ﷺ said it in danger"]
+  ] },
+Sad: {
+  ayahs: [
+    ["93:3", "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ", "Your Lord has not left you, nor is He displeased.", "Ad-Duha was revealed when revelation paused and the Prophet ﷺ was saddened by people saying his Lord had left him.", 93],
+    ["12:86", "إِنَّمَا أَشْكُو بَثِّي وَحُزْنِي إِلَى اللَّهِ", "I only complain of my grief and sorrow to Allah.", "Yaqub's words after losing Yusuf, in a surah often placed in the Year of Sorrow.", 12],
+    ["9:40", "لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا", "Do not grieve; Allah is with us.", "Said by the Prophet ﷺ to Abu Bakr while they hid in Cave Thawr during the Hijrah.", 9],
+    ["3:139", "وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ", "Do not lose heart and do not grieve, for you will be uppermost if you believe.", "Revealed after the losses at Uhud, when the community was hurting.", 3]
+  ],
+  duas: [
+    ["لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ", "There is no god but You. Glory be to You. I was among the wrongdoers.", "Quran 21:87, the prayer of Yunus; Jami' at-Tirmidhi reports it is answered"],
+    ["يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ", "O Ever-Living, O Sustainer, in Your mercy I seek help.", "Jami' at-Tirmidhi (Anas ibn Malik)"]
+  ] },
+Lonely: {
+  ayahs: [
+    ["2:186", "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ", "When My servants ask you about Me, I am near.", "Placed among the verses about fasting in Ramadan, in Al-Baqarah.", 2],
+    ["50:16", "وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ الْوَرِيدِ", "We are closer to him than his jugular vein.", "From Qaf, a Makkan surah on how near Allah is to every soul.", 50],
+    ["20:46", "لَا تَخَافَا إِنَّنِي مَعَكُمَا أَسْمَعُ وَأَرَىٰ", "Do not fear. I am with you both, hearing and seeing.", "Said to Musa and Harun as they were sent to face Pharaoh.", 20]
+  ],
+  duas: [
+    ["رَبِّ لَا تَذَرْنِي فَرْدًا وَأَنتَ خَيْرُ الْوَارِثِينَ", "My Lord, do not leave me alone, and You are the best of inheritors.", "Quran 21:89, the prayer of Zakariyya"],
+    ["رَبِّ إِنِّي لِمَا أَنزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ", "My Lord, I am truly in need of whatever good You send down to me.", "Quran 28:24, said by Musa, alone in Madyan"]
+  ] },
+Grateful: {
+  ayahs: [
+    ["14:7", "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ", "If you are grateful, I will surely give you more.", "From Ibrahim, recalling what Musa told his people.", 14],
+    ["55:13", "فَبِأَيِّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ", "So which of the favours of your Lord will you deny?", "The refrain of Ar-Rahman, repeated 31 times.", 55],
+    ["93:11", "وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ", "And as for the favour of your Lord, speak of it.", "The last verse of Ad-Duha, revealed after a time of sadness.", 93],
+    ["16:18", "وَإِن تَعُدُّوا نِعْمَةَ اللَّهِ لَا تُحْصُوهَا", "If you tried to count Allah's blessings, you could never number them.", "From An-Nahl, a late Makkan surah full of everyday blessings.", 16]
+  ],
+  duas: [
+    ["رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ", "My Lord, enable me to be grateful for the favour You have given me.", "Quran 27:19, said by Sulayman"],
+    ["اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ", "O Allah, help me to remember You, to thank You, and to worship You well.", "Sunan Abi Dawud (Mu'adh ibn Jabal)"]
+  ] }
+};
+var RV_TRANSLATIONS = ["Saheeh International", "The Clear Quran (Mustafa Khattab)", "Abdel Haleem"];
+var RV_RECITERS = ["Mishary Rashid Alafasy", "Abdul Basit Abdus Samad", "Maher Al-Muaiqly", "Saad Al-Ghamdi"];
+var RV_DEMO_READ = [1,2,3,4,5,6,7,96,68,73,74,93,94,97,103,108,110,112,113,114,67,36,55];
+
+function rvFirstAyah(n) {
+  if (RV_FULL[n]) return { ar: RV_FULL[n][0][0], en: RV_FULL[n][0][1], partial: false };
+  var f = RV_FIRST[n];
+  return { ar: f[0], en: f[1], partial: f[0].indexOf("…") >= 0 };
+}
+function rvEraName(n) { return RV_GEO.stars[n].era ? "Madani" : "Makkan"; }
+function rvOrd(o) { var s = (o % 100 >= 11 && o % 100 <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[o % 10] || "th"); return o + s; }
+function rvChapterOf(yr) { for (var i = RV_CHAPTERS.length - 1; i >= 0; i--) if (yr >= RV_CHAPTERS[i].y0 && i !== 3) return RV_CHAPTERS[i]; return RV_CHAPTERS[0]; }
+
+/* Theme tokens */
+var RV_THEMES = {
+  light: { name: "light", bg: "#F5EFE4", paper: "#FBF7EF", e1: "rgba(251,247,239,0.8)", e2: "#FFFCF6", e3: "#FFFCF6",
+    glass: "rgba(251,247,239,0.8)", glassHi: "rgba(251,247,239,0.9)", edge: "rgba(255,255,255,0.8)",
+    text: "#1B1A2E", text2: "rgba(27,26,46,0.8)", text3: "rgba(27,26,46,0.7)", hair: "rgba(27,26,46,0.1)",
+    nav: "rgba(251,247,239,0.66)", navHi: "rgba(251,247,239,0.86)", navSolid: "#F5EFE4",
+    gold: "#D9A441", goldText: "#7A520C", onGold: "#241604", goldSoft: "rgba(217,164,65,0.22)",
+    primary: "#F2EDE2", onPrimary: "#0C1430", primarySoft: "rgba(47,111,105,0.1)", primaryText: "#2F6F69", sbg: "rgba(27,26,46,0.05)", sedge: "rgba(27,26,46,0.14)", shov: "rgba(27,26,46,0.09)", link: "#2F6F69", sand: "#D9C3A0",
+    teal: "#2F4A8A", tealText: "#2F4A8A", tealSoft: "rgba(47,74,138,0.1)", violet: "#4F6B4A", violetText: "#3F5A3B", violetSoft: "rgba(79,107,74,0.12)", rose: "#C98B7B", sandC: "#E9DCC4",
+    chip: "rgba(27,26,46,0.06)", chipOn: "#FFFCF6", focus: "#1F5FA8", scrim: "rgba(27,26,46,0.4)",
+    shadow: "0 24px 60px -16px rgba(27,26,46,0.32)", shadowSm: "0 10px 30px -12px rgba(27,26,46,0.22)", track: "rgba(27,26,46,0.12)", logoBg: "#1B1A2E", onArt: "#FBF6EC" },
+  dark: { name: "dark", bg: "#12142B", paper: "#1A1C38", e1: "rgba(18,20,43,0.74)", e2: "#22244A", e3: "#2A2C52",
+    glass: "rgba(18,20,43,0.72)", glassHi: "rgba(18,20,43,0.86)", edge: "rgba(255,255,255,0.16)",
+    text: "#F5EFE4", text2: "rgba(245,239,228,0.8)", text3: "rgba(245,239,228,0.7)", hair: "rgba(245,239,228,0.1)",
+    nav: "rgba(18,20,43,0.56)", navHi: "rgba(18,20,43,0.84)", navSolid: "#12142B",
+    gold: "#D9A441", goldText: "#E8BE6A", onGold: "#241604", goldSoft: "rgba(217,164,65,0.18)",
+    primary: "#F2EDE2", onPrimary: "#0C1430", primarySoft: "rgba(107,168,161,0.16)", primaryText: "#9AD3C9", sbg: "rgba(255,255,255,0.06)", sedge: "rgba(242,237,226,0.11)", shov: "rgba(255,255,255,0.11)", link: "#9AD3C9", sand: "#BFA57E",
+    teal: "#8FA6DC", tealText: "#A9BCE8", tealSoft: "rgba(47,74,138,0.3)", violet: "#A9C29F", violetText: "#B9CFB0", violetSoft: "rgba(79,107,74,0.3)", rose: "#C98B7B", sandC: "#E9DCC4",
+    chip: "rgba(245,239,228,0.08)", chipOn: "rgba(245,239,228,0.18)", focus: "#9FC7FF", scrim: "rgba(8,8,16,0.62)",
+    shadow: "0 24px 60px -16px rgba(0,0,0,0.6)", shadowSm: "0 10px 30px -12px rgba(0,0,0,0.5)", track: "rgba(245,239,228,0.14)", logoBg: "#0E0D1A", onArt: "#FBF6EC" }
+};
+/* Painted scenes, night to light. Uploaded art (no figures). */
+var RV_SCENES = [null, "/_blob/4fa9eeacb87808ab146d30a9fb200633", "/_blob/373cff23b786108578b812a53338fdf1", "/_blob/7d057eaf83165356253782d48c9aee88", "/_blob/0814087a2b26455e4667bb6469624bad", "/_blob/2cc4fc7797c292f3765a5295683e6c75", "/_blob/07a637f980c9c511ebead516f81d2d2a"];
+var RV_SCENE_META = [null,
+  { name: "Hira at night", ink: false, horizon: [48, 64], stars: true, sky: "#1A2637" },
+  { name: "Makkah before dawn", ink: false, horizon: [52, 64], stars: true, sky: "#213A5A" },
+  { name: "The Hijrah road at dusk", ink: false, horizon: [52, 66], stars: true, sky: "#2F2F45" },
+  { name: "Madinah at golden hour", ink: true, horizon: [36, 56], stars: false, sky: "#E9C8A3" },
+  { name: "The open plain, morning", ink: true, horizon: [54, 66], stars: false, sky: "#9DB9D4" },
+  { name: "Desert at night", ink: false, horizon: [62, 74], stars: true, sky: "#0B1A33" }];
+var F_SERIF = "Fraunces, 'Iowan Old Style', Georgia, serif";
+function rvSceneOfYear(yr) { return yr < 610.6 ? 1 : yr < 622 ? 2 : yr < 623 ? 3 : yr < 630 ? 4 : 5; }
+function rvSceneOfChapter(ch) { return [1, 1, 2, 2, 3, 4, 5][ch] || 1; }
+function rvSceneNow(h) { if (h === undefined) h = new Date().getHours(); return h < 4 ? 1 : h < 7 ? 2 : h < 15 ? 5 : h < 18 ? 4 : h < 20 ? 3 : 1; }
+function rvSceneLabel(h) { if (h === undefined) h = new Date().getHours(); return h < 4 ? "The night before suhoor" : h < 7 ? "Before dawn" : h < 15 ? "Morning" : h < 18 ? "Golden hour before iftar" : h < 20 ? "After iftar" : "The night"; }
+function rvGlass(T, strong) { return "background: " + (strong ? T.glassHi : T.glass) + "; -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); box-shadow: inset 0 1px 0 " + T.edge + ", " + T.shadowSm; }
+function rvStars(n, seed) { var out = []; for (var i = 0; i < n; i++) out.push({ x: (rvRnd(i, seed) * 100).toFixed(2), y: (rvRnd(i, seed + 1) * 44).toFixed(2), s: rvRnd(i, seed + 2) > 0.86 ? 2.5 : 1.5, d: (rvRnd(i, seed + 3) * 6).toFixed(2), t: (3 + rvRnd(i, seed + 4) * 5).toFixed(2) }); return out; }
+/* Parallax: move [data-depth] layers inside root. Style writes only, no DOM building. */
+function rvParallax(root, y, rm) { if (!root || rm) return; var els = root.querySelectorAll("[data-depth]"); for (var i = 0; i < els.length; i++) { var d = Number(els[i].getAttribute("data-depth")) || 0; els[i].style.transform = "translate3d(0," + (y * d).toFixed(1) + "px,0) scale(1.08)"; } }
+function rvMinutes(n) { return Math.max(1, Math.round(RV_AY[n - 1] * 0.25)); }
+function rvMinLabel(m) { return m + (m === 1 ? " minute" : " minutes"); }
+function rvNextUnread(A) { for (var k = 0; k < 114; k++) { var n = RV_ORDER[k]; if (!A.read[n]) return n; } return 0; }
+
+var RV_ICON = {
+  today: "M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z",
+  quran: "M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z M12 6.5v13",
+  journey: "M12 3v18 M12 6h6 M6 11h6 M12 16h6",
+  duas: "M11 20.5V13c0-2.6-1.6-4.6-3.4-6.2-.9-.8-2.1-.2-2.1 1V13c0 3 1.4 5.6 3.5 7.5M13 20.5V13c0-2.6 1.6-4.6 3.4-6.2.9-.8 2.1-.2 2.1 1V13c0 3-1.4 5.6-3.5 7.5",
+  comfort: "M12 20.5 4.6 13.1a4.6 4.6 0 0 1 6.5-6.5L12 7.5l.9-.9a4.6 4.6 0 0 1 6.5 6.5z",
+  profile: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M7 9.5h6 M7 13h10 M7 16h4",
+  search: "M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z M20 20l-4-4",
+  bookmark: "M6 3.5h12v17l-6-4-6 4z",
+  copy: "M9 9h11v11H9z M5 15H4V4h11v1",
+  share: "M12 15V4 M8 8l4-4 4 4 M6 12v8h12v-8",
+  tafsir: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M9 9h7 M9 13h7 M9 17h4",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  close: "M6 6l12 12M18 6L6 18",
+  left: "M15 5l-7 7 7 7",
+  right: "M9 5l7 7-7 7",
+  bell: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 21h4",
+  download: "M12 4v11 M7 10l5 5 5-5 M5 20h14",
+  context: "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  play: "M7 4.5v15l13-7.5z",
+  lens: "M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z",
+  overview: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
+  pen: "M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4",
+  plus: "M12 5v14 M5 12h14",
+  minus: "M5 12h14",
+  aa: "M3 19l5-13 5 13 M4.8 14.5h6.4 M15 19v-6.5a3 3 0 0 1 6 0V19 M21 15.5h-5",
+  pause: "M7 5h3.5v14H7z M13.5 5H17v14h-3.5z",
+  more: "M5 12h.01 M12 12h.01 M19 12h.01",
+  down: "M6 9l6 6 6-6",
+  arrow: "M5 12h14 M13 6l6 6-6 6",
+  story: "M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"
+};
+
+var RV_ACTIONS = ["go","openSurah","back","markRead","unmarkRead","markJuz","toggleBookmark","saveJournal","delJournal","set","setReminder","openStory","openComfort","toast","openPalette","seenMoment","setNight","addListen","signIn","signOut","demo","reset","openOrders","setLast","scrolled","immersive","navAway","enter"];
+var RV_NOOP = {}; RV_ACTIONS.forEach(function (k) { RV_NOOP[k] = function () {}; });
+function rvDemoApp() {
+  var read = {}, t = 1771000000000;
+  RV_DEMO_READ.forEach(function (n, i) { read[n] = t + i * 3600000; });
+  return { read: read, juzRead: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1 }, last: { n: 11, a: 5 },
+    bookmarks: { "2:286": t, "94:5": t + 1, "12:18": t + 2 },
+    journal: { 93: { text: "I needed this tonight. The pause was not the end.", at: rvMidnight(new Date()).getTime() - 9 * RV_DAY + 22 * 3600000 }, 96: { text: "The first word was 'Read'. I want to read with more attention, not just more pages.", at: rvMidnight(new Date()).getTime() - 6 * RV_DAY + 21 * 3600000 } },
+    night: 12, nightsRead: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11], listenedMin: 252, opens: { 93: 6, 1: 8, 96: 4, 112: 3, 18: 3, 67: 2 }, hours: { night: 9, dawn: 5, evening: 6, morning: 2, afternoon: 1 }, name: "Sara", signed: true, kids: false, theme: "light", order: "mushaf",
+    font: 40, translation: RV_TRANSLATIONS[0], reciter: RV_RECITERS[0], reminders: { suhoor: false, taraweeh: true, custom: false, time: "21:30", ramadan: false }, rm: false, seen: {}, demo: true, onboarded: true, landingSeen: true,
+    goal: { kind: "surah", months: 6 }, previewRamadan: false, readDays: rvDemoDays(rvMidnight(new Date())), readSurface: "parchment", readToday: { d: rvIso(new Date()), m: 6 } };
+}
+var F_DISP = "Inter, -apple-system, 'SF Pro Display', system-ui, sans-serif";
+var F_TEXT = "Inter, -apple-system, 'SF Pro Text', system-ui, sans-serif";
+var F_ARUI = "'Noto Naskh Arabic', 'Amiri Quran', serif";
+var F_QURAN = "'Amiri Quran', Amiri, serif";
+function rvCtx(props) {
+  return { A: props.app || rvDemoApp(), T: props.t || RV_THEMES.light, X: props.act || RV_NOOP, L: props.lay || { W: 1440, H: 900, narrow: false, navH: 64, tabH: 0 } };
+}
+function rvOcta(size) { var s = size, c = s * 0.29; return "M" + c + " 0 L" + (s - c) + " 0 L" + s + " " + c + " L" + s + " " + (s - c) + " L" + (s - c) + " " + s + " L" + c + " " + s + " L0 " + (s - c) + " L0 " + c + " Z"; }
+function rvAyahsRead(A) { var t = 0; Object.keys(A.read).forEach(function (k) { t += RV_AY[k - 1] || 0; }); return t; }
+function rvNightTitle(A) { return "Ramadan · Night " + A.night; }
+function rvA(hex, a) { var h = hex.replace("#", ""); return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + a + ")"; }
+function rvHeroShade(T, k, top) { var bg = T.bg; return "linear-gradient(180deg, " + (RV_SCENE_META[k].ink ? "rgba(255,248,236,0.0)" : "rgba(10,12,28," + (top === undefined ? 0.38 : top) + ")") + " 0%, rgba(10,12,28,0) 38%), linear-gradient(0deg, " + rvA(bg, 1) + " 0%, " + rvA(bg, 0.6) + " 9%, " + rvA(bg, 0) + " 30%)"; }
+function rvOnArt(T, k) { return RV_SCENE_META[k].ink ? "#1B1A2E" : T.onArt; }
+function rvOnArt2(T, k) { return RV_SCENE_META[k].ink ? "rgba(27,26,46,0.78)" : "rgba(251,246,236,0.84)"; }
+function rvArtShadow(k) { return RV_SCENE_META[k].ink ? "0 1px 18px rgba(255,248,236,0.6)" : "0 2px 24px rgba(8,10,24,0.55)"; }
+
+/* Journey eras: one per painted scene */
+var RV_ERAS = [
+  { id: 1, title: "The first words", years: "610", y0: 0, y1: 610.6, scene: 1, story: 1, line: "On Mount Hira, at night, the first verses came down with one word: Read." },
+  { id: 2, title: "Makkah", years: "611–621", y0: 610.6, y1: 622, scene: 2, story: 2, line: "Years of calling, mockery and patience, waiting for the dawn." },
+  { id: 3, title: "The Hijrah", years: "622", y0: 622, y1: 623, scene: 3, story: 4, line: "The road north to Madinah, and the first surahs revealed there." },
+  { id: 4, title: "Building Madinah", years: "623–630", y0: 623, y1: 630, scene: 4, story: 5, line: "A community takes shape in the golden light of the oasis." },
+  { id: 5, title: "The last revelation", years: "630–632", y0: 630, y1: 640, scene: 5, story: 6, line: "Makkah opened, the Farewell Pilgrimage, and the final verses in daylight." }
+];
+RV_ERAS.forEach(function (e) { e.list = RV_ORDER.filter(function (n) { var y = RV_GEO.stars[n].yr; return y >= e.y0 && y < e.y1; }); });
+function rvEraOf(n) { var y = RV_GEO.stars[n].yr; for (var i = 0; i < RV_ERAS.length; i++) if (y >= RV_ERAS[i].y0 && y < RV_ERAS[i].y1) return RV_ERAS[i]; return RV_ERAS[4]; }
+function rvArNum(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+function rvMoonPath(cx, cy, r, f, waning) {
+  f = Math.max(0.02, Math.min(1, f)); var rx = Math.abs(1 - 2 * f) * r, sweep = f < 0.5 ? 0 : 1;
+  var d = "M" + cx + " " + (cy - r) + " A" + r + " " + r + " 0 0 1 " + cx + " " + (cy + r) + " A" + rx.toFixed(2) + " " + r + " 0 0 " + sweep + " " + cx + " " + (cy - r) + " Z";
+  return { d: d, flip: waning ? "scale(-1,1) translate(" + (-2 * cx) + ",0)" : "" };
+}
+function rvMoonAt(j) { return j <= 15 ? { f: j / 15, waning: false } : { f: 1 - (j - 15) / 15.5, waning: true }; }
+
+/* ---------- Season-aware app ---------- */
+var RV_DAY = 86400000;
+var RV_RAMADAN = [["2026-02-18", 1447], ["2027-02-08", 1448], ["2028-01-28", 1449], ["2029-01-16", 1450]]; /* Umm al-Qura; local sighting may differ by a day */
+function rvNow(A) { return A && A.nowOverride ? new Date(A.nowOverride) : new Date(); }
+function rvMidnight(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function rvIso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function rvHijri(d) {
+  try { var p = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).formatToParts(d), o = {}; p.forEach(function (x) { o[x.type] = x.value; }); return o.day + " " + o.month + " " + String(o.year).replace(/\s*AH$/, "") + " AH"; } catch (e) { return ""; }
+}
+function rvGreg(d) { try { return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (e) { return d.toDateString(); } }
+function rvSeason(A) {
+  var now = rvNow(A), today = rvMidnight(now), fri = now.getDay() === 5;
+  if (A && A.previewRamadan) return { mode: "ramadan", night: Math.max(1, Math.min(30, A.night || 1)), preview: true, year: 1448, friday: fri };
+  for (var i = 0; i < RV_RAMADAN.length; i++) {
+    var s = new Date(RV_RAMADAN[i][0] + "T00:00:00"), e = new Date(s.getTime() + 30 * RV_DAY);
+    if (today >= s && today < e) return { mode: "ramadan", night: Math.floor((today - s) / RV_DAY) + 1, year: RV_RAMADAN[i][1], friday: fri };
+    if (today < s) { var days = Math.round((s - today) / RV_DAY); return days <= 62 ? { mode: "countdown", days: days, start: s, year: RV_RAMADAN[i][1], friday: fri } : { mode: "normal", friday: fri, days: days, year: RV_RAMADAN[i][1] }; }
+  }
+  return { mode: "normal", friday: fri };
+}
+function rvTimeOfDay(d) {
+  var h = d.getHours();
+  if (h >= 4 && h < 6) return { id: "dawn", label: "Before dawn", greet: "Peace be with you", scene: 2 };
+  if (h >= 6 && h < 12) return { id: "morning", label: "Morning", greet: "Good morning", scene: 5 };
+  if (h >= 12 && h < 17) return { id: "afternoon", label: "Afternoon", greet: "Good afternoon", scene: 5 };
+  if (h >= 17 && h < 20) return { id: "evening", label: "Evening", greet: "Good evening", scene: 4 };
+  return { id: "night", label: "Night", greet: "A quiet night", scene: 1 };
+}
+var RV_CUM = (function () { var c = [0]; for (var i = 0; i < 114; i++) c.push(c[i] + RV_AY[i]); return c; })();
+function rvFlat(n, a) { return RV_CUM[n - 1] + a - 1; }
+function rvKeyAt(idx) { idx = Math.max(0, Math.min(6235, idx)); var n = 1; while (RV_CUM[n] <= idx) n++; return [n, idx - RV_CUM[n - 1] + 1]; }
+function rvRangeLabel(i0, i1) { var a = rvKeyAt(i0), b = rvKeyAt(i1); return a[0] === b[0] ? RV_EN[a[0] - 1] + " " + a[0] + ":" + a[1] + "–" + b[1] : RV_EN[a[0] - 1] + " " + a[0] + ":" + a[1] + " to " + RV_EN[b[0] - 1] + " " + b[0] + ":" + b[1]; }
+var RV_GOALS = [["surah", "A surah a day"], ["juz", "A juz a week"], ["months", "Finish the Quran in months"], ["own", "My own pace"]];
+function rvGoalLabel(g) { g = g || { kind: "surah" }; return g.kind === "months" ? "Finish the Quran in " + (g.months || 6) + " months" : (RV_GOALS.filter(function (x) { return x[0] === g.kind; })[0] || RV_GOALS[0])[1]; }
+function rvPortion(A) {
+  var g = A.goal || { kind: "surah" }, now = rvNow(A), order = A.order === "revelation" ? RV_ORDER : Array.apply(null, Array(114)).map(function (_, i) { return i + 1; });
+  var firstUnread = 0; for (var i = 0; i < order.length; i++) if (!A.read[order[i]]) { firstUnread = order[i]; break; }
+  if (g.kind === "juz") {
+    var j = 1; while (j < 30 && (A.juzRead || {})[j]) j++;
+    var parts = rvJuzParts(j), f0 = rvFlat(parts[0].n, parts[0].a0), f1 = rvFlat(parts[parts.length - 1].n, parts[parts.length - 1].a1), tot = f1 - f0 + 1, day = (now.getDay() + 1) % 7, per = Math.ceil(tot / 7);
+    var s = f0 + day * per, e = Math.min(f1, s + per - 1), k = rvKeyAt(s);
+    return { goal: g, title: "Juz " + j + ", day " + (day + 1) + " of 7", range: rvRangeLabel(s, e), n: k[0], a: k[1], hook: RV_HOOK[k[0]], sub: (e - s + 1) + " ayahs today" };
+  }
+  if (g.kind === "months") {
+    var daily = Math.ceil(6236 / ((g.months || 6) * 30)), n0 = 1; while (n0 < 114 && A.read[n0]) n0++;
+    var s2 = rvFlat(n0, 1), e2 = Math.min(6235, s2 + daily - 1), k2 = rvKeyAt(s2);
+    return { goal: g, title: "Today's " + daily + " ayahs", range: rvRangeLabel(s2, e2), n: k2[0], a: k2[1], hook: RV_HOOK[k2[0]], sub: "About " + rvMinLabel(Math.max(5, Math.round(daily * 0.25))) };
+  }
+  if (g.kind === "own") {
+    var ln = A.last && A.last.n ? A.last.n : (firstUnread || 1), la = A.last && A.last.a ? A.last.a : 1;
+    return { goal: g, title: "Pick up where you left off", range: RV_EN[ln - 1] + " " + ln + ":" + la, n: ln, a: la, hook: RV_HOOK[ln], sub: "No targets, just the next ayah" };
+  }
+  var n = firstUnread || 1;
+  return { goal: g, title: RV_EN[n - 1], range: RV_MEAN[n - 1] + " · " + RV_AY[n - 1] + " ayahs", n: n, a: 1, hook: RV_HOOK[n], sub: "About " + rvMinLabel(rvMinutes(n)) };
+}
+function rvWeekDays(A) { var now = rvMidnight(rvNow(A)), dow = (now.getDay() + 6) % 7, mon = new Date(now.getTime() - dow * RV_DAY), c = 0; (A.readDays || []).forEach(function (d) { var t = new Date(d + "T00:00:00"); if (t >= mon && t <= now) c++; }); return c; }
+function rvStoryOfDay(A) { var keys = Object.keys(RV_MOMENT).map(Number), now = rvNow(A), doy = Math.floor((rvMidnight(now) - new Date(now.getFullYear(), 0, 1)) / RV_DAY); return keys[doy % keys.length]; }
+
+/* ---------- Brand ---------- */
+function rvStarPath(cx, cy, R) { var r = R * 0.7654, d = ""; for (var i = 0; i < 16; i++) { var a = Math.PI / 8 * i - Math.PI / 2, rr = i % 2 ? r : R; d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(2) + " " + (cy + rr * Math.sin(a)).toFixed(2) + " "; } return d + "Z"; }
+var RV_STAR24 = rvStarPath(12, 12, 11);
+var F_CAL = "'Aref Ruqaa', 'Amiri', serif";
+var RV_STORY_DAY = [96, 74, 93, 111, 80, 12, 18, 19, 17, 8, 48, 110];
+rvStoryOfDay = function (A) { var now = rvNow(A), doy = Math.floor((rvMidnight(now) - new Date(now.getFullYear(), 0, 1)) / RV_DAY); return RV_STORY_DAY[doy % RV_STORY_DAY.length]; };
+RV_MOMENT[111] = { place: "Makkah", year: "~613", stage: "The first public call",
+  happening: "After about three years of quiet invitation, the Prophet ﷺ was told to warn his nearest kin (26:214).",
+  happeningK: "After years of sharing the message quietly, the Prophet ﷺ was told to tell his whole family.",
+  why: "He climbed the hill of as-Safa and called the clans of Quraysh by name. When he warned them, his uncle Abu Lahab cursed him and asked if that was why they had been gathered. This surah was then revealed.",
+  whyK: "He called everyone to the hill of as-Safa. His uncle Abu Lahab shouted at him, and this surah came down about him.",
+  known: true, source: "Sahih al-Bukhari 4770 (Ibn Abbas)",
+  listen: ["Wealth and status cannot save a person", "Abu Lahab and his wife, named plainly", "What open hostility to the truth leads to"],
+  prompt: "What gives you courage to say what is true, even to family?" };
+RV_MOMENT[80] = { place: "Makkah", year: "~613", stage: "The early public years",
+  happening: "The Prophet ﷺ was speaking with leaders of Quraysh, hoping they would accept the message.",
+  happeningK: "The Prophet ﷺ was busy talking to important leaders of Makkah.",
+  why: "Abdullah ibn Umm Maktum, a blind man, came asking to be taught. The Prophet ﷺ frowned and turned back to the leaders, and these verses came down. Afterwards he honoured Ibn Umm Maktum.",
+  whyK: "A blind man came to learn, and the Prophet ﷺ was busy. Allah reminded him that the man who came to learn mattered most.",
+  known: true, source: "Jami' at-Tirmidhi 3331 (Aisha); Muwatta Malik",
+  listen: ["Every sincere seeker deserves attention", "The Quran as a reminder for whoever wills", "The Day a person flees even from family"],
+  prompt: "Who in your life is quietly asking to learn, and could use your attention?" };
+RV_MOMENT[17] = { place: "Makkah", year: "~620–621", stage: "Late Makkah, after the Year of Sorrow",
+  happening: "Khadijah and Abu Talib had died, and Ta'if had turned the Prophet ﷺ away. The Muslims were few and under pressure.",
+  happeningK: "It was a sad time. The Prophet ﷺ had lost his wife and his uncle, and many people were against him.",
+  why: "The surah opens with the Night Journey: the Prophet ﷺ was taken by night from Makkah to Jerusalem, and from there through the heavens. The five daily prayers were given on that night.",
+  whyK: "In one night, the Prophet ﷺ was taken to Jerusalem and up through the heavens, and came back with the five daily prayers.",
+  known: true, source: "Sahih al-Bukhari 3887 (Malik ibn Sa'sa'a); Sahih Muslim 162 (Anas)",
+  listen: ["The Night Journey, in one verse", "Kindness to parents (17:23–24)", "The Quran as healing and mercy"],
+  prompt: "Which of the commands in 17:23–39 do you want to live more fully?" };
+[111, 80, 17].forEach(function (n) { var f = rvFirstAyah(n); RV_MOMENT[n].hl = [n + ":1", f.ar.replace("…", "").trim(), f.en.replace("…", "")]; });
+/* Journey chapters */
+RV_ERAS = [
+  { id: 1, title: "The first words", years: "610", y0: 0, y1: 610.6, scene: 1, story: 1, ar: "اقرأ", line: "On Mount Hira, at night, the first verses came down with one word: Read." },
+  { id: 2, title: "Early Makkah", years: "610–613", y0: 610.6, y1: 613, scene: 6, story: 2, ar: "مكة", line: "Quiet years. The message passed from heart to heart, under a sky full of stars." },
+  { id: 3, title: "The public call", years: "613–615", y0: 613, y1: 615, scene: 2, story: 2, ar: "الدعوة", line: "From the hill of as-Safa, the call went public, and Makkah pushed back." },
+  { id: 4, title: "The prophets who stood firm", years: "615–617", y0: 615, y1: 617, scene: 2, story: 3, ar: "الأنبياء", line: "Mockery and pressure in Makkah, and surah after surah of the prophets who held on before them." },
+  { id: 5, title: "The boycott years", years: "617–619", y0: 617, y1: 619, scene: 2, story: 3, ar: "المقاطعة", line: "Makkah boycotted the Prophet ﷺ and his clan, who held out in the valley of Abu Talib. Years of hunger and patience." },
+  { id: 6, title: "Year of Sorrow and late Makkah", years: "619–622", y0: 619, y1: 622, scene: 2, story: 3, ar: "عام الحزن", line: "Two great losses, Ta'if, and the Night Journey. The last hours before dawn." },
+  { id: 7, title: "The Hijrah", years: "622", y0: 622, y1: 623, scene: 3, story: 4, ar: "الهجرة", line: "The road north at dusk, and the first surahs revealed in Madinah." },
+  { id: 8, title: "Building Madinah", years: "622–630", y0: 623, y1: 630, scene: 4, story: 5, ar: "المدينة", line: "A community takes shape in the golden light of the oasis." },
+  { id: 9, title: "The last revelation", years: "630–632", y0: 630, y1: 640, scene: 5, story: 6, ar: "الوداع", line: "Makkah opened, the Farewell Pilgrimage, and the final verses in daylight." }
+];
+RV_ERAS.forEach(function (e) { e.list = RV_ORDER.filter(function (n) { var y = RV_GEO.stars[n].yr; return y >= e.y0 && y < e.y1; }); });
+var RV_MUSHAF_CH = [[1, 5, "Al-Fatihah to An-Nisa", 6], [6, 10, "Al-Ma'idah to At-Tawbah", 1], [11, 15, "Yunus to Al-Kahf", 2], [16, 20, "Al-Kahf to Al-Ankabut", 3], [21, 25, "Al-Ankabut to Al-Jathiyah", 4], [26, 30, "Al-Ahqaf to An-Nas", 5]].map(function (c, i) {
+  var juz = []; for (var j = c[0]; j <= c[1]; j++) juz.push(j);
+  return { id: i + 1, j0: c[0], j1: c[1], title: "Juz " + c[0] + "–" + c[1], sub: c[2], scene: c[3], ar: rvArNum(c[0]) + " – " + rvArNum(c[1]), juz: juz };
+});
+function rvSurahStartsIn(j) { var out = []; for (var n = 1; n <= 114; n++) if (rvJuzOf(n) === j) out.push(n); return out; }
+var RV_HOUR_LABEL = { dawn: "a Fajr reader", morning: "a morning reader", afternoon: "an Asr reader", evening: "a Maghrib reader", night: "a night reader" };
+var RV_TOD_AR = { dawn: "فجر", morning: "صباح", afternoon: "عصر", evening: "مغرب", night: "ليل" };
+
+function rvAfterEid(A) {
+  var extra = [109, 107, 106, 105, 104, 102, 101, 100, 99, 95, 92, 91, 90, 87, 86, 85, 80, 111], read = Object.assign({}, A.read), t = 1772000000000;
+  extra.forEach(function (n, i) { if (!read[n]) read[n] = t + i * 3600000; });
+  return Object.assign({}, A, { read: read, nightsRead: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 19, 20, 21, 23, 24, 25, 27, 28, 29], night: 30,
+    juzRead: (function () { var j = {}; for (var k = 1; k <= 22; k++) j[k] = 1; return j; })(), opens: { 93: 9, 1: 8, 96: 4, 112: 3, 18: 3, 67: 2 } });
+}
+
+/* Demo reading days: today, yesterday, three days ago, then a believable spread over the last six months. */
+function rvDemoDays(d0) { var o = []; for (var k = 0; k < 182; k++) { var keep = k === 0 || k === 1 || k === 3 || (k > 4 && rvRnd(k, 7) < (k < 60 ? 0.5 : 0.32)); if (keep) o.push(rvIso(new Date(d0.getTime() - k * 86400000))); } return o; }
+
+/* ---------- Feelings: answered only from the Quran (Saheeh International, Uthmani text) ---------- */
+var RV_STORY_DUHA = { kind: "story", text: "For a while, revelation stopped coming. The Prophet ﷺ was saddened, and some in Makkah mocked him, saying his Lord had abandoned him. Then this surah came down.", src: "Sahih al-Bukhari 4950; Sahih Muslim 1797" };
+var RV_STORY_CAVE = { kind: "story", text: "During the Hijrah, the Prophet ﷺ and Abu Bakr hid in the cave of Thawr while the Quraysh searched for them. When the trackers came so close that Abu Bakr feared they would be seen, the Prophet ﷺ reassured him that Allah was with them.", src: "Sahih al-Bukhari 3653" };
+var RV_STORY_286 = { kind: "story", text: "When the verse before it came down, the companions found it heavy and came to the Prophet ﷺ on their knees. He told them to say, 'We hear and we obey.' When they did, the closing verses of Al-Baqarah came down, this one among them.", src: "Sahih Muslim 125" };
+var RV_STORY_4810 = { kind: "story", text: "People who had done terrible things before Islam, killing among them, came to the Prophet ﷺ. What you call to is good, they said, if only there were a way to make up for what we did. Then these verses came down.", src: "Sahih al-Bukhari 4810" };
+var RV_STORY_173 = { kind: "story", text: "After the Battle of Uhud, the Muslims were wounded and tired when word came that the enemy was gathering against them again. They answered: Sufficient for us is Allah. Ibn Abbas said Ibrahim ﷺ said the same words when he was thrown into the fire.", src: "Sahih al-Bukhari 4563" };
+function rvAbout(t) { return { kind: "about", text: t, src: "No specific occasion is reliably reported for this ayah." }; }
+var RV_FEELINGS = [
+  { id: "Anxious", ar: "قلق", line: "Worry, restlessness", steps: [
+    { n: 13, ref: "13:28", ar: "أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ", en: "Unquestionably, by the remembrance of Allah hearts are assured.", s: rvAbout("Ar-Ra'd, the Thunder, turns to the signs in the sky and the rain, and to the people whose hearts find rest in remembering Allah.") },
+    { n: 2, ref: "2:286", ar: "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا", en: "Allah does not charge a soul except [with that within] its capacity.", s: RV_STORY_286 },
+    { n: 65, ref: "65:3", ar: "وَمَن يَتَوَكَّلْ عَلَى ٱللَّهِ فَهُوَ حَسْبُهُۥٓ", en: "And whoever relies upon Allah - then He is sufficient for him.", s: rvAbout("At-Talaq came in Madinah, about families in hard situations. In the middle of its rules comes this promise of a way out.") } ],
+    dua: { n: 20, ref: "20:25–26", ar: "رَبِّ ٱشْرَحْ لِى صَدْرِى ﴿٢٥﴾ وَيَسِّرْ لِىٓ أَمْرِى ﴿٢٦﴾", en: "My Lord, expand for me my breast [with assurance]. And ease for me my task.", who: "The dua of Musa, Ta-Ha 20:25–26", ctx: "Musa asked for this when he was sent to face Pharaoh." } },
+  { id: "Sad", ar: "حزن", line: "Grief, heaviness", steps: [
+    { n: 93, ref: "93:3", ar: "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ", en: "Your Lord has not taken leave of you, [O Muhammad], nor has He detested [you].", s: RV_STORY_DUHA },
+    { n: 12, ref: "12:86", ar: "قَالَ إِنَّمَآ أَشْكُوا۟ بَثِّى وَحُزْنِىٓ إِلَى ٱللَّهِ وَأَعْلَمُ مِنَ ٱللَّهِ مَا لَا تَعْلَمُونَ", en: "He said, \"I only complain of my suffering and my grief to Allah, and I know from Allah that which you do not know.\"", s: rvAbout("Yusuf came in the hard years in Makkah. Here Ya'qub, who has lost Yusuf and then his youngest son, takes his grief to Allah alone.") },
+    { n: 9, ref: "9:40", ar: "إِذْ يَقُولُ لِصَٰحِبِهِۦ لَا تَحْزَنْ إِنَّ ٱللَّهَ مَعَنَا", en: "…and he said to his companion, \"Do not grieve; indeed Allah is with us.\"", s: RV_STORY_CAVE } ],
+    dua: { n: 12, ref: "12:86", ar: "إِنَّمَآ أَشْكُوا۟ بَثِّى وَحُزْنِىٓ إِلَى ٱللَّهِ", en: "I only complain of my suffering and my grief to Allah", who: "The dua of Ya'qub, Yusuf 12:86", ctx: "Ya'qub said this after years of missing his son." } },
+  { id: "Lonely", ar: "وحدة", line: "Unseen, far away", steps: [
+    { n: 2, ref: "2:186", ar: "وَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيبٌ", en: "And when My servants ask you, [O Muhammad], concerning Me - indeed I am near.", s: rvAbout("This ayah sits in the middle of the verses on fasting in Ramadan, in Al-Baqarah, revealed in Madinah.") },
+    { n: 93, ref: "93:3", ar: "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ", en: "Your Lord has not taken leave of you, [O Muhammad], nor has He detested [you].", s: RV_STORY_DUHA },
+    { n: 50, ref: "50:16", ar: "وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ ٱلْوَرِيدِ", en: "…and We are closer to him than [his] jugular vein", s: rvAbout("Qaf is a Makkan surah about the Resurrection and how near Allah is. The Prophet ﷺ often recited it in the Friday sermon.") } ],
+    dua: { n: 21, ref: "21:89", ar: "رَبِّ لَا تَذَرْنِى فَرْدًۭا وَأَنتَ خَيْرُ ٱلْوَٰرِثِينَ", en: "My Lord, do not leave me alone [with no heir], while you are the best of inheritors.", who: "The dua of Zakariyya, Al-Anbiya 21:89", ctx: "Zakariyya made this dua in old age, alone and without a child." } },
+  { id: "Overwhelmed", ar: "ضيق", line: "Too much at once", steps: [
+    { n: 94, ref: "94:5–6", ar: "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ﴿٥﴾ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًۭا ﴿٦﴾", en: "For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.", s: rvAbout("Ash-Sharh came early in Makkah, when the message felt heavy. It is often read with Ad-Duha, which came just before it.") },
+    { n: 2, ref: "2:286", ar: "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا", en: "Allah does not charge a soul except [with that within] its capacity.", s: RV_STORY_286 },
+    { n: 15, ref: "15:97–98", ar: "وَلَقَدْ نَعْلَمُ أَنَّكَ يَضِيقُ صَدْرُكَ بِمَا يَقُولُونَ ﴿٩٧﴾ فَسَبِّحْ بِحَمْدِ رَبِّكَ وَكُن مِّنَ ٱلسَّٰجِدِينَ ﴿٩٨﴾", en: "And We already know that your breast is constrained by what they say. So exalt [Allah] with praise of your Lord and be of those who prostrate [to Him].", s: rvAbout("Al-Hijr came in Makkah, while the Prophet ﷺ was being mocked. Allah tells him He knows how heavy it feels, and where to turn.") } ],
+    dua: { n: 20, ref: "20:25–28", ar: "رَبِّ ٱشْرَحْ لِى صَدْرِى ﴿٢٥﴾ وَيَسِّرْ لِىٓ أَمْرِى ﴿٢٦﴾ وَٱحْلُلْ عُقْدَةًۭ مِّن لِّسَانِى ﴿٢٧﴾ يَفْقَهُوا۟ قَوْلِى ﴿٢٨﴾", en: "My Lord, expand for me my breast [with assurance]. And ease for me my task. And untie the knot from my tongue. That they may understand my speech.", who: "The dua of Musa, Ta-Ha 20:25–28", ctx: "Musa asked for this when he was sent to face Pharaoh." } },
+  { id: "Guilty", ar: "ندم", line: "Regret", steps: [
+    { n: 39, ref: "39:53", ar: "لَا تَقْنَطُوا۟ مِن رَّحْمَةِ ٱللَّهِ", en: "…do not despair of the mercy of Allah.", s: RV_STORY_4810 },
+    { n: 25, ref: "25:70", ar: "فَأُو۟لَٰٓئِكَ يُبَدِّلُ ٱللَّهُ سَيِّـَٔاتِهِمْ حَسَنَٰتٍۢ", en: "…for them Allah will replace their evil deeds with good.", s: RV_STORY_4810 },
+    { n: 4, ref: "4:110", ar: "وَمَن يَعْمَلْ سُوٓءًا أَوْ يَظْلِمْ نَفْسَهُۥ ثُمَّ يَسْتَغْفِرِ ٱللَّهَ يَجِدِ ٱللَّهَ غَفُورًۭا رَّحِيمًۭا", en: "And whoever does a wrong or wrongs himself but then seeks forgiveness of Allah will find Allah Forgiving and Merciful.", s: rvAbout("An-Nisa came in Madinah, much of it about justice between people. In the middle, this ayah leaves the door open.") } ],
+    dua: { n: 21, ref: "21:87", ar: "أَن لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبْحَٰنَكَ إِنِّى كُنتُ مِنَ ٱلظَّٰلِمِينَ", en: "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.", who: "The dua of Yunus, Al-Anbiya 21:87", ctx: "Yunus called out with these words from the darkness inside the whale." } },
+  { id: "Grateful", ar: "شكر", line: "Thankful", steps: [
+    { n: 14, ref: "14:7", ar: "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ", en: "If you are grateful, I will surely increase you [in favor]", s: rvAbout("Ibrahim is a Makkan surah. Here Musa reminds his people how they were saved from Pharaoh, and of Allah's promise.") },
+    { n: 16, ref: "16:18", ar: "وَإِن تَعُدُّوا۟ نِعْمَةَ ٱللَّهِ لَا تُحْصُوهَآ ۗ إِنَّ ٱللَّهَ لَغَفُورٌۭ رَّحِيمٌۭ", en: "And if you should count the favors of Allah, you could not enumerate them. Indeed, Allah is Forgiving and Merciful.", s: rvAbout("An-Nahl, the Bee, is a surah of favours: rain, cattle, the sea, and the bee itself.") },
+    { n: 93, ref: "93:11", ar: "وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ", en: "But as for the favor of your Lord, report [it].", s: RV_STORY_DUHA } ],
+    dua: { n: 27, ref: "27:19", ar: "رَبِّ أَوْزِعْنِىٓ أَنْ أَشْكُرَ نِعْمَتَكَ ٱلَّتِىٓ أَنْعَمْتَ عَلَىَّ وَعَلَىٰ وَٰلِدَىَّ", en: "My Lord, enable me to be grateful for Your favor which You have bestowed upon me and upon my parents…", who: "The dua of Sulayman, An-Naml 27:19", ctx: "Sulayman said this when he heard an ant warn the others and smiled." } },
+  { id: "Hopeful", ar: "رجاء", line: "Looking ahead", steps: [
+    { n: 12, ref: "12:87", ar: "وَلَا تَا۟يْـَٔسُوا۟ مِن رَّوْحِ ٱللَّهِ", en: "…and despair not of relief from Allah.", s: rvAbout("Ya'qub sends his sons back to look for Yusuf and his brother, years after he lost Yusuf.") },
+    { n: 65, ref: "65:2–3", ar: "وَمَن يَتَّقِ ٱللَّهَ يَجْعَل لَّهُۥ مَخْرَجًۭا ﴿٢﴾ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ", en: "And whoever fears Allah - He will make for him a way out. And will provide for him from where he does not expect.", s: rvAbout("At-Talaq came in Madinah, about families in hard situations. In the middle of its rules comes this promise of a way out.") },
+    { n: 93, ref: "93:4–5", ar: "وَلَلْءَاخِرَةُ خَيْرٌۭ لَّكَ مِنَ ٱلْأُولَىٰ ﴿٤﴾ وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰٓ ﴿٥﴾", en: "And the Hereafter is better for you than the first [life]. And your Lord is going to give you, and you will be satisfied.", s: RV_STORY_DUHA } ],
+    dua: { n: 18, ref: "18:10", ar: "رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحْمَةًۭ وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًۭا", en: "Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.", who: "The dua of the youths of the cave, Al-Kahf 18:10", ctx: "The young men said this as they took shelter in the cave, leaving everything behind." } },
+  { id: "Angry", ar: "غضب", line: "Hurt, frustrated", steps: [
+    { n: 3, ref: "3:134", ar: "وَٱلْكَٰظِمِينَ ٱلْغَيْظَ وَٱلْعَافِينَ عَنِ ٱلنَّاسِ ۗ وَٱللَّهُ يُحِبُّ ٱلْمُحْسِنِينَ", en: "…who restrain anger and who pardon the people - and Allah loves the doers of good", s: rvAbout("Aal-Imran came in Madinah. This passage comes among the lessons after the Battle of Uhud.") },
+    { n: 42, ref: "42:37", ar: "وَإِذَا مَا غَضِبُوا۟ هُمْ يَغْفِرُونَ", en: "…and when they are angry, they forgive,", s: rvAbout("Ash-Shura, Consultation, is a Makkan surah that describes the believers and how they treat one another.") },
+    { n: 41, ref: "41:34", ar: "ٱدْفَعْ بِٱلَّتِى هِىَ أَحْسَنُ فَإِذَا ٱلَّذِى بَيْنَكَ وَبَيْنَهُۥ عَدَٰوَةٌۭ كَأَنَّهُۥ وَلِىٌّ حَمِيمٌۭ", en: "Repel [evil] by that [deed] which is better; and thereupon the one whom between you and him is enmity [will become] as though he was a devoted friend.", s: rvAbout("Fussilat came in Makkah, when the Quraysh answered the message with hostility. It tells the believers to answer harm with what is better.") } ],
+    dua: { n: 7, ref: "7:151", ar: "رَبِّ ٱغْفِرْ لِى وَلِأَخِى وَأَدْخِلْنَا فِى رَحْمَتِكَ ۖ وَأَنتَ أَرْحَمُ ٱلرَّٰحِمِينَ", en: "My Lord, forgive me and my brother and admit us into Your mercy, for You are the most merciful of the merciful.", who: "The dua of Musa, Al-A'raf 7:151", ctx: "Musa said this after his anger, when he found his people worshipping the calf." } },
+  { id: "Lost", ar: "حيرة", line: "Unsure of the way", steps: [
+    { n: 93, ref: "93:7", ar: "وَوَجَدَكَ ضَآلًّۭا فَهَدَىٰ", en: "And He found you lost and guided [you],", s: RV_STORY_DUHA },
+    { n: 6, ref: "6:125", ar: "فَمَن يُرِدِ ٱللَّهُ أَن يَهْدِيَهُۥ يَشْرَحْ صَدْرَهُۥ لِلْإِسْلَٰمِ", en: "So whoever Allah wants to guide - He expands his breast to [contain] Islam", s: rvAbout("Al-An'am is a long Makkan surah about belief in one God. This ayah speaks of the heart that opens to guidance.") },
+    { n: 29, ref: "29:69", ar: "وَٱلَّذِينَ جَٰهَدُوا۟ فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا", en: "And those who strive for Us - We will surely guide them to Our ways", s: rvAbout("Al-Ankabut, the Spider, is about being tested. It ends with this promise of guidance.") } ],
+    dua: { n: 1, ref: "1:6", ar: "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", en: "Guide us to the straight path -", who: "From Al-Fatihah 1:6", ctx: "Said in every unit of every prayer." } },
+  { id: "Afraid", ar: "خوف", line: "Fear of what's next", steps: [
+    { n: 9, ref: "9:40", ar: "إِذْ يَقُولُ لِصَٰحِبِهِۦ لَا تَحْزَنْ إِنَّ ٱللَّهَ مَعَنَا", en: "…and he said to his companion, \"Do not grieve; indeed Allah is with us.\"", s: RV_STORY_CAVE },
+    { n: 20, ref: "20:46", ar: "لَا تَخَافَآ ۖ إِنَّنِى مَعَكُمَآ أَسْمَعُ وَأَرَىٰ", en: "Fear not. Indeed, I am with you both; I hear and I see.", s: rvAbout("Musa and Harun are sent to Pharaoh and are afraid of what he will do. This is Allah's answer to them.") },
+    { n: 3, ref: "3:173", ar: "ٱلَّذِينَ قَالَ لَهُمُ ٱلنَّاسُ إِنَّ ٱلنَّاسَ قَدْ جَمَعُوا۟ لَكُمْ فَٱخْشَوْهُمْ فَزَادَهُمْ إِيمَٰنًۭا", en: "Those to whom hypocrites said, \"Indeed, the people have gathered against you, so fear them.\" But it [merely] increased them in faith", s: RV_STORY_173 } ],
+    dua: { n: 3, ref: "3:173", ar: "حَسْبُنَا ٱللَّهُ وَنِعْمَ ٱلْوَكِيلُ", en: "Sufficient for us is Allah, and [He is] the best Disposer of affairs.", who: "The words of the believers after Uhud, Aal-Imran 3:173", ctx: "Ibn Abbas said Ibrahim ﷺ said it when he was thrown into the fire." } }
+];
+var RV_FEEL_BY = {}; RV_FEELINGS.forEach(function (f) { RV_FEEL_BY[f.id] = f; });
+/* What you read each day: { iso: { ay, min, s: [surahs], known } }. Demo data spreads its 23 surahs over its reading days. */
+function rvDayLog(A) {
+  if (A._dayLog) return A._dayLog;
+  var log = {}, days = (A.readDays || []).slice().sort();
+  if (A.demo) {
+    var units = [], total = 0; RV_DEMO_READ.forEach(function (n) { if (A.read[n]) { units.push([n, RV_AY[n - 1]]); total += RV_AY[n - 1]; } });
+    /* a lived-in demo week: the Saturday and Sunday before this week's Monday */
+    var t0 = rvMidnight(rvNow(A)), mon0 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() - (t0.getDay() + 6) % 7), fixed = {};
+    [[-2, 64, 18], [-1, 86, 24]].forEach(function (x) { var d = rvIso(new Date(mon0.getFullYear(), mon0.getMonth(), mon0.getDate() + x[0])); if (new Date(mon0.getFullYear(), mon0.getMonth(), mon0.getDate() + x[0]) <= t0) { fixed[d] = { ay: x[1], min: x[2] }; total -= x[1]; } });
+    var oi = {}; days.forEach(function (d, i) { oi[d] = i; }); days = days.filter(function (d) { return !fixed[d]; });
+    var w = days.map(function (d) { var r = rvRnd(oi[d], 11); return 0.25 + r * r * 2.2; }), W = w.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var c = w.map(function (x) { return Math.max(1, Math.round(x / W * total)); }), sum = c.reduce(function (a, b) { return a + b; }, 0), k = c.length - 1;
+    while (sum !== total && c.length) { var big = 0; for (var i = 1; i < c.length; i++) if (c[i] > c[big]) big = i; var step = sum > total ? -1 : 1; if (step < 0 && c[big] <= 1) break; c[big] += step; sum += step; }
+    var ui = 0, left = units.length ? units[0][1] : 0, info = {};
+    days.forEach(function (d, i) { info[d] = { ay: c[i], min: Math.max(1, Math.round(c[i] * 0.28 + rvRnd(oi[d], 5) * 6)) }; });
+    Object.keys(fixed).forEach(function (d) { info[d] = fixed[d]; });
+    Object.keys(info).sort().forEach(function (d) {
+      var need = info[d].ay, s = [];
+      while (need > 0 && ui < units.length) { if (s.indexOf(units[ui][0]) < 0) s.push(units[ui][0]); var take = Math.min(need, left); need -= take; left -= take; if (left <= 0) { ui++; left = ui < units.length ? units[ui][1] : 0; } }
+      log[d] = { ay: info[d].ay, min: info[d].min, s: s, known: true };
+    });
+  } else {
+    Object.keys(A.read || {}).forEach(function (n) { var t = A.read[n]; if (!t) return; var d = rvIso(new Date(t)), e = log[d] || (log[d] = { ay: 0, min: 0, s: [], known: true }); e.ay += RV_AY[n - 1]; e.min += rvMinutes(Number(n)); e.s.push(Number(n)); });
+    days.forEach(function (d) { if (!log[d]) log[d] = { ay: 0, min: 0, s: [], known: false }; });
+  }
+  try { Object.defineProperty(A, "_dayLog", { value: log, enumerable: false }); } catch (e) {}
+  return log;
+}
+
+var RV_L = {
+  iqra: "/_blob/8d16c3003aab3838707e16099f060244", wahy: "/_blob/f5efcc972052e032ece403cb30d5e19a", bism: "/_blob/6f7c8ae9b554a822ffab9e35e7c75a5f",
+  vid: "/_blob/1b413de815257a423ed70e003bfe9ac3", loop: "/_blob/b38bc7bebae4220b313b961ceaa90437",
+  s: { 1: ["/_blob/6f7c958aacd6a16172e7430a744a4981", "/_blob/1620e13e6c93c446bbeca7f3dc3f8412"], 2: ["/_blob/cfda0f6f9b0c36aa7689c40518762492", "/_blob/cbc56ca7bd1b9305895f6ace9644f075"],
+       3: ["/_blob/5c6957e8dc10d185308de767356decdd", "/_blob/8cc646a40b64d42aab9d828c39cca560"], 4: ["/_blob/8c0eaa68292623de0005dfee0f3f7487", "/_blob/62f76bcec6a981792c3fd4749728b0a6"],
+       5: ["/_blob/b2e7630cde48ed48fa3b37754398e42b", "/_blob/bfb11dc408ce0404b6e61d8ae279080d"], 6: ["/_blob/4ddde480e238b34a26c3f8a07a16b282", "/_blob/daf8c047e6f72979b0b435d76775d264"] }
+};
+var RV_STY = [
+  { y: 610, title: "A cave", place: "Hira", text: "On a mountain outside Makkah, at night, the first word came down: Read.", scene: 1, pos: "62% 50%", mpos: "60% 50%", side: "left" },
+  { y: 613, title: "In the open", place: "Makkah", text: "The message goes public in Makkah.", scene: 2, pos: "50% 50%", mpos: "50% 50%", side: "left" },
+  { y: 622, title: "The Hijrah", place: "Hijrah", text: "The journey from Makkah to Madinah.", scene: 3, pos: "50% 50%", mpos: "60% 50%", side: "right" },
+  { y: 624, title: "A city", place: "Madinah", text: "A community forms, and the Madinan surahs begin.", scene: 4, pos: "50% 50%", mpos: "40% 50%", side: "right" },
+  { y: 632, title: "The farewell", place: "Arafat", text: "The last revelations, on the plain of Arafat.", scene: 5, pos: "50% 60%", mpos: "50% 50%", side: "left" }
+];
+class Component extends DCLogic {
+  componentDidMount() {
+    var self = this, L = rvCtx(this.props).L, seen = false;
+    try { seen = sessionStorage.getItem("rv-land-opened") === "1"; } catch (e) {}
+    this._tk = setInterval(function () { var st = self.state || {}; if (rvCtx(self.props).L.rm || st.bentoOff) return; self.setState({ tick: (st.tick || 0) + 1 }); }, 700);
+    if (L.rm || seen) { this.setState({ phase: 9, vOn: false, still: true }); return; }
+    var at = function (ms, ph, fn) { self._ot = self._ot || []; self._ot.push(setTimeout(function () { if (((self.state || {}).phase || 0) >= 9) return; self.setState({ phase: ph }); if (fn) fn(); }, ms)); };
+    this.setState({ phase: 0, vOn: !L.narrow, still: !!L.narrow, vI: 1, vL: 0, vLDur: 1500, grain: 1 });
+    /* intro, then the loop (hidden by the word's entrance), then the sharp still */
+    if (!L.narrow) {
+      var lat = function (ms, fn) { self._ot = self._ot || []; self._ot.push(setTimeout(fn, ms)); };
+      lat(2550, function () { var lv = self.loop; if (lv) { try { lv.currentTime = 0; var p = lv.play(); if (p && p.catch) p.catch(function () { self.toStill(true); }); } catch (e) {} } self.setState({ vL: 1, vLDur: 1500 }); });
+      lat(4200, function () { self.setState({ vI: 0 }); var v = self.vid; if (v) try { v.pause(); } catch (e) {} });
+    }
+    at(120, 1);
+    at(700, 2, function () { var v = self.vid; if (v) { try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } });
+    at(2100, 3);
+    at(2900, 4);
+    at(3700, 5);
+    at(4300, 9, function () { try { sessionStorage.setItem("rv-land-opened", "1"); } catch (e) {} });
+  }
+  componentWillUnmount() { clearInterval(this._tk); clearInterval(this._seq); cancelAnimationFrame(this._nr); (this._ot || []).forEach(clearTimeout); }
+  skipOpening() {
+    if (((this.state || {}).phase || 0) >= 9) return;
+    (this._ot || []).forEach(clearTimeout);
+    try { sessionStorage.setItem("rv-land-opened", "1"); } catch (e) {}
+    this.toStill(true);
+    this.setState({ phase: 9 });
+  }
+  toStill(now) {
+    var self = this, st = this.state || {};
+    if (this._stilled) return; this._stilled = true;
+    var stop = function () { [self.vid, self.loop].forEach(function (v) { if (v) try { v.pause(); } catch (e) {} }); self.setState({ vOn: false, still: true }); };
+    if (now) return stop();
+    this.setState({ vL: 0, vI: 0, vLDur: 1200, grain: 0 });
+    this._ot = this._ot || []; this._ot.push(setTimeout(stop, 1300));
+  }
+  countUp() {
+    var self = this, L = rvCtx(this.props).L; if (this._counted) return; this._counted = true;
+    if (L.rm) return this.setState({ np: 1 });
+    var t0 = performance.now(); var step = function (t) { var p = Math.min(1, (t - t0) / 1400); self.setState({ np: 1 - Math.pow(1 - p, 3) }); if (p < 1) self._nr = requestAnimationFrame(step); }; this._nr = requestAnimationFrame(step);
+  }
+  startYear() {
+    var self = this, L = rvCtx(this.props).L; if (this._yr) return; this._yr = true;
+    if (L.rm) return this.setState({ dayN: 4, litN: 12 });
+    var n = 0; this._seq = setInterval(function () { n++; self.setState({ dayN: Math.min(4, Math.floor(n / 3)), litN: Math.min(12, n) }); if (n >= 13) clearInterval(self._seq); }, 160);
+  }
+  renderVals() {
+    var self = this, c = rvCtx(this.props), A = c.A, T = c.T, X = c.X, L = c.L, nar = L.narrow, W = L.W || 1440, H = L.H || 900, rm = !!L.rm, st = this.state || {}, tick = st.tick || 0;
+    var phase = st.phase === undefined ? (rm ? 9 : 0) : st.phase, done = phase >= 9;
+    var side = nar ? 20 : 48, cw = Math.min(1200, W - side * 2), colW = (cw - 11 * 20) / 12, span = function (n) { return n * colW + (n - 1) * 20; };
+    var heroH = Math.max(nar ? 600 : 640, H), skyH = Math.round(heroH * (nar ? 0.68 : 0.56)), horizonY = Math.round(heroH * (nar ? 0.71 : 0.6));
+    var wordH = Math.round(Math.min(nar ? 230 : 340, Math.max(nar ? 150 : 210, heroH * (nar ? 0.25 : 0.32)))), wordCY = Math.round(heroH * (nar ? 0.36 : 0.31)), wordTop = wordCY - Math.round(wordH / 2);
+    this.secs = this.secs || [];
+    var ref = function (i) { return function (el) { self.secs[i] = el; }; };
+    var scrollTo = function (i) { var el = self.secs[i]; self.setState({ menu: false }); self.skipOpening(); if (el && self.sc) self.sc.scrollTo({ top: el.offsetTop - (i === 1 ? 0 : 0), behavior: rm ? "auto" : "smooth" }); };
+    /* stars, drawn in code */
+    var mkStars = function (n, seed) { var o = []; for (var i = 0; i < n; i++) { var r = rvRnd(i, seed); o.push({ x: (rvRnd(i, seed + 1) * 100).toFixed(2), y: (Math.pow(rvRnd(i, seed + 2), 1.4) * 92).toFixed(2), r: r < 0.85 ? 1.4 : 2.2, g: r < 0.85 ? 2 : 5, dur: (3 + rvRnd(i, seed + 3) * 4).toFixed(1), del: (-rvRnd(i, seed + 4) * 6).toFixed(1) }); } return o; };
+    /* story card cycle */
+    var M = RV_MOMENT[96], mi = Math.floor(tick / 5) % 3;
+    var mSteps = [["WHEN AND WHERE", "Cave Hira, near Makkah · " + M.year, M.stage + "."], ["WHAT WAS HAPPENING", "The situation", M.happening], ["WHY IT CAME DOWN", "The occasion", M.why]];
+    var wordsAr = RV_FULL[96][0][0].split(" "), wi = tick % (wordsAr.length + 2);
+    var words = wordsAr.map(function (t, j) { var on = j === wi; return { t: t, bg: on ? "rgba(217,164,65,0.28)" : "transparent", fg: on ? "#F3CF85" : (j < wi ? "#F5EFE4" : "rgba(245,239,228,0.62)") }; });
+    var wave = []; for (var v = 0; v < 26; v++) wave.push({ h: 30 + Math.round(Math.abs(Math.sin(v * 1.7)) * 70), c: v < 9 ? "#D9A441" : "rgba(245,239,228,0.4)", cls: rm ? "" : "rv-wave", d: (v * 70) % 900 });
+    /* two orders tiles */
+    var ordW = nar ? cw : span(5), areaW = Math.floor(ordW - 56), per = 19, rows = Math.ceil(114 / per), gap = 2, tw = (areaW - (per - 1) * gap) / per, rowH = 30, maxT = rowH - 5;
+    var rev = st.oHover !== undefined ? !!st.oHover : (st.oPick !== undefined ? st.oPick : Math.floor(tick / 6) % 2 === 1);
+    var tiles = [];
+    for (var t = 1; t <= 114; t++) { var idx = rev ? RV_GEO.stars[t].k : t - 1, row = Math.floor(idx / per), col = idx % per, th = Math.round(5 + Math.sqrt(RV_AY[t - 1]) / Math.sqrt(286) * (maxT - 5));
+      tiles.push({ x: (col * (tw + gap)).toFixed(1), y: ((row + 1) * rowH - th).toFixed(1), w: tw.toFixed(1), h: th, bg: t === 96 ? "#C8922E" : RV_GEO.stars[t].era ? "#4F6B4A" : "#2F4A8A", delay: rm ? 0 : Math.round(idx * 4) }); }
+    var ws = Math.floor(tick / 4) % 3, wsD = [["24", "of 30 nights, you opened the Quran"], ["41", "surahs read, from the cave to the farewell"], ["Fajr", "You're a Fajr reader"]][ws];
+    /* the 23 years */
+    var sp = st.sp || 0, SPAN = 0.8, si = Math.min(4, Math.floor(Math.min(0.999, sp / SPAN) * 5)), cap = RV_STY[si], dissF = Math.max(0, Math.min(1, (sp - 0.88) / 0.11));
+    var segStart = function (j) { return j / 5 * SPAN; };
+    var tlF = Math.min(1, sp / SPAN), yearF = 610 + 22 * Math.min(1, Math.max(0, (function () { var k = Math.min(4, Math.floor(tlF * 5)), f = tlF * 5 - k, a = RV_STY[k].y, b = RV_STY[Math.min(4, k + 1)].y; return (a + (b - a) * f - 610) / 22; })()));
+    var tlPct = si >= 4 ? 100 : Math.min(100, Math.max(0, (yearF - 610) / 22 * 100));
+    if (si >= 4 && !this._counted) setTimeout(function () { self.countUp(); }, 0);
+    var mi2 = nar ? 1 : 0;
+    /* Ramadan road: one warm S with 30 stops */
+    var rjW = nar ? 320 : 520, rjH = 200, rjPts = [], tonight = 12, litN = st.litN === undefined ? (rm ? 12 : 0) : st.litN;
+    var rjPath = [[16, 150], [rjW * 0.22, 70], [rjW * 0.5, 120], [rjW * 0.78, 170], [rjW - 16, 60]];
+    var rjS = jCatmullL(rjPath, 20), rjLen = 0, rjCum = [0];
+    for (var q = 1; q < rjS.length; q++) { rjLen += Math.hypot(rjS[q][0] - rjS[q - 1][0], rjS[q][1] - rjS[q - 1][1]); rjCum.push(rjLen); }
+    var rjAt = function (d) { var i = 1; while (i < rjCum.length - 1 && rjCum[i] < d) i++; var f = (d - rjCum[i - 1]) / Math.max(0.001, rjCum[i] - rjCum[i - 1]); return [rjS[i - 1][0] + (rjS[i][0] - rjS[i - 1][0]) * f, rjS[i - 1][1] + (rjS[i][1] - rjS[i - 1][1]) * f]; };
+    for (var k2 = 0; k2 < 30; k2++) rjPts.push(rjAt(rjLen * (0.03 + 0.94 * k2 / 29)));
+    var rjD = rjS.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+    var dayN = st.dayN === undefined ? (rm ? 4 : 0) : st.dayN;
+    var go = function (s, o) { return function () { X.enter(s, o); }; };
+    var fl = ["Anxious", "Sad", "Grateful", "Lonely", "Hopeful"], fi = Math.floor(tick / 5) % 5, fC = RV_FEEL_BY[fl[fi]] || RV_FEEL_BY.Anxious, fS = fC.steps[0], fA = [fS.ref, fS.ar, fS.en];
+    var tints = { Anxious: "rgba(47,74,138,0.55)", Sad: "rgba(90,96,150,0.5)", Grateful: "rgba(217,164,65,0.45)", Lonely: "rgba(79,107,74,0.55)", Hopeful: "rgba(245,239,228,0.16)" };
+    var navHidden = !!st.navHidden && !st.menu, pastHero = !!st.pastHero;
+    var vidOn = !nar && !rm;
+    var heroStill = RV_L.s[6][nar ? 1 : 0];
+    return {
+      T: T, A: A, L: L, X: X, L0: Object.assign({}, L, { tabH: 0 }), wide: !nar, nar: nar, side: side, cmax: 1200 + side * 2,
+      scRef: function (el) { self.sc = el; }, heroRef: function (el) { self.hero = el; }, heroBgRef: function (el) { self.heroBg = el; }, wordRef: function (el) { self.word = el; }, dawnRef: function (el) { self.dawn = el; },
+      loopRef: function (el) { if (el && el !== self.loop) { var fadeAt = W > 1600 ? 3.8 : 8.6; el.addEventListener("timeupdate", function () { if (el.currentTime >= fadeAt) self.toStill(false); }); el.addEventListener("ended", function () { self.toStill(false); }); el.addEventListener("error", function () { self.toStill(true); }); } self.loop = el; },
+      vidRef: function (el) { if (el && el !== self.vid) { el.addEventListener("error", function () { self.toStill(true); }); } self.vid = el; }, footRef: function (el) { self.foot = el; }, footBgRef: function (el) { self.footBg = el; },
+      onScroll: function (e) {
+        var y = e.target.scrollTop;
+        if (y > 4 && (((self.state || {}).phase || 0) < 9)) self.skipOpening();
+        if (self._raf) return;
+        self._raf = requestAnimationFrame(function () {
+          self._raf = 0; var y2 = self.sc ? self.sc.scrollTop : y, s = self.state || {}, patch = {}, hH = self.hero ? self.hero.offsetHeight : H;
+          if (!rm) {
+            rvParallax(self.heroBg, y2 * 0.45, rm);
+            if (self.word) { self.word.style.transform = "translateY(" + (y2 * 0.32).toFixed(1) + "px)"; self.word.style.opacity = String(Math.max(0, 1 - y2 / (hH * 0.6)).toFixed(3)); }
+            if (self.foot && self.footBg) { var fy = y2 + H - self.foot.offsetTop; if (fy > 0) self.footBg.style.transform = "translateY(" + (-(fy * 0.08)).toFixed(1) + "px)"; }
+          }
+          if (self.dawn) self.dawn.style.opacity = String(Math.min(1, y2 / hH).toFixed(3));
+          var dir = y2 - (self._lastY || 0); self._lastY = y2;
+          var past = y2 > hH - 90; if (!!s.pastHero !== past) patch.pastHero = past;
+          var hide = past && dir > 2 ? true : (dir < -2 || !past ? false : !!s.navHidden); if (!!s.navHidden !== hide) patch.navHidden = hide;
+          var b = self.secs[1]; if (b) { var off = y2 + H < b.offsetTop || y2 > b.offsetTop + b.offsetHeight; if (!!s.bentoOff !== off) patch.bentoOff = off; }
+          var sy = self.secs[2]; if (sy && !rm && !nar || sy && !rm) { var p = Math.max(0, Math.min(1, (y2 - sy.offsetTop) / Math.max(1, sy.offsetHeight - H))); p = Math.round(p * 300) / 300; if (p !== s.sp) patch.sp = p; }
+          var ay = self.secs[4]; if (ay && y2 + H * 0.7 > ay.offsetTop) self.startYear();
+          if (Object.keys(patch).length) self.setState(patch);
+        });
+      },
+      s1: ref(1), s2: ref(2), s4: ref(4), s5: ref(5),
+      /* nav */
+      navH: pastHero ? (nar ? 56 : 60) : (nar ? 68 : 84), navBg: pastHero ? "rgba(11,13,30,0.72)" : "rgba(11,13,30,0)", navBlur: pastHero ? "blur(18px) saturate(140%)" : "none",
+      navY: navHidden ? "-110%" : "0", navOp: done || phase >= 5 ? 1 : 0, logoS: nar ? 30 : 32,
+      showSign: !A.signed, signIn: function () { self.setState({ menu: false }); if (!A.signed) X.signIn(); X.enter("today"); },
+      start: go("start"), toJourney: go("journey"), report: function () { X.toast("The report form opens here in the app"); },
+      toInside: function () { scrollTo(1); }, toYears: function () { scrollTo(2); },
+      toTop: function () { if (self.sc) self.sc.scrollTo({ top: 0, behavior: rm ? "auto" : "smooth" }); },
+      menuOpen: st.menu ? "true" : "false", menuShown: nar && !!st.menu, menuIcon: st.menu ? "M6 6l12 12M18 6L6 18" : "M4 8h16M4 16h16",
+      toggleMenu: function () { self.setState({ menu: !(self.state || {}).menu }); },
+      /* hero */
+      heroH: heroH, skyH: skyH, heroStill: heroStill, hasVideo: vidOn && !!st.vOn, vid: RV_L.vid, loopVid: RV_L.loop,
+      vIOp: st.vI === undefined ? 1 : st.vI, vLOp: st.vL || 0, vLDur: st.vLDur || 1500, grainOp: st.grain ? 1 : 0, stillCls: st.still && !rm && !nar ? "rv-pushin" : "",
+      starsOp: phase >= 1 ? 1 : 0, darkOp: phase >= 2 ? 0 : (phase >= 1 ? 0.55 : 0.94), hgOp: phase >= 2 ? 1 : 0.2,
+      glowTop: horizonY - Math.round(heroH * 0.22), glowH: Math.round(heroH * 0.44), blendH: Math.round(heroH * 0.3),
+      threadTop: wordCY, threadH: Math.max(40, horizonY - wordCY), threadS: phase >= 3 && !done ? 1 : (phase >= 3 ? 0 : 0), threadOp: phase === 3 || phase === 4 ? 1 : 0,
+      wordTop: wordTop, wordH: wordH, ringS: Math.round(wordH * 0.9), glowS: Math.round(wordH * 2.2), iqra: RV_L.iqra,
+      wordOp: phase >= 4 ? 1 : 0, wordCls: phase >= 4 && !done && !rm ? "rv-wordin" : "", showRipples: phase >= 4 && !rm,
+      tagCls: phase >= 5 && !done && !rm ? "rv-tagin" : "", tagOp: phase >= 5 ? 1 : 0, tagGap: nar ? 18 : 26, tagFs: nar ? 20 : 24,
+      cueOp: done ? 1 : 0, cueBot: nar ? 22 : 30, bism: RV_L.bism, bismW: nar ? 150 : 190,
+      /* what's inside */
+      secPad: nar ? 96 : 140, secPadT: nar ? 72 : 110, introGap: nar ? 44 : 64, h2: nar ? 38 : 58, leadFs: nar ? 16 : 18, glowY: nar ? 260 : 380,
+      grid: nar ? "minmax(0, 1fr)" : "repeat(12, minmax(0, 1fr))", gridRows: nar ? "none" : "560px 440px",
+      gStory: nar ? "auto" : "span 7", gReader: nar ? "auto" : "span 5", gOrders: nar ? "auto" : "span 5", gFeel: nar ? "auto" : "span 4", gWrap: nar ? "auto" : "span 3",
+      storyH: nar ? 500 : 0, readerH: nar ? 480 : 0, arFs: nar ? 28 : 34,
+      kenCls: rm ? "" : "rv-ken", img1: RV_L.s[1][0],
+      mSegs: [0, 1, 2].map(function (j) { return { bg: j <= mi ? "#F5EFE4" : "rgba(245,239,228,0.28)" }; }),
+      mKick: mSteps[mi][0], mTitle: mSteps[mi][1], mText: mSteps[mi][2], mSrc: "Source: " + M.source, mFx: rm ? "" : (mi % 2 ? "rv-film" : "rv-filmb"),
+      words: words, en961: RV_FULL[96][0][1], wave: wave,
+      oHoverOn: function () { if (!nar) self.setState({ oHover: true }); }, oHoverOff: function () { self.setState({ oHover: undefined }); },
+      oBtns: [["mushaf", "Mushaf"], ["rev", "Revelation"]].map(function (o) { var on = (o[0] === "rev") === rev; return { label: o[1], on: on ? "true" : "false", bg: on ? "#1B1A2E" : "transparent", fg: on ? "#F5EFE4" : "#1B1A2E", pick: function () { self.setState({ oPick: o[0] === "rev", oHover: undefined }); } }; }),
+      tiles: tiles, tileAreaW: areaW, tileAreaH: rows * rowH, tileTr: rm ? "none" : "left 700ms cubic-bezier(0.32, 1.15, 0.5, 1), top 700ms cubic-bezier(0.32, 1.15, 0.5, 1)",
+      tilesAria: "114 tiles, one per surah, in " + (rev ? "revelation order" : "mushaf order"),
+      feelings: fl.map(function (f, j) { var on = j === fi; return { label: f, bg: "rgba(245,239,228,0.08)", op: on ? 1 : 0.62, ring: on ? "rgba(245,239,228,0.7)" : "rgba(245,239,228,0.16)", go: function () { X.enter("comfort", { em: f }); } }; }),
+      fKick: fl[fi].toUpperCase() + " · " + fA[0], fAr: fA[1], fEn: fA[2], fFx: rm ? "" : (fi % 2 ? "rv-film" : "rv-filmb"),
+      wsImg: RV_L.s[[6, 4, 2][ws]][0], wsBars: [0, 1, 2].map(function (j) { return { bg: j <= ws ? "#FBF6EC" : "rgba(251,246,236,0.3)" }; }), wsBig: wsD[0], wsLine: wsD[1], wsCls: rm ? "" : (ws % 2 ? "rv-flip" : "rv-flipb"), phoneH: nar ? 300 : 300,
+      /* the 23 years */
+      pinned: !rm, stacked: rm, scrollyH: Math.round(H * 6.4), styPadB: nar ? 28 : 44, styGap: nar ? 22 : 32, tlH: nar ? 44 : 64,
+      fadeTop: Math.round(H * 0.7), dissH: (dissF * 150).toFixed(1), styOp: Math.max(0, 1 - dissF * 1.6).toFixed(3), styVis: dissF > 0.7 ? "hidden" : "visible",
+      sty: RV_STY.map(function (s, j) { return { src: RV_L.s[s.scene][mi2], pos: nar ? s.mpos : s.pos, op: j === si ? 1 : 0, sc: j === si ? 1.03 : 1, zt: j === si ? 9000 : 800 }; }),
+      styShade: cap.side === "right" && !nar ? "radial-gradient(80% 70% at 100% 100%, rgba(8,9,22,0.78) 0%, rgba(8,9,22,0.35) 45%, rgba(8,9,22,0) 75%), linear-gradient(0deg, rgba(8,9,22,0.55) 0%, rgba(8,9,22,0) 30%)" : "radial-gradient(80% 70% at 0% 100%, rgba(8,9,22,0.78) 0%, rgba(8,9,22,0.35) 45%, rgba(8,9,22,0) 75%), linear-gradient(0deg, rgba(8,9,22,0.55) 0%, rgba(8,9,22,0) 30%)",
+      capJust: cap.side === "right" && !nar ? "flex-end" : "flex-start", capAlign: cap.side === "right" && !nar ? "flex-end" : "flex-start", capText2: cap.side === "right" && !nar ? "right" : "left",
+      capYear: cap.y, capTitle: cap.title, capText: cap.text, capFx: rm ? "" : (si % 2 ? "rv-film" : "rv-filmb"), capFs: nar ? 40 : 64, isLast: si === 4,
+      tlPct: tlPct.toFixed(1),
+      tlMarks: RV_STY.map(function (s, j) { var past = j < si, on = j === si; return { x: ((s.y - 610) / 22 * 100).toFixed(2), y: s.y, place: s.place, cur: on ? "step" : "false", showLabel: !nar || on, s: on ? 16 : 12,
+        bg: on ? "#E2B257" : past ? "#F5EFE4" : "rgba(11,13,30,0.4)", bd: on ? "#F0C46A" : past ? "#F5EFE4" : "rgba(245,239,228,0.7)", glow: on ? "0 0 0 6px rgba(226,178,87,0.18), 0 0 16px rgba(226,178,87,0.7)" : "none", fg: on ? "#F5EFE4" : "rgba(245,239,228,0.78)",
+        aria: s.y + ", " + s.title + (on ? ", showing" : ""),
+        go: function () { var sec = self.secs[2]; if (sec && self.sc) self.sc.scrollTo({ top: sec.offsetTop + (segStart(j) + 0.08) * (sec.offsetHeight - H), behavior: rm ? "auto" : "smooth" }); } }; }),
+      numCols: nar ? "repeat(2, minmax(0, 1fr))" : "repeat(4, auto)",
+      nums: [[114, "surahs"], [23, "years"], [2, "cities"], [1, "story"]].map(function (n, j) { var p = st.np === undefined ? (rm ? 1 : 0) : st.np; var first = nar ? j % 2 === 0 : j === 0; return { v: Math.round(n[0] * p), label: n[1], pl: first ? 0 : 20, pr: 20, al: first && cap.side !== "right" ? "flex-start" : "center", bd: (nar ? j % 2 === 1 : j > 0) ? "1px solid rgba(217,164,65,0.55)" : "0" }; }),
+      styStack: RV_STY.map(function (s, j) { return { src: RV_L.s[s.scene][mi2], pos: nar ? s.mpos : s.pos, y: s.y, title: s.title, text: s.text, last: j === 4 }; }), stackH: Math.round(H * 0.9), stackFade: Math.round(H * 0.5),
+      /* all year */
+      cols2: nar ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", cols4: nar ? "minmax(0, 1fr)" : "repeat(4, minmax(0, 1fr))", visH: nar ? 190 : 220, dayS: nar ? 30 : 34,
+      week: ["M", "T", "W", "T", "F", "S", "S"].map(function (l, j) { var filled = j < dayN && j < 3, today = j === 3 && dayN >= 4; return { l: l, bg: filled ? "#C8922E" : today ? "#FFFDF8" : "rgba(255,253,248,0.55)", bd: today ? "2px solid #12142B" : "0", sc: filled || today ? 1 : 0.86 }; }),
+      rjW: rjW, rjH: rjH, rjD: rjD, rjGold: (litN > 0 ? (0.03 + 0.94 * (litN - 1) / 29) * 100 : 0).toFixed(1),
+      rjStops: rjPts.map(function (p, j) { var lit = j < litN - 1 || (j === tonight - 1 && litN >= tonight), tn = j === tonight - 1; return { x: p[0].toFixed(1), y: p[1].toFixed(1), r: tn ? 7.5 : 4.6, fill: tn && litN >= tonight ? "#FFE3A8" : lit ? "#E8B65A" : "#FBF6EC", ring: tn ? "rgba(255,227,168,0.9)" : "rgba(0,0,0,0)" }; }),
+      rjTx: rjPts[tonight - 1][0].toFixed(1), rjTy: rjPts[tonight - 1][1].toFixed(1),
+      trust: [{ title: "Quran text, verbatim", text: "Arabic and translations come word for word from Quran Foundation. Nothing is paraphrased.", icon: "M4 5.5C6.5 4.5 9 4.5 12 6.5c3-2 5.5-2 8-1v13c-2.5-1-5-1-8 1-3-2-5.5-2-8-1z M12 6.5v13" },
+              { title: "Every story is cited", text: "Each occasion of revelation names its classical source, like Sahih al-Bukhari or Jami' at-Tirmidhi.", icon: "M6 4h9l4 4v12H6z M15 4v4h4 M9 12h7 M9 16h5" },
+              { title: "Reviewed by scholars", text: "Stories are checked by qualified scholars before release. Drafts are labelled as drafts.", icon: "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z M9 12l2 2 4-4" },
+              { title: "No points, no pressure", text: "No streaks, no badges, no rankings. Read at your own pace, and come back when you can.", icon: "M12 21c-4.5-3-8-6.5-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3.5c0 4-3.5 7.5-8 10.5z" }].map(function (t, j) { return Object.assign(t, { i: j }); }),
+      /* footer */
+      sunsetH: Math.round(H * 0.75), footH: Math.max(nar ? 760 : 820, H), footImg: RV_L.s[6][nar ? 1 : 0], footPadT: nar ? 120 : 140,
+      wahy: RV_L.wahy, wahyH: Math.round(H * (nar ? 0.18 : 0.24)), wGlow: Math.round(H * (nar ? 0.4 : 0.5)), finalFs: nar ? 30 : 40,
+      stars: mkStars(nar ? 46 : 80, 11), stars2: mkStars(nar ? 40 : 70, 23)
+    };
+  }
+}
+/* Catmull-Rom through points, sampled */
+function jCatmullL(P, n) { var out = []; for (var i = 0; i < P.length - 1; i++) { var p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)]; for (var k = 0; k < n; k++) { var t = k / n, t2 = t * t, t3 = t2 * t; out.push([0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3), 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)]); } } out.push(P[P.length - 1]); return out; }
+</script>
+</body>
+</html>

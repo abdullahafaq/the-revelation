@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sky path · 114 surahs in revelation order</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;family=Nunito:wght@600;700;800&amp;family=Amiri+Quran&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div role="group" aria-label="{{groupLabel}}" style="position: relative; width: {{W}}px; height: {{H}}px; font-family: -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif; color: #F5F3EE">
+  <svg aria-hidden="true" width="{{W}}" height="{{H}}" style="position: absolute; left: 0; top: 0; overflow: visible">
+    <path d="{{pathAll}}" style="fill: none; stroke: rgba(190,200,255,0.12); stroke-width: {{sw}}; stroke-linecap: round; stroke-linejoin: round"></path>
+    <path d="{{pathRev}}" style="fill: none; stroke: rgba(215,222,255,0.30); stroke-width: {{sw}}; stroke-linecap: round; stroke-linejoin: round"></path>
+    <sc-for list="{{tails}}" as="t" hint-placeholder-count="0">
+      <path d="{{t.d}}" style="fill: none; stroke: rgba(169,155,255,0.30); stroke-width: {{t.w}}; stroke-linecap: round; stroke-linejoin: round"></path>
+    </sc-for>
+    <sc-for list="{{golds}}" as="g" hint-placeholder-count="0">
+      <path d="{{g.d}}" style="fill: none; stroke: rgba(242,196,109,0.6); stroke-width: {{gw}}; stroke-linecap: round; stroke-linejoin: round"></path>
+    </sc-for>
+    <sc-if value="{{showHijrah}}" hint-placeholder-val="{{ false }}">
+      <path d="{{hijrahD}}" style="fill: none; stroke: rgba(235,235,245,0.18); stroke-width: 1; stroke-dasharray: 3 5"></path>
+    </sc-if>
+  </svg>
+
+  <sc-if value="{{showEra}}" hint-placeholder-val="{{ false }}">
+    <span aria-hidden="true" style="position: absolute; left: {{era.mx}}px; top: {{era.my}}px; font-family: ui-rounded, 'SF Pro Rounded', Nunito, system-ui, sans-serif; font-size: 13px; font-weight: 700; color: #8FE3D8; white-space: nowrap">Makkah · 610–622</span>
+    <span aria-hidden="true" style="position: absolute; left: {{era.hx}}px; top: {{era.hy}}px; transform: translateX(-50%); font-family: ui-rounded, 'SF Pro Rounded', Nunito, system-ui, sans-serif; font-size: 12px; font-weight: 700; color: rgba(235,235,245,0.6); white-space: nowrap">Hijrah · 622</span>
+    <span aria-hidden="true" style="position: absolute; left: {{era.dx}}px; top: {{era.dy}}px; font-family: ui-rounded, 'SF Pro Rounded', Nunito, system-ui, sans-serif; font-size: 13px; font-weight: 700; color: #C7BEFF; white-space: nowrap">Madinah · 622–632</span>
+  </sc-if>
+
+  <sc-if value="{{showHere}}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; left: {{here.x}}px; top: {{here.y}}px; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,200,0.55) 0%, rgba(242,196,109,0.18) 38%, rgba(242,196,109,0) 70%); pointer-events: none; transition: {{here.tr}}"></div>
+    <div aria-hidden="true" style="position: absolute; left: {{here.x}}px; top: {{here.y}}px; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #FFF6DE; pointer-events: none; transition: {{here.tr}}"></div>
+  </sc-if>
+
+  <sc-for list="{{stars}}" as="s" hint-placeholder-count="0">
+    <sc-if value="{{s.btn}}" hint-placeholder-val="{{ false }}">
+      <button type="button" id="{{s.id}}" tabindex="{{s.ti}}" aria-label="{{s.label}}" onClick="{{s.open}}" onKeyDown="{{s.key}}" onFocus="{{s.focus}}" onBlur="{{blur}}" onMouseEnter="{{s.enter}}" onMouseLeave="{{leave}}" style="position: absolute; left: {{s.bx}}px; top: {{s.by}}px; width: {{hit}}px; height: {{hit}}px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center">
+        <span aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: {{s.rd}}px; height: {{s.rd}}px; margin-left: {{s.rm}}px; margin-top: {{s.rm}}px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid {{s.ringCol}}; opacity: {{s.ringOp}}; transition: opacity 160ms ease"></span>
+        <span aria-hidden="true" style="display: block; width: {{s.d}}px; height: {{s.d}}px; border-radius: 50%; background: {{s.col}}; opacity: {{s.op}}; transition: opacity 450ms ease {{s.delay}}ms, background-color 380ms ease"></span>
+      </button>
+    </sc-if>
+    <sc-if value="{{s.plain}}" hint-placeholder-val="{{ true }}">
+      <span aria-hidden="true" style="position: absolute; left: {{s.px}}px; top: {{s.py}}px; width: {{s.d}}px; height: {{s.d}}px; border-radius: 50%; background: {{s.col}}; opacity: {{s.op}}; transition: opacity 450ms ease {{s.delay}}ms, background-color 380ms ease"></span>
+    </sc-if>
+  </sc-for>
+
+  <sc-for list="{{labels}}" as="l" hint-placeholder-count="0">
+    <div aria-hidden="true" style="position: absolute; left: {{l.x}}px; top: {{l.y}}px; height: {{l.h}}px; display: flex; align-items: center; gap: 5px; pointer-events: none; white-space: nowrap; font-family: {{l.font}}; font-size: {{l.fs}}px; font-weight: {{l.fw}}; color: {{l.color}}; opacity: {{l.op}}">
+      <span>{{l.en}}</span>
+      <sc-if value="{{l.hasAr}}" hint-placeholder-val="{{ false }}"><span lang="ar" style="font-family: 'Amiri Quran', Amiri, serif; font-size: {{l.afs}}px; line-height: 1; color: {{l.arColor}}">{{l.ar}}</span></sc-if>
+    </div>
+  </sc-for>
+
+  <sc-if value="{{hasTip}}" hint-placeholder-val="{{ false }}">
+    <div role="tooltip" style="position: absolute; left: {{tip.x}}px; top: {{tip.y}}px; width: 216px; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: rgba(28,34,72,0.94); box-shadow: 0 12px 32px rgba(0,0,0,0.4); display: flex; flex-direction: column; gap: 4px; pointer-events: none; z-index: 5">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+        <span style="font-family: -apple-system, 'SF Pro Display', Inter, system-ui, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #F5F3EE">{{tip.en}}</span>
+        <span lang="ar" style="font-family: 'Amiri Quran', Amiri, serif; font-size: 18px; line-height: 1.2; color: #F5F3EE">{{tip.ar}}</span>
+      </div>
+      <span style="font-size: 13px; font-weight: 500; color: rgba(235,235,245,0.7)">Surah {{tip.n}} · {{tip.ay}} ayahs · {{tip.era}} · ~{{tip.yr}} CE</span>
+      <span style="font-size: 13px; font-weight: 600; color: {{tip.stCol}}">{{tip.status}}</span>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":"int","default":1440},"h":{"editor":"int","default":560},"orient":{"editor":"enum","options":["h","v"],"default":"h"},"scrub":{"editor":"range","min":610,"max":632,"step":0.25,"default":632},"labels":{"editor":"enum","options":["full","none"],"default":"full"},"here":{"editor":"boolean","default":false},"interactive":{"editor":"boolean","default":true},"read":{"editor":null},"lit":{"editor":null},"appear":{"editor":null},"onOpen":{"editor":null},"onLayout":{"editor":null},"uid":{"editor":null},"padS":{"editor":null},"padE":{"editor":null},"padA":{"editor":null},"padB":{"editor":null},"scale":{"editor":null},"era":{"editor":null},"$preview":{"width":1440,"height":560}}'>
+var RV_ORDER = [96,68,73,74,1,111,81,87,92,89,93,94,103,100,108,102,107,109,105,113,114,112,53,80,97,91,85,95,106,101,75,104,77,50,90,86,54,38,7,72,36,25,35,19,20,56,26,27,28,17,10,11,12,15,6,37,31,34,39,40,41,42,43,44,45,46,51,88,18,16,71,14,21,23,32,52,67,69,70,78,79,82,84,30,29,83,2,8,3,33,60,4,99,57,47,13,55,76,65,98,59,24,22,63,58,49,66,64,61,62,48,5,9,110];
+var RV_AY = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+var RV_EN = "Al-Fatihah|Al-Baqarah|Aal-Imran|An-Nisa|Al-Maidah|Al-Anam|Al-Araf|Al-Anfal|At-Tawbah|Yunus|Hud|Yusuf|Ar-Rad|Ibrahim|Al-Hijr|An-Nahl|Al-Isra|Al-Kahf|Maryam|Ta-Ha|Al-Anbiya|Al-Hajj|Al-Muminun|An-Nur|Al-Furqan|Ash-Shuara|An-Naml|Al-Qasas|Al-Ankabut|Ar-Rum|Luqman|As-Sajdah|Al-Ahzab|Saba|Fatir|Ya-Sin|As-Saffat|Sad|Az-Zumar|Ghafir|Fussilat|Ash-Shura|Az-Zukhruf|Ad-Dukhan|Al-Jathiyah|Al-Ahqaf|Muhammad|Al-Fath|Al-Hujurat|Qaf|Adh-Dhariyat|At-Tur|An-Najm|Al-Qamar|Ar-Rahman|Al-Waqiah|Al-Hadid|Al-Mujadilah|Al-Hashr|Al-Mumtahanah|As-Saff|Al-Jumuah|Al-Munafiqun|At-Taghabun|At-Talaq|At-Tahrim|Al-Mulk|Al-Qalam|Al-Haqqah|Al-Maarij|Nuh|Al-Jinn|Al-Muzzammil|Al-Muddaththir|Al-Qiyamah|Al-Insan|Al-Mursalat|An-Naba|An-Naziat|Abasa|At-Takwir|Al-Infitar|Al-Mutaffifin|Al-Inshiqaq|Al-Buruj|At-Tariq|Al-Ala|Al-Ghashiyah|Al-Fajr|Al-Balad|Ash-Shams|Al-Layl|Ad-Duha|Ash-Sharh|At-Tin|Al-Alaq|Al-Qadr|Al-Bayyinah|Az-Zalzalah|Al-Adiyat|Al-Qariah|At-Takathur|Al-Asr|Al-Humazah|Al-Fil|Quraysh|Al-Maun|Al-Kawthar|Al-Kafirun|An-Nasr|Al-Masad|Al-Ikhlas|Al-Falaq|An-Nas".split("|");
+var RV_AR = "الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبأ|فاطر|يس|الصافات|ص|الزمر|غافر|فصلت|الشورى|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|ق|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبأ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس".split("|");
+var RV_RIDX = {};
+RV_ORDER.forEach(function (n, i) { RV_RIDX[n] = i; });
+var RV_TAILS = { 2: 632, 3: 3, 4: 4 };
+var RV_EVENTS = [[610, "First revelation", "Cave Hira, near Makkah"], [622, "Hijrah", "The move from Makkah to Madinah"], [624, "Badr", "The first major battle"], [630, "Conquest of Makkah", "Makkah opened with little fighting"], [632, "Farewell Pilgrimage", "The last revelations"]];
+
+/* Canonical path: built once in a 1260 x 300 reference frame, so every
+   surah gets one fixed year (t) and one fixed cross offset (c) at any size. */
+var RV_GEO = (function () {
+  var Lr = 1260, A = 150, mkEnd = Lr * 12 / 22, step = 1.5;
+  var raw = [], ph = 0.9;
+  for (var u = 0; u <= Lr + 0.001; u += step) {
+    var lam = u < mkEnd - 70 ? 262 : (u > mkEnd + 70 ? 560 : 262 + (560 - 262) * ((u - (mkEnd - 70)) / 140));
+    ph += 2 * Math.PI / lam * step;
+    var a = A * (0.86 + 0.14 * Math.sin(u / 210 + 0.5));
+    raw.push([u, a * Math.sin(ph)]);
+  }
+  var cum = [0];
+  for (var i = 1; i < raw.length; i++) cum.push(cum[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+  function atArc(s) {
+    var lo = 0, hi = cum.length - 1;
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (cum[m] < s) lo = m; else hi = m; }
+    var f = (s - cum[lo]) / ((cum[hi] - cum[lo]) || 1);
+    return [raw[lo][0] + (raw[hi][0] - raw[lo][0]) * f, raw[lo][1] + (raw[hi][1] - raw[lo][1]) * f];
+  }
+  var iMk = Math.round(mkEnd / step), sMk = cum[iMk], sEnd = cum[cum.length - 1];
+  var stars = {};
+  RV_ORDER.forEach(function (n, k) {
+    var s = k < 86 ? (k + 0.5) / 86 * sMk : sMk + (k - 86 + 0.5) / 28 * (sEnd - sMk);
+    var p = atArc(s);
+    stars[n] = { t: p[0] / Lr * 22, c: p[1] / A, yr: 610 + p[0] / Lr * 22, k: k, era: k < 86 ? 0 : 1 };
+  });
+  var pts = [];
+  for (var j = 0; j < raw.length; j += 3) pts.push([raw[j][0] / Lr * 22, raw[j][1] / A]);
+  var last = raw[raw.length - 1];
+  pts.push([last[0] / Lr * 22, last[1] / A]);
+  return { stars: stars, pts: pts };
+})();
+function rvYear(n) { return RV_GEO.stars[n].yr; }
+function rvEra(n) { return RV_GEO.stars[n].era; }
+function rvCrossAt(t) {
+  var P = RV_GEO.pts, lo = 0, hi = P.length - 1;
+  if (t <= P[0][0]) return P[0][1];
+  if (t >= P[hi][0]) return P[hi][1];
+  while (hi - lo > 1) { var m = (lo + hi) >> 1; if (P[m][0] < t) lo = m; else hi = m; }
+  var f = (t - P[lo][0]) / ((P[hi][0] - P[lo][0]) || 1);
+  return P[lo][1] + (P[hi][1] - P[lo][1]) * f;
+}
+/* Map canonical (t years since 610, c in -1..1) to pixels for a box. */
+function rvMapper(W, H, V, pad) {
+  var L = V ? H : W, X = V ? W : H;
+  var s0 = pad.s, s1 = L - pad.e, a = pad.a, b = X - pad.b, mid = (a + b) / 2, amp = (b - a) / 2;
+  return function (t, c) {
+    var u = s0 + t / 22 * (s1 - s0), w = mid + c * amp;
+    return V ? [w, u] : [u, w];
+  };
+}
+function rvPathD(map, t0, t1) {
+  var P = RV_GEO.pts, d = "", first = true;
+  var q0 = map(t0, rvCrossAt(t0));
+  d = "M" + q0[0].toFixed(1) + " " + q0[1].toFixed(1);
+  for (var i = 0; i < P.length; i++) {
+    if (P[i][0] <= t0 || P[i][0] >= t1) continue;
+    var q = map(P[i][0], P[i][1]);
+    d += " L" + q[0].toFixed(1) + " " + q[1].toFixed(1);
+  }
+  var q1 = map(t1, rvCrossAt(t1));
+  d += " L" + q1[0].toFixed(1) + " " + q1[1].toFixed(1);
+  return d;
+}
+function rvRadius(n, scale) { return (1.8 + Math.sqrt(RV_AY[n - 1]) * 0.33) * scale; }
+function rvRnd(n, k) { var x = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
+
+function spNum(v, d) { if (v === undefined || v === null || v === "") return d; var n = Number(v); return isNaN(n) ? d : n; }
+function spBool(v, d) { if (v === undefined || v === null || v === "") return d; return v === true || v === "true"; }
+var SP_GOLD = "#F2C46D", SP_TEAL = "#5ED3C6", SP_VIO = "#A99BFF", SP_FUT = "#3A4272";
+
+class Component extends DCLogic {
+  componentDidMount() { this.reportLayout(); }
+  componentDidUpdate() { this.reportLayout(); }
+  reportLayout() {
+    var cb = this.props.onLayout;
+    if (typeof cb !== "function" || !this._pos) return;
+    if (this._posKey === this._lastKey) return;
+    this._lastKey = this._posKey;
+    cb({ key: this._posKey, stars: this._pos });
+  }
+  renderVals() {
+    var p = this.props, st = this.state || {}, self = this;
+    var W = spNum(p.w, 1440), H = spNum(p.h, 560), V = p.orient === "v";
+    var L = V ? H : W;
+    var pad = { s: spNum(p.padS, V ? 60 : 72), e: spNum(p.padE, V ? 60 : 72), a: spNum(p.padA, V ? 40 : 44), b: spNum(p.padB, V ? 40 : 44) };
+    var map = rvMapper(W, H, V, pad);
+    var scrub = spNum(p.scrub, 632);
+    var read = p.read || {};
+    var lit = Array.isArray(p.lit) ? p.lit : null;
+    var appear = p.appear === undefined || p.appear === null ? true : !!p.appear;
+    var interactive = spBool(p.interactive, true);
+    var labelsMode = p.labels || "full";
+    var uid = p.uid || "sky";
+    var scale = spNum(p.scale, Math.max(0.42, Math.min(1.05, L / 1300)));
+    var hov = st.hov || 0, kf = st.kf || 0, focused = !!st.focused;
+    var tipN = hov || (focused ? kf : 0);
+    var hit = V ? 40 : 34;
+    var pos = {}, stars = [], boxes = [];
+    var firstRev = 96;
+    RV_ORDER.forEach(function (n, k) {
+      var g = RV_GEO.stars[n], q = map(g.t, g.c), r = rvRadius(n, scale);
+      pos[n] = [q[0], q[1], r];
+      boxes.push([q[0] - r - 1, q[1] - r - 1, q[0] + r + 1, q[1] + r + 1, n]);
+    });
+    this._pos = pos;
+    this._posKey = [W, H, V ? 1 : 0, pad.s, pad.e, pad.a, pad.b].join(",");
+    var tabStar = kf || firstRev;
+    function stateOf(n) {
+      var yr = RV_GEO.stars[n].yr;
+      if (yr > scrub + 0.0001) return "future";
+      if (lit) { if (yr > lit[1] + 0.0001) return "future"; if (yr < lit[0] - 0.0001) return read[n] ? "read" : "past"; }
+      return read[n] ? "read" : "now";
+    }
+    var revOrder = RV_ORDER.filter(function (n) { return stateOf(n) !== "future"; });
+    function move(n, dir) {
+      var i = revOrder.indexOf(n), j = i + dir;
+      if (i < 0 || j < 0 || j >= revOrder.length) return;
+      var m = revOrder[j];
+      self.setState({ kf: m, focused: true }, function () { var el = document.getElementById(uid + "-s-" + m); if (el) el.focus(); });
+    }
+    RV_ORDER.forEach(function (n, k) {
+      var g = RV_GEO.stars[n], P = pos[n], r = P[2], s = stateOf(n);
+      var col = s === "future" ? SP_FUT : s === "read" ? SP_GOLD : (g.era ? SP_VIO : SP_TEAL);
+      var op = s === "future" ? 0.55 : s === "past" ? 0.38 : 1;
+      if (!appear) op = 0;
+      var d = Math.round(r * 2 * 10) / 10, rd = d + 10;
+      var on = tipN === n;
+      stars.push({
+        n: n, btn: interactive && s !== "future", plain: !(interactive && s !== "future"),
+        id: uid + "-s-" + n, ti: n === tabStar ? 0 : -1,
+        bx: Math.round((P[0] - hit / 2) * 10) / 10, by: Math.round((P[1] - hit / 2) * 10) / 10,
+        px: Math.round((P[0] - r) * 10) / 10, py: Math.round((P[1] - r) * 10) / 10,
+        d: d, rd: rd, rm: -rd / 2, col: col, op: op, delay: appear ? Math.round(k * 9) : 0,
+        ringOp: on ? 1 : 0, ringCol: s === "read" ? "rgba(242,196,109,0.9)" : "rgba(255,255,255,0.85)",
+        label: "Surah " + n + ", " + RV_EN[n - 1] + ", " + RV_AY[n - 1] + " ayahs, " + (g.era ? "Madinah" : "Makkah") + ", about " + Math.floor(g.yr) + " CE" + (read[n] ? ", read" : ""),
+        open: function () { if (typeof p.onOpen === "function") p.onOpen(n); },
+        enter: function () { self.setState({ hov: n }); },
+        focus: function () { self.setState({ kf: n, focused: true }); },
+        key: function (e) {
+          var kk = e.key;
+          if (kk === "ArrowRight" || kk === "ArrowDown") { e.preventDefault(); move(n, 1); }
+          else if (kk === "ArrowLeft" || kk === "ArrowUp") { e.preventDefault(); move(n, -1); }
+        }
+      });
+    });
+    var sw = Math.max(1, Math.min(1.6, scale * 1.5));
+    var pathAll = rvPathD(map, 0, 22);
+    var tScrub = Math.max(0, Math.min(22, scrub - 610));
+    var tRevEnd = lit ? Math.min(tScrub, lit[1] - 610) : tScrub;
+    var pathRev = tRevEnd > 0.02 ? rvPathD(map, 0, tRevEnd) : "M0 0";
+    var golds = [];
+    for (var i = 0; i < RV_ORDER.length - 1; i++) {
+      var a = RV_ORDER[i], b = RV_ORDER[i + 1];
+      if (stateOf(a) === "read" && stateOf(b) === "read") golds.push({ d: rvPathD(map, RV_GEO.stars[a].t, RV_GEO.stars[b].t) });
+    }
+    var tails = [];
+    Object.keys(RV_TAILS).forEach(function (key) {
+      var n = Number(key), g = RV_GEO.stars[n];
+      if (stateOf(n) === "future") return;
+      var endYr = RV_TAILS[key] > 100 ? RV_TAILS[key] : g.yr + RV_TAILS[key];
+      var t1 = Math.min(22, Math.min(endYr, scrub) - 610);
+      if (t1 > g.t + 0.05) tails.push({ d: rvPathD(map, g.t, t1), w: Math.max(2, rvRadius(n, scale) * 0.9) });
+    });
+    var hx = map(12, 0);
+    var hijrahD = V ? ("M0 " + hx[1].toFixed(1) + " L" + W + " " + hx[1].toFixed(1)) : ("M" + hx[0].toFixed(1) + " " + (pad.a - 18) + " L" + hx[0].toFixed(1) + " " + (H - pad.b + 18));
+    var showEra = spBool(p.era, labelsMode === "full");
+    var era = V
+      ? { mx: 12, my: Math.max(4, map(0, 0)[1] - 34), hx: W / 2, hy: hx[1] - 22, dx: 12, dy: hx[1] + 8 }
+      : { mx: pad.s, my: 6, hx: hx[0], hy: 6, dx: hx[0] + 70, dy: 6 };
+    var here = { x: 0, y: 0, tr: "none" };
+    var showHere = spBool(p.here, false) && appear;
+    if (showHere) { var hp = map(tScrub, rvCrossAt(tScrub)); here = { x: Math.round(hp[0] * 10) / 10, y: Math.round(hp[1] * 10) / 10, tr: "none" }; }
+    // labels
+    var labels = [], placed = [];
+    function overlaps(bx) {
+      if (bx[0] < 2 || bx[1] < 2 || bx[2] > W - 2 || bx[3] > H - 2) return true;
+      for (var q = 0; q < placed.length; q++) { var o = placed[q]; if (bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]) return true; }
+      for (var z = 0; z < boxes.length; z++) { var o2 = boxes[z]; if (o2[4] === bx[4]) continue; if (bx[0] < o2[2] && bx[2] > o2[0] && bx[1] < o2[3] && bx[3] > o2[1]) return true; }
+      return false;
+    }
+    function tryPlace(n, w, h, gap) {
+      var P = pos[n], r = P[2];
+      var cands = [[P[0] - w / 2, P[1] - r - gap - h], [P[0] - w / 2, P[1] + r + gap], [P[0] + r + gap, P[1] - h / 2], [P[0] - r - gap - w, P[1] - h / 2]];
+      for (var c = 0; c < cands.length; c++) {
+        var bx = [cands[c][0], cands[c][1], cands[c][0] + w, cands[c][1] + h, n];
+        if (!overlaps(bx)) { placed.push(bx); return cands[c]; }
+      }
+      return null;
+    }
+    if (showEra && scale > 0.5) {
+      if (V) { placed.push([era.mx, era.my, era.mx + 130, era.my + 18, 0]); placed.push([era.hx - 45, era.hy, era.hx + 45, era.hy + 18, 0]); placed.push([era.dx, era.dy, era.dx + 140, era.dy + 18, 0]); }
+      else { placed.push([era.mx, era.my, era.mx + 125, era.my + 18, 0]); placed.push([era.hx - 45, era.hy, era.hx + 45, era.hy + 18, 0]); placed.push([era.dx, era.dy, era.dx + 135, era.dy + 18, 0]); }
+    }
+    if (labelsMode !== "none" && appear) {
+      var near = [], reads = [], nums = [];
+      RV_ORDER.forEach(function (n) {
+        var s = stateOf(n); if (s === "future" || n === tipN) return;
+        var yr = RV_GEO.stars[n].yr;
+        if (s === "read") reads.push(n);
+        else if (spBool(p.here, false) && Math.abs(yr - scrub) <= 0.6) near.push(n);
+        else if (s !== "past") nums.push(n);
+      });
+      if (tipN) { var tp = pos[tipN]; placed.push([tp[0] - 10, tp[1] - 10, tp[0] + 10, tp[1] + 10, tipN]); }
+      reads.concat(near).forEach(function (n) {
+        var en = RV_EN[n - 1], ar = RV_AR[n - 1];
+        var w = en.length * 6.7 + ar.length * 6.2 + 12, h = 18;
+        var at = tryPlace(n, w, h, 4);
+        if (at) labels.push({ x: Math.round(at[0]), y: Math.round(at[1]), h: h, en: en, ar: ar, hasAr: true, fs: 12, afs: 14, fw: 600, op: 1, font: "-apple-system, 'SF Pro Text', Inter, system-ui, sans-serif", color: read[n] ? "#F7D896" : "#ECEEF8", arColor: "rgba(235,235,245,0.72)" });
+        else nums.push(n);
+      });
+      if (L >= 600) nums.forEach(function (n) {
+        var t = String(n), w = t.length * 6.2 + 2, h = 12;
+        var at = tryPlace(n, w, h, 2);
+        if (at) labels.push({ x: Math.round(at[0]), y: Math.round(at[1]), h: h, en: t, ar: "", hasAr: false, fs: 10, afs: 10, fw: 700, op: 1, font: "ui-rounded, 'SF Pro Rounded', Nunito, system-ui, sans-serif", color: "rgba(200,206,235,0.62)", arColor: "#fff" });
+      });
+    }
+    var tip = null;
+    if (tipN && pos[tipN]) {
+      var T = pos[tipN], g2 = RV_GEO.stars[tipN], tw = 216, th = 92, s2 = stateOf(tipN);
+      var tyAbove = T[1] - T[2] - 14 - th;
+      tip = {
+        x: Math.round(Math.max(6, Math.min(W - tw - 6, T[0] - tw / 2))),
+        y: Math.round(tyAbove > 4 ? tyAbove : T[1] + T[2] + 14),
+        en: RV_EN[tipN - 1], ar: RV_AR[tipN - 1], n: tipN, ay: RV_AY[tipN - 1], era: g2.era ? "Madinah" : "Makkah", yr: Math.floor(g2.yr),
+        status: read[tipN] ? "Read · in your sky" : "Not read yet · click to open", stCol: read[tipN] ? "#F7D896" : "rgba(235,235,245,0.7)"
+      };
+    }
+    var nRead = RV_ORDER.filter(function (n) { return read[n]; }).length;
+    return {
+      W: W, H: H, sw: sw, gw: Math.max(1.4, sw * 1.4), hit: hit,
+      groupLabel: "Sky of 114 surahs in revelation order. " + nRead + " read. Use arrow keys to move between stars.",
+      pathAll: pathAll, pathRev: pathRev, golds: golds, tails: tails,
+      showHijrah: labelsMode !== "none" && scale > 0.5, hijrahD: hijrahD, showEra: showEra && scale > 0.5, era: era,
+      showHere: showHere, here: here, stars: stars, labels: labels,
+      hasTip: !!tip, tip: tip || { x: 0, y: 0, en: "", ar: "", n: 0, ay: 0, era: "", yr: 0, status: "", stCol: "#fff" },
+      leave: function () { self.setState({ hov: 0 }); },
+      blur: function () { self.setState({ focused: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
