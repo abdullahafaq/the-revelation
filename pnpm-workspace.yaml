@@ -4,3 +4,6 @@ strictDepBuilds: true
 allowBuilds:
   esbuild: true
   workerd: true
+overrides:
+  # GHSA terser sourcemap leak (Dependabot alert #2): transitive via OpenNext and Vite.
+  terser@>=5.0.0 <5.51.3: 5.51.4
