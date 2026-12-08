@@ -1,0 +1,19 @@
+.page {
+  position: relative;
+}
+
+.eyebrow {
+  margin: 0 0 var(--space-2-5);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--on-art-2);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
+}

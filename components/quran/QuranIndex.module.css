@@ -1,0 +1,178 @@
+/* Overlaps the painted hero by 80px (56px at 390), as in the QuranIndex board. */
+.body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  box-sizing: border-box;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: calc(-1 * var(--space-11) - var(--space-4)) auto 0;
+  padding: 0 var(--gutter) calc(var(--space-11) + var(--space-2));
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.count {
+  margin: 0 0 0 auto;
+  font-size: var(--text-md);
+  color: var(--ink-muted);
+}
+
+.note {
+  max-width: var(--reading-max);
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  color: var(--ink-2);
+}
+
+.noteLink {
+  min-height: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  animation: fade 360ms ease;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.juzGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+/* Revelation order: chapters on a thin gold rail (rail at 6px, cards indented 36px). */
+.groups {
+  --rail-x: 6px;
+  --rail-pad: 36px;
+  --group-gap: var(--space-10);
+  gap: var(--group-gap);
+}
+
+.group {
+  --dot-y: 44px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4-5);
+}
+
+.groups .group {
+  padding-left: var(--rail-pad);
+}
+
+.group[data-banner] {
+  --dot-y: 88px;
+}
+
+/* Each group draws the rail from its top down through the gap; the first starts at its dot and
+   the last stops at it, so the line runs dot to dot. */
+.groups .group::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: calc(-1 * var(--group-gap));
+  left: var(--rail-x);
+  width: 1px;
+  background: var(--rail-gold);
+  box-shadow: var(--rail-glow);
+}
+
+.groups .group:first-child::before {
+  top: var(--dot-y);
+}
+
+.groups .group:last-child::before {
+  bottom: auto;
+  height: var(--dot-y);
+}
+
+.groups .group:only-child::before,
+.groups .group[data-headless]::before {
+  display: none;
+}
+
+/* Surahs whose story isn't written yet have no chapter, so no dot: alone, they need no rail column. */
+.groups .group[data-headless]:only-child {
+  padding-left: 0;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-11) 0;
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: var(--weight-light);
+}
+
+@media (max-width: 743px) {
+  .body {
+    margin-top: calc(-1 * var(--space-11) + var(--space-2));
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2-5);
+  }
+
+  .juzGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2-5);
+  }
+
+  .groups {
+    --rail-x: 4px;
+    --rail-pad: 26px;
+    --group-gap: var(--space-9);
+  }
+
+  .group {
+    --dot-y: 37px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view {
+    animation: none;
+  }
+}

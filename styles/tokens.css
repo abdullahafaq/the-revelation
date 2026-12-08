@@ -47,6 +47,7 @@
   --on-dark-muted: rgb(245 239 228 / 0.55);
   --hairline-on-dark: rgb(245 239 228 / 0.12);
   --on-art: #fbf6ec;
+  --on-art-2: rgb(251 246 236 / 0.9);
   --on-art-shadow: 0 2px 24px rgb(8 10 24 / 0.55);
 
   /* Colour: the ivory pill (one primary action per area) and the glass pill */
@@ -106,11 +107,13 @@
   --tracking-normal: 0;
   --tracking-caps: 0.04em;
   --tracking-eyebrow: 0.18em;
+  --tracking-badge: 0.1em;
 
   --weight-light: 300;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
+  --weight-bold: 700;
 
   /* Space: 4px base, with the 2px half-steps the boards use often */
   --space-0-5: 2px;
@@ -143,6 +146,21 @@
   /* Depth */
   --shadow-card: inset 0 0 0 1px rgb(27 26 46 / 0.06), 0 20px 40px -30px rgb(60 40 10 / 0.32);
   --shadow-card-hover: inset 0 0 0 1px rgb(200 146 46 / 0.45), 0 26px 44px -30px rgb(60 40 10 / 0.45);
+  /* Clamps one line of non-Quran text with a soft fade at the end (DESIGN.md §1: never "…"). */
+  --clamp-fade: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  /* The Quran index's revelation rail: a thin gold line with a dot at each chapter. */
+  --rail-gold: rgb(200 146 46 / 0.55);
+  --rail-glow: 0 0 6px rgb(217 164 65 / 0.35);
+  --rail-dot-glow: 0 0 10px rgb(217 164 65 / 0.6);
+  --chapter-banner-shade: linear-gradient(
+    90deg,
+    rgb(14 12 30 / 0.78) 0%,
+    rgb(14 12 30 / 0.4) 45%,
+    rgb(14 12 30 / 0) 80%
+  );
+  --thumb-shadow: inset 0 0 0 1px rgb(27 26 46 / 0.08), 0 10px 24px -14px rgb(27 26 46 / 0.5);
+  /* The juz you're on (Tonight / Continue) in the Quran index. */
+  --shadow-card-current: inset 0 0 0 2px var(--gold-500), 0 20px 40px -30px rgb(60 40 10 / 0.4);
   --shadow-float: 0 24px 60px -16px rgb(27 26 46 / 0.32);
   --shadow-sm: 0 10px 30px -12px rgb(27 26 46 / 0.22);
   --shadow-pill: inset 0 0 0 1px rgb(12 20 48 / 0.1), 0 10px 26px -14px rgb(5 8 20 / 0.55);

@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useToast } from '@/components/ui/Toast';
 import { DEFAULT_PREFS } from '@/lib/progress/local-store';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
+import { ayahFromHash } from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
 import { readerKeyAction } from '@/lib/reader/keys';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
@@ -25,7 +27,6 @@ import { ReaderHero } from './ReaderHero';
 import { ReaderSheet, type SheetView } from './ReaderSheet';
 import { ReadingView } from './ReadingView';
 import { SurahEnd } from './SurahEnd';
-import { surahNameFont } from './surah-name-font';
 import { type VerseActions, VerseRow } from './VerseRow';
 
 interface ReaderProps {
@@ -191,6 +192,16 @@ export function Reader({ data, t }: ReaderProps) {
     },
     [pages.ensureLoaded],
   );
+
+  // `/quran/2#ayah-142` (a juz card) may point past the first page, which the browser can't scroll
+  // to on its own: load that page, then go there. Read once, on arrival.
+  const hashChecked = useRef(false);
+  useEffect(() => {
+    if (hashChecked.current) return;
+    hashChecked.current = true;
+    const at = ayahFromHash(window.location.hash, surah.versesCount);
+    if (at !== null && at > 1) void scrollToAyah(at);
+  }, [scrollToAyah, surah.versesCount]);
 
   const copyText = useCallback(
     async (text: string, message: string) => {

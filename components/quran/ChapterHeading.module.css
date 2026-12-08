@@ -1,0 +1,151 @@
+/* The heading sits inside a group padded for the rail; the dot reaches back onto the rail
+   (QuranIndex board: rail at 6px, group padding 36px; 4px and 26px at 390). */
+.heading,
+.banner {
+  --dot-x: calc(var(--rail-x) - var(--rail-pad) - 4px);
+  position: relative;
+  margin-top: var(--space-2);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.dot {
+  position: absolute;
+  left: var(--dot-x);
+  top: calc(var(--dot-y) - var(--space-2) - 4.5px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold-500);
+  box-shadow:
+    0 0 0 4px var(--ivory-200),
+    var(--rail-dot-glow);
+}
+
+.thumb {
+  flex: none;
+  width: 128px;
+  height: 72px;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: var(--thumb-shadow);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: var(--weight-light);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+}
+
+.count {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  letter-spacing: 0;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.line {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.bannerArt {
+  position: relative;
+  height: 160px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--navy-500);
+  color: var(--on-art);
+}
+
+.bannerImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 55%;
+}
+
+.bannerShade {
+  position: absolute;
+  inset: 0;
+  background: var(--chapter-banner-shade);
+}
+
+.bannerText {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1-5);
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 var(--space-9);
+  text-shadow: var(--on-art-shadow);
+}
+
+.bannerTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+.years {
+  color: var(--gold-400);
+}
+
+.bannerSub {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--on-art-2);
+}
+
+.bannerCount {
+  white-space: nowrap;
+}
+
+@media (max-width: 743px) {
+  /* At 390 the text wraps past the thumbnail: top-align so the dot stays on the thumbnail and the rail. */
+  .heading {
+    align-items: flex-start;
+    gap: var(--space-3-5);
+  }
+
+  .thumb {
+    width: 104px;
+    height: 58px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .bannerText {
+    padding: 0 var(--space-5-5);
+  }
+
+  .bannerTitle {
+    font-size: var(--text-3xl);
+  }
+}

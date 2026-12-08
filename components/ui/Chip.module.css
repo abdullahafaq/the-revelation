@@ -45,3 +45,30 @@
   color: var(--gold-700);
   box-shadow: inset 0 0 0 1px var(--gold-500);
 }
+
+/* The Quran index's filters (QuranIndex board): an outlined pill that turns ink when on. */
+.filter {
+  min-height: 38px;
+  padding: 0 var(--space-4);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-md);
+  box-shadow: inset 0 0 0 1px var(--glass-pill-edge);
+}
+
+.filter.interactive::before {
+  inset: -3px -2px;
+}
+
+.filter.selected {
+  background: var(--ink);
+  color: var(--ivory-200);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .filter.selected.interactive:hover {
+    background: var(--ink);
+    box-shadow: none;
+  }
+}

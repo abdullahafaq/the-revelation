@@ -7,6 +7,8 @@ import styles from './SegmentedControl.module.css';
 interface SegmentedOption {
   value: string;
   label: string;
+  /** Shown instead of `label` below 744px (e.g. "Revelation" for "Revelation order"). */
+  shortLabel?: string;
 }
 
 export interface SegmentedControlProps {
@@ -15,9 +17,20 @@ export interface SegmentedControlProps {
   value: string;
   onChange: (value: string) => void;
   tone?: 'light' | 'art';
+  /** The board's toolbar size (40px options, 15px text); `fill` also stretches the options below 744px. */
+  size?: 'md' | 'toolbar';
+  fill?: boolean;
 }
 
-export function SegmentedControl({ label, options, value, onChange, tone = 'light' }: SegmentedControlProps) {
+export function SegmentedControl({
+  label,
+  options,
+  value,
+  onChange,
+  tone = 'light',
+  size = 'md',
+  fill = false,
+}: SegmentedControlProps) {
   const pillId = useId();
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   const selectedIndex = Math.max(
@@ -52,7 +65,12 @@ export function SegmentedControl({ label, options, value, onChange, tone = 'ligh
       <div
         role="radiogroup"
         aria-label={label}
-        className={[styles.group, tone === 'art' ? styles.art : ''].join(' ')}
+        className={[
+          styles.group,
+          tone === 'art' ? styles.art : '',
+          size === 'toolbar' ? styles.toolbar : '',
+          fill ? styles.fill : '',
+        ].join(' ')}
       >
         {options.map((option, index) => {
           const selected = index === selectedIndex;
@@ -72,7 +90,14 @@ export function SegmentedControl({ label, options, value, onChange, tone = 'ligh
               onKeyDown={(event) => onKeyDown(event, index)}
             >
               {selected ? <motion.span layoutId={pillId} className={styles.pill} /> : null}
-              <span className={styles.text}>{option.label}</span>
+              {option.shortLabel ? (
+                <>
+                  <span className={[styles.text, styles.long].join(' ')}>{option.label}</span>
+                  <span className={[styles.text, styles.short].join(' ')}>{option.shortLabel}</span>
+                </>
+              ) : (
+                <span className={styles.text}>{option.label}</span>
+              )}
             </button>
           );
         })}

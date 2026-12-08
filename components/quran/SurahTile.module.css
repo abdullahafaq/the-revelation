@@ -1,0 +1,207 @@
+/* QuranIndex board, the surah card: 196px tall with five stacked rows at 1440, an 86px row at 390. */
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto;
+  grid-template-areas: "num" "ar" "en" "mean" "meta";
+  align-content: space-between;
+  row-gap: var(--space-0-5);
+  box-sizing: border-box;
+  height: 196px;
+  padding: var(--space-5) var(--space-5-5);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  text-decoration: none;
+  animation: rise 520ms var(--ease-spring) backwards;
+  animation-delay: calc(var(--i, 0) * 28ms);
+  transition:
+    transform var(--dur-medium) var(--ease-out),
+    box-shadow var(--dur-medium) ease;
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(var(--lift));
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.tile:active {
+  transform: scale(var(--press-scale));
+  transition-duration: 60ms;
+}
+
+@keyframes clamp-fade {
+  from,
+  to {
+    -webkit-mask-image: var(--clamp-fade);
+    mask-image: var(--clamp-fade);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.num {
+  grid-area: num;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.number {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--gold-500);
+  color: var(--on-gold);
+}
+
+.done svg {
+  stroke-width: 3.4;
+}
+
+.story {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-0-5) var(--space-2) var(--space-0-5) 7px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  color: var(--gold-700);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.storyNarrow {
+  display: none;
+}
+
+.arabic {
+  grid-area: ar;
+  overflow: hidden;
+  font-family: var(--font-surah-name);
+  font-size: 34px;
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.en {
+  grid-area: en;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+  /* Fades the end only when the text overflows: the scroll timeline is inactive otherwise. */
+  animation: clamp-fade linear both;
+  animation-timeline: scroll(self inline);
+}
+
+.meaning,
+.meta {
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.35;
+  white-space: nowrap;
+  /* Fades the end only when the text overflows: the scroll timeline is inactive otherwise. */
+  animation: clamp-fade linear both;
+  animation-timeline: scroll(self inline);
+}
+
+.meaning {
+  grid-area: mean;
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.meta {
+  grid-area: meta;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--gold-500);
+}
+
+@media (max-width: 743px) {
+  .tile {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    /* The meta line runs under the Arabic name, so "revealed 112th" never loses its number. */
+    grid-template-areas: "num en ar" "num mean ar" "num meta meta";
+    align-items: center;
+    align-content: center;
+    column-gap: var(--space-3);
+    row-gap: 1px;
+    height: 86px;
+    padding: var(--space-3-5) var(--space-4);
+  }
+
+  .num {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .storyWide {
+    display: none;
+  }
+
+  .storyNarrow {
+    display: inline-flex;
+    padding: 1px 7px 1px 6px;
+    font-size: 10px;
+  }
+
+  .arabic {
+    font-size: var(--text-2xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    animation: none;
+  }
+
+  .tile:hover,
+  .tile:active {
+    transform: none;
+  }
+}
