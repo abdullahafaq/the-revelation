@@ -2,7 +2,7 @@ import type { ChapterAudio } from '../qf/types.ts';
 
 export interface Located {
   verseKey: string;
-  /** QF's 1-based word position, or null when the verse has no word timings. */
+  /** QF's 1-based word position; null only for a verse that has no words at all. */
   word: number | null;
 }
 
@@ -30,7 +30,8 @@ function lastStartedBy(items: readonly { fromMs: number }[], ms: number): number
 export function locate(audio: ChapterAudio, ms: number): Located | null {
   const verse = audio.verses[lastStartedBy(audio.verses, ms)];
   if (!verse) return null;
-  const word = verse.words[lastStartedBy(verse.words, ms)] ?? null;
+  // Before the first word starts (a lead-in), light the first word rather than signalling "no timings".
+  const word = verse.words[Math.max(0, lastStartedBy(verse.words, ms))] ?? null;
   return { verseKey: verse.key, word: word ? word.position : null };
 }
 

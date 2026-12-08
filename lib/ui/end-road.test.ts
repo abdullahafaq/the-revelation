@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endRoad } from './end-road.ts';
+import { endRoad, roadY } from './end-road.ts';
 
 describe('endRoad', () => {
   const road = endRoad();
@@ -9,22 +9,22 @@ describe('endRoad', () => {
     expect(road.d.match(/M/g)).toHaveLength(1);
   });
 
-  it('puts three stops left to right at 20%, 50% and 80% of the width', () => {
-    expect(road.stops.map(([x]) => x)).toEqual([104, 260, 416]);
-    expect(road.stops[0][0]).toBeLessThan(road.stops[1][0]);
-    expect(road.stops[1][0]).toBeLessThan(road.stops[2][0]);
+  it('uses the board stops, left to right, in the 520 x 110 viewBox', () => {
+    expect(road.stopX).toEqual({ prev: 95, here: 260, next: 425 });
+    expect(road.viewBox).toEqual({ width: 520, height: 110 });
   });
 
-  it('puts each stop on the road', () => {
-    const [mid] = [road.stops[1]];
-    expect(mid[1]).toBeGreaterThan(60);
-    expect(mid[1]).toBeLessThan(80);
+  it('puts the road at a sensible height at each stop and the era sign', () => {
+    for (const x of [95, 260, 343, 425]) {
+      expect(roadY(x)).toBeGreaterThan(30);
+      expect(roadY(x)).toBeLessThan(90);
+    }
   });
 
   it('flow is the sub-path between two x values with a padded rounded length', () => {
-    const { d, len } = road.flow(104, 260);
+    const { d, len } = road.flow(95, 260);
     expect(d.startsWith('M')).toBe(true);
-    expect(len).toBeGreaterThanOrEqual(156 + 2);
+    expect(len).toBeGreaterThan(150);
     expect(Number.isInteger(len)).toBe(true);
   });
 

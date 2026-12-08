@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
 import { getSite } from '@/lib/content/site';
 import { getVersesPage } from '@/lib/qf/content';
-import { parseRouteInt } from '@/lib/qf/route-params';
 import { getChapterMeta } from '@/lib/quran/chapters';
 import { pagesFor } from '@/lib/quran/paging';
+import { parseRouteInt } from '@/lib/quran/route-params';
 import { SURAH_COUNT } from '@/lib/quran/verse-key';
 
 // Path params, not a query string, so each page is its own KV entry; 6 days as D-023 (D-031).

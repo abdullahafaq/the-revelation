@@ -25,6 +25,18 @@ describe('locate', () => {
     expect(locate(audio, 6000)).toEqual({ verseKey: '68:3', word: 2 });
   });
 
+  it('lights the first word during a verse lead-in, and null only for a verse with no words', () => {
+    const leadIn: ChapterAudio = {
+      ...audio,
+      verses: [
+        { key: '1:1', fromMs: 0, toMs: 3000, words: [w(1, 500, 1500), w(2, 1500, 3000)] },
+        ...audio.verses,
+      ],
+    };
+    expect(locate(leadIn, 200)).toEqual({ verseKey: '1:1', word: 1 });
+    expect(locate(audio, 4000)).toEqual({ verseKey: '68:2', word: null });
+  });
+
   it('keeps the previous word lit in a word gap', () => {
     expect(locate(audio, 1900)).toEqual({ verseKey: '68:1', word: 1 });
   });

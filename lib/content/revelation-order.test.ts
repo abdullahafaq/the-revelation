@@ -13,6 +13,10 @@ describe('neighbours', () => {
     expect(neighbours(110).next).toBeNull();
   });
 
+  it('has no neighbours for a surah outside the order', () => {
+    expect(neighbours(0)).toEqual({ prev: null, next: null, index: -1 });
+  });
+
   it('returns the order neighbours of a middle surah', () => {
     const i = 50;
     const n = order[i] as number;

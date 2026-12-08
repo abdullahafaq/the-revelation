@@ -1,6 +1,5 @@
 import type { Point } from './road.ts';
 
-const WIDTH = 520;
 const STEPS = 60;
 
 /** Two cubic segments as x0,y0,cx1,cy1,cx2,cy2,x1,y1 (the Surah board's SU_ROAD). */
@@ -21,7 +20,8 @@ const samples: Point[] = SEGMENTS.flatMap((s) =>
   }),
 );
 
-const roadY = (x: number): number => {
+/** The road's height at `x`, for placing stops and the era sign (the board's suRoadY). */
+export const roadY = (x: number): number => {
   for (let i = 1; i < samples.length; i++) {
     const a = samples[i - 1] as Point;
     const b = samples[i] as Point;
@@ -35,17 +35,18 @@ const toPath = (points: readonly Point[]) =>
 
 /**
  * The end-of-surah road in the board's 520 x 110 viewBox. The component scales it with the SVG
- * viewBox, so no width is needed here.
+ * viewBox and leaves a stop out when there is no neighbour on that side.
  */
 export function endRoad(): {
   d: string;
-  stops: [Point, Point, Point];
+  viewBox: { width: number; height: number };
+  stopX: { prev: number; here: number; next: number };
   flow(from: number, to: number): { d: string; len: number };
 } {
-  const stop = (f: number): Point => [WIDTH * f, roadY(WIDTH * f)];
   return {
     d: toPath(samples),
-    stops: [stop(0.2), stop(0.5), stop(0.8)],
+    viewBox: { width: 520, height: 110 },
+    stopX: { prev: 95, here: 260, next: 425 },
     flow(from, to) {
       const part = samples.filter(([x]) => x >= from && x <= to);
       let len = 0;

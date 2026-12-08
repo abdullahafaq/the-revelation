@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getChapterAudio, getChapterReciters } from '@/lib/qf/content';
 import { QfError } from '@/lib/qf/errors';
-import { parseRouteInt } from '@/lib/qf/route-params';
+import { parseRouteInt } from '@/lib/quran/route-params';
 import { SURAH_COUNT } from '@/lib/quran/verse-key';
 
 // Never in KV: 21 reciters × 114 surahs could spend the free tier's daily writes (D-031).
