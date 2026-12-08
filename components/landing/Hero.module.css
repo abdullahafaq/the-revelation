@@ -1,0 +1,546 @@
+/* The landing hero (Landing board §1). Geometry follows the board's maths in CSS, so nothing
+   jumps when JavaScript arrives: hero = max(640px, 100svh) (600px on phones), the word sits at
+   31% (36%) and is 32% of the hero (25%), within 210–340px (150–230px). */
+
+.hero {
+  --hero-h: var(--land-hero-h);
+  --sky-h: calc(var(--hero-h) * 0.56);
+  --horizon: calc(var(--hero-h) * 0.6);
+  --word-h: clamp(210px, calc(var(--hero-h) * 0.32), 340px);
+  --word-cy: calc(var(--hero-h) * 0.31);
+  --title-gap: 26px;
+  --title-size: var(--text-2xl);
+  --cue-bottom: 30px;
+  --bismillah-w: 190px;
+
+  position: relative;
+  height: var(--hero-h);
+  overflow: hidden;
+  background: var(--night-900);
+  color: var(--on-dark);
+}
+
+@media (max-width: 743px) {
+  .hero {
+    --sky-h: calc(var(--hero-h) * 0.68);
+    --horizon: calc(var(--hero-h) * 0.71);
+    --word-h: clamp(150px, calc(var(--hero-h) * 0.25), 230px);
+    --word-cy: calc(var(--hero-h) * 0.36);
+    --title-gap: 18px;
+    --title-size: var(--text-xl);
+    --cue-bottom: 22px;
+    --bismillah-w: 150px;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.still,
+.intro,
+.loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.pushIn {
+  transform-origin: 50% 50%;
+  animation: push-in 80s ease-in-out infinite;
+}
+
+@keyframes push-in {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.loop {
+  opacity: 0;
+  transition: opacity 1500ms ease-in-out;
+}
+
+.hero[data-video="both"] .loop,
+.hero[data-video="loop"] .loop {
+  opacity: 1;
+}
+
+.hero[data-video="loop"] .intro,
+.hero[data-video="fading"] .intro {
+  opacity: 0;
+}
+
+.hero[data-video="fading"] .loop {
+  opacity: 0;
+  transition-duration: 1200ms;
+}
+
+.grain {
+  position: absolute;
+  top: -10%;
+  left: -10%;
+  width: 120%;
+  height: 120%;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  transition: opacity 1200ms ease;
+  animation: grain 0.9s steps(5) infinite;
+}
+
+.grain rect {
+  opacity: 0.1;
+}
+
+.hero[data-video="fading"] .grain {
+  opacity: 0;
+}
+
+@keyframes grain {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  20% {
+    transform: translate(-2%, 1%);
+  }
+
+  40% {
+    transform: translate(1%, -2%);
+  }
+
+  60% {
+    transform: translate(-1%, 2%);
+  }
+
+  80% {
+    transform: translate(2%, -1%);
+  }
+}
+
+.sky {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--sky-h);
+  pointer-events: none;
+  transition: opacity 1600ms ease;
+}
+
+.star {
+  position: absolute;
+  width: var(--star-size);
+  height: var(--star-size);
+  border-radius: 50%;
+  background: var(--star);
+  box-shadow: 0 0 var(--glow) var(--star-glow);
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+/* The board draws 46 stars on phones and 80 on wider screens, from the same seed. */
+@media (max-width: 743px) {
+  .star:nth-child(n + 47) {
+    display: none;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.horizon {
+  position: absolute;
+  top: calc(var(--horizon) - var(--hero-h) * 0.22);
+  right: -10%;
+  left: -10%;
+  height: calc(var(--hero-h) * 0.44);
+  background: var(--land-horizon);
+  pointer-events: none;
+  transform-box: fill-box;
+  transition: opacity 2400ms ease;
+  animation: breathe 7s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.94, 0.9);
+    filter: brightness(0.85);
+  }
+
+  50% {
+    transform: scale(1.06, 1.1);
+    filter: brightness(1.2);
+  }
+}
+
+.dawn {
+  position: absolute;
+  inset: 0;
+  background: var(--land-dawn);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: var(--land-vignette);
+  pointer-events: none;
+}
+
+.blend {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--hero-h) * 0.3);
+  background: var(--land-hero-blend);
+  pointer-events: none;
+}
+
+.dark {
+  position: absolute;
+  inset: 0;
+  background: var(--night-950);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2200ms ease;
+}
+
+.thread {
+  position: absolute;
+  top: var(--word-cy);
+  left: 50%;
+  width: 2px;
+  height: max(40px, calc(var(--horizon) - var(--word-cy)));
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--land-thread);
+  box-shadow: var(--land-thread-glow);
+  opacity: 0;
+  pointer-events: none;
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition:
+    transform 1000ms var(--land-ease-thread),
+    opacity 900ms ease;
+}
+
+.wordBlock {
+  position: absolute;
+  top: calc(var(--word-cy) - var(--word-h) / 2);
+  right: 0;
+  left: 0;
+  z-index: var(--z-landing-content);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.wordFrame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--word-h);
+}
+
+.ripple {
+  --ring: calc(var(--word-h) * 0.9);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ring);
+  height: var(--ring);
+  margin: calc(var(--ring) / -2) 0 0 calc(var(--ring) / -2);
+  border-radius: 50%;
+  box-shadow: var(--land-ripple);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  animation: ripple 9s var(--land-ease-ripple) infinite;
+}
+
+.ripple:nth-child(2) {
+  animation-delay: 3s;
+}
+
+.ripple:nth-child(3) {
+  animation-delay: 6s;
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+
+  12% {
+    opacity: 0.5;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+.halo {
+  --halo: calc(var(--word-h) * 2.2);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--halo);
+  height: var(--halo);
+  margin: calc(var(--halo) / -2) 0 0 calc(var(--halo) / -2);
+  border-radius: 50%;
+  background: var(--land-word-halo);
+  transition: opacity 1200ms ease;
+}
+
+.word {
+  position: relative;
+  width: auto;
+  height: var(--word-h);
+  filter: var(--land-word-shadow);
+}
+
+.title {
+  margin-top: var(--title-gap);
+  color: color-mix(in srgb, var(--on-dark) 92%, transparent);
+  font-family: var(--font-display);
+  font-size: var(--title-size);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-snug);
+  text-shadow: var(--land-text-shadow);
+}
+
+.cue {
+  position: absolute;
+  right: 0;
+  bottom: var(--cue-bottom);
+  left: 0;
+  z-index: var(--z-landing-content);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3-5);
+  transition: opacity 900ms ease;
+}
+
+.cueButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  color: var(--on-dark);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-dark) 50%, transparent);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-base) ease;
+}
+
+.cueButton:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) {
+  .cueButton:hover {
+    background: color-mix(in srgb, var(--on-dark) 8%, transparent);
+  }
+}
+
+.bismillah {
+  width: var(--bismillah-w);
+  height: auto;
+  opacity: 0.82;
+}
+
+.pause {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--cue-bottom);
+  z-index: var(--z-landing-content);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: color-mix(in srgb, var(--on-dark) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-dark) 24%, transparent);
+  cursor: pointer;
+  transition:
+    color var(--dur-base) ease,
+    box-shadow var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.pause:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) {
+  .pause:hover {
+    color: var(--on-dark);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-dark) 50%, transparent);
+  }
+}
+
+/* The opening, phase by phase (data-phase from HeroStage; 9 is at rest). */
+.hero[data-phase="0"] .dark {
+  opacity: 0.94;
+}
+
+.hero[data-phase="1"] .dark {
+  opacity: 0.55;
+}
+
+.hero[data-phase="0"] .sky {
+  opacity: 0;
+}
+
+.hero[data-phase="0"] .horizon,
+.hero[data-phase="1"] .horizon {
+  opacity: 0.2;
+}
+
+.hero:is([data-phase="3"], [data-phase="4"], [data-phase="5"]) .thread {
+  transform: scaleY(1);
+}
+
+.hero:is([data-phase="3"], [data-phase="4"]) .thread {
+  opacity: 1;
+}
+
+.hero:is([data-phase="0"], [data-phase="1"], [data-phase="2"], [data-phase="3"]) :is(.word, .halo) {
+  opacity: 0;
+}
+
+.hero:is([data-phase="4"], [data-phase="5"]) .word {
+  animation: word-in 1200ms var(--ease-out) both;
+}
+
+.hero:is([data-phase="0"], [data-phase="1"], [data-phase="2"], [data-phase="3"]) .ripple {
+  animation: none;
+}
+
+.hero:not(:is([data-phase="0"], [data-phase="1"], [data-phase="2"], [data-phase="3"])) .ripple {
+  visibility: visible;
+}
+
+.hero:not([data-phase="5"], [data-phase="9"]) .title {
+  opacity: 0;
+}
+
+.hero[data-phase="5"] .title {
+  animation: tag-in 900ms var(--ease-out) both;
+}
+
+.hero:not([data-phase="9"]) .cue {
+  opacity: 0;
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: blur(6px) var(--land-word-shadow);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0) var(--land-word-shadow);
+  }
+}
+
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A repeat visit, or reduced motion: arrive at rest without a fade. */
+.hero[data-instant] :is(.dark, .sky, .horizon, .cue, .halo) {
+  transition: none;
+}
+
+/* Without JavaScript nothing advances the phases, so show the resting hero. The doubled
+   attribute selectors outrank the phase rules above, whatever phase the page was served in. */
+@media (scripting: none) {
+  .hero[data-phase][data-video] .dark {
+    opacity: 0;
+  }
+
+  .hero[data-phase][data-video] :is(.sky, .horizon, .word, .halo, .title, .cue) {
+    opacity: 1;
+  }
+
+  .hero[data-phase][data-video] .ripple {
+    visibility: visible;
+  }
+
+  .pause {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero[data-phase][data-video] :is(.dark, .thread) {
+    opacity: 0;
+  }
+
+  .hero[data-phase][data-video] :is(.sky, .word, .halo, .title, .cue) {
+    opacity: 1;
+    animation: none;
+  }
+
+  .hero[data-phase][data-video] :is(.star, .horizon, .pushIn, .grain, .ripple) {
+    animation: none;
+  }
+
+  .hero[data-phase][data-video] .ripple {
+    visibility: hidden;
+  }
+
+  .pause {
+    display: none;
+  }
+}
+
+:global(html[data-motion-paused]) .hero :is(.star, .horizon, .pushIn, .grain, .ripple) {
+  animation-play-state: paused;
+}

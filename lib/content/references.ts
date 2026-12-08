@@ -1,5 +1,15 @@
 import { SURAH_COUNT, verseKeyProblem } from '../quran/verse-key.ts';
-import type { Chapter, DuasFile, Feeling, ImageEntry, Site, StoryPart, SurahStory } from './schemas.ts';
+import type {
+  Chapter,
+  DuasFile,
+  Feeling,
+  ImageEntry,
+  Landing,
+  MediaEntry,
+  Site,
+  StoryPart,
+  SurahStory,
+} from './schemas.ts';
 
 /** Everything in content/, already parsed by its schema. */
 export interface ContentBundle {
@@ -7,6 +17,8 @@ export interface ContentBundle {
   /** copy/en.json: page → element → text. */
   copy: Record<string, Record<string, string>>;
   images: Record<string, ImageEntry>;
+  media: Record<string, MediaEntry>;
+  landing: Landing;
   revelationOrder: number[];
   surahs: Map<number, SurahStory>;
   chapters: Chapter[];
@@ -171,5 +183,52 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
       error(file, `dua link "${feeling.dua.link}" doesn't exist`);
   }
 
+  for (const [key, entry] of Object.entries(content.media)) {
+    if (!options.publicFileExists(entry.src))
+      error('media.json', `"${key}" points at ${entry.src}, which isn't in public/`);
+  }
+  checkLanding(content, { error, image, verse });
+
   return problems;
+}
+
+interface Reporters {
+  error: (file: string, message: string) => void;
+  image: (file: string, key: string) => void;
+  verse: (file: string, key: string) => void;
+}
+
+function checkLanding(content: ContentBundle, { error, image, verse }: Reporters): void {
+  const file = 'landing.json';
+  const { landing } = content;
+  const landingCopy = content.copy.landing ?? {};
+  const media = (key: string) => {
+    if (!(key in content.media)) error(file, `video "${key}" is not in media.json`);
+  };
+  const label = (key: string) => {
+    if (!landingCopy[key]) error(file, `"${key}" needs a label at landing.${key} in copy/en.json`);
+  };
+
+  for (const key of [landing.hero.still, landing.hero.word, landing.hero.bismillah, landing.story.image])
+    image(file, key);
+  for (const key of [landing.footer.painting, landing.footer.word]) image(file, key);
+  media(landing.hero.intro);
+  media(landing.hero.loop);
+  if (!content.surahs.get(landing.story.surah)?.moment) {
+    error(file, `story surah ${landing.story.surah} needs a "moment" in its surah file`);
+  }
+  verse(file, landing.reader.verse);
+  for (const slug of landing.feelings) {
+    if (!content.feelings.has(slug)) error(file, `feeling "${slug}" has no feelings/${slug}.json`);
+  }
+  for (const slide of landing.wrapped) {
+    image(file, slide.image);
+    label(slide.line);
+  }
+  for (const stat of landing.stats) label(stat.label);
+  for (const stop of landing.years) image(file, stop.image);
+  const years = landing.years.map((stop) => stop.year);
+  if (years.some((year, i) => i > 0 && year <= (years[i - 1] ?? 0)))
+    error(file, 'years must go up, stop by stop');
+  if (landing.ramadan.tonight > landing.ramadan.nights) error(file, 'ramadan.tonight is past the last night');
 }

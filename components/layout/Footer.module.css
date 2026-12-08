@@ -9,6 +9,11 @@
   color: var(--on-dark);
 }
 
+.painted {
+  position: relative;
+  background: transparent;
+}
+
 .inner {
   box-sizing: border-box;
   max-width: calc(var(--content-max) + 2 * var(--gutter));

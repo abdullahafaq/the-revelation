@@ -206,3 +206,67 @@ export type StoryPart = z.infer<typeof storyPartSchema>;
 export type Feeling = z.infer<typeof feelingSchema>;
 export type DuasFile = z.infer<typeof duasSchema>;
 export type ImageEntry = z.infer<typeof imageSchema>;
+
+const objectPosition = z.string().regex(/^\d{1,3}% \d{1,3}%$/, 'write a position like "50% 50%"');
+const mediaKey = z.string().regex(/^video\.[a-z0-9]+(?:-[a-z0-9]+)*$/, 'use video.kebab-case');
+const copyKey = z.string().regex(/^[a-z][a-zA-Z0-9]*$/, 'a key under "landing" in copy/en.json');
+
+/** content/media.json: videos, registered like images (key → file). */
+export const mediaSchema = z.record(
+  mediaKey,
+  z.strictObject({
+    src: z.string().regex(/^\/video\/[a-z0-9-]+\.mp4$/, 'a /video/*.mp4 path in public/'),
+    type: z.literal('video/mp4'),
+    width: z.int().positive(),
+    height: z.int().positive(),
+    /** Where the file came from and how it was cut, for whoever replaces it. */
+    note: text,
+  }),
+);
+
+/** content/landing.json: what the landing page shows, by reference to other content. */
+export const landingSchema = z.strictObject({
+  /** Where the landing page's calls to action go. Sign in shows only when site.json says so. */
+  links: z.strictObject({
+    openApp: z.string().startsWith('/'),
+    beginReading: z.string().startsWith('/'),
+    walkYears: z.string().startsWith('/'),
+    signIn: z.string().startsWith('/'),
+  }),
+  hero: z.strictObject({
+    still: imageKey,
+    word: imageKey,
+    bismillah: imageKey,
+    intro: mediaKey,
+    loop: mediaKey,
+  }),
+  /** The surah whose story the "story behind it" card cycles through (needs a moment). */
+  story: z.strictObject({ surah: surahNumber, image: imageKey }),
+  /** One ayah shown word by word on the reader card, fetched from QF. */
+  reader: z.strictObject({ verse: verseKey }),
+  /** Feeling slugs, in chip order; each card shows the feeling's first ayah. */
+  feelings: z.array(id).min(1).max(6),
+  wrapped: z.array(z.strictObject({ value: text, line: copyKey, image: imageKey })).length(3),
+  /** The 23 years: five stops, in order, each over one painting. */
+  years: z
+    .array(
+      z.strictObject({
+        year: z.int().min(600).max(640),
+        title: text,
+        place: text,
+        text,
+        image: imageKey,
+        position: objectPosition,
+        mobilePosition: objectPosition,
+        side: z.enum(['left', 'right']),
+      }),
+    )
+    .length(5),
+  stats: z.array(z.strictObject({ value: z.int().nonnegative(), label: copyKey })).length(4),
+  everyDay: z.strictObject({ surah: surahNumber, minutes: z.int().positive() }),
+  ramadan: z.strictObject({ nights: z.int().positive(), tonight: z.int().positive() }),
+  footer: z.strictObject({ painting: imageKey, word: imageKey }),
+});
+
+export type MediaEntry = z.infer<typeof mediaSchema>[string];
+export type Landing = z.infer<typeof landingSchema>;

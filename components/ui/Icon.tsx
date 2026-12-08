@@ -30,6 +30,13 @@ const PATHS = {
   more: 'M5 12h.01 M12 12h.01 M19 12h.01',
   story: 'M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z',
   context: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  // The landing page (Landing board): the hero's scroll cue, the menu, and the four promises.
+  scroll: 'M12 5v14M6 13l6 6 6-6',
+  menu: 'M4 8h16M4 16h16',
+  verbatim: 'M4 5.5C6.5 4.5 9 4.5 12 6.5c3-2 5.5-2 8-1v13c-2.5-1-5-1-8 1-3-2-5.5-2-8-1z M12 6.5v13',
+  cited: 'M6 4h9l4 4v12H6z M15 4v4h4 M9 12h7 M9 16h5',
+  reviewed: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z M9 12l2 2 4-4',
+  calm: 'M12 21c-4.5-3-8-6.5-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3.5c0 4-3.5 7.5-8 10.5z',
 } as const;
 
 export type IconName = keyof typeof PATHS;

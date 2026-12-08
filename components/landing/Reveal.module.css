@@ -1,0 +1,75 @@
+/* Sections and cards rise in as they enter the view (the board's .rv-rev). Where scroll-driven
+   animations are supported they follow the scroll; elsewhere they play once on load. */
+
+.reveal {
+  animation: reveal 700ms var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry calc(var(--i, 0) * 4%) entry calc(70% + var(--i, 0) * 4%);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}
+
+/* A changing demo line (story steps, feelings) slides up into place: the board's .rv-film.
+   Each change remounts the element (a new key), so the animation replays. */
+.film {
+  animation: film 700ms var(--ease-out) both;
+}
+
+@keyframes film {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The Wrapped slides turn like a card (the board's .rv-flip). */
+.flip {
+  animation: flip 600ms var(--ease-spring) both;
+}
+
+@keyframes flip {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-24deg) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film,
+  .flip {
+    animation: none;
+  }
+}

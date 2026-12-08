@@ -1,0 +1,66 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--land-card);
+  color: var(--on-dark);
+  box-shadow: var(--land-card-edge);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  transition:
+    translate 400ms var(--ease-out),
+    box-shadow 300ms ease;
+}
+
+.ivory {
+  background: var(--ivory-200);
+  color: var(--ink);
+  box-shadow: var(--land-card-ivory-edge);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    translate: 0 -4px;
+    box-shadow: var(--land-card-edge-hover);
+  }
+
+  .ivory:hover {
+    box-shadow: var(--land-card-ivory-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover {
+    translate: none;
+  }
+}
+
+.body {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100%;
+  padding: var(--space-7);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-snug);
+}
+
+.line {
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  opacity: 0.76;
+}
