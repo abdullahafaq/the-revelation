@@ -57,7 +57,12 @@ export function Footer({ translation, recitation, painted = false }: FooterProps
               {copy('footer.backToTop')}
             </Button>
           </div>
-          <p className={styles.credit}>{credit}</p>
+          <p className={styles.credit}>
+            {credit} ·{' '}
+            <a href={site.quranFoundationUrl} rel="noopener noreferrer" className={styles.creditLink}>
+              {copy('footer.fontsCredit')}
+            </a>
+          </p>
         </div>
       </footer>
     </>

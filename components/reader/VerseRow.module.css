@@ -1,0 +1,166 @@
+/* Board §3: rows on the page with hairlines between, 28px apart. */
+.row {
+  position: relative;
+  padding: 28px 8px;
+  border-top: 1px solid var(--reader-hair);
+  scroll-margin-top: calc(var(--nav-reserve) + var(--reader-bar-h) + var(--space-6));
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.row[data-audio="playing"] {
+  border-radius: 8px;
+  background: var(--reader-wash-play);
+  box-shadow: 0 0 0 3px var(--reader-wash-play);
+}
+
+.row[data-audio="paused"] {
+  border-radius: 8px;
+  background: var(--reader-wash-sel);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 30px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+}
+
+.key {
+  min-width: 44px;
+  color: var(--reader-key);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.01em;
+}
+
+/* Board .rv-sic: a 34px circle that lights gold on hover, inside a 44px target. */
+.tool {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--reader-icon);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease;
+}
+
+.tool::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--dur-fast) ease;
+}
+
+.tool > :global(*) {
+  position: relative;
+}
+
+.tool:hover {
+  color: var(--gold-600);
+}
+
+.tool:hover::before {
+  background: var(--gold-tint);
+}
+
+.tool:active {
+  transform: scale(var(--press-scale));
+}
+
+.tool[data-on] {
+  color: var(--gold-550);
+}
+
+.tool[data-on] svg {
+  animation: pop var(--dur-medium) var(--ease-overshoot);
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+.arabic {
+  margin: 20px 0 0;
+  color: var(--reader-ar);
+  font-family: var(--font-quran);
+  font-size: var(--reader-ar-size);
+  line-height: 2;
+  text-align: right;
+}
+
+.arabic:has([data-wbw]) {
+  line-height: 2.7;
+}
+
+.translation {
+  margin: 14px 0 0;
+  color: var(--reader-tr);
+  font-family: var(--font-display);
+  font-size: var(--reader-tr-size);
+  font-weight: var(--weight-light);
+  line-height: 1.55;
+}
+
+.chips {
+  display: flex;
+  justify-content: flex-end;
+  margin: 16px -10px 0 0;
+}
+
+.story {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--reader-gold-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.story:hover {
+  background: var(--gold-tint);
+}
+
+@media (max-width: 743px) {
+  .row {
+    padding: 28px 2px;
+  }
+
+  .wide {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .tool {
+    transition: none;
+  }
+
+  .tool[data-on] svg {
+    animation: none;
+  }
+}

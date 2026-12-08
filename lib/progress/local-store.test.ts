@@ -1,0 +1,239 @@
+import { describe, expect, it } from 'vitest';
+import { createLocalStore, DEFAULT_PREFS, PROGRESS_KEYS } from './local-store.ts';
+import type { ReaderTheme } from './types.ts';
+
+class FakeStorage implements Storage {
+  data = new Map<string, string>();
+  failWrites = false;
+  get length() {
+    return this.data.size;
+  }
+  clear() {
+    this.data.clear();
+  }
+  getItem(key: string) {
+    return this.data.get(key) ?? null;
+  }
+  key(index: number) {
+    return [...this.data.keys()][index] ?? null;
+  }
+  removeItem(key: string) {
+    this.data.delete(key);
+  }
+  setItem(key: string, value: string) {
+    if (this.failWrites) throw new DOMException('full', 'QuotaExceededError');
+    this.data.set(key, value);
+  }
+}
+
+describe('PROGRESS_KEYS', () => {
+  it('versions every key', () => {
+    for (const key of Object.values(PROGRESS_KEYS)) expect(key).toMatch(/^rv:v1:[a-z]+$/);
+  });
+});
+
+describe('bookmarks', () => {
+  it('round-trips a toggle and de-duplicates', async () => {
+    const store = createLocalStore(new FakeStorage());
+    expect(await store.toggleBookmark('68:4')).toBe(true);
+    expect(await store.toggleBookmark('1:1')).toBe(true);
+    expect(await store.getBookmarks()).toEqual(['68:4', '1:1']);
+    expect(await store.toggleBookmark('68:4')).toBe(false);
+    expect(await store.getBookmarks()).toEqual(['1:1']);
+  });
+
+  it('collapses duplicates already in storage', async () => {
+    const storage = new FakeStorage();
+    storage.setItem(PROGRESS_KEYS.bookmarks, JSON.stringify(['2:1', '2:1', '3:1']));
+    expect(await createLocalStore(storage).getBookmarks()).toEqual(['2:1', '3:1']);
+  });
+});
+
+describe('session, notes, read, moments, goal', () => {
+  it('saves and reads the last session', async () => {
+    const store = createLocalStore(new FakeStorage());
+    const session = { surah: 68, ayah: 4, at: '2026-12-08T10:00:00.000Z' };
+    await store.saveSession(session);
+    expect(await store.getLastSession()).toEqual(session);
+  });
+
+  it('saves, reads and deletes a note', async () => {
+    const store = createLocalStore(new FakeStorage());
+    const note = await store.saveNote('68:4', 'a thought');
+    expect(note.key).toBe('68:4');
+    expect(await store.getNote('68:4')).toEqual(note);
+    await store.deleteNote('68:4');
+    expect(await store.getNote('68:4')).toBeNull();
+  });
+
+  it('marks and unmarks surahs read', async () => {
+    const store = createLocalStore(new FakeStorage());
+    await store.markSurahRead(68);
+    expect(Object.keys(await store.getReadSurahs())).toEqual(['68']);
+    await store.unmarkSurahRead(68);
+    expect(await store.getReadSurahs()).toEqual({});
+  });
+
+  it('records each seen moment once', async () => {
+    const store = createLocalStore(new FakeStorage());
+    await store.markMomentSeen(96);
+    await store.markMomentSeen(96);
+    expect(await store.getSeenMoments()).toEqual([96]);
+  });
+
+  it('reads a stored goal and returns null for an invalid one', async () => {
+    const storage = new FakeStorage();
+    const store = createLocalStore(storage);
+    expect(await store.getGoal()).toBeNull();
+    storage.setItem(
+      PROGRESS_KEYS.goal,
+      JSON.stringify({ kind: 'months', months: 3, createdAt: '2026-12-08T00:00:00.000Z' }),
+    );
+    expect(await store.getGoal()).toMatchObject({ kind: 'months', months: 3 });
+    storage.setItem(PROGRESS_KEYS.goal, JSON.stringify({ kind: 'months', months: -1 }));
+    expect(await store.getGoal()).toBeNull();
+  });
+});
+
+describe('corrupt data', () => {
+  it('falls back to defaults under every key', async () => {
+    const storage = new FakeStorage();
+    for (const key of Object.values(PROGRESS_KEYS)) storage.setItem(key, '{not json');
+    const store = createLocalStore(storage);
+    expect(await store.getBookmarks()).toEqual([]);
+    expect(await store.getLastSession()).toBeNull();
+    expect(await store.getNote('1:1')).toBeNull();
+    expect(await store.getReadSurahs()).toEqual({});
+    expect(await store.getGoal()).toBeNull();
+    expect(await store.getPrefs()).toEqual(DEFAULT_PREFS);
+    expect(await store.getSeenMoments()).toEqual([]);
+  });
+
+  it('falls back to defaults for valid JSON of the wrong shape', async () => {
+    const storage = new FakeStorage();
+    for (const key of Object.values(PROGRESS_KEYS)) storage.setItem(key, '42');
+    const store = createLocalStore(storage);
+    expect(await store.getBookmarks()).toEqual([]);
+    expect(await store.getPrefs()).toEqual(DEFAULT_PREFS);
+  });
+
+  it('repairs one bad pref field without losing the others', async () => {
+    const storage = new FakeStorage();
+    storage.setItem(PROGRESS_KEYS.prefs, JSON.stringify({ theme: 'night', mode: 'sideways' }));
+    expect(await createLocalStore(storage).getPrefs()).toEqual({ ...DEFAULT_PREFS, theme: 'night' });
+  });
+});
+
+describe('prefs', () => {
+  it('clamps sizes to their ranges and steps', async () => {
+    const store = createLocalStore(new FakeStorage());
+    expect((await store.setPrefs({ arabicSize: 99 })).arabicSize).toBe(48);
+    expect((await store.setPrefs({ arabicSize: 3 })).arabicSize).toBe(26);
+    expect((await store.setPrefs({ arabicSize: 35 })).arabicSize % 2).toBe(0);
+    expect((await store.setPrefs({ translationSize: 40 })).translationSize).toBe(26);
+    expect((await store.setPrefs({ translationSize: 16.6 })).translationSize).toBe(17);
+  });
+
+  it('merges a patch and stores a plain object under the prefs key', async () => {
+    const storage = new FakeStorage();
+    const store = createLocalStore(storage);
+    const night: ReaderTheme = 'night';
+    await store.setPrefs({ theme: night });
+    await store.setPrefs({ wordByWord: true });
+    const raw = JSON.parse(storage.getItem(PROGRESS_KEYS.prefs) ?? 'null');
+    expect(raw).toEqual({ ...DEFAULT_PREFS, theme: 'night', wordByWord: true });
+  });
+});
+
+describe('storage failures', () => {
+  it('keeps working when setItem throws', async () => {
+    const storage = new FakeStorage();
+    storage.failWrites = true;
+    const store = createLocalStore(storage);
+    expect(await store.toggleBookmark('68:4')).toBe(true);
+    expect(await store.getBookmarks()).toEqual(['68:4']);
+    expect((await store.setPrefs({ theme: 'night' })).theme).toBe('night');
+    expect((await store.getPrefs()).theme).toBe('night');
+  });
+
+  it('works with no storage at all', async () => {
+    const store = createLocalStore(null);
+    await store.toggleBookmark('1:1');
+    await store.markSurahRead(1);
+    expect(await store.getBookmarks()).toEqual(['1:1']);
+    expect(Object.keys(await store.getReadSurahs())).toEqual(['1']);
+  });
+
+  it('ignores old rv:v0 keys', async () => {
+    const storage = new FakeStorage();
+    storage.setItem('rv:v0:bookmarks', JSON.stringify(['1:1']));
+    storage.setItem('rv:v0:prefs', JSON.stringify({ theme: 'night' }));
+    const store = createLocalStore(storage);
+    expect(await store.getBookmarks()).toEqual([]);
+    expect(await store.getPrefs()).toEqual(DEFAULT_PREFS);
+  });
+});
+
+describe('one bad entry', () => {
+  it('keeps the valid entries around a bad stored one', async () => {
+    const storage = new FakeStorage();
+    storage.setItem(PROGRESS_KEYS.bookmarks, JSON.stringify(['1:1', '68:0', 7, '2:2']));
+    storage.setItem(PROGRESS_KEYS.moments, JSON.stringify([96, 115, 'x', 68]));
+    const at = '2026-12-08T10:00:00.000Z';
+    storage.setItem(PROGRESS_KEYS.read, JSON.stringify({ '1': at, '200': at, '2': 'nope' }));
+    storage.setItem(
+      PROGRESS_KEYS.notes,
+      JSON.stringify({ '1:1': { key: '1:1', text: 'ok', updatedAt: at }, '2:2': { key: '2:2', text: '' } }),
+    );
+    const store = createLocalStore(storage);
+    expect(await store.getBookmarks()).toEqual(['1:1', '2:2']);
+    expect(await store.getSeenMoments()).toEqual([96, 68]);
+    expect(await store.getReadSurahs()).toEqual({ 1: at });
+    expect(await store.getNote('1:1')).not.toBeNull();
+    expect(await store.getNote('2:2')).toBeNull();
+    await store.toggleBookmark('3:3');
+    expect(await store.getBookmarks()).toEqual(['1:1', '2:2', '3:3']);
+  });
+
+  it('treats invalid mutator input as a no-op', async () => {
+    const store = createLocalStore(new FakeStorage());
+    await store.toggleBookmark('1:1');
+    expect(await store.toggleBookmark('68:0')).toBe(false);
+    await store.markMomentSeen(96);
+    await store.markMomentSeen(115);
+    await store.markSurahRead(1);
+    await store.markSurahRead(0);
+    await store.saveSession({ surah: 68, ayah: 4, at: '2026-12-08T10:00:00.000Z' });
+    await store.saveSession({ surah: 0, ayah: 4, at: 'x' });
+    const empty = await store.saveNote('1:1', '');
+    expect(empty.text).toBe('');
+    expect(await store.getNote('1:1')).toBeNull();
+    expect(await store.getBookmarks()).toEqual(['1:1']);
+    expect(await store.getSeenMoments()).toEqual([96]);
+    expect(Object.keys(await store.getReadSurahs())).toEqual(['1']);
+    expect((await store.getLastSession())?.surah).toBe(68);
+  });
+});
+
+describe('times and late storage', () => {
+  it('rejects a goal whose createdAt is not an ISO time, and accepts toISOString output', async () => {
+    const storage = new FakeStorage();
+    const store = createLocalStore(storage);
+    storage.setItem(PROGRESS_KEYS.goal, JSON.stringify({ kind: 'own', createdAt: 'x' }));
+    expect(await store.getGoal()).toBeNull();
+    storage.setItem(PROGRESS_KEYS.goal, JSON.stringify({ kind: 'own', createdAt: new Date().toISOString() }));
+    expect(await store.getGoal()).toMatchObject({ kind: 'own' });
+  });
+
+  it('reaches storage that only appears after the store was created', async () => {
+    let storage: Storage | null = null;
+    const store = createLocalStore(() => storage);
+    await store.toggleBookmark('1:1');
+    const late = new FakeStorage();
+    late.setItem(PROGRESS_KEYS.bookmarks, JSON.stringify(['5:5']));
+    storage = late;
+    expect(await store.getBookmarks()).toEqual(['1:1']);
+    await store.toggleBookmark('6:6');
+    expect(await store.getBookmarks()).toEqual(['1:1', '6:6']);
+  });
+});

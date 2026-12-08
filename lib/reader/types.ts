@@ -1,0 +1,94 @@
+// What the surah page hands the reader's client island: plain JSON, built on the server from
+// lib/qf and lib/content, so the client never imports either (ARCHITECTURE.md, "Our content").
+import type en from '@/content/copy/en.json';
+import type { ChapterInfo, Reciter, VersePage } from '../qf/types.ts';
+
+type Copy = typeof en;
+
+/** The copy groups the reader uses, as raw templates; the client fills `{placeholders}` itself. */
+export interface ReaderCopy {
+  surah: Copy['surah'];
+  nav: Copy['nav'];
+  toasts: Copy['toasts'];
+  common: Copy['common'];
+}
+
+export interface ReaderImage {
+  src: string;
+  portrait: string | null;
+  width: number;
+  height: number;
+  alt: string;
+  focal: string | null;
+  base: string | null;
+}
+
+/** A neighbouring surah, for the end-of-surah cards and the road. */
+export interface SurahLink {
+  number: number;
+  name: string;
+  meaning: string;
+  versesCount: number;
+  /** 1-based place in the order of revelation. */
+  revealed: number;
+  /** Our one-line story, when the surah has one. */
+  line: string | null;
+}
+
+interface StoryParagraph {
+  text: string;
+  source: string;
+  /** Set when the paragraph is about some ayahs ("Its story"), not the whole surah. */
+  verses: string | null;
+}
+
+interface Moment {
+  place: string;
+  year: string;
+  stage: string;
+  happening: string;
+  known: boolean;
+  highlight: string;
+  listen: string[];
+}
+
+export interface ReaderData {
+  surah: {
+    number: number;
+    name: string;
+    nameArabic: string;
+    meaning: string;
+    versesCount: number;
+    place: 'makkah' | 'madinah';
+    revealed: number;
+    bismillah: boolean;
+    pages: [number, number];
+  };
+  firstPage: VersePage;
+  reciters: Reciter[];
+  defaultReciterId: number;
+  translationName: string;
+  info: ChapterInfo | null;
+  story: {
+    draft: boolean;
+    line: string | null;
+    behind: StoryParagraph[];
+    moment: Moment | null;
+    prompt: string | null;
+  };
+  image: ReaderImage;
+  bismillah: { src: string; width: number; height: number; alt: string; translation: string };
+  neighbours: {
+    nextRevealed: SurahLink | null;
+    nextMushaf: SurahLink | null;
+    previousRevealed: SurahLink | null;
+  };
+  /** The Journey chapter the surah belongs to: its surahs in revelation order, and the next one. */
+  era: {
+    id: number;
+    title: string;
+    surahs: number[];
+    next: { title: string; year: string } | null;
+  };
+  reportHref: string;
+}

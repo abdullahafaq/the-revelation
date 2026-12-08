@@ -1,0 +1,123 @@
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+
+// The reader reads live QF content through `pnpm dev` (.dev.vars); CI runs only check + build
+// (D-014). Recitations are swapped for generated silence so no test streams QF audio.
+const SILENCE = readFileSync(new URL('./fixtures/silence.wav', import.meta.url));
+const PREFS = 'rv:v1:prefs';
+
+async function silenceAudio(page: Page) {
+  await page.route('https://download.quranicaudio.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'audio/wav', body: SILENCE }),
+  );
+}
+
+async function axe(page: Page) {
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+}
+
+test.describe('surah reader', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+
+  test('loads Al-Qalam with no accessibility violations, in Ivory and in Night', async ({ page }) => {
+    // Two full axe passes over a live surah page; slower than the default under parallel load.
+    test.slow();
+    await page.goto('/quran/68');
+    await expect(page.getByRole('heading', { level: 1, name: /Al-Qalam/ })).toBeVisible();
+    await expect(page.locator('[data-ayah]')).toHaveCount(50);
+    await axe(page);
+
+    await page.evaluate((key) => {
+      localStorage.setItem(key, JSON.stringify({ theme: 'night' }));
+    }, PREFS);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-reader-theme', 'night');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await axe(page);
+  });
+
+  test('play shows the player, and the playing verse lights up', async ({ page }) => {
+    await silenceAudio(page);
+    await page.goto('/quran/68');
+    await page.getByRole('button', { name: 'Play 68:3', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Audio player' })).toBeVisible();
+    await expect(page.locator('#ayah-3')).toHaveAttribute('data-audio', /playing|paused/);
+  });
+
+  test('B bookmarks the verse in view, and it is still there after a reload', async ({ page }) => {
+    await page.goto('/quran/68');
+    const saved = page.getByRole('button', { name: 'Remove bookmark from 68:1', exact: true });
+    // The shortcut needs the page hydrated; retry the key until it is (a press is a toggle, so
+    // each retry starts from a page where nothing is bookmarked yet).
+    await expect(async () => {
+      await page.locator('body').press('b');
+      await expect(saved).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 });
+    }).toPass();
+    await page.reload();
+    await expect(saved).toBeVisible();
+  });
+
+  test('a long surah loads the next 50 ayahs as the reader scrolls', async ({ page }) => {
+    await page.goto('/quran/2');
+    await page.locator('#ayah-50').scrollIntoViewIfNeeded();
+    await expect(page.locator('#ayah-51')).toBeAttached({ timeout: 15_000 });
+  });
+
+  test('when QF fails mid-scroll the loaded ayahs stay and Try again recovers', async ({ page }) => {
+    await page.route('**/api/verses/2/2', (route) => route.fulfill({ status: 503, body: '' }));
+    await page.goto('/quran/2');
+    await page.locator('#ayah-50').scrollIntoViewIfNeeded();
+    const retry = page.getByRole('button', { name: 'Try again' });
+    await expect(retry).toBeVisible();
+    await expect(page.locator('#ayah-50')).toBeVisible();
+    await page.unroute('**/api/verses/2/2');
+    await retry.click();
+    await expect(page.locator('#ayah-51')).toBeAttached({ timeout: 15_000 });
+  });
+
+  test('a reciter without word timings falls back to a verse-level highlight', async ({ page }) => {
+    await silenceAudio(page);
+    await page.route('**/api/audio/**', async (route) => {
+      const response = await route.fetch();
+      const audio = await response.json();
+      for (const verse of audio.verses) verse.words = [];
+      audio.hasWordTimings = false;
+      await route.fulfill({ response, json: audio });
+    });
+    await page.goto('/quran/68');
+    await page.getByRole('button', { name: 'Play 68:1', exact: true }).click();
+    await expect(page.locator('#ayah-1')).toHaveAttribute('data-audio', /playing|paused/);
+    await expect(page.locator('#ayah-1 [data-active]')).toHaveCount(0);
+  });
+
+  test('a recitation whose timings do not fit its file plays with no highlight', async ({ page }) => {
+    await silenceAudio(page);
+    await page.route('**/api/audio/**', async (route) => {
+      const response = await route.fetch();
+      const audio = await response.json();
+      audio.timingsMatchFile = false;
+      await route.fulfill({ response, json: audio });
+    });
+    await page.goto('/quran/68');
+    await page.getByRole('button', { name: 'Play 68:1', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Audio player' })).toBeVisible();
+    await expect(page.locator('[data-audio="playing"]')).toHaveCount(0);
+    await expect(page.locator('[data-active]')).toHaveCount(0);
+  });
+
+  test('The Moment opens on the first visit only', async ({ page }) => {
+    await page.goto('/quran/96');
+    const moment = page.getByRole('dialog', { name: /The story behind/ });
+    await expect(moment).toBeVisible();
+    await axe(page);
+    await page.getByRole('button', { name: 'Skip to reading' }).click();
+    await expect(moment).toBeHidden();
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(moment).toBeHidden();
+  });
+});

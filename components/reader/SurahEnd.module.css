@@ -1,0 +1,248 @@
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  max-width: 820px;
+  margin: 48px auto 0;
+  padding-top: 64px;
+  border-top: 1px solid var(--reader-hair);
+  color: var(--reader-ink);
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.check {
+  width: 52px;
+  height: 52px;
+  overflow: visible;
+}
+
+.ring,
+.tick {
+  fill: none;
+}
+
+.ring {
+  stroke: var(--reader-gold-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+}
+
+.tick {
+  stroke: var(--gold-550);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+}
+
+/* The completion moment (DESIGN §4 signature): the ring draws, then the tick. */
+.check[data-read] .ring {
+  animation: draw-ring 760ms var(--ease-in-out) both;
+}
+
+.check[data-read] .tick {
+  animation: draw-tick 420ms 560ms var(--ease-in-out) both;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: var(--weight-light);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.roadLine {
+  margin: 0;
+  color: var(--reader-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+}
+
+.undo {
+  min-height: var(--tap);
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--reader-faint);
+  font: inherit;
+  font-size: var(--text-xs);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--reader-gold-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.14em;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(var(--cards, 1), minmax(0, 1fr));
+  gap: 14px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: var(--reader-card);
+  box-shadow: var(--reader-card-shadow);
+  color: var(--reader-ink);
+  text-decoration: none;
+  transition:
+    transform 320ms var(--ease-out),
+    box-shadow 320ms ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(calc(var(--lift, 2px) * -1));
+}
+
+.card:active {
+  transform: scale(var(--press-scale-card, 0.99));
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--reader-muted);
+  font-size: var(--text-xs);
+}
+
+.pill {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  color: var(--reader-gold-ink);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  line-height: 20px;
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: var(--weight-light);
+  line-height: 1.2;
+}
+
+.sub {
+  color: var(--reader-muted);
+  font-size: var(--text-sm);
+}
+
+.line {
+  color: var(--reader-tr);
+  font-size: var(--text-md);
+  line-height: 1.45;
+}
+
+.explore {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.credits {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 8px;
+  color: var(--reader-faint);
+  font-size: var(--text-xs);
+  line-height: var(--leading-relaxed);
+}
+
+.draftRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--reader-tag-ring);
+  color: var(--reader-gold-ink);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.report {
+  color: var(--reader-gold-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes draw-ring {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes draw-tick {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 743px) {
+  .end {
+    margin-top: 32px;
+    padding-top: 48px;
+  }
+
+  .title {
+    font-size: 30px;
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check[data-read] .ring,
+  .check[data-read] .tick {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .card:hover,
+  .card:active {
+    transform: none;
+  }
+}

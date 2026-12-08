@@ -1,0 +1,31 @@
+.mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.9em;
+  height: 0.9em;
+  margin: 0 0.16em;
+  vertical-align: -0.1em;
+}
+
+.star {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--reader-mark-fill);
+  stroke: var(--reader-mark-stroke);
+  stroke-width: 1;
+}
+
+.number {
+  position: relative;
+  top: 0.02em;
+  font-family: var(--font-arabic);
+  font-size: 0.58em;
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  color: var(--reader-mark-ink);
+}

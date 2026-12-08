@@ -35,6 +35,12 @@ import type {
 /** QF's maximum page size; long surahs load in pages this size (D-015). */
 const VERSES_PER_PAGE = 50;
 const MAX_QUERY_LENGTH = 200;
+/**
+ * How far QF's verse timings may run past the file's end before they can't belong to it. QF
+ * reports durations in whole seconds, so up to a second of overrun is rounding; Ad-Dussary's
+ * trimmed `qdc` files overrun by 3–4 s (timings made for the untrimmed copy).
+ */
+const TIMING_OVERRUN_MS = 1500;
 
 function surahPath(n: number): number {
   if (!Number.isInteger(n) || n < 1 || n > SURAH_COUNT) throw new QfError('bad_request', `surah ${n}`);
@@ -69,19 +75,22 @@ function absoluteAudio(path: string | null | undefined): string | null {
 }
 
 function toVerse(raw: z.infer<typeof versesResponse>['verses'][number]): Verse {
+  // QF sends the verse number as a final "end" word; the reader draws its own ayah mark, so it
+  // is dropped here and the verse text is rebuilt from the kept words.
+  const words = raw.words
+    .filter((word) => word.char_type_name === 'word')
+    .map((word) => ({
+      position: word.position,
+      text: word.text_qpc_hafs,
+      translation: word.translation?.text ?? null,
+      transliteration: word.transliteration?.text ?? null,
+      audioUrl: absoluteAudio(word.audio_url),
+    }));
   return {
     key: raw.verse_key,
     number: raw.verse_number,
-    text: raw.text_uthmani,
-    words: raw.words
-      .filter((word) => word.char_type_name === 'word')
-      .map((word) => ({
-        position: word.position,
-        text: word.text_uthmani,
-        translation: word.translation?.text ?? null,
-        transliteration: word.transliteration?.text ?? null,
-        audioUrl: absoluteAudio(word.audio_url),
-      })),
+    text: words.map((word) => word.text).join(' '),
+    words,
     translation: raw.translations.map((t) => htmlToText(t.text)).join(' '),
     page: raw.page_number,
     juz: raw.juz_number,
@@ -147,8 +156,7 @@ export async function getVersesPage(
     {
       language: 'en',
       words: true,
-      word_fields: 'text_uthmani',
-      fields: 'text_uthmani',
+      word_fields: 'text_qpc_hafs',
       translations: translationId === undefined ? undefined : positiveInt(translationId, 'translation id'),
       per_page: VERSES_PER_PAGE,
       page: positiveInt(page, 'page'),
@@ -174,8 +182,7 @@ export async function getVerse(
     {
       language: 'en',
       words: true,
-      word_fields: 'text_uthmani',
-      fields: 'text_uthmani',
+      word_fields: 'text_qpc_hafs',
       translations: translationId === undefined ? undefined : positiveInt(translationId, 'translation id'),
     },
     verseResponse,
@@ -252,6 +259,8 @@ export async function getChapterAudio(reciterId: number, n: number): Promise<Cha
     durationMs: file.duration ?? last?.toMs ?? 0,
     verses,
     hasWordTimings: verses.length > 0 && verses.every((v) => v.words.length > 0),
+    timingsMatchFile:
+      file.duration == null || last === undefined || last.toMs - file.duration <= TIMING_OVERRUN_MS,
   };
 }
 

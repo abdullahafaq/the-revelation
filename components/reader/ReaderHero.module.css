@@ -1,0 +1,192 @@
+/*
+ * Board §1 geometry: the intro is 660px (610 on phones); the painting runs 260px (220) below it
+ * and fades out from (intro - 50px) / painting height = 66.3% down, into the reader's page colour.
+ */
+.hero {
+  --intro-h: 660px;
+  --paint-h: 920px;
+  --fade: 66.3%;
+  position: relative;
+  height: var(--intro-h);
+}
+
+.art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--paint-h);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, #000 0%, #000 var(--fade), rgb(0 0 0 / 0.55) 83.2%, transparent 100%);
+}
+
+.paint {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(var(--paint-h) + 220px);
+  will-change: transform;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  transform: scale(1.08);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--reader-hero-scrim);
+}
+
+.mist {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent calc(var(--fade) - 22%),
+    color-mix(in srgb, var(--reader-bg) 35%, transparent) var(--fade),
+    color-mix(in srgb, var(--reader-bg) 90%, transparent) 100%
+  );
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: calc(var(--nav-reserve) + 46px) 40px 0;
+  color: var(--on-art);
+  text-align: center;
+  text-shadow: var(--on-art-shadow);
+  animation: rise 760ms var(--ease-spring) both;
+}
+
+.name {
+  color: var(--gold-400);
+  font-family: var(--font-surah-name);
+  font-size: 76px;
+  font-weight: var(--weight-regular);
+  line-height: 1.25;
+}
+
+.title {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: var(--weight-light);
+  line-height: 1.12;
+  letter-spacing: var(--tracking-tight);
+}
+
+.facts {
+  margin: 10px 0 0;
+  color: color-mix(in srgb, var(--on-art) 78%, transparent);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+}
+
+.story {
+  max-width: 620px;
+  margin: 14px 0 0;
+  color: color-mix(in srgb, var(--on-art) 92%, transparent);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: var(--weight-light);
+  line-height: var(--leading-normal);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  text-shadow: none;
+}
+
+.resume {
+  min-height: var(--tap);
+  margin-top: var(--space-3-5);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--gold-500) 26%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold-400) 55%, transparent);
+  color: var(--gold-300);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-shadow: none;
+  cursor: pointer;
+}
+
+.resume:hover {
+  background: color-mix(in srgb, var(--gold-500) 36%, transparent);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 743px) {
+  .hero {
+    --intro-h: 610px;
+    --paint-h: 830px;
+  }
+
+  .content {
+    padding: calc(var(--nav-reserve) + 26px) 20px 0;
+  }
+
+  .name {
+    font-size: 58px;
+  }
+
+  .title {
+    font-size: 26px;
+  }
+
+  .facts {
+    font-size: var(--text-sm);
+  }
+
+  .story {
+    font-size: var(--text-lg);
+  }
+
+  .actions {
+    gap: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    animation: fade var(--dur-base) ease both;
+  }
+
+  .paint {
+    will-change: auto;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

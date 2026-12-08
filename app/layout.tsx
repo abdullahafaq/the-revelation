@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import type { ReactNode } from 'react';
 import { getSite } from '@/lib/content/site';
-import { arefRuqaa, fraunces, inter, notoNaskh } from './fonts';
+import { READER_PREPAINT_SCRIPT } from '@/lib/reader/prepaint-script';
+import { arefRuqaa, fraunces, inter, notoNaskh, quranHafs } from './fonts';
 import '@/styles/globals.css';
 
 const site = getSite();
@@ -12,12 +14,20 @@ export const metadata: Metadata = {
   description: site.description,
 };
 
-const fontVariables = [fraunces, inter, notoNaskh, arefRuqaa].map((font) => font.variable).join(' ');
+const fontVariables = [fraunces, inter, notoNaskh, arefRuqaa, quranHafs]
+  .map((font) => font.variable)
+  .join(' ');
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={fontVariables}>
-      <body>{children}</body>
+    // The reader's pre-paint script sets its theme and text sizes on <html> before hydration.
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <body>
+        <Script id="reader-prepaint" strategy="beforeInteractive">
+          {READER_PREPAINT_SCRIPT}
+        </Script>
+        {children}
+      </body>
     </html>
   );
 }

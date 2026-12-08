@@ -1,0 +1,573 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useToast } from '@/components/ui/Toast';
+import { DEFAULT_PREFS } from '@/lib/progress/local-store';
+import { useProgress } from '@/lib/progress/ProgressProvider';
+import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
+import type { Verse } from '@/lib/qf/types';
+import { parseVerseKey } from '@/lib/quran/verse-key';
+import { readerKeyAction } from '@/lib/reader/keys';
+import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
+import { useCurrentVerse } from '@/lib/reader/use-current-verse';
+import { useRecitation } from '@/lib/reader/use-recitation';
+import { useVersePages } from '@/lib/reader/use-verse-pages';
+import { ordinal } from '@/lib/text/ordinal';
+import { fill } from '@/lib/text/template';
+import { AaPanel } from './AaPanel';
+import { Bismillah } from './Bismillah';
+import { LoadMore } from './LoadMore';
+import { Moment } from './Moment';
+import { Player } from './Player';
+import styles from './Reader.module.css';
+import { ReaderBar } from './ReaderBar';
+import { ReaderHero } from './ReaderHero';
+import { ReaderSheet, type SheetView } from './ReaderSheet';
+import { ReadingView } from './ReadingView';
+import { SurahEnd } from './SurahEnd';
+import { surahNameFont } from './surah-name-font';
+import { type VerseActions, VerseRow } from './VerseRow';
+
+interface ReaderProps {
+  data: ReaderData;
+  t: ReaderCopy;
+}
+
+/** How long a verse must stay at the top before it becomes the Continue point (board: 2.5s). */
+const SESSION_DWELL_MS = 2500;
+/** A tapped word stays lit this long while its audio plays (board: 700ms). */
+const WORD_FLASH_MS = 700;
+/** The recitation stops pulling the page along for this long after the reader scrolls. */
+const FOLLOW_PAUSE_MS = 2000;
+
+const withKey = (verse: Verse) => `${verse.text} (${verse.key})`;
+const withTranslation = (verse: Verse) => `${verse.text}\n\n${verse.translation} (${verse.key})`;
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** The surah reader: everything below the site nav that reacts to the reader. */
+export function Reader({ data, t }: ReaderProps) {
+  const { surah } = data;
+  const store = useProgress();
+  const hasMoment = data.story.moment !== null;
+  const toast = useToast();
+  const list = useRef<HTMLDivElement>(null);
+  const pages = useVersePages(surah.number, data.firstPage);
+
+  const [prefs, setPrefs] = useState<ReaderPrefs>(DEFAULT_PREFS);
+  // False until the saved prefs are read; until then the pre-paint script's values stand.
+  const [prefsLoaded, setPrefsLoaded] = useState(false);
+  const current = useCurrentVerse(list, `${pages.verses.length}:${prefs.mode}:${prefs.readingTab}`);
+  const [bookmarks, setBookmarks] = useState<ReadonlySet<string>>(new Set());
+  const [lastSession, setLastSession] = useState<ReadingSession | null>(null);
+  const [readMap, setReadMap] = useState<Record<number, string>>({});
+  const [goal, setGoal] = useState<Goal | null>(null);
+  const read = readMap[surah.number] !== undefined;
+  const [flash, setFlash] = useState<{ key: string; position: number } | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [aaOpen, setAaOpen] = useState(false);
+  const [sheet, setSheet] = useState<{ view: SheetView | null; open: boolean }>({ view: null, open: false });
+  const [momentOpen, setMomentOpen] = useState(false);
+  const openSheet = useCallback((view: SheetView) => {
+    setAaOpen(false);
+    setSheet({ view, open: true });
+  }, []);
+
+  const updatePrefs = useCallback(
+    (patch: Partial<ReaderPrefs>) => {
+      setPrefs((was) => ({ ...was, ...patch }));
+      void store.setPrefs(patch).then(setPrefs);
+    },
+    [store],
+  );
+
+  // The theme and text sizes live on <html> (the pre-paint script set them first), so the page
+  // behind the footer follows Night too; they leave with the reader.
+  useEffect(() => {
+    if (!prefsLoaded) return;
+    const root = document.documentElement;
+    if (prefs.theme === 'night') root.setAttribute('data-reader-theme', 'night');
+    else root.removeAttribute('data-reader-theme');
+    root.style.setProperty('--reader-ar-size', `${prefs.arabicSize}px`);
+    root.style.setProperty('--reader-tr-size', `${prefs.translationSize}px`);
+  }, [prefsLoaded, prefs.theme, prefs.arabicSize, prefs.translationSize]);
+  useEffect(
+    () => () => {
+      const root = document.documentElement;
+      root.removeAttribute('data-reader-theme');
+      root.style.removeProperty('--reader-ar-size');
+      root.style.removeProperty('--reader-tr-size');
+    },
+    [],
+  );
+
+  const reciterId = data.reciters.some((r) => r.id === prefs.reciterId)
+    ? (prefs.reciterId ?? data.defaultReciterId)
+    : data.defaultReciterId;
+  const recitation = useRecitation({
+    surah: surah.number,
+    reciterId,
+    ensureLoaded: pages.ensureLoaded,
+    onError: () => toast({ message: t.surah.playerError }),
+  });
+  const playingKey = recitation.state === 'off' ? null : (recitation.current?.verseKey ?? null);
+  // The verse the page may mark as playing: none when the timings don't fit the file (D-033).
+  const litKey = recitation.synced ? playingKey : null;
+  const firstKey = `${surah.number}:1`;
+
+  useEffect(() => {
+    let live = true;
+    void Promise.all([
+      store.getPrefs(),
+      store.getBookmarks(),
+      store.getLastSession(),
+      store.getReadSurahs(),
+      store.getSeenMoments(),
+      store.getGoal(),
+    ]).then(([savedPrefs, savedBookmarks, session, readSurahs, seenMoments, savedGoal]) => {
+      if (!live) return;
+      if (hasMoment && !seenMoments.includes(surah.number)) setMomentOpen(true);
+      setPrefs(savedPrefs);
+      setPrefsLoaded(true);
+      setBookmarks(new Set(savedBookmarks));
+      setLastSession(session);
+      setReadMap(readSurahs);
+      setGoal(savedGoal);
+    });
+    return () => {
+      live = false;
+    };
+  }, [store, surah.number, hasMoment]);
+
+  // The Moment's "listen for" ayah may sit past the first 50; fetch its page while the Moment opens.
+  const highlightAyah = data.story.moment ? (parseVerseKey(data.story.moment.highlight)?.from ?? null) : null;
+  useEffect(() => {
+    if (momentOpen && highlightAyah !== null) void pages.ensureLoaded(highlightAyah);
+  }, [momentOpen, highlightAyah, pages.ensureLoaded]);
+
+  // The verse at the top becomes the Continue point once the reader has stayed on it.
+  useEffect(() => {
+    if (current === null) return;
+    const timer = window.setTimeout(() => {
+      void store.saveSession({ surah: surah.number, ayah: current, at: new Date().toISOString() });
+    }, SESSION_DWELL_MS);
+    return () => window.clearTimeout(timer);
+  }, [current, store, surah.number]);
+
+  // The page follows the recitation, unless the reader has just scrolled it themselves.
+  const userScrolledAt = useRef(0);
+  useEffect(() => {
+    const mark = () => {
+      userScrolledAt.current = performance.now();
+    };
+    window.addEventListener('wheel', mark, { passive: true });
+    window.addEventListener('touchmove', mark, { passive: true });
+    return () => {
+      window.removeEventListener('wheel', mark);
+      window.removeEventListener('touchmove', mark);
+    };
+  }, []);
+  useEffect(() => {
+    if (!litKey || recitation.state !== 'playing') return;
+    if (performance.now() - userScrolledAt.current < FOLLOW_PAUSE_MS) return;
+    const row = document.getElementById(`ayah-${litKey.split(':')[1]}`);
+    if (!row) return;
+    const { top, bottom } = row.getBoundingClientRect();
+    if (top >= 140 && bottom <= window.innerHeight - 96) return;
+    row.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  }, [litKey, recitation.state]);
+
+  const scrollToAyah = useCallback(
+    async (ayah: number) => {
+      if (!(await pages.ensureLoaded(ayah))) return;
+      // Rows render after the state update; wait a frame for the new one.
+      requestAnimationFrame(() => {
+        document
+          .getElementById(`ayah-${ayah}`)
+          ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      });
+    },
+    [pages.ensureLoaded],
+  );
+
+  const copyText = useCallback(
+    async (text: string, message: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast({ message });
+      } catch {
+        toast({ message: t.toasts.copyUnavailable });
+      }
+    },
+    [toast, t.toasts.copyUnavailable],
+  );
+
+  // One word clip at a time, and one flash timer, so quick taps never overlap or cut each other off.
+  const wordAudio = useRef<HTMLAudioElement | null>(null);
+  const flashTimer = useRef(0);
+  useEffect(
+    () => () => {
+      wordAudio.current?.pause();
+      window.clearTimeout(flashTimer.current);
+    },
+    [],
+  );
+
+  // The row handlers read the latest state through a ref, so `actions` never changes identity and
+  // the memoised rows don't all re-render as the recitation moves word by word.
+  const handlers: VerseActions = {
+    play: (key) => {
+      if (playingKey === key && recitation.state === 'playing') recitation.pause();
+      else void recitation.playFrom(key);
+    },
+    bookmark: (key) => {
+      const was = bookmarks.has(key);
+      const optimistic = new Set(bookmarks);
+      if (was) optimistic.delete(key);
+      else optimistic.add(key);
+      setBookmarks(optimistic);
+      store.toggleBookmark(key).then(
+        (now) => toast({ message: now ? fill(t.toasts.bookmarked, { key }) : t.toasts.bookmarkRemoved }),
+        () => setBookmarks(bookmarks),
+      );
+    },
+    copy: (verse, translation) =>
+      void copyText(
+        translation ? withTranslation(verse) : withKey(verse),
+        translation
+          ? fill(t.toasts.copiedWithTranslation, { key: verse.key })
+          : fill(t.toasts.copied, { label: verse.key }),
+      ),
+    share: (verse) => {
+      const text = withTranslation(verse);
+      if (typeof navigator.share === 'function') {
+        navigator.share({ text }).catch(() => undefined);
+      } else {
+        void copyText(text, fill(t.toasts.copiedWithTranslation, { key: verse.key }));
+      }
+    },
+    note: (key) => openSheet({ kind: 'note', ayah: Number(key.split(':')[1]) }),
+    story: (index) => openSheet({ kind: 'verse-story', index }),
+    word: (verse, position) => {
+      const url = verse.words.find((w) => w.position === position)?.audioUrl;
+      if (!url) return;
+      recitation.pause();
+      wordAudio.current?.pause();
+      wordAudio.current = new Audio(url);
+      void wordAudio.current.play().catch(() => undefined);
+      setFlash({ key: verse.key, position });
+      window.clearTimeout(flashTimer.current);
+      flashTimer.current = window.setTimeout(() => setFlash(null), WORD_FLASH_MS);
+    },
+  };
+  const latest = useRef(handlers);
+  latest.current = handlers;
+  const actions = useMemo<VerseActions>(
+    () => ({
+      play: (key) => latest.current.play(key),
+      bookmark: (key) => latest.current.bookmark(key),
+      copy: (verse, translation) => latest.current.copy(verse, translation),
+      share: (verse) => latest.current.share(verse),
+      note: (key) => latest.current.note(key),
+      story: (index) => latest.current.story(index),
+      word: (verse, position) => latest.current.word(verse, position),
+    }),
+    [],
+  );
+
+  // Keyboard: space plays or pauses, ←/→ move a verse, B bookmarks it (PRD reader row).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      const action = readerKeyAction({
+        key: event.key,
+        target: target ? { tagName: target.tagName, isContentEditable: target.isContentEditable } : null,
+        metaKey: event.metaKey,
+        ctrlKey: event.ctrlKey,
+        altKey: event.altKey,
+      });
+      if (!action || action === 'escape' || aaOpen || sheet.open || momentOpen) return;
+      // A control that already used the key (a radiogroup, the ⋯ menu) keeps it.
+      if (event.defaultPrevented || target?.closest('[role="radiogroup"], [role="menu"], [role="dialog"]'))
+        return;
+      event.preventDefault();
+      const playingAyah = playingKey ? Number(playingKey.split(':')[1]) : null;
+      // While playing, the recitation is "here"; once paused, the verse picked with ←/→ is.
+      const here =
+        (recitation.state === 'playing' ? playingAyah : null) ?? selected ?? playingAyah ?? current ?? 1;
+      if (action === 'toggle') recitation.toggle(`${surah.number}:${here}`);
+      else if (action === 'bookmark') actions.bookmark(`${surah.number}:${here}`);
+      else if (recitation.state === 'playing') recitation.step(action === 'next' ? 1 : -1);
+      else {
+        const to = Math.min(surah.versesCount, Math.max(1, here + (action === 'next' ? 1 : -1)));
+        setSelected(to);
+        void scrollToAyah(to);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [
+    playingKey,
+    selected,
+    current,
+    recitation,
+    actions,
+    scrollToAyah,
+    surah.number,
+    surah.versesCount,
+    aaOpen,
+    sheet.open,
+    momentOpen,
+  ]);
+
+  // Each "behind" paragraph about some ayahs gets an "Its story" chip on its first ayah.
+  const storyAt = useMemo(() => {
+    const at = new Map<number, number>();
+    data.story.behind.forEach((paragraph, index) => {
+      const range = paragraph.verses ? parseVerseKey(paragraph.verses) : null;
+      if (range && range.surah === surah.number && !at.has(range.from)) at.set(range.from, index);
+    });
+    return at;
+  }, [data.story.behind, surah.number]);
+
+  const facts = fill(t.surah.factsLine, {
+    era: surah.place === 'madinah' ? t.surah.eraMadani : t.surah.eraMakkan,
+    ordinal: ordinal(surah.revealed),
+    n: surah.versesCount,
+    id: data.era.id,
+    title: data.era.title,
+  });
+  // Set while a mark-read is in flight, so the end block's observer can't double it.
+  const marking = useRef(false);
+  const markRead = useCallback(async () => {
+    await store.markSurahRead(surah.number);
+    setReadMap(await store.getReadSurahs());
+  }, [store, surah.number]);
+  const unmarkRead = useCallback(async () => {
+    marking.current = false;
+    await store.unmarkSurahRead(surah.number);
+    setReadMap(await store.getReadSurahs());
+    toast({ message: t.toasts.markedUnread });
+  }, [store, surah.number, toast, t.toasts.markedUnread]);
+  const reachedEnd = (): boolean => {
+    if (read) return true;
+    // A very short surah on a tall screen can show its end block on arrival; only reading counts.
+    if (marking.current || momentOpen || window.scrollY === 0) return false;
+    marking.current = true;
+    void markRead().then(() =>
+      toast({
+        message: fill(t.toasts.markedRead, { surah: surah.name }),
+        action: { label: t.common.undo, onAction: () => void unmarkRead() },
+      }),
+    );
+    return true;
+  };
+
+  const lineVerse = pages.verses.find(
+    (v) => v.number === (litKey ? Number(litKey.split(':')[1]) : (current ?? 1)),
+  );
+  const pageLine = lineVerse
+    ? fill(t.surah.pageLine, { page: lineVerse.page, juz: lineVerse.juz, hizb: lineVerse.hizb })
+    : null;
+  const switchMode = (mode: ReaderPrefs['mode']) => {
+    const at = current;
+    updatePrefs({ mode });
+    if (at !== null) void scrollToAyah(at);
+  };
+  const litAyah = litKey ? Number(litKey.split(':')[1]) : null;
+
+  const resumeAyah =
+    lastSession &&
+    lastSession.surah === surah.number &&
+    lastSession.ayah > 1 &&
+    !read &&
+    prefs.mode === 'verse'
+      ? lastSession.ayah
+      : null;
+
+  return (
+    <div
+      className={`${styles.reader} ${surahNameFont.variable}`}
+      data-reader=""
+      data-player={recitation.state === 'off' ? undefined : ''}
+    >
+      <ReaderHero
+        image={data.image}
+        nameArabic={surah.nameArabic}
+        title={fill(t.surah.surahTitle, { n: surah.number, name: surah.name, meaning: surah.meaning })}
+        facts={facts}
+        storyLine={data.story.line}
+        listenLabel={recitation.state === 'playing' ? t.surah.pauseButton : t.surah.listenButton}
+        playing={recitation.state === 'playing'}
+        onListen={() => recitation.toggle(firstKey)}
+        story={
+          data.story.behind.length > 0
+            ? { label: t.surah.storyBehindButton, onOpen: () => openSheet({ kind: 'story' }) }
+            : null
+        }
+        info={{ label: t.surah.surahInfoButton, onOpen: () => openSheet({ kind: 'info' }) }}
+        resume={
+          resumeAyah === null
+            ? null
+            : {
+                label: fill(t.surah.continueFrom, { key: `${surah.number}:${resumeAyah}` }),
+                onResume: () => void scrollToAyah(resumeAyah),
+              }
+        }
+      />
+      <ReaderBar
+        t={t.surah}
+        backHref="/quran"
+        backLabel={t.nav.quran}
+        name={surah.name}
+        pageLine={pageLine}
+        mode={prefs.mode}
+        onMode={switchMode}
+        aaOpen={aaOpen}
+        onAa={() => setAaOpen((open) => !open)}
+        pinned={aaOpen}
+      />
+      {aaOpen ? (
+        <AaPanel
+          t={t.surah}
+          prefs={prefs}
+          previewWord={
+            data.firstPage.verses[0]?.words
+              .slice(0, 2)
+              .map((w) => w.text)
+              .join(' ') ?? ''
+          }
+          translationName={data.translationName}
+          reciters={data.reciters}
+          reciterId={reciterId}
+          closeLabel={t.common.close}
+          onChange={(patch) => (patch.mode ? switchMode(patch.mode) : updatePrefs(patch))}
+          onClose={() => setAaOpen(false)}
+        />
+      ) : null}
+      <div className={styles.page}>
+        {surah.bismillah ? <Bismillah {...data.bismillah} /> : null}
+        <div ref={list} className={styles.list}>
+          {prefs.mode === 'reading' ? (
+            <ReadingView
+              t={t.surah}
+              verses={pages.verses}
+              tab={prefs.readingTab}
+              onTab={(readingTab) => updatePrefs({ readingTab })}
+              playing={
+                litAyah === null
+                  ? null
+                  : {
+                      ayah: litAyah,
+                      word: recitation.current?.word ?? null,
+                      on: recitation.state === 'playing',
+                    }
+              }
+              selected={selected}
+              onWord={actions.word}
+              partial={pages.status !== 'done'}
+            />
+          ) : (
+            pages.verses.map((verse) => (
+              <VerseRow
+                key={verse.key}
+                verse={verse}
+                surahName={surah.name}
+                t={t.surah}
+                reportHref={data.reportHref}
+                bookmarked={bookmarks.has(verse.key)}
+                audio={
+                  litKey === verse.key
+                    ? recitation.state === 'playing'
+                      ? 'playing'
+                      : 'paused'
+                    : selected === verse.number
+                      ? 'paused'
+                      : null
+                }
+                activeWord={
+                  flash?.key === verse.key
+                    ? flash.position
+                    : litKey === verse.key
+                      ? (recitation.current?.word ?? null)
+                      : null
+                }
+                wordByWord={prefs.wordByWord}
+                storyIndex={storyAt.get(verse.number) ?? null}
+                actions={actions}
+              />
+            ))
+          )}
+          <LoadMore
+            status={pages.status}
+            loadingLabel={fill(t.surah.restLoadingAria, { surah: surah.name })}
+            errorText={t.surah.restError}
+            retryLabel={t.common.tryAgain}
+            onLoad={pages.loadNext}
+          />
+        </div>
+        {pages.status === 'done' ? (
+          <SurahEnd
+            data={data}
+            t={t}
+            read={readMap}
+            goal={goal}
+            reciterName={data.reciters.find((r) => r.id === reciterId)?.name ?? ''}
+            onReached={reachedEnd}
+            onUndo={() => void unmarkRead()}
+            onInfo={() => openSheet({ kind: 'info' })}
+            onStory={() => openSheet({ kind: 'story' })}
+          />
+        ) : null}
+      </div>
+      <ReaderSheet
+        view={sheet.view}
+        open={sheet.open}
+        data={data}
+        t={t}
+        verses={pages.verses}
+        onView={(view) => setSheet({ view, open: true })}
+        onClose={() => setSheet((was) => ({ ...was, open: false }))}
+        onReplayMoment={
+          hasMoment
+            ? () => {
+                setSheet((was) => ({ ...was, open: false }));
+                setMomentOpen(true);
+              }
+            : null
+        }
+        ensureLoaded={pages.ensureLoaded}
+      />
+      {momentOpen ? (
+        <Moment
+          data={data}
+          t={t}
+          highlight={pages.verses.find((v) => v.key === data.story.moment?.highlight) ?? null}
+          onClose={() => {
+            setMomentOpen(false);
+            void store.markMomentSeen(surah.number);
+          }}
+        />
+      ) : null}
+      <Player
+        t={t.surah}
+        surahName={surah.name}
+        state={recitation.state}
+        verseKey={playingKey}
+        progress={recitation.progress}
+        speed={recitation.speed}
+        repeat={recitation.repeat}
+        reciters={data.reciters}
+        reciterId={reciterId}
+        onToggle={() => recitation.toggle(firstKey)}
+        onStep={recitation.step}
+        onSpeed={recitation.cycleSpeed}
+        onRepeat={recitation.toggleRepeat}
+        onStop={recitation.stop}
+        onReciter={(id) => updatePrefs({ reciterId: id })}
+      />
+    </div>
+  );
+}

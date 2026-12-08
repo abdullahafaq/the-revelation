@@ -92,6 +92,38 @@ describe('content getters', () => {
     expect(page.verses[0]?.words.length).toBe((raw.verses[0]?.words.length ?? 0) - 1);
   });
 
+  it('asks for the QPC Hafs script on every word and no verse-level text', async () => {
+    const { getVersesPage, getVerse } = await load();
+    await getVersesPage(68);
+    await getVerse('96:1');
+    for (const url of requested) {
+      expect(url.searchParams.get('word_fields')).toBe('text_qpc_hafs');
+      expect(url.searchParams.has('fields')).toBe(false);
+    }
+  });
+
+  it('keeps the verse-end word out of both words and the joined verse text', async () => {
+    const raw = fixture('verses-68-p1') as {
+      verses: { words: { char_type_name: string; text_qpc_hafs: string }[] }[];
+    };
+    const ends = raw.verses.map((verse) => verse.words.filter((w) => w.char_type_name === 'end'));
+    expect(ends.every((e) => e.length === 1)).toBe(true);
+    for (const verse of raw.verses) {
+      verse.words.forEach((w, i) => {
+        w.text_qpc_hafs = w.char_type_name === 'end' ? 'VERSE-END' : `w${i + 1}`;
+      });
+    }
+    override = raw;
+    const { getVersesPage } = await load();
+    const { verses } = await getVersesPage(68);
+    for (const verse of verses) {
+      expect(verse.words.map((w) => w.text)).not.toContain('VERSE-END');
+      expect(verse.text).not.toContain('VERSE-END');
+      expect(verse.text).toBe(verse.words.map((w) => w.text).join(' '));
+    }
+    expect(verses[0]?.words[0]?.text).toBe('w1');
+  });
+
   it('turns tafsir HTML into plain paragraphs and lists the ayahs it covers', async () => {
     const { getTafsir } = await load();
     const tafsir = await getTafsir('68:4', 169);
@@ -133,6 +165,32 @@ describe('content getters', () => {
     const audio = await getChapterAudio(174, 68);
     expect(audio.hasWordTimings).toBe(false);
     expect(audio.verses.length).toBeGreaterThan(0);
+  });
+
+  it('flags timings that run past the end of the audio file', async () => {
+    // Ad-Dussary 68 as QF serves it: a 337,000 ms file with timings that end at 340,690 ms,
+    // made for an untrimmed copy of the recording.
+    type Raw = { audio_file: { duration: number; timestamps: { timestamp_to: number }[] } };
+    const raw = fixture('audio-174-68') as Raw;
+    const last = raw.audio_file.timestamps.at(-1);
+    if (!last) throw new Error('fixture has no timestamps');
+    raw.audio_file.duration = 337_000;
+    last.timestamp_to = 340_690;
+    override = raw;
+    const { getChapterAudio } = await load();
+    expect((await getChapterAudio(174, 68)).timingsMatchFile).toBe(false);
+  });
+
+  it('accepts timings that end within 1.5 s of the file, as QF rounds durations to seconds', async () => {
+    type Raw = { audio_file: { duration: number; timestamps: { timestamp_to: number }[] } };
+    const raw = fixture('audio-174-68') as Raw;
+    const last = raw.audio_file.timestamps.at(-1);
+    if (!last) throw new Error('fixture has no timestamps');
+    raw.audio_file.duration = 47_000;
+    last.timestamp_to = 47_970;
+    override = raw;
+    const { getChapterAudio } = await load();
+    expect((await getChapterAudio(174, 68)).timingsMatchFile).toBe(true);
   });
 
   it('lists chapter reciters', async () => {

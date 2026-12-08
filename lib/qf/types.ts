@@ -23,7 +23,7 @@ export interface ChapterInfo {
 
 interface Word {
   position: number;
-  /** Uthmani script (QF `text_uthmani`). */
+  /** QPC Hafs script (QF `text_qpc_hafs`), the field paired with the UthmanicHafs font. */
   text: string;
   translation: string | null;
   transliteration: string | null;
@@ -34,6 +34,7 @@ interface Word {
 export interface Verse {
   key: string;
   number: number;
+  /** The kept words joined by a space, in the same script as the display. */
   text: string;
   /** Words only; the ayah-end marker is left out (the reader draws its own). */
   words: Word[];
@@ -92,6 +93,11 @@ export interface ChapterAudio {
   verses: VerseTiming[];
   /** True when every verse has word timings, so the reader can highlight word by word. */
   hasWordTimings: boolean;
+  /**
+   * False when the timings end well past the file (more than 1.5 s): they were made for another
+   * cut of the recording, so any highlight from them would lag or lead the voice.
+   */
+  timingsMatchFile: boolean;
 }
 
 export interface SearchResult {

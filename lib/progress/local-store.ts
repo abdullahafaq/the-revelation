@@ -1,0 +1,223 @@
+import { z } from 'zod';
+import { parseVerseKey, SURAH_COUNT } from '@/lib/quran/verse-key';
+import type { Goal, Note, ProgressStore, ReaderPrefs, ReadingSession } from './types.ts';
+
+export const PROGRESS_KEYS = {
+  prefs: 'rv:v1:prefs',
+  bookmarks: 'rv:v1:bookmarks',
+  session: 'rv:v1:session',
+  notes: 'rv:v1:notes',
+  read: 'rv:v1:read',
+  goal: 'rv:v1:goal',
+  moments: 'rv:v1:moments',
+} as const;
+
+type KeyName = keyof typeof PROGRESS_KEYS;
+
+export const DEFAULT_PREFS: ReaderPrefs = {
+  theme: 'ivory',
+  arabicSize: 34,
+  translationSize: 18,
+  reciterId: null,
+  wordByWord: false,
+  mode: 'verse',
+  readingTab: 'arabic',
+};
+
+const ARABIC_SIZE = { min: 26, max: 48, step: 2 };
+const TRANSLATION_SIZE = { min: 15, max: 26 };
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+// Each field falls back on its own, so one bad value doesn't reset the reader's other choices.
+// The pre-paint theme script reads this key raw, so it stays a plain object with these names.
+const prefsSchema = z.object({
+  theme: z.enum(['ivory', 'night']).catch(DEFAULT_PREFS.theme),
+  arabicSize: z
+    .number()
+    .finite()
+    .catch(DEFAULT_PREFS.arabicSize)
+    .transform((n) =>
+      clamp(Math.round(n / ARABIC_SIZE.step) * ARABIC_SIZE.step, ARABIC_SIZE.min, ARABIC_SIZE.max),
+    ),
+  translationSize: z
+    .number()
+    .finite()
+    .catch(DEFAULT_PREFS.translationSize)
+    .transform((n) => clamp(Math.round(n), TRANSLATION_SIZE.min, TRANSLATION_SIZE.max)),
+  reciterId: z.number().int().positive().nullable().catch(null),
+  wordByWord: z.boolean().catch(DEFAULT_PREFS.wordByWord),
+  mode: z.enum(['verse', 'reading']).catch(DEFAULT_PREFS.mode),
+  readingTab: z.enum(['arabic', 'translation']).catch(DEFAULT_PREFS.readingTab),
+});
+
+const verseKey = z.string().refine((key) => parseVerseKey(key) !== null);
+const surahNumber = z.number().int().min(1).max(SURAH_COUNT);
+// Strict, so `new Date(value)` is always valid wherever the UI reads these times.
+const isoTime = z.iso.datetime();
+
+const sessionSchema = z.object({ surah: surahNumber, ayah: z.number().int().min(1), at: isoTime });
+const noteSchema = z.object({ key: verseKey, text: z.string().min(1), updatedAt: isoTime });
+const goalSchema = z.intersection(
+  z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('surah') }),
+    z.object({ kind: z.literal('juz') }),
+    z.object({ kind: z.literal('months'), months: z.number().int().min(1).max(120) }),
+    z.object({ kind: z.literal('own') }),
+  ]),
+  z.object({ createdAt: isoTime }),
+);
+
+function unique<T>(items: readonly T[]): T[] {
+  return [...new Set(items)];
+}
+
+type StorageSource = Storage | null | (() => Storage | null);
+
+/**
+ * A getter is looked up on every call, so a store created before `window` exists (server render,
+ * before children's effects) still reaches localStorage as soon as it is there.
+ */
+export function createLocalStore(source: StorageSource): ProgressStore {
+  const getStorage = typeof source === 'function' ? source : () => source;
+
+  // Holds a value only when storage couldn't take it (private mode, quota), so the session still works.
+  const fallback = new Map<string, string>();
+
+  function readRaw(key: string): string | null {
+    const held = fallback.get(key);
+    if (held !== undefined) return held;
+    try {
+      return getStorage()?.getItem(key) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeRaw(key: string, value: string): void {
+    try {
+      const storage = getStorage();
+      if (!storage) throw new Error('no storage');
+      storage.setItem(key, value);
+      fallback.delete(key);
+    } catch {
+      fallback.set(key, value);
+    }
+  }
+
+  function parseRaw(name: KeyName): unknown {
+    const raw = readRaw(PROGRESS_KEYS[name]);
+    if (raw === null) return undefined;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return undefined;
+    }
+  }
+
+  function load<S extends z.ZodType>(name: KeyName, schema: S, empty: z.output<S>): z.output<S> {
+    const parsed = schema.safeParse(parseRaw(name));
+    return parsed.success ? parsed.data : empty;
+  }
+
+  // Collections are read entry by entry so one bad entry never costs the reader the rest.
+  function loadItems<S extends z.ZodType>(name: KeyName, item: S): z.output<S>[] {
+    const raw = parseRaw(name);
+    if (!Array.isArray(raw)) return [];
+    return unique(
+      raw.flatMap((entry) => {
+        const parsed = item.safeParse(entry);
+        return parsed.success ? [parsed.data] : [];
+      }),
+    );
+  }
+
+  function loadEntries<S extends z.ZodType>(name: KeyName, value: S): [string, z.output<S>][] {
+    const raw = parseRaw(name);
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return [];
+    return Object.entries(raw).flatMap(([key, entry]) => {
+      const parsed = value.safeParse(entry);
+      return parsed.success ? [[key, parsed.data] as [string, z.output<S>]] : [];
+    });
+  }
+
+  function save(name: KeyName, value: unknown): void {
+    writeRaw(PROGRESS_KEYS[name], JSON.stringify(value));
+  }
+
+  const loadBookmarks = () => loadItems('bookmarks', verseKey);
+  const loadNotes = () =>
+    Object.fromEntries(loadEntries('notes', noteSchema).filter(([key, note]) => key === note.key));
+  const loadRead = () =>
+    Object.fromEntries(
+      loadEntries('read', isoTime).filter(([key]) => surahNumber.safeParse(Number(key)).success),
+    );
+  const loadMoments = () => loadItems('moments', surahNumber);
+  const loadPrefs = (): ReaderPrefs => load('prefs', prefsSchema, DEFAULT_PREFS);
+
+  return {
+    async getBookmarks() {
+      return loadBookmarks();
+    },
+    async toggleBookmark(key) {
+      if (!verseKey.safeParse(key).success) return false;
+      const current = loadBookmarks();
+      const bookmarked = !current.includes(key);
+      save('bookmarks', bookmarked ? [...current, key] : current.filter((k) => k !== key));
+      return bookmarked;
+    },
+    async getLastSession() {
+      return load<z.ZodType<ReadingSession | null>>('session', sessionSchema, null);
+    },
+    async saveSession(session) {
+      const parsed = sessionSchema.safeParse(session);
+      if (parsed.success) save('session', parsed.data);
+    },
+    async getNote(key) {
+      return loadNotes()[key] ?? null;
+    },
+    async saveNote(key, text) {
+      const note: Note = { key, text, updatedAt: new Date().toISOString() };
+      // Invalid input saves nothing and hands back what is stored (or the unsaved note if nothing is).
+      if (!noteSchema.safeParse(note).success) return loadNotes()[key] ?? note;
+      save('notes', { ...loadNotes(), [key]: note });
+      return note;
+    },
+    async deleteNote(key) {
+      const { [key]: _removed, ...rest } = loadNotes();
+      save('notes', rest);
+    },
+    async getReadSurahs() {
+      return Object.fromEntries(Object.entries(loadRead()).map(([key, at]) => [Number(key), at]));
+    },
+    async markSurahRead(surah) {
+      if (!surahNumber.safeParse(surah).success) return;
+      save('read', { ...loadRead(), [surah]: new Date().toISOString() });
+    },
+    async unmarkSurahRead(surah) {
+      const { [String(surah)]: _removed, ...rest } = loadRead();
+      save('read', rest);
+    },
+    async getGoal() {
+      return load<z.ZodType<Goal | null>>('goal', goalSchema, null);
+    },
+    async getPrefs() {
+      return loadPrefs();
+    },
+    async setPrefs(patch) {
+      const defined = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined));
+      const next = prefsSchema.parse({ ...loadPrefs(), ...defined });
+      save('prefs', next);
+      return next;
+    },
+    async getSeenMoments() {
+      return loadMoments();
+    },
+    async markMomentSeen(surah) {
+      if (!surahNumber.safeParse(surah).success) return;
+      save('moments', unique([...loadMoments(), surah]));
+    },
+  };
+}

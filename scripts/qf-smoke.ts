@@ -28,6 +28,7 @@ if (!clientId || !clientSecret) throw new Error('QF_CLIENT_ID and QF_CLIENT_SECR
 setQfCredentials({ clientId, clientSecret });
 
 const SURAH = 68;
+const FIXTURE_RECITER = 174;
 const { translationId, tafsirId, defaultReciterId } = site.quran;
 let failed = false;
 
@@ -85,6 +86,27 @@ await step('reciters with word timings (checked on surah 1)', async () => {
   return `${withTimings.length} of ${reciters.length}: ${withTimings.join(' · ')}`;
 });
 
+// Timings made for a different cut of a recording than the file QF serves (Ad-Dussary's trimmed
+// `qdc` files) make every highlight lag. Reported, not failed: it is QF's data, flagged by
+// lib/qf as `timingsMatchFile: false`.
+const TIMING_SURAHS = [1, 2, 68];
+await step(`timings that fit their audio file (surahs ${TIMING_SURAHS.join(', ')})`, async () => {
+  const reciters = await getChapterReciters();
+  const mismatched: string[] = [];
+  for (const reciter of reciters) {
+    for (const surah of TIMING_SURAHS) {
+      const audio = await getChapterAudio(reciter.id, surah).catch(() => undefined);
+      if (audio && !audio.timingsMatchFile) {
+        const overrun = (audio.verses.at(-1)?.toMs ?? 0) - audio.durationMs;
+        mismatched.push(`${reciter.id} ${reciter.name} ${surah} (+${overrun} ms)`);
+      }
+    }
+  }
+  return mismatched.length === 0
+    ? `all ${reciters.length} reciters fit`
+    : `⚠ ${mismatched.length} mismatched: ${mismatched.join(' · ')}`;
+});
+
 await step('translation ids', async () => {
   const saheeh = (await getTranslations()).find((t) => /saheeh/i.test(t.name));
   return `Saheeh International = ${saheeh?.id ?? 'not found'} (site.json uses ${translationId})`;
@@ -119,6 +141,7 @@ const ARABIC = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
 const TEXT_KEYS = new Set([
   'text',
   'text_uthmani',
+  'text_qpc_hafs',
   'text_imlaei',
   'text_indopak',
   'short_text',
@@ -153,8 +176,7 @@ async function record(): Promise<void> {
   const words = {
     words: true,
     translations: translationId,
-    word_fields: 'text_uthmani',
-    fields: 'text_uthmani',
+    word_fields: 'text_qpc_hafs',
   };
 
   save('chapter-68', await raw(`${v4}/chapters/${SURAH}`));
@@ -168,7 +190,8 @@ async function record(): Promise<void> {
   const translations = await raw(`${v4}/resources/translations`, { language: 'en' });
   save('translations', { translations: (translations.translations as unknown[]).slice(0, 5) });
   save('chapter-reciters', await raw(`${v4}/resources/chapter_reciters`, { language: 'en' }));
-  const audio = await raw(`${v4}/chapter_recitations/${defaultReciterId}/${SURAH}`, { segments: true });
+  // The fixture stays Ad-Dussary's: its trimmed file is the timing-mismatch case the tests use (D-033).
+  const audio = await raw(`${v4}/chapter_recitations/${FIXTURE_RECITER}/${SURAH}`, { segments: true });
   const file = audio.audio_file as Record<string, unknown>;
   save('audio-174-68', { audio_file: { ...file, timestamps: (file.timestamps as unknown[]).slice(0, 3) } });
   const found = await raw('/search/api/v1/search', {

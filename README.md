@@ -64,7 +64,7 @@ Designed in Claude Design and built with Claude Code (Claude Opus); paintings ma
 
 ## Credits
 
-Quran text, translation, tafsir and recitations: [Quran Foundation](https://quran.foundation). Revelation order: Tanzil. Stories are drawn from Ibn Hisham's _Sirah_, Sahih al-Bukhari and Tafsir Ibn Kathir.
+Quran text, translation, tafsir and recitations: [Quran Foundation](https://quran.foundation). Quran fonts provided by [Quran Foundation](https://quran.foundation/). Revelation order: Tanzil. Stories are drawn from Ibn Hisham's _Sirah_, Sahih al-Bukhari and Tafsir Ibn Kathir.
 
 ## Copyright
 

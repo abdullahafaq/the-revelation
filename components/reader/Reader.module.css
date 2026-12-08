@@ -1,0 +1,38 @@
+.reader {
+  --skeleton-base: var(--reader-skel);
+  position: relative;
+  overflow-x: clip;
+  background: var(--reader-bg);
+  color: var(--reader-ink);
+}
+
+.page {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 0 40px 80px;
+}
+
+.reader[data-player] .page {
+  padding-bottom: calc(80px + 72px);
+}
+
+.list {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+@media (max-width: 743px) {
+  /* The player sits above the floating tab bar on phones. */
+  .reader {
+    --reader-player-bottom: calc(var(--tabbar-h) + var(--space-3-5) + var(--space-2));
+  }
+
+  :global(:root[data-reader-away]) .reader {
+    --reader-player-bottom: 0px;
+  }
+
+  .page {
+    padding: 0 20px 80px;
+  }
+}

@@ -4,6 +4,28 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Added
+
+- The surah reader at `/quran/[surah]`, ported from the Surah board:
+  - the painted intro with the surah's name, facts and one-line story, "The story behind it" (on the 19 surahs with sourced paragraphs) and Surah info
+  - The Moment on the first visit to a surah that has one: when and where, what was happening, why it was revealed, what to listen for
+  - verse rows in QF's Uthmanic Hafs with play, bookmark, copy, share and a note; word hover with its meaning, word audio on click, and word by word under each word
+  - the recitation player, hidden until play: every QF chapter reciter (Yasser ad-Dussary by default), the word under the playhead glowing (the verse when a reciter has no word timings), speed, repeat verse, and a mini player while scrolling
+  - Reading mode (a mushaf-style page, or the translation alone), Aa settings (Arabic and translation size, reciter, word by word) and the Ivory | Night theme
+  - the end of the surah: the road with its neighbours in revelation order, Keep reading, and the goal card once a goal exists
+  - keyboard: space, ←/→ and B
+  - long surahs: the first 50 ayahs server-rendered, the rest loaded as you scroll through a cached `/api/verses` route
+- `lib/progress`: one interface for bookmarks, the last reading session, notes, read surahs, goal, prefs and seen Moments, stored in `localStorage` for now (Quran ID in M5).
+- QF's Uthmanic Hafs font, self-hosted, with the credit "Quran fonts provided by Quran Foundation" in the footer and README.
+
+### Changed
+
+- The default reciter is Mishary al-Afasy (his timings fit 113 of 114 surahs). A recitation whose QF timings don't fit its audio file plays with no highlight (D-033), and Abdullah Ali Jabir is hidden (`quran.hiddenReciters`).
+- No surah page is pre-rendered at build; `pnpm warm` renders all 114 after a deploy (D-034). `prerenderSurahs` is gone from `content/site.json`.
+- Made-up reader URLs (`/quran/115`, `/api/verses/2/7`) get the 404 page from `proxy.ts` before rendering, so they are never cached.
+- Verse words come from QF's `text_qpc_hafs` (the field the Hafs font is made for); the verse-end marker is no longer part of a verse's words or text.
+- `pnpm warm` also visits the later verse pages of long surahs.
+
 ## [0.1.1] - 2026-12-08 · Foundations, the Quran Foundation client and the landing page (M1, M2)
 
 ### Added
