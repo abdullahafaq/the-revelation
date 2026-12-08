@@ -15,7 +15,7 @@ flowchart LR
 
 - **No database of our own.** Our content is JSON in the repo. A user's data lives in their Quran ID (QF User APIs), or in `localStorage` when signed out.
 - **Secrets stay on the Worker.** The browser never talks to QF's authenticated APIs directly. It calls our `/api/*` routes, which add the tokens.
-- **Quran pages are cached, not all built up front.** A short list of surahs (`content/site.json` → `prerenderSurahs`) is pre-rendered at build; every other surah renders on its first visit and is then cached in Workers KV (`dynamicParams = true`). QF lets us keep its content for at most a week, so pages revalidate every 6 days (D-023). `pnpm warm` visits all 114 after a deploy, and a daily GitHub Actions job does the same, so judges never hit a cold page.
+- **Quran pages are cached, not all built up front.** A short list of surahs (`content/site.json` → `prerenderSurahs`) is pre-rendered at build; every other surah renders on its first visit and is then cached in Workers KV (`dynamicParams = true`). QF lets us keep its content for at most a week, so pages revalidate every 6 days (D-023). `pnpm warm` visits all 114 (and the 76 later verse pages, D-031) after a deploy, and a daily GitHub Actions job does the same, so judges never hit a cold page.
 
 ## Folder structure
 
@@ -29,6 +29,8 @@ app/                      routes only: thin, compose components, no logic
   api/auth/{login,logout}/route.ts
   api/user/*/route.ts     proxies to QF User APIs (validated with zod)
   api/search/route.ts
+  api/verses/[surah]/[page]/route.ts   verse pages 2…n for the reader, cached in KV for 6 days (D-031)
+  api/audio/[reciter]/[surah]/route.ts chapter audio + timings, force-dynamic, browser-cached only (D-031)
 components/
   ui/                     primitives: Button, GlassPanel, Card, Sheet, Skeleton, Tooltip, Pill …
   layout/                 Logo, Nav, Footer, PaintedHero, PageSkeleton, PageError (ReaderBar in M3)
@@ -36,7 +38,7 @@ components/
   landing/                the landing page's sections and bento cards
   reader/ journey/ …      feature components, one per file, with a .module.css beside each
 lib/
-  qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters); user.ts in M5; __fixtures__/ (redacted, D-025)
+  qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers); user.ts in M5; __fixtures__/ (redacted, D-025)
   content/                loads + validates content/*.json: schemas.ts, one loader per file, references.ts + gaps.ts (used by content:check)
   auth/                   PKCE, state, encrypted session cookie (server-only)
   progress/               one interface, two stores: quranIdStore + localStore
@@ -60,7 +62,7 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 1. `lib/qf/token.ts` gets a client-credentials token from QF OAuth (granular `content.*` and `search` scopes) and caches it in memory until about 5 minutes before it expires; callers that arrive while a request is in flight share it.
 2. `lib/qf/http.ts` (`qfGet`) adds `x-auth-token` and `x-client-id`, times out after 8 s, retries only 429, 5xx, timeouts and network errors (3 attempts, exponential backoff with jitter, `Retry-After` honoured) and refreshes the token once on a 401. Failures are typed `QfError`s (`kind`, `status`, `path`); nothing logs tokens or response bodies.
 3. `lib/qf/content.ts` exposes typed getters: `getChapters()`, `getChapter(n)`, `getChapterInfo(n)`, `getVersesPage(n, { page, translationId })`, `getJuzs()`, `getTafsir(key, tafsirId)`, `getTranslations()`, `getChapterReciters()`, `getChapterAudio(reciterId, n)`, `search(q)`. Responses are parsed with zod (`schemas.ts`) into our own types (`types.ts`); the rest of the app never sees raw QF shapes. Resource ids come from `content/site.json` → `quran`.
-4. Surah pages use `generateStaticParams` for the pre-render list only, and are cached in KV on first visit, revalidating every 6 days (D-023). Long surahs load in pages of 50 verses (QF's maximum): the first page is server-rendered, and the rest load as you scroll, so Al-Baqarah never ships 286 verses of word data at once. Tafsir is fetched on demand through a route handler and cached.
+4. Surah pages use `generateStaticParams` for the pre-render list only, and are cached in KV on first visit, revalidating every 6 days (D-023). Long surahs load in pages of 50 verses (QF's maximum): the first page is server-rendered, and the rest load as you scroll from `/api/verses/{surah}/{page}`, a route handler cached in KV like the pages and warmed by `pnpm warm`, so Al-Baqarah never ships 286 verses of word data at once. A QF failure there is thrown, never returned, so it is never cached (D-031). Chapter audio comes from `/api/audio/{reciter}/{surah}`, which is never cached in KV (browser cache only, D-031). Tafsir is fetched on demand through a route handler and cached.
 5. Tafsir, chapter info and translation HTML is converted to plain paragraphs on the server (`lib/text/html-to-text.ts`: tags, comments and footnote markers stripped). We never render QF HTML, so there is no `dangerouslySetInnerHTML` anywhere.
 6. `lib/quran/meta.json` is a committed snapshot of QF chapter metadata (ayah counts, place, order, pages, juz; no names, never Quran text), written by `pnpm qf:snapshot`. `content:check` bounds-checks every verse key against it and compares our revelation order with QF's.
 
