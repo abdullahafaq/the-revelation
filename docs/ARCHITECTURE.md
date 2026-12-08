@@ -20,12 +20,13 @@ flowchart LR
 ## Folder structure
 
 ```
-proxy.ts                  sends reader URLs that can't exist, and the hidden /quran-index route, to the 404 page before rendering (D-033, D-036)
+proxy.ts                  sends reader URLs that can't exist, and the hidden /cached routes, to the 404 page before rendering (D-033, D-036, D-037)
 app/                      routes only: thin, compose components, no logic
   (marketing)/            the landing page `/`: its own nav and painted footer, no app shell; no loading.tsx (the page is prerendered, and a Suspense skeleton would hide the hero from LCP)
   (app)/                  app shell: nav + gradient footer, loading.tsx, error.tsx; styleguide/ (noindex)
-    today/ quran/[surah]/ journey/ story/ feelings/ duas/ profile/ wrapped/ welcome/
-    quran-index/[view]/   the Quran index, served as /quran by a next.config rewrite (D-036)
+    quran/[surah]/ journey/ story/ feelings/ duas/ profile/ wrapped/ welcome/
+    cached/quran/[view]/  the Quran index, served as /quran by a next.config rewrite (D-036)
+    cached/today/[view]/  Today, served as /today the same way (D-037)
     */loading.tsx         a skeleton for every route
   callback/route.ts       Quran ID OAuth redirect (the exact URI registered with QF)
   api/auth/{login,logout}/route.ts
@@ -40,14 +41,17 @@ components/
   landing/                the landing page's sections and bento cards
   reader/                 the surah reader: Reader (the client island), hero, rows, player, Aa, Reading mode, sheet, Moment, end block
   quran/                  the Quran index: QuranIndex (the client island), toolbar, surah and juz tiles, chapter headings, skeleton
+  today/                  Today: TodayHero (server; the painting and greeting picked by CSS from html[data-today-period]), TodayPage (the client island), the cards, MiniRoad, skeleton
   journey/ …              feature components, one per file, with a .module.css beside each
 lib/
   qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers); user.ts in M5; __fixtures__/ (redacted, D-025)
   content/                loads + validates content/*.json: schemas.ts, one loader per file, references.ts + gaps.ts (used by content:check)
   auth/                   PKCE, state, encrypted session cookie (server-only)
   progress/               one interface, two stores: quranIdStore + localStore
-  quran/                  pure helpers: verse keys, revelation order, juz/page maths; meta.json (QF chapter + juz metadata snapshot) + meta.ts; the index's loader (load-index.ts, server-only), view logic (index-view.ts) and route constants (index-route.ts)
-  season/                 the Hijri date and Ramadan night from Intl's islamic-umalqura calendar (no dependency)
+  quran/                  pure helpers: verse keys, revelation order, juz/page maths; meta.json (QF chapter + juz metadata snapshot) + meta.ts; the index's loader (load-index.ts, server-only) and view logic (index-view.ts)
+  season/                 the Hijri date, Ramadan night and the next 1 Ramadan from Intl's islamic-umalqura calendar (no dependency)
+  routes/                 hidden-pages.ts: the pages served through hidden cached routes, shared by next.config, proxy and warm (D-037)
+  today/                  Today's rules (period, season, preview, portion, journey, story of the day), the view builder, the pre-paint script, the Continue snippet hook and the server loader
   async/                  mapLimit (bounded concurrency for QF calls)
   security/               response headers (CSP etc.) for next.config.ts; qf-hosts.ts (QF audio hosts: CSP + URL checks)
   text/                   html-to-text (QF HTML → plain paragraphs)
