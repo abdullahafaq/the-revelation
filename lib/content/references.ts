@@ -21,8 +21,10 @@ export interface CheckOptions {
   complete: boolean;
   /** Whether a public path like /images/x.webp exists on disk. */
   publicFileExists: (src: string) => boolean;
-  /** Surah → ayah count from the QF metadata snapshot, once it exists (M2). */
+  /** Surah → ayah count from the QF metadata snapshot (lib/quran/meta.json). */
   ayahCounts?: ReadonlyMap<number, number>;
+  /** Surah numbers in QF's order of revelation, to compare with ours. */
+  qfRevelationOrder?: readonly number[];
 }
 
 export interface Problem {
@@ -87,6 +89,18 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
       'revelation-order.json',
       `must list every surah once (missing: ${missingFromOrder.join(', ') || 'none'}; repeated: ${duplicates(order).join(', ') || 'none'})`,
     );
+  }
+
+  // Ours is the editorial order; a difference from QF's is worth a look, not an error.
+  const qfOrder = options.qfRevelationOrder;
+  if (qfOrder) {
+    const moved = order.filter((n, i) => qfOrder[i] !== n);
+    if (moved.length > 0) {
+      warn(
+        'revelation-order.json',
+        `${moved.length} surahs are placed differently from QF's revelation_order: ${moved.join(', ')}`,
+      );
+    }
   }
 
   const chapterIds = new Set(content.chapters.map((c) => c.id));
