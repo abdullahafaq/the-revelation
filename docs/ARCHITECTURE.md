@@ -91,11 +91,11 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 
 ### User data
 
-`lib/progress` defines one interface (`getBookmarks`, `toggleBookmark`, `saveSession`, `getGoal`, `getActivity` …) with two stores:
+`lib/progress` defines one async `ProgressStore` interface: bookmarks, last reading session, notes, surahs read, goal (read-only for now), reader prefs and seen moments. Components reach it through `useProgress()` from `ProgressProvider`, mounted in the `(app)` layout.
 
-- **Signed out:** `localStore` (versioned `localStorage` keys, prefs and progress only, never tokens).
-- **Signed in:** `quranIdStore` calls our `/api/user/*` routes, and they call the QF User APIs with the user's token.
-  On sign-in, local progress is offered for sync once.
+- **Shipped (M3), signed out:** `createLocalStore(storage)`. Versioned keys (`rv:v1:<name>`, listed in `PROGRESS_KEYS`), each parsed with a zod schema. Invalid or corrupt data falls back to the default and never throws. Prefs are clamped (Arabic 26–48 in steps of 2, translation 15–26) and stored as a plain JSON object so the pre-paint theme script can read them raw. If `localStorage` is missing or a write fails (quota, private mode), values live in memory for the session. Prefs and progress only, never tokens.
+- **Server render:** the provider hands out an in-memory store until it mounts, then swaps in the `localStorage` one, so nothing touches `window` during SSR or hydration.
+- **Planned (M5), signed in:** `quranIdStore` implements the same interface through our `/api/user/*` routes, which call the QF User APIs with the user's token. On sign-in, local progress is offered for sync once.
 
 ### Quran ID sign-in (OAuth 2.0 + OIDC, confidential client)
 

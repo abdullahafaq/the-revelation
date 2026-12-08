@@ -4,6 +4,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Nav } from '@/components/layout/Nav';
 import { ToastProvider } from '@/components/ui/Toast';
 import { copy } from '@/lib/content/copy';
+import { ProgressProvider } from '@/lib/progress/ProgressProvider';
 import styles from './layout.module.css';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -21,7 +22,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             retry: copy('common.tryAgain'),
           }}
         >
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            <ProgressProvider>{children}</ProgressProvider>
+          </ToastProvider>
         </ErrorCopyProvider>
       </main>
       <Footer />

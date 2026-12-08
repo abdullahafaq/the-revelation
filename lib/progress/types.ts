@@ -1,0 +1,57 @@
+export type ReaderTheme = 'ivory' | 'night';
+
+export interface ReaderPrefs {
+  theme: ReaderTheme;
+  arabicSize: number;
+  translationSize: number;
+  /** null means the site default reciter. */
+  reciterId: number | null;
+  wordByWord: boolean;
+  mode: 'verse' | 'reading';
+  readingTab: 'arabic' | 'translation';
+}
+
+export interface ReadingSession {
+  surah: number;
+  ayah: number;
+  at: string;
+}
+
+export interface Note {
+  key: string;
+  text: string;
+  updatedAt: string;
+}
+
+export type Goal = (
+  | { kind: 'surah' }
+  | { kind: 'juz' }
+  | { kind: 'months'; months: number }
+  | { kind: 'own' }
+) & {
+  createdAt: string;
+};
+
+/**
+ * Every method is async so the Quran ID store (network) can implement the same interface as the
+ * localStorage one.
+ */
+export interface ProgressStore {
+  getBookmarks(): Promise<string[]>;
+  /** Resolves to whether the verse is bookmarked after the toggle. */
+  toggleBookmark(key: string): Promise<boolean>;
+  getLastSession(): Promise<ReadingSession | null>;
+  saveSession(session: ReadingSession): Promise<void>;
+  getNote(key: string): Promise<Note | null>;
+  saveNote(key: string, text: string): Promise<Note>;
+  deleteNote(key: string): Promise<void>;
+  /** Surah number to the ISO time it was marked read. */
+  getReadSurahs(): Promise<Record<number, string>>;
+  markSurahRead(surah: number): Promise<void>;
+  unmarkSurahRead(surah: number): Promise<void>;
+  getGoal(): Promise<Goal | null>;
+  getPrefs(): Promise<ReaderPrefs>;
+  setPrefs(patch: Partial<ReaderPrefs>): Promise<ReaderPrefs>;
+  getSeenMoments(): Promise<number[]>;
+  markMomentSeen(surah: number): Promise<void>;
+}

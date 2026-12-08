@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["open-next.config.ts", "scripts/*.ts"],
+  // useProgress is consumed by the reader, index and Today (M3 tasks 4+); remove this once the first one lands.
+  "ignoreIssues": { "lib/progress/ProgressProvider.tsx": ["exports"] }
+}
