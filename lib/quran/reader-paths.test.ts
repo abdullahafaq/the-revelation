@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isReaderPath } from './reader-paths.ts';
+import { isHiddenIndexPath, isReaderPath } from './reader-paths.ts';
 
 describe('isReaderPath', () => {
   it('accepts every real surah page', () => {
@@ -56,5 +56,25 @@ describe('isReaderPath', () => {
   it('refuses anything else it is asked about', () => {
     expect(isReaderPath('/api/verses/2')).toBe(false);
     expect(isReaderPath('/quran')).toBe(false);
+  });
+});
+
+describe('isHiddenIndexPath', () => {
+  it('blocks every direct request to the hidden index route', () => {
+    for (const path of [
+      '/quran-index/all',
+      '/quran-index/all/',
+      '/quran-index/x',
+      '/quran-index',
+      '/quran-index/',
+    ]) {
+      expect(isHiddenIndexPath(path)).toBe(true);
+    }
+  });
+
+  it('leaves the public index and reader paths alone', () => {
+    for (const path of ['/quran', '/quran/1', '/quran-indexes', '/api/verses/2/1']) {
+      expect(isHiddenIndexPath(path)).toBe(false);
+    }
   });
 });
