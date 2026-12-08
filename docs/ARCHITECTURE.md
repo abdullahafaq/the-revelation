@@ -33,10 +33,11 @@ app/                      routes only: thin, compose components, no logic
   api/audio/[reciter]/[surah]/route.ts chapter audio + timings, force-dynamic, browser-cached only (D-031)
 components/
   ui/                     primitives: Button, GlassPanel, Card, Sheet, Skeleton, Tooltip, Pill …
-  layout/                 Logo, Nav, Footer, PaintedHero, PageSkeleton, PageError (ReaderBar in M3)
+  layout/                 Logo, Nav, Footer, PaintedHero, PageSkeleton, PageError
   styleguide/             demos for /styleguide only
   landing/                the landing page's sections and bento cards
-  reader/ journey/ …      feature components, one per file, with a .module.css beside each
+  reader/                 the surah reader: Reader (the client island), hero, rows, player, Aa, Reading mode, sheet, Moment, end block
+  journey/ …              feature components, one per file, with a .module.css beside each
 lib/
   qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers); user.ts in M5; __fixtures__/ (redacted, D-025)
   content/                loads + validates content/*.json: schemas.ts, one loader per file, references.ts + gaps.ts (used by content:check)
@@ -45,7 +46,10 @@ lib/
   quran/                  pure helpers: verse keys, revelation order, juz/page maths; meta.json (QF chapter metadata snapshot) + meta.ts
   security/               response headers (CSP etc.) for next.config.ts; qf-hosts.ts (QF audio hosts: CSP + URL checks)
   text/                   html-to-text (QF HTML → plain paragraphs)
-  ui/                     pure UI maths: star path, hero fade, progress, sheet gesture, toast queue
+  ui/                     pure UI maths: star path, hero fade, progress, sheet gesture, toast queue, the end-of-surah road
+  reader/                 the reader's server loader (load-surah.ts), its client hooks (verse pages, recitation, current verse), keyboard map and pre-paint script
+  audio/                  recitation timing lookup (verse and word under the playhead)
+  goals/                  goal progress maths
   goals/ heatmap/ …       pure logic, each with tests
 content/                  everything editable (see docs/CONTENT.md)
 public/images/            scenes, calligraphy, surah paintings (WebP)
@@ -63,7 +67,7 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 2. `lib/qf/http.ts` (`qfGet`) adds `x-auth-token` and `x-client-id`, times out after 8 s, retries only 429, 5xx, timeouts and network errors (3 attempts, exponential backoff with jitter, `Retry-After` honoured) and refreshes the token once on a 401. Failures are typed `QfError`s (`kind`, `status`, `path`); nothing logs tokens or response bodies.
 3. `lib/qf/content.ts` exposes typed getters: `getChapters()`, `getChapter(n)`, `getChapterInfo(n)`, `getVersesPage(n, { page, translationId })`, `getJuzs()`, `getTafsir(key, tafsirId)`, `getTranslations()`, `getChapterReciters()`, `getChapterAudio(reciterId, n)`, `search(q)`. Responses are parsed with zod (`schemas.ts`) into our own types (`types.ts`); the rest of the app never sees raw QF shapes. Resource ids come from `content/site.json` → `quran`.
 4. Surah pages use `generateStaticParams` for the pre-render list only, and are cached in KV on first visit, revalidating every 6 days (D-023). Long surahs load in pages of 50 verses (QF's maximum): the first page is server-rendered, and the rest load as you scroll from `/api/verses/{surah}/{page}`, a route handler cached in KV like the pages and warmed by `pnpm warm`, so Al-Baqarah never ships 286 verses of word data at once. A QF failure there is thrown, never returned, so it is never cached (D-031). Chapter audio comes from `/api/audio/{reciter}/{surah}`, which is never cached in KV (browser cache only, D-031). Tafsir is fetched on demand through a route handler and cached.
-5. Tafsir, chapter info and translation HTML is converted to plain paragraphs on the server (`lib/text/html-to-text.ts`: tags, comments and footnote markers stripped). We never render QF HTML, so there is no `dangerouslySetInnerHTML` anywhere.
+5. Tafsir, chapter info and translation HTML is converted to plain paragraphs on the server (`lib/text/html-to-text.ts`: tags, comments and footnote markers stripped). We never render QF HTML, so there is no `dangerouslySetInnerHTML` anywhere. (The reader's pre-paint theme script is a constant string passed to `next/script` in the root layout, D-032.)
 6. `lib/quran/meta.json` is a committed snapshot of QF chapter metadata (ayah counts, place, order, pages, juz; no names, never Quran text), written by `pnpm qf:snapshot`. `content:check` bounds-checks every verse key against it and compares our revelation order with QF's.
 
 ### Quran Foundation endpoints (checked against api-docs.quran.foundation and the live API, 8 Dec 2026)

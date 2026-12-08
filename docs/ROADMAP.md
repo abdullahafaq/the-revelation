@@ -37,7 +37,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 
 ## M3 · Read → `v0.2.0` (Thu 10)
 
-- [ ] Surah reader: intro, bismillah, verse rows, word hover + audio, player, Aa, Reading mode, end block
+- [x] Surah reader: intro, bismillah, verse rows, word hover + audio, player, Aa, Reading mode, end block
 - [ ] Tafsir / Lessons / Reflections sheet (QuranReflect `posts/feed` is readable with our credentials, checked 8 Dec)
 - [ ] Quran index (revelation / mushaf / juz)
 - [ ] Today
@@ -68,14 +68,16 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 ## Build leftovers from the design rounds
 
 - [ ] Journey: the hairline at the road's left start; year ranges in `journey/chapters.json` (Al-Anfal 624)
-- [ ] Reader: the goal ring is full when "Today's surah ✓"; "months left" counts from the goal's creation; the real Uthmani Hafs font + word timings
+- [x] Reader: the goal ring is full when "Today's surah ✓"; "months left" counts from the goal's creation; the real Uthmani Hafs font + word timings
 - [ ] Profile: heatmap from QF `activity_day`; reminders become `.ics` files or are hidden
 - [ ] Main: the command palette still offers "Turn on Kids mode"; don't port it (Kids mode was removed)
-- [ ] Reader (M3): try QF's ornamental surah-name font for surah names (decided earlier for the Quran index) and keep whichever looks better than Aref Ruqaa (only its 700 weight, for the logo, ships today; surah names need 400)
-- [ ] Assets the boards use but `Assets/` doesn't have: Story's navy أكملت (the ending screen), the reader's night-tint bismillah, Journey's road grain texture
+- [x] Reader (M3): try QF's ornamental surah-name font for surah names and keep whichever looks better than Aref Ruqaa (Aref Ruqaa kept, D-030)
+- [ ] Assets the boards use but `Assets/` doesn't have: Story's navy أكملت (the ending screen), Journey's road grain texture (the reader's night bismillah is the same image tinted through a CSS mask, M3)
 - [x] Landing (M2): copy `Assets/video/hero-intro` + `hero-loop` (re-encoded without sound, served from `public/video/`, so no `media-src` change)
 - [ ] Landing: the Sign in links are hidden until Quran ID sign-in lands; set `"signIn": true` in `content/site.json` in M5
 - [ ] Footer links need pages: "How we source stories" (`/sources`) and "Privacy" (`/privacy`)
 - [ ] Nav: the search button links to `/search` for now; it opens the ⌘K palette once Search lands (M5)
 - [ ] PaintedHero: light paintings (Madinah, the morning plain) need the board's dark-ink hero text (`heroInk`) when a page uses them
+- [ ] Reader: a translation picker (QF English translations), Tier 3
+- [ ] Reader: Saheeh International footnotes (QF `foot_notes`), left out in M3
 - [ ] Toast sits under an open Sheet (the dialog is in the top layer); move toasts into the top layer if a sheet flow needs one

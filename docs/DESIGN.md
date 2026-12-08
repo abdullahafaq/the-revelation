@@ -27,6 +27,7 @@ Values were copied from the boards in M1 (Main's stylesheet and `RV_THEMES.light
 | Depth    | `--shadow-card`, `--shadow-card-hover`, `--shadow-sm`, `--shadow-float`, `--shadow-pill`, `--glass-navy`, `--glass-ivory`, `--glass-nav`, `--blur-glass`, `--blur-nav`, `--blur-pill`                                                                                    |
 | Gradient | `--sunset-app`, `--sunset-landing`, `--hero-scrim`, `--divider-gold`                                                                                                                                                                                                     |
 | Motion   | `--ease-out`, `--ease-spring`, `--ease-in-out`, `--ease-overshoot`, `--dur-instant` (120ms), `--dur-fast` (160ms, press), `--dur-base` (200ms), `--dur-medium` (320ms), `--dur-slow` (420ms), `--dur-enter` (700ms), `--dur-shimmer` (1.6s)                              |
+| Reader   | `--reader-*` (Surah board `SU_THEME`): page, ink, Arabic, translation, hairlines, cards, segmented controls, player, word glow, ayah mark, road; Night overrides them under `:root[data-reader-theme='night']`; `--reader-ar-size` and `--reader-tr-size` follow Aa      |
 | Layout   | `--content-max` (1200px), `--reading-max` (680px), `--gutter` (48/20), `--nav-h` (64, 54 scrolled), `--nav-reserve`, `--tabbar-h`, `--reader-bar-h` (56px), `--dusk-h`, `--tap` (44px)                                                                                   |
 
 The focus ring is gold (`--focus-ring`); the boards' blue focus colour is not ported.
