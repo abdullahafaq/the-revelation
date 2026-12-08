@@ -1,0 +1,27 @@
+.card {
+  grid-column: span 5;
+}
+
+.line {
+  margin: var(--space-0-5) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-today-lead);
+  line-height: var(--leading-snug);
+}
+
+.meta {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--ink-muted);
+}
+
+.go {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+@media (max-width: 743px) {
+  .card {
+    grid-column: auto;
+  }
+}

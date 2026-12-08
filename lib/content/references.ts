@@ -10,6 +10,7 @@ import type {
   Site,
   StoryPart,
   SurahStory,
+  TodayContent,
 } from './schemas.ts';
 
 /** Everything in content/, already parsed by its schema. */
@@ -28,6 +29,7 @@ export interface ContentBundle {
   feelingsIndex: string[];
   feelings: Map<string, Feeling>;
   duas: DuasFile;
+  today: TodayContent;
 }
 
 export interface CheckOptions {
@@ -202,6 +204,7 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
   }
   for (const key of Object.values(content.site.heroes)) image('site.json', key);
   checkLanding(content, { error, image, verse });
+  checkToday(content, { error, image, verse });
 
   return problems;
 }
@@ -245,4 +248,48 @@ function checkLanding(content: ContentBundle, { error, image, verse }: Reporters
   if (years.some((year, i) => i > 0 && year <= (years[i - 1] ?? 0)))
     error(file, 'years must go up, stop by stop');
   if (landing.ramadan.tonight > landing.ramadan.nights) error(file, 'ramadan.tonight is past the last night');
+}
+
+function checkToday(content: ContentBundle, { error, image }: Reporters): void {
+  const file = 'today.json';
+  const { today } = content;
+  // A malformed locale makes Intl throw while Today renders, taking the page down.
+  let locales: string[] = [];
+  try {
+    locales = Intl.DateTimeFormat.supportedLocalesOf(today.dateLocale);
+  } catch {
+    locales = [];
+  }
+  if (locales.length !== 1)
+    error(file, `dateLocale "${today.dateLocale}" is not a locale this runtime can format`);
+  const todayCopy = content.copy.today ?? {};
+  const ordered = (slots: readonly { from: string }[], what: string) => {
+    slots.forEach((slot, i) => {
+      const prev = slots[i - 1];
+      if (prev && prev.from >= slot.from)
+        error(file, `${what} must be in time order with no repeats (${slot.from})`);
+    });
+  };
+  ordered(today.periods, 'periods');
+  ordered(today.greetings, 'greetings');
+  for (const id of duplicates(today.periods.map((p) => p.id))) error(file, `period "${id}" appears twice`);
+  for (const period of today.periods) image(file, period.scene);
+  image(file, today.seasonScene);
+  for (const greeting of today.greetings) {
+    if (!todayCopy[greeting.copy])
+      error(file, `greeting "${greeting.copy}" is not in the copy file's today group`);
+  }
+  // The story of the day opens the reader's story sheet and needs a Moment for its kicker.
+  for (const n of today.storyOfDay) {
+    const story = content.surahs.get(n);
+    if (!story?.moment || !story.short || story.behind.length === 0) {
+      error(file, `story-of-the-day surah ${n} needs a moment, a short line and a story behind it`);
+    }
+  }
+  if ((content.surahs.get(today.fridaySurah)?.behind.length ?? 0) === 0) {
+    error(file, `Friday's surah ${today.fridaySurah} needs a story behind it`);
+  }
+  for (const slug of today.feelings) {
+    if (!content.feelingsIndex.includes(slug)) error(file, `feeling "${slug}" is not in feelings/index.json`);
+  }
 }

@@ -202,6 +202,45 @@ const imageSchema = z.strictObject({
   /** CSS object-position, e.g. "50% 40%". */
   focal: z.string().optional(),
 });
+const clockTime = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, 'write times as HH:MM');
+
+/** Today's choices: which painting and greeting go with the time of day, the season's surahs, the story-of-the-day order. */
+export const todaySchema = z.strictObject({
+  /** BCP 47 locale for Today's date line (the Hijri half uses its Umm al-Qura calendar). */
+  dateLocale: text,
+  /** Each period runs from its `from` to the next one's; the last wraps past midnight. `ink` is the hero text on that painting. */
+  periods: z
+    .array(
+      z.strictObject({
+        id: z.enum(['dawn', 'day', 'evening', 'night']),
+        from: clockTime,
+        scene: imageKey,
+        ink: z.enum(['light', 'dark']),
+      }),
+    )
+    .min(1),
+  /** Same rule as periods; `copy` is a key in the copy file's `today` group. */
+  // At most six: the hero's CSS has a rule per greeting (components/today/TodayHero.module.css).
+  greetings: z
+    .array(z.strictObject({ from: clockTime, copy: text }))
+    .min(1)
+    .max(6),
+  /** Ramadan's countdown card shows from this many days before the first night. */
+  countdownDays: z.int().min(1).max(355),
+  fridaySurah: surahNumber,
+  countdownSurah: surahNumber,
+  /** Surahs with a Moment, picked one per day of the year in this order. */
+  storyOfDay: z.array(surahNumber).min(1),
+  /** The "How are you feeling?" chips, in order: slugs in feelings/index.json. */
+  feelings: z.array(id).min(1),
+  /** The painting behind the season card and the Ramadan journey road. */
+  seasonScene: imageKey,
+  /** "What stayed with you from …?" when there is no note and no last session. */
+  reflectSurah: surahNumber,
+  links: z.strictObject({ journey: text, feeling: text.regex(/\{slug\}/, 'needs {slug}') }),
+});
+export type TodayContent = z.infer<typeof todaySchema>;
+
 export const imagesSchema = z.record(imageKey, imageSchema);
 
 export const copySchema = z.record(z.string(), z.record(z.string(), text));

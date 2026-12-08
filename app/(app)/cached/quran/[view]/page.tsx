@@ -4,12 +4,13 @@ import { PaintedHero } from '@/components/layout/PaintedHero';
 import { QuranIndex } from '@/components/quran/QuranIndex';
 import { copy, copyGroup } from '@/lib/content/copy';
 import { getSite } from '@/lib/content/site';
-import { ORDERS_EXPLAINER_HREF, QURAN_INDEX_PATH, QURAN_INDEX_VIEW } from '@/lib/quran/index-route';
 import type { QuranIndexCopy } from '@/lib/quran/index-types';
+import { ORDERS_EXPLAINER_HREF } from '@/lib/quran/links';
 import { loadQuranIndex } from '@/lib/quran/load-index';
+import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
 import styles from './page.module.css';
 
-// Reached only through the /quran rewrite; proxy.ts 404s this path when asked for directly (D-036).
+// Reached only through the /quran rewrite; proxy.ts 404s this path when asked for directly (D-036, D-037).
 // Built from QF names, which may be kept a week at most: re-render every 6 days (D-023).
 export const revalidate = 518400;
 export const dynamicParams = true;
@@ -24,7 +25,7 @@ export function generateStaticParams(): { view: string }[] {
 export const metadata: Metadata = {
   title: copy('quran.heroTitle'),
   description: copy('quran.metaDescription'),
-  alternates: { canonical: QURAN_INDEX_PATH },
+  alternates: { canonical: HIDDEN_PAGES.quran },
 };
 
 // The index's strings travel to the client once, as templates; the client never imports lib/content.
@@ -34,7 +35,7 @@ const indexCopy: QuranIndexCopy = {
 };
 
 export default async function QuranIndexPage({ params }: Props) {
-  if ((await params).view !== QURAN_INDEX_VIEW) notFound();
+  if ((await params).view !== HIDDEN_PARAM) notFound();
   const data = await loadQuranIndex();
   return (
     <div className={styles.page}>

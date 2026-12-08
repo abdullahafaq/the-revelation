@@ -1,14 +1,14 @@
-// Visits the landing page, the /quran index, all 114 surah pages and the later verse pages of long surahs
+// Visits the landing page, /quran and /today (D-037), all 114 surah pages and the later verse pages of long surahs
 // (/api/verses/{n}/{p} for p ≥ 2, D-031) so none is cold when someone opens it, and so entries
 // past their 6-day revalidate (D-023) re-render. Chapter audio is never warmed: it isn't in KV.
 // `pnpm warm` after a deploy; a daily GitHub Actions job (.github/workflows/warm.yml) runs it too.
 // Pass another origin to warm a preview:
 //   pnpm warm http://localhost:8787
 import { readFileSync } from 'node:fs';
-import { QURAN_INDEX_PATH } from '../lib/quran/index-route.ts';
 import { quranMetaSchema } from '../lib/quran/meta.ts';
 import { pagesFor } from '../lib/quran/paging.ts';
 import { SURAH_COUNT } from '../lib/quran/verse-key.ts';
+import { HIDDEN_PAGES } from '../lib/routes/hidden-pages.ts';
 
 const target = new URL(process.argv[2] ?? 'https://quranrevelation.org').origin;
 const CONCURRENCY = 6;
@@ -26,7 +26,7 @@ const versePages = meta.chapters.flatMap((chapter) =>
 );
 const paths = [
   '/',
-  QURAN_INDEX_PATH,
+  ...Object.values(HIDDEN_PAGES),
   ...Array.from({ length: SURAH_COUNT }, (_, i) => `/quran/${i + 1}`),
   ...versePages,
 ];

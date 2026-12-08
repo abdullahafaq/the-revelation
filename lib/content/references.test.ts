@@ -61,14 +61,22 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       signIn: false,
       quran: { translationId: 1, tafsirId: 1, defaultReciterId: 1, hiddenReciters: [] },
     },
-    copy: { nav: { quran: 'Quran' }, footer: { privacy: 'Privacy' }, landing: { stat: 'Stat' } },
+    copy: {
+      nav: { quran: 'Quran' },
+      footer: { privacy: 'Privacy' },
+      landing: { stat: 'Stat' },
+      today: { hello: 'Hello' },
+    },
     images: { 'scene.a': { src: '/images/a.webp', width: 1, height: 1, alt: 'A' } },
     media: { 'video.a': { src: '/video/a.mp4', type: 'video/mp4', width: 1, height: 1, note: 'n' } },
     landing: landing(),
     revelationOrder: Array.from({ length: 114 }, (_, i) => i + 1),
     juzNames: [{ juz: 1, nameFrom: '1:1', word: 1, transliteration: 't' }],
     surahs: new Map(
-      Array.from({ length: 114 }, (_, i) => [i + 1, i + 1 === 96 ? surah(96, { moment }) : surah(i + 1)]),
+      Array.from({ length: 114 }, (_, i) => [
+        i + 1,
+        i + 1 === 96 ? surah(96, { moment, short: 's', behind: [{ text: 't', source: 's' }] }) : surah(i + 1),
+      ]),
     ),
     chapters: [
       {
@@ -123,6 +131,22 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       duas: [{ id: 'yunus', status: 'draft', verses: '21:87', title: 't', who: 'w', when: 'w', note: 'n' }],
       needs: [{ id: 'hardship', label: 'l', chip: 'c', line: 'l', duas: ['yunus'] }],
       people: [],
+    },
+    today: {
+      dateLocale: 'en-GB',
+      periods: [
+        { id: 'dawn', from: '03:00', scene: 'scene.a', ink: 'light' },
+        { id: 'day', from: '06:00', scene: 'scene.a', ink: 'dark' },
+      ],
+      greetings: [{ from: '03:00', copy: 'hello' }],
+      countdownDays: 62,
+      fridaySurah: 96,
+      countdownSurah: 1,
+      storyOfDay: [96],
+      feelings: ['sad'],
+      seasonScene: 'scene.a',
+      reflectSurah: 96,
+      links: { journey: '/journey', feeling: '/feelings/{slug}' },
     },
     ...patch,
   };
@@ -195,9 +219,9 @@ describe('checkReferences', () => {
   });
 
   it('needs a copy label for every nav and footer link', () => {
-    expect(
-      messages(bundle({ copy: { nav: {}, footer: { privacy: 'Privacy' }, landing: { stat: 'Stat' } } })),
-    ).toEqual(['nav "quran" needs a label at nav.quran in copy/en.json']);
+    expect(messages(bundle({ copy: { ...bundle().copy, nav: {} } }))).toEqual([
+      'nav "quran" needs a label at nav.quran in copy/en.json',
+    ]);
   });
 
   it('keeps feelings/index.json and the feeling files in step', () => {
@@ -236,5 +260,37 @@ describe('checkReferences', () => {
   it('requires video files on disk', () => {
     const found = messages(bundle(), { ...options, publicFileExists: (src) => !src.endsWith('.mp4') });
     expect(found).toContain('"video.a" points at /video/a.mp4, which isn\'t in public/');
+  });
+
+  it('checks what Today picks from', () => {
+    const base = bundle();
+    const found = messages(
+      bundle({
+        today: {
+          ...base.today,
+          dateLocale: 'en_GB',
+          periods: [
+            { id: 'day', from: '06:00', scene: 'scene.missing', ink: 'dark' },
+            { id: 'dawn', from: '03:00', scene: 'scene.a', ink: 'light' },
+          ],
+          greetings: [{ from: '03:00', copy: 'nope' }],
+          storyOfDay: [96, 2],
+          fridaySurah: 2,
+          feelings: ['sad', 'bored'],
+        },
+      }),
+    );
+    expect(found).toEqual(
+      expect.arrayContaining([
+        'periods must be in time order with no repeats (03:00)',
+        'image "scene.missing" is not in images.json',
+        'greeting "nope" is not in the copy file\'s today group',
+        'story-of-the-day surah 2 needs a moment, a short line and a story behind it',
+        "Friday's surah 2 needs a story behind it",
+        'feeling "bored" is not in feelings/index.json',
+        'dateLocale "en_GB" is not a locale this runtime can format',
+      ]),
+    );
+    expect(messages(bundle())).toEqual([]);
   });
 });

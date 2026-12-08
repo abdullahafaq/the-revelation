@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ayahFromHash, ayahHash, parseRouteInt } from './route-params.ts';
+import { ayahFromHash, ayahHash, isStoryHash, parseRouteInt, readerHref, storyHref } from './route-params.ts';
 
 describe('parseRouteInt', () => {
   it('accepts a canonical integer inside the bounds', () => {
@@ -34,5 +34,16 @@ describe('ayahHash / ayahFromHash', () => {
     for (const hash of ['', '#', '#ayah-', '#ayah-0', '#ayah-8', '#ayah-02', '#verse-3', 'ayah-3']) {
       expect(ayahFromHash(hash, 7)).toBeNull();
     }
+  });
+});
+
+describe('reader links', () => {
+  it('opens a surah, at an ayah past the first, or with its story', () => {
+    expect(readerHref(18)).toBe('/quran/18');
+    expect(readerHref(2, 1)).toBe('/quran/2');
+    expect(readerHref(2, 142)).toBe('/quran/2#ayah-142');
+    expect(storyHref(96)).toBe('/quran/96#story');
+    expect(isStoryHash('#story')).toBe(true);
+    expect(isStoryHash('#ayah-1')).toBe(false);
   });
 });

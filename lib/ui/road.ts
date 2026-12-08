@@ -61,3 +61,52 @@ export function ramadanRoad(width: number): Point[] {
     20,
   );
 }
+
+export interface TodayRoad {
+  d: string;
+  stops: Point[];
+  /** Length along the road to the current stop: the gold stroke's dash. */
+  gold: number;
+}
+
+/** Today's Journey card: a gently winding road across `width` × `height` with `count` stops (the board's tdRoad). */
+export function todayRoad(width: number, height: number, count: number, current: number): TodayRoad {
+  const cy = height * 0.55;
+  const amp = 12;
+  const controls: Point[] = Array.from({ length: 6 }, (_, i) => [
+    -20 + ((width + 40) * i) / 5,
+    cy + Math.sin(i * 1.7 + 0.6) * amp,
+  ]);
+  const path = catmullRom(controls, 24);
+  const lengths = [0];
+  for (let i = 1; i < path.length; i++) {
+    const [ax, ay] = path[i - 1] ?? [0, 0];
+    const [bx, by] = path[i] ?? [0, 0];
+    lengths.push((lengths[i - 1] ?? 0) + Math.hypot(bx - ax, by - ay));
+  }
+  const total = lengths.at(-1) ?? 0;
+  const at = (distance: number): Point => {
+    let i = 1;
+    while (i < lengths.length - 1 && (lengths[i] ?? 0) < distance) i++;
+    const [ax, ay] = path[i - 1] ?? [0, 0];
+    const [bx, by] = path[i] ?? [0, 0];
+    const start = lengths[i - 1] ?? 0;
+    const f = (distance - start) / Math.max(0.001, (lengths[i] ?? 0) - start);
+    return [ax + (bx - ax) * f, ay + (by - ay) * f];
+  };
+  // Stops sit between 10% and 90% of the width; find each one's distance along the road.
+  const distanceAtX = (x: number) => {
+    let lo = 0;
+    let hi = total;
+    for (let k = 0; k < 30; k++) {
+      const mid = (lo + hi) / 2;
+      if (at(mid)[0] < x) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  };
+  const distances = Array.from({ length: count }, (_, k) =>
+    distanceAtX(width * (count === 1 ? 0.5 : 0.1 + (0.8 * k) / (count - 1))),
+  );
+  return { d: pathData(path), stops: distances.map(at), gold: distances[current] ?? 0 };
+}

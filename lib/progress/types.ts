@@ -43,6 +43,8 @@ export interface ProgressStore {
   getLastSession(): Promise<ReadingSession | null>;
   saveSession(session: ReadingSession): Promise<void>;
   getNote(key: string): Promise<Note | null>;
+  /** The most recently updated note (Today's journal card); ties go to the later verse. */
+  getLatestNote(): Promise<Note | null>;
   saveNote(key: string, text: string): Promise<Note>;
   deleteNote(key: string): Promise<void>;
   /** Surah number to the ISO time it was marked read. */

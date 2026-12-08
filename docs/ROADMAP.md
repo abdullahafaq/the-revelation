@@ -40,7 +40,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] Surah reader: intro, bismillah, verse rows, word hover + audio, player, Aa, Reading mode, end block
 - [x] Tafsir / Lessons / Reflections sheet (Ibn Kathir; reviewed QuranReflect posts only, D-035)
 - [x] Quran index (revelation / mushaf / juz; Ramadan's Tonight, D-036)
-- [ ] Today
+- [x] Today (time-of-day hero, today's reading, Continue, Journey card, season card, story of the day, journal, feelings, D-037)
 - [ ] **Content:** the 114 one-line surah stories drafted
 
 ## M4 · The story → `v0.3.0` (Fri 11)
@@ -82,4 +82,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Reader: a translation picker (QF English translations), Tier 3
 - [ ] Reader: a tafsir picker in the sheet (the board offers Ibn Kathir, Ma'arif al-Qur'an and Tazkirul Quran; M3 ships Ibn Kathir only, D-035), Tier 3
 - [ ] Reader: Saheeh International footnotes (QF `foot_notes`), left out in M3
+- [ ] Today: "Change goal" is hidden until there's a goal picker (M5/M6)
+- [ ] Today: "Remind me before Ramadan" is hidden; build it as a client-built `.ics` (night before 1 Ramadan, from Intl `islamic-umalqura`) with a remembered on/off state, or keep it hidden
+- [ ] Today: Ramadan's "Mark as read" for tonight's juz is hidden until progress records juz (Journey's 30 nights, M4)
 - [ ] Toast sits under an open Sheet (the dialog is in the top layer); move toasts into the top layer if a sheet flow needs one

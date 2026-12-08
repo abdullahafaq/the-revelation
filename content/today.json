@@ -1,0 +1,58 @@
+{
+  "dateLocale": "en-GB",
+  "periods": [
+    {
+      "id": "dawn",
+      "from": "03:00",
+      "scene": "scene.makkah-predawn",
+      "ink": "light"
+    },
+    {
+      "id": "day",
+      "from": "06:00",
+      "scene": "scene.morning-plain",
+      "ink": "dark"
+    },
+    {
+      "id": "evening",
+      "from": "16:00",
+      "scene": "scene.hijrah-dusk",
+      "ink": "light"
+    },
+    {
+      "id": "night",
+      "from": "19:30",
+      "scene": "scene.desert-night",
+      "ink": "light"
+    }
+  ],
+  "greetings": [
+    {
+      "from": "03:00",
+      "copy": "greetingMorning"
+    },
+    {
+      "from": "12:00",
+      "copy": "greetingAfternoon"
+    },
+    {
+      "from": "16:00",
+      "copy": "greetingEvening"
+    },
+    {
+      "from": "19:30",
+      "copy": "greetingNight"
+    }
+  ],
+  "countdownDays": 62,
+  "fridaySurah": 18,
+  "countdownSurah": 1,
+  "storyOfDay": [96, 74, 93, 111, 80, 12, 18, 19, 17, 8, 48, 110],
+  "feelings": ["anxious", "sad", "lonely", "grateful", "hopeful", "overwhelmed"],
+  "seasonScene": "scene.desert-night",
+  "reflectSurah": 96,
+  "links": {
+    "journey": "/journey",
+    "feeling": "/feelings/{slug}"
+  }
+}

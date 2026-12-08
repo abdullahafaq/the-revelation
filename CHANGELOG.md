@@ -17,6 +17,8 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
   - long surahs: the first 50 ayahs server-rendered, the rest loaded as you scroll through a cached `/api/verses` route
 - The reader's side sheet on any verse: Tafsir (Ibn Kathir as plain text, Arabic lines set right to left), Lessons and Reflections from QuranReflect (reviewed posts only, each linking to the original), your own note above the community's, previous / next verse, and a quiet error with Try again when Quran Foundation doesn't answer (D-035). Open it from the Tafsirs · Lessons · Reflections chips under each verse, "Go to Tafsir" in the ⋯ menu, or "Tafsir of the surah" and "Reflections" at the end of the surah.
 - The Quran index at `/quran`, ported from the QuranIndex board: all 114 surahs in mushaf order, by juz, or in revelation order on a gold rail of the nine Journey chapters with the Hijrah banner where the Madinan surahs begin. Search by name, number, meaning or Arabic name; Makkan / Madani, Short / Long and Read / Not read filters; read ticks, Story tags and the in-progress bar from your progress; the juz you're on marked Continue, and in Ramadan (from the Hijri date, or `?ramadan=preview`) tonight's juz marked Tonight. Each juz shows its traditional name, the words fetched from Quran Foundation, never typed (D-036). The order you pick stays in the URL.
+- Today at `/today`, ported from the Today board: the hero's painting and greeting follow the time of day (before dawn, day, evening, night) with the Gregorian and Hijri date; today's reading from your goal (a surah a day when there is none) with Read its story and Start reading; Continue with the ayah you stopped at, quoted from Quran Foundation; the Journey card's little road (the 30 nights in Ramadan); the season card (Ramadan's night and tonight's juz, Al-Kahf on Fridays, the countdown to Ramadan); the story of the day; your latest note; and the feeling chips. `?preview=ramadan|friday|countdown|normal` and `?preview=predawn|day|evening|night` show any state for the demo (D-037).
+- The reader opens its story sheet at `#story` (Today's story links), without the first-visit Moment on top.
 - The reader opens at `#ayah-N` even past the first page of verses (a juz card links to `/quran/2#ayah-142`).
 - `lib/progress`: one interface for bookmarks, the last reading session, notes, read surahs, goal, prefs and seen Moments, stored in `localStorage` for now (Quran ID in M5).
 - QF's Uthmanic Hafs font, self-hosted, with the credit "Quran fonts provided by Quran Foundation" in the footer and README.
@@ -27,8 +29,8 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 - No surah page is pre-rendered at build; `pnpm warm` renders all 114 after a deploy (D-034). `prerenderSurahs` is gone from `content/site.json`.
 - Made-up reader URLs (`/quran/115`, `/api/verses/2/7`) get the 404 page from `proxy.ts` before rendering, so they are never cached.
 - Verse words come from QF's `text_qpc_hafs` (the field the Hafs font is made for); the verse-end marker is no longer part of a verse's words or text.
-- `pnpm warm` also visits the later verse pages of long surahs, and `/quran`.
-- `/quran` renders on its first request through a hidden route (`/quran-index/all`, which is a 404 when asked for directly), so the build still makes no Quran Foundation call (D-036). `lib/quran/meta.json` now holds each juz's surah ranges.
+- `pnpm warm` also visits the later verse pages of long surahs, `/quran` and `/today`.
+- `/quran` and `/today` render on their first request through hidden routes under `/cached` (a 404 when asked for directly, D-037), so the build still makes no Quran Foundation call (D-036). `lib/quran/meta.json` now holds each juz's surah ranges.
 
 ## [0.1.1] - 2026-12-08 · Foundations, the Quran Foundation client and the landing page (M1, M2)
 

@@ -1,6 +1,6 @@
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import type { NextConfig } from 'next';
-import { QURAN_INDEX_HIDDEN_PATH, QURAN_INDEX_PATH } from './lib/quran/index-route.ts';
+import { HIDDEN_PAGES, type HiddenPage, hiddenPath } from './lib/routes/hidden-pages.ts';
 import { securityHeaders } from './lib/security/headers.ts';
 import { QF_AUDIO_HOSTS } from './lib/security/qf-hosts.ts';
 
@@ -13,7 +13,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // A plain array is afterFiles: it runs after the proxy, so proxy.ts sees `/quran`, never the hidden path (D-036).
   async rewrites() {
-    return [{ source: QURAN_INDEX_PATH, destination: QURAN_INDEX_HIDDEN_PATH }];
+    return (Object.keys(HIDDEN_PAGES) as HiddenPage[]).map((page) => ({
+      source: HIDDEN_PAGES[page],
+      destination: hiddenPath(page),
+    }));
   },
   async headers() {
     return [

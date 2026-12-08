@@ -1,0 +1,38 @@
+.body {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--today-section-gap);
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--space-10);
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.seasonSpace {
+  min-height: var(--today-season-min);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+@media (max-width: 743px) {
+  .body {
+    padding-bottom: var(--space-9);
+  }
+
+  .bento,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
