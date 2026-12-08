@@ -141,7 +141,9 @@ export function Sheet({
   }
 
   function handleAnimationComplete(definition: unknown) {
-    if (definition !== 'closed') return;
+    // Only a real close finishes here: the mount-time "closed" completion can land after an open
+    // that happened on arrival (the reader's #story), and must not shut that sheet.
+    if (definition !== 'closed' || phase !== 'closing') return;
     dialogRef.current?.close();
     setPhase('closed');
   }

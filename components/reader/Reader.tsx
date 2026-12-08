@@ -214,11 +214,7 @@ export function Reader({ data, t }: ReaderProps) {
     hashChecked.current = true;
     if (isStoryHash(window.location.hash)) {
       if (data.story.behind.length === 0) return;
-      // Two frames on: the Sheet's mount-time "closed" animation must finish first, or it would
-      // close the sheet it is opening (see the handoff's Sheet trap).
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => openSheet({ kind: 'story' }));
-      });
+      openSheet({ kind: 'story' });
       return;
     }
     const at = ayahFromHash(window.location.hash, surah.versesCount);

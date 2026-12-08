@@ -1,5 +1,8 @@
 .card {
   grid-column: span 7;
+}
+
+.tall {
   grid-row: span 2;
 }
 
@@ -64,7 +67,8 @@
 }
 
 @media (max-width: 743px) {
-  .card {
+  .card,
+  .tall {
     grid-column: auto;
     grid-row: auto;
   }

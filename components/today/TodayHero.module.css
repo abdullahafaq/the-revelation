@@ -1,5 +1,7 @@
-/* Today hero (Today board §1). The painting and ink follow html[data-today-period]; with no
-   attribute (script blocked) the night painting shows, as the last period runs past midnight. */
+/* Today hero (Today board §1). The painting and ink follow html[data-today-period]. Until it is
+   set (next/script's beforeInteractive runs once Next's client chunks load, which can be after the
+   first paint) the hero is its plain base colour: no painting is named, so none is downloaded and
+   none flashes. */
 .hero {
   --hero-h: max(var(--today-hero-min), 60vh);
   --paint-h: calc(var(--hero-h) + var(--today-paint-extra));
@@ -50,9 +52,8 @@
   position: absolute;
   inset: 0 0 auto;
   height: 112%;
-  background-color: var(--paint-night-base, var(--navy-700));
-  background-image: var(--paint-night);
-  background-position: var(--paint-night-pos, 50% 45%);
+  background-color: var(--navy-700);
+  background-position: 50% 45%;
   background-repeat: no-repeat;
   background-size: cover;
   transform-origin: 50% 0;
@@ -66,11 +67,11 @@
 }
 
 .top {
-  background: var(--top-night);
+  background: var(--today-top-on-dark);
 }
 
 .mist {
-  background: var(--mist-night);
+  background: var(--mist-on-dark);
 }
 
 .content {
@@ -82,8 +83,8 @@
   max-width: calc(var(--content-max) + 2 * var(--gutter));
   margin: 0 auto;
   padding: calc(var(--nav-reserve) + var(--space-9)) var(--gutter) var(--today-hero-gap);
-  color: var(--ink-night);
-  text-shadow: var(--shadow-night);
+  color: var(--on-art);
+  text-shadow: var(--today-shadow-on-dark);
 }
 
 :global(html[data-today-period="dawn"]) .layer {
@@ -200,7 +201,12 @@
   display: none;
 }
 
-:global(html:not([data-today-greeting])) .greeting > span:last-child,
+/* Before the attribute: the first greeting holds the line's space, unseen, so nothing shifts. */
+:global(html:not([data-today-greeting])) .greeting > span:first-child {
+  display: inline;
+  visibility: hidden;
+}
+
 :global(html[data-today-greeting="0"]) .greeting > span:nth-child(1),
 :global(html[data-today-greeting="1"]) .greeting > span:nth-child(2),
 :global(html[data-today-greeting="2"]) .greeting > span:nth-child(3),
@@ -223,8 +229,12 @@
   }
 
   .layer {
-    background-image: var(--paint-night-p);
     background-position: 50% 50%;
+  }
+
+  /* A long date wraps to two lines on a phone; hold both so the greeting doesn't move. */
+  .date {
+    min-height: 3em;
   }
 
   :global(html[data-today-period="dawn"]) .layer {

@@ -31,7 +31,7 @@
   overflow: hidden;
   color: var(--on-art);
   text-decoration: none;
-  animation: rise var(--dur-enter) var(--ease-out) 280ms both;
+  animation: rise var(--dur-enter) var(--ease-out) var(--today-story-delay) both;
   transition: transform var(--dur-medium) var(--ease-out);
 }
 

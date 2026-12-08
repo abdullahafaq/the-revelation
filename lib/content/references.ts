@@ -253,6 +253,15 @@ function checkLanding(content: ContentBundle, { error, image, verse }: Reporters
 function checkToday(content: ContentBundle, { error, image }: Reporters): void {
   const file = 'today.json';
   const { today } = content;
+  // A malformed locale makes Intl throw while Today renders, taking the page down.
+  let locales: string[] = [];
+  try {
+    locales = Intl.DateTimeFormat.supportedLocalesOf(today.dateLocale);
+  } catch {
+    locales = [];
+  }
+  if (locales.length !== 1)
+    error(file, `dateLocale "${today.dateLocale}" is not a locale this runtime can format`);
   const todayCopy = content.copy.today ?? {};
   const ordered = (slots: readonly { from: string }[], what: string) => {
     slots.forEach((slot, i) => {

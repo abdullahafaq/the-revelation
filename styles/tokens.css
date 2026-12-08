@@ -501,6 +501,10 @@
   --text-today-card-title: 26px;
   --text-today-continue-ar: 30px;
   --dur-crossfade: 1600ms;
+  --today-stagger: 70ms;
+  --today-season-delay: 210ms;
+  --today-story-delay: 280ms;
+  --dur-breathe: 3.2s;
   --dur-hero-ink: 1200ms;
 
   /* Layout */

@@ -9,7 +9,7 @@
   background: var(--today-card-bg);
   box-shadow: var(--shadow-today-card);
   animation: rise var(--dur-enter) var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation-delay: calc(var(--i, 0) * var(--today-stagger));
 }
 
 @keyframes rise {

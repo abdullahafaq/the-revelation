@@ -11,7 +11,7 @@
   border-radius: var(--radius-lg);
   background: var(--navy-900);
   color: var(--on-art);
-  animation: rise var(--dur-enter) var(--ease-out) 210ms both;
+  animation: rise var(--dur-enter) var(--ease-out) var(--today-season-delay) both;
 }
 
 .image,

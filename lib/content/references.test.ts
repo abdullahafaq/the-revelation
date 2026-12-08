@@ -268,6 +268,7 @@ describe('checkReferences', () => {
       bundle({
         today: {
           ...base.today,
+          dateLocale: 'en_GB',
           periods: [
             { id: 'day', from: '06:00', scene: 'scene.missing', ink: 'dark' },
             { id: 'dawn', from: '03:00', scene: 'scene.a', ink: 'light' },
@@ -287,6 +288,7 @@ describe('checkReferences', () => {
         'story-of-the-day surah 2 needs a moment, a short line and a story behind it',
         "Friday's surah 2 needs a story behind it",
         'feeling "bored" is not in feelings/index.json',
+        'dateLocale "en_GB" is not a locale this runtime can format',
       ]),
     );
     expect(messages(bundle())).toEqual([]);

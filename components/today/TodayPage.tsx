@@ -5,10 +5,11 @@ import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import { todayClock } from '@/lib/today/period';
 import { parsePreview, type TodayPreview } from '@/lib/today/preview';
+import { todaySeason } from '@/lib/today/season';
 import type { TodayCopy, TodayData } from '@/lib/today/types';
 import { useContinueSnippet } from '@/lib/today/use-continue-snippet';
 import { dayView, type Progress, progressView } from '@/lib/today/view';
-import { ContinueCard } from './ContinueCard';
+import { ContinueCard, ContinueSkeleton } from './ContinueCard';
 import { FeelingsCard } from './FeelingsCard';
 import { JournalCard } from './JournalCard';
 import { JourneyCard } from './JourneyCard';
@@ -83,38 +84,55 @@ export function TodayPage({ data, t }: TodayPageProps) {
     };
   }, [store]);
 
+  // Worked out once a day and shared: Ramadan's countdown can walk most of a year of dates.
+  const season = useMemo(
+    () => (now ? todaySeason(now, data.content.countdownDays, preview.season) : null),
+    [now, data.content.countdownDays, preview.season],
+  );
   const day = useMemo(
-    () => (now ? dayView(data, t.today, now, preview.season) : null),
-    [data, t.today, now, preview.season],
+    () => (now && season ? dayView(data, t.today, now, season) : null),
+    [data, t.today, now, season],
   );
   const mine = useMemo(
-    () => (now && progress ? progressView(data, t.today, now, progress, preview.season) : null),
-    [data, t.today, now, progress, preview.season],
+    () => (now && season && progress ? progressView(data, t.today, now, progress, season) : null),
+    [data, t.today, now, season, progress],
   );
-  const snippet = useContinueSnippet(progress?.last ?? null);
-  const showContinue = mine?.continueReading ?? null;
+  const snippet = useContinueSnippet(mine?.session ?? null);
+  const continueView = mine?.continueReading ?? null;
+  // While progress loads, the side column holds a Continue placeholder, as most visits have a
+  // session; with none, the reading card stops spanning two rows so the bento has no hole.
+  const loading = mine === null;
+  const hasContinue = loading || continueView !== null;
 
   return (
     <div className={`${styles.body} ${surahNameFont.variable}`}>
       <div className={styles.bento}>
         <ReadingCard
           view={mine?.reading ?? null}
+          tall={hasContinue}
           storyLabel={t.today.readingStoryLink}
           startLabel={t.today.startReadingButton}
         />
-        {showContinue ? (
+        {continueView ? (
           <ContinueCard
-            view={showContinue}
+            view={continueView}
             snippet={snippet}
             heading={t.today.continueHeading}
             button={t.today.continueButton}
             quote={t.today.snippetQuote}
           />
+        ) : loading ? (
+          <ContinueSkeleton />
         ) : null}
-        <JourneyCard view={mine?.journey ?? null} index={showContinue ? 2 : 1} />
+        <JourneyCard view={mine?.journey ?? null} index={hasContinue ? 2 : 1} />
       </div>
 
-      {day?.season ? <SeasonCard view={day.season} image={data.seasonImage} /> : null}
+      {/* Space is held for the season card until the date is known; it closes only on a day with none. */}
+      {day === null ? (
+        <div className={styles.seasonSpace} aria-hidden="true" />
+      ) : day.season ? (
+        <SeasonCard view={day.season} image={data.seasonImage} />
+      ) : null}
 
       <StoryOfDay
         heading={t.today.storyOfDayHeading}

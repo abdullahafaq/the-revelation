@@ -14,6 +14,21 @@ const period = (page: Page) =>
 const greeting = (page: Page) => page.getByRole('heading', { level: 1 });
 const seasonCard = (page: Page) => page.locator('section[aria-labelledby="se-h"]');
 
+/** Records the hero's painting on every frame, from the moment the hero exists. */
+function recordPaintings() {
+  const seen: string[] = [];
+  (window as unknown as { __paintings: string[] }).__paintings = seen;
+  const watch = () => {
+    const layer = document
+      .querySelector('#today-h')
+      ?.closest('section')
+      ?.querySelector('[aria-hidden] > div');
+    if (layer) seen.push(getComputedStyle(layer).backgroundImage);
+    requestAnimationFrame(watch);
+  };
+  requestAnimationFrame(watch);
+}
+
 async function seed(page: Page, items: Record<string, unknown>) {
   await page.addInitScript((entries) => {
     for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, JSON.stringify(value));
@@ -41,11 +56,28 @@ test.describe('Today', () => {
     expect(hydration).toEqual([]);
   });
 
-  test('before dawn the hero is set before the first paint', async ({ page }) => {
-    await page.clock.install({ time: at('2026-12-08T04:30:00') });
+  test('a full load before dawn never shows or fetches another painting', async ({ page }) => {
+    await page.clock.install({ time: at('2026-11-04T04:30:00') });
+    await page.addInitScript(recordPaintings);
     await page.goto('/today');
     await expect(greeting(page)).toHaveAccessibleName('Good morning');
     expect(await period(page)).toBe('dawn');
+    await page.waitForLoadState('networkidle');
+    const paintings = await page.evaluate(() => (window as unknown as { __paintings: string[] }).__paintings);
+    // Before the attribute the hero is its base colour (no image); after it, only the dawn painting.
+    expect(paintings.filter((p) => p !== 'none').every((p) => p.includes('makkah-predawn'))).toBe(true);
+    // 4 Nov has no season card, so the night painting is on no <img>: every scene fetched that no
+    // <img> shows is the hero's, and the only one allowed is dawn.
+    const heroFetches = await page.evaluate(() => {
+      const shown = new Set([...document.images].map((img) => img.currentSrc));
+      return performance
+        .getEntriesByType('resource')
+        .map((e) => e.name)
+        .filter((name) => name.includes('/images/scenes/') && !shown.has(name))
+        .map((name) => name.split('/').pop());
+    });
+    expect(heroFetches.length).toBeLessThanOrEqual(1);
+    expect(heroFetches.every((name) => name?.startsWith('makkah-predawn'))).toBe(true);
   });
 
   test('arriving by client navigation shows dawn with no night frame', async ({ page }) => {

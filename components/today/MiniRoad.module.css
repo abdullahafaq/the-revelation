@@ -106,7 +106,7 @@
   height: var(--glow);
   border-radius: 50%;
   background: var(--today-stop-glow);
-  animation: breathe 3.2s ease-in-out infinite;
+  animation: breathe var(--dur-breathe) ease-in-out infinite;
 }
 
 @keyframes breathe {

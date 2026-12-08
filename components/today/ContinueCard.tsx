@@ -20,7 +20,9 @@ interface ContinueCardProps {
 export function ContinueCard({ view, snippet, heading, button, quote }: ContinueCardProps) {
   return (
     <TodayCard labelledBy="cr-h" index={1} className={styles.card}>
-      <Kicker id="cr-h">{heading}</Kicker>
+      <Kicker id="cr-h" heading>
+        {heading}
+      </Kicker>
       <div className={styles.names}>
         <p className={styles.name}>{view.name}</p>
         <p lang="ar" dir="rtl" aria-hidden="true" className={styles.arabic}>
@@ -41,6 +43,19 @@ export function ContinueCard({ view, snippet, heading, button, quote }: Continue
       <Button variant="link" href={view.href} className={styles.go} iconEnd={<Icon name="arrow" size={16} />}>
         {button}
       </Button>
+    </TodayCard>
+  );
+}
+
+/** Continue's shape while progress loads. */
+export function ContinueSkeleton() {
+  return (
+    <TodayCard index={1} className={styles.card}>
+      <Skeleton width="35%" height={13} shape="text" />
+      <Skeleton width="70%" height={24} />
+      <Skeleton height={2} />
+      <Skeleton width="85%" height={48} />
+      <Skeleton width={110} height={20} shape="text" />
     </TodayCard>
   );
 }

@@ -5,8 +5,7 @@ import { fill } from '../text/template.ts';
 import { dayMonthLabel } from './dates.ts';
 import { type JourneyStop, journeyCard } from './journey.ts';
 import { juzDone, type Portion, todaysPortion, type VersePosition } from './portion.ts';
-import type { SeasonPreview } from './preview.ts';
-import { todaySeason } from './season.ts';
+import type { TodaySeason } from './season.ts';
 import { storyOfDay } from './story-of-day.ts';
 import type { TodayCopy, TodayData, TodayImage, TodaySurah } from './types.ts';
 
@@ -78,6 +77,8 @@ export interface DayView {
 }
 
 export interface ProgressView {
+  /** The last session with its ayah kept inside the surah (stored data can be stale or bad). */
+  session: ReadingSession | null;
   reading: ReadingView;
   continueReading: ContinueView | null;
   journey: JourneyView;
@@ -179,10 +180,9 @@ function readingView(data: TodayData, t: T, portion: Portion, goal: Goal | null)
   }
 }
 
-/** The parts of Today that depend only on the date (and a preview): the season card and the story of the day. */
-export function dayView(data: TodayData, t: T, now: Date, preview?: SeasonPreview): DayView {
+/** The parts of Today that depend only on the date: the season card and the story of the day. */
+export function dayView(data: TodayData, t: T, now: Date, season: TodaySeason): DayView {
   const { content } = data;
-  const season = todaySeason(now, content.countdownDays, preview);
   let seasonView: SeasonView | null = null;
   if (season.kind === 'ramadan') {
     const juz = data.juzs[season.night - 1];
@@ -255,10 +255,14 @@ export function progressView(
   t: T,
   now: Date,
   progress: Progress,
-  preview?: SeasonPreview,
+  season: TodaySeason,
 ): ProgressView {
-  const { read, last, goal, note } = progress;
-  const season = todaySeason(now, data.content.countdownDays, preview);
+  const { read, goal, note } = progress;
+  const stored = progress.last;
+  const last =
+    stored && stored.surah <= data.surahs.length
+      ? { ...stored, ayah: Math.min(stored.ayah, surahOf(data, stored.surah).ayahs) }
+      : null;
   const done = juzDone(read, data.juzs);
   const portion = todaysPortion({
     goal,
@@ -271,9 +275,9 @@ export function progressView(
   });
 
   let continueReading: ContinueView | null = null;
-  if (last && last.surah <= data.surahs.length) {
+  if (last) {
     const surah = surahOf(data, last.surah);
-    const ayah = Math.min(last.ayah, surah.ayahs);
+    const ayah = last.ayah;
     continueReading = {
       name:
         surah.meaning && surah.meaning !== surah.name
@@ -356,5 +360,5 @@ export function progressView(
     privacy: data.signIn ? t.journalPrivacyNote : t.journalPrivacyLocal,
   };
 
-  return { reading: readingView(data, t, portion, goal), continueReading, journey, journal };
+  return { session: last, reading: readingView(data, t, portion, goal), continueReading, journey, journal };
 }

@@ -21,7 +21,9 @@ export function JourneyCard({ view, index }: { view: JourneyView | null; index: 
   }
   return (
     <TodayCard labelledBy="jy-h" index={index} className={styles.card}>
-      <Kicker id="jy-h">{view.kicker}</Kicker>
+      <Kicker id="jy-h" heading>
+        {view.kicker}
+      </Kicker>
       <MiniRoad stops={view.road} image={view.image} dense={view.dense} />
       <p className={styles.line}>{view.line}</p>
       <p className={styles.meta}>{view.meta}</p>

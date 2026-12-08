@@ -8,14 +8,20 @@ import { TodayCard } from './TodayCard';
 
 interface ReadingCardProps {
   view: ReadingView | null;
+  /** Spans both rows beside Continue and Journey; one row when there is no Continue card. */
+  tall: boolean;
   storyLabel: string;
   startLabel: string;
 }
 
 /** Today's reading (board §2, the tall bento card). `null` while progress loads: same shape, no text. */
-export function ReadingCard({ view, storyLabel, startLabel }: ReadingCardProps) {
+export function ReadingCard({ view, tall, storyLabel, startLabel }: ReadingCardProps) {
   return (
-    <TodayCard labelledBy={view ? 'rd-h' : undefined} index={0} className={styles.card}>
+    <TodayCard
+      labelledBy={view ? 'rd-h' : undefined}
+      index={0}
+      className={`${styles.card} ${tall ? styles.tall : ''}`}
+    >
       {view ? <Kicker>{view.kicker}</Kicker> : <Skeleton width="55%" height={13} shape="text" />}
       <div className={styles.body}>
         {view ? (

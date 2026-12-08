@@ -14,7 +14,7 @@ interface JournalCardProps {
 /** From your journal (board §6): the latest note, or an invitation to write one. */
 export function JournalCard({ view, heading, empty, button }: JournalCardProps) {
   return (
-    <TodayCard labelledBy="jr-h" index={6} className={styles.card}>
+    <TodayCard labelledBy={view ? 'jr-h' : undefined} index={6} className={styles.card}>
       <h2 id="jr-h" className={styles.heading}>
         {heading}
       </h2>
