@@ -263,7 +263,10 @@ describe('latest note', () => {
   it('breaks a tie by the later verse in mushaf order, never by storage order', async () => {
     const storage = new FakeStorage();
     const at = '2026-12-08T10:00:00.000Z';
-    storage.setItem(PROGRESS_KEYS.notes, JSON.stringify({ '2:5': note('2:5', 'b', at), '2:10': note('2:10', 'a', at) }));
+    storage.setItem(
+      PROGRESS_KEYS.notes,
+      JSON.stringify({ '2:5': note('2:5', 'b', at), '2:10': note('2:10', 'a', at) }),
+    );
     expect((await createLocalStore(storage).getLatestNote())?.key).toBe('2:10');
   });
 

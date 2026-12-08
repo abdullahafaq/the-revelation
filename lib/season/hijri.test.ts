@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hijriDate, ramadanNight, seasonFor } from './hijri';
+import { hijriDate, nextRamadan, ramadanNight, seasonFor } from './hijri';
 
 // Local noon keeps the local calendar day stable in any time zone.
 const at = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
@@ -63,5 +63,24 @@ describe('seasonFor', () => {
       const season = seasonFor(at(2026, 12, d), { previewRamadan: true });
       expect(season.ramadan && season.night >= 1 && season.night <= 30).toBe(true);
     }
+  });
+});
+
+describe('nextRamadan', () => {
+  it('counts local days to 1 Ramadan 1448', () => {
+    const next = nextRamadan(at(2026, 12, 8));
+    expect(next?.year).toBe(1448);
+    expect(next?.days).toBe(62);
+    expect(next?.start).toEqual(new Date(2027, 1, 8));
+  });
+
+  it('is 0 days on the first of Ramadan, and a year on the next day', () => {
+    expect(nextRamadan(at(2027, 2, 8))?.days).toBe(0);
+    expect(nextRamadan(at(2027, 2, 9))?.year).toBe(1449);
+  });
+
+  it('ignores the time of day', () => {
+    expect(nextRamadan(new Date(2026, 11, 8, 0, 1))?.days).toBe(62);
+    expect(nextRamadan(new Date(2026, 11, 8, 23, 59))?.days).toBe(62);
   });
 });

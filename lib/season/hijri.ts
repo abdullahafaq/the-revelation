@@ -45,3 +45,28 @@ export function seasonFor(date: Date, opts: { previewRamadan: boolean }): Season
   const night = ramadanNight(date);
   return night === null ? { ramadan: false } : { ramadan: true, night, preview: false };
 }
+
+export interface NextRamadan {
+  /** Local midnight of the first day of Ramadan. */
+  start: Date;
+  year: number;
+  /** Local calendar days from `date` to `start`; 0 on the first day itself. */
+  days: number;
+}
+
+/** A Hijri year is at most 355 days, so the next 1 Ramadan is always within this many days. */
+const MAX_DAYS_TO_RAMADAN = 400;
+
+/** The next local day that is 1 Ramadan (today included), by the runtime's Umm al-Qura calendar; null without it. */
+export function nextRamadan(date: Date): NextRamadan | null {
+  const [y, m, d] = [date.getFullYear(), date.getMonth(), date.getDate()];
+  for (let days = 0; days <= MAX_DAYS_TO_RAMADAN; days++) {
+    // Noon, so a daylight-saving change can't move the day under us.
+    const hijri = hijriDate(new Date(y, m, d + days, 12));
+    if (!hijri) return null;
+    if (hijri.month === RAMADAN_MONTH && hijri.day === 1) {
+      return { start: new Date(y, m, d + days), year: hijri.year, days };
+    }
+  }
+  return null;
+}
