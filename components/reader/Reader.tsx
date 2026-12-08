@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { DEFAULT_PREFS } from '@/lib/progress/local-store';
 import { useProgress } from '@/lib/progress/ProgressProvider';
-import type { ReaderPrefs, ReadingSession } from '@/lib/progress/types';
+import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
 import { parseVerseKey } from '@/lib/quran/verse-key';
 import { readerKeyAction } from '@/lib/reader/keys';
@@ -24,6 +24,7 @@ import { ReaderBar } from './ReaderBar';
 import { ReaderHero } from './ReaderHero';
 import { ReaderSheet, type SheetView } from './ReaderSheet';
 import { ReadingView } from './ReadingView';
+import { SurahEnd } from './SurahEnd';
 import { type VerseActions, VerseRow } from './VerseRow';
 
 interface ReaderProps {
@@ -55,7 +56,9 @@ export function Reader({ data, t }: ReaderProps) {
   const [prefs, setPrefs] = useState<ReaderPrefs>(DEFAULT_PREFS);
   const [bookmarks, setBookmarks] = useState<ReadonlySet<string>>(new Set());
   const [lastSession, setLastSession] = useState<ReadingSession | null>(null);
-  const [read, setRead] = useState(false);
+  const [readMap, setReadMap] = useState<Record<number, string>>({});
+  const [goal, setGoal] = useState<Goal | null>(null);
+  const read = readMap[surah.number] !== undefined;
   const [flash, setFlash] = useState<{ key: string; position: number } | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [aaOpen, setAaOpen] = useState(false);
@@ -113,13 +116,15 @@ export function Reader({ data, t }: ReaderProps) {
       store.getLastSession(),
       store.getReadSurahs(),
       store.getSeenMoments(),
-    ]).then(([savedPrefs, savedBookmarks, session, readSurahs, seenMoments]) => {
+      store.getGoal(),
+    ]).then(([savedPrefs, savedBookmarks, session, readSurahs, seenMoments, savedGoal]) => {
       if (!live) return;
       if (hasMoment && !seenMoments.includes(surah.number)) setMomentOpen(true);
       setPrefs(savedPrefs);
       setBookmarks(new Set(savedBookmarks));
       setLastSession(session);
-      setRead(readSurahs[surah.number] !== undefined);
+      setReadMap(readSurahs);
+      setGoal(savedGoal);
     });
     return () => {
       live = false;
@@ -287,6 +292,25 @@ export function Reader({ data, t }: ReaderProps) {
     id: data.era.id,
     title: data.era.title,
   });
+  const markRead = useCallback(async () => {
+    await store.markSurahRead(surah.number);
+    setReadMap(await store.getReadSurahs());
+  }, [store, surah.number]);
+  const unmarkRead = useCallback(async () => {
+    await store.unmarkSurahRead(surah.number);
+    setReadMap(await store.getReadSurahs());
+    toast({ message: t.toasts.markedUnread });
+  }, [store, surah.number, toast, t.toasts.markedUnread]);
+  const reachedEnd = () => {
+    if (read || momentOpen) return;
+    void markRead().then(() =>
+      toast({
+        message: fill(t.toasts.markedRead, { surah: surah.name }),
+        action: { label: t.common.undo, onAction: () => void unmarkRead() },
+      }),
+    );
+  };
+
   const lineVerse = pages.verses.find(
     (v) => v.number === (playingKey ? Number(playingKey.split(':')[1]) : (current ?? 1)),
   );
@@ -426,6 +450,19 @@ export function Reader({ data, t }: ReaderProps) {
             onLoad={() => void pages.loadNext()}
           />
         </div>
+        {pages.status === 'done' ? (
+          <SurahEnd
+            data={data}
+            t={t}
+            read={readMap}
+            goal={goal}
+            reciterName={data.reciters.find((r) => r.id === reciterId)?.name ?? ''}
+            onReached={reachedEnd}
+            onUndo={() => void unmarkRead()}
+            onInfo={() => openSheet({ kind: 'info' })}
+            onStory={() => openSheet({ kind: 'story' })}
+          />
+        ) : null}
       </div>
       <ReaderSheet
         view={sheet.view}

@@ -67,6 +67,7 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
   const journey = getJourneyChapters();
   const era = journey.find((c) => c.id === story?.chapter) ?? journey[0];
   if (!era) throw new Error('content/journey/chapters.json is empty');
+  const nextEra = journey.find((c) => c.id === era.id + 1) ?? null;
   const bismillah = getImage(BISMILLAH_IMAGE);
 
   return {
@@ -123,7 +124,13 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
     era: {
       id: era.id,
       title: era.title,
-      surahs: stories.filter((s) => s.chapter === era.id).map((s) => s.number),
+      surahs: stories
+        .filter((s) => s.chapter === era.id)
+        .map((s) => s.number)
+        .sort((a, b) => (revealedAt.get(a) ?? 0) - (revealedAt.get(b) ?? 0)),
+      next: nextEra
+        ? { title: nextEra.title, year: nextEra.years.split(/[–-]/)[0]?.trim() ?? nextEra.years }
+        : null,
     },
     reportHref: site.footerLinks.find((l) => l.id === REPORT_LINK_ID)?.href ?? site.url,
   };

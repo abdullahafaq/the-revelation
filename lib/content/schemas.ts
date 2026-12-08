@@ -20,6 +20,8 @@ export const siteSchema = z.strictObject({
   tagline: text,
   description: text,
   url: z.url({ protocol: /^https$/ }),
+  /** QF's site, linked from the font credit QF's terms ask for (D-029). */
+  quranFoundationUrl: z.url({ protocol: /^https$/ }),
   /** Each id needs a label at nav.<id> in copy/en.json; icon is a name from components/ui/Icon. */
   nav: z.array(z.strictObject({ id, href: z.string().startsWith('/'), icon: id })).min(1),
   /** Where the nav's search button goes; the ⌘K palette replaces it in M5. */

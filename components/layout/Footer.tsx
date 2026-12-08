@@ -24,7 +24,7 @@ export function Footer({ translation, recitation, painted = false }: FooterProps
   const credit = copy('footer.credit', {
     translation: translation ?? copy('footer.defaultTranslation'),
     recitation: recitation ? copy('footer.creditRecitation', { recitation }) : '',
-  }).concat(copy('footer.fontsCredit'));
+  });
 
   return (
     <>
@@ -57,7 +57,12 @@ export function Footer({ translation, recitation, painted = false }: FooterProps
               {copy('footer.backToTop')}
             </Button>
           </div>
-          <p className={styles.credit}>{credit}</p>
+          <p className={styles.credit}>
+            {credit} ·{' '}
+            <a href={site.quranFoundationUrl} rel="noopener noreferrer" className={styles.creditLink}>
+              {copy('footer.fontsCredit')}
+            </a>
+          </p>
         </div>
       </footer>
     </>

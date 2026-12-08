@@ -26,7 +26,7 @@
     "privacy": "Privacy",
     "backToTop": "Back to top",
     "credit": "Quran text and translation from Quran Foundation · Translation: {translation}{recitation} · Revelation order: Tanzil · Built for BuildGood 2026",
-    "fontsCredit": " · Quran fonts provided by Quran Foundation",
+    "fontsCredit": "Quran fonts provided by Quran Foundation",
     "creditRecitation": " · Recitation: {recitation}",
     "defaultTranslation": "Saheeh International"
   },
@@ -368,6 +368,7 @@
     "exploreReflections": "Reflections",
     "sectionsAria": "Sections",
     "goalJuzLine": "Juz {j} · {d} of 7 days this week",
+    "goalJuzDays": "{d} of 7 days this week",
     "goalJuzSub": "Your goal: a juz a week",
     "goalMonthsLine": "{status} · {n} of 114 surahs · {left} months left",
     "goalMonthsLineOne": "{status} · {n} of 114 surahs · 1 month left",

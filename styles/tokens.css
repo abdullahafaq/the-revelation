@@ -380,6 +380,14 @@
     linear-gradient(90deg, rgb(8 10 24 / 0.72) 0%, rgb(8 10 24 / 0.38) 55%, rgb(8 10 24 / 0.18) 100%),
     linear-gradient(0deg, rgb(8 10 24 / 0.6) 0%, rgb(8 10 24 / 0) 40%);
   --reader-chip-dark: rgb(27 26 46 / 0.5);
+  --reader-stop-ring: rgb(255 236 190 / 0.5);
+  --reader-stop-halo: radial-gradient(
+    circle,
+    rgb(240 196 106 / 0.62) 0%,
+    rgb(240 196 106 / 0.22) 40%,
+    transparent 70%
+  );
+  --reader-stop-shadow: 0 6px 12px -6px rgb(27 26 46 / 0.5);
   --reader-panel-shadow: 0 30px 60px -30px rgb(27 26 46 / 0.5);
   --reader-note: rgb(27 26 46 / 0.045);
   --reader-seg: rgb(27 26 46 / 0.05);

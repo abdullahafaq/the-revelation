@@ -3,6 +3,7 @@
   "tagline": "Every surah has a story.",
   "description": "The Quran with the context behind each surah, in the order it was revealed.",
   "url": "https://quranrevelation.org",
+  "quranFoundationUrl": "https://quran.foundation/",
   "nav": [
     {
       "id": "today",

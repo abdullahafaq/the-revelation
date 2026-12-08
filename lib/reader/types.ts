@@ -83,7 +83,12 @@ export interface ReaderData {
     nextMushaf: SurahLink | null;
     previousRevealed: SurahLink | null;
   };
-  /** The Journey chapter the surah belongs to, with every surah in it. */
-  era: { id: number; title: string; surahs: number[] };
+  /** The Journey chapter the surah belongs to: its surahs in revelation order, and the next one. */
+  era: {
+    id: number;
+    title: string;
+    surahs: number[];
+    next: { title: string; year: string } | null;
+  };
   reportHref: string;
 }
