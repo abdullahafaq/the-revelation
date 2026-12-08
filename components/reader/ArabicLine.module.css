@@ -47,6 +47,12 @@
     display var(--dur-fast) allow-discrete;
 }
 
+/* With word by word on, each word holds its own line so the meaning sits right under it at any
+   Arabic size; the paragraph's taller line-height keeps the rows apart. */
+.line[data-wbw] .word {
+  line-height: 1.7;
+}
+
 .meaning {
   display: block;
   margin-top: -0.55em;

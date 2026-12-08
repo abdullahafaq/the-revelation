@@ -18,8 +18,8 @@ interface SurahEndProps {
   read: Record<number, string>;
   goal: Goal | null;
   reciterName: string;
-  /** Fired once when a quarter of the block is on screen (board reachEnd). */
-  onReached(): void;
+  /** Called when a quarter of the block is on screen (board reachEnd); true once it counted. */
+  onReached(): boolean;
   onUndo(): void;
   onInfo(): void;
   onStory(): void;
@@ -52,10 +52,7 @@ export function SurahEnd({
     if (!el) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          reached.current();
-          observer.disconnect();
-        }
+        if (entries.some((e) => e.isIntersecting) && reached.current()) observer.disconnect();
       },
       { threshold: REACHED },
     );

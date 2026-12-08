@@ -293,23 +293,30 @@ export function Reader({ data, t }: ReaderProps) {
     id: data.era.id,
     title: data.era.title,
   });
+  // Set while a mark-read is in flight, so the end block's observer can't double it.
+  const marking = useRef(false);
   const markRead = useCallback(async () => {
     await store.markSurahRead(surah.number);
     setReadMap(await store.getReadSurahs());
   }, [store, surah.number]);
   const unmarkRead = useCallback(async () => {
+    marking.current = false;
     await store.unmarkSurahRead(surah.number);
     setReadMap(await store.getReadSurahs());
     toast({ message: t.toasts.markedUnread });
   }, [store, surah.number, toast, t.toasts.markedUnread]);
-  const reachedEnd = () => {
-    if (read || momentOpen) return;
+  const reachedEnd = (): boolean => {
+    if (read) return true;
+    // A very short surah on a tall screen can show its end block on arrival; only reading counts.
+    if (marking.current || momentOpen || window.scrollY === 0) return false;
+    marking.current = true;
     void markRead().then(() =>
       toast({
         message: fill(t.toasts.markedRead, { surah: surah.name }),
         action: { label: t.common.undo, onAction: () => void unmarkRead() },
       }),
     );
+    return true;
   };
 
   const lineVerse = pages.verses.find(
