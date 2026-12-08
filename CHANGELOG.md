@@ -32,6 +32,10 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 - `pnpm warm` also visits the later verse pages of long surahs, `/quran` and `/today`.
 - `/quran` and `/today` render on their first request through hidden routes under `/cached` (a 404 when asked for directly, D-037), so the build still makes no Quran Foundation call (D-036). `lib/quran/meta.json` now holds each juz's surah ranges.
 
+### Fixed
+
+- On a full load, Today's hero shows the right painting and greeting from the first frame, and a saved Night theme no longer flashes Ivory on a surah page: the pre-paint scripts are now one inline `<script>` in `<head>`, run before the first paint (D-037, D-032).
+
 ## [0.1.1] - 2026-12-08 · Foundations, the Quran Foundation client and the landing page (M1, M2)
 
 ### Added
