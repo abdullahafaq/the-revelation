@@ -20,6 +20,8 @@ import {
   feelingSchema,
   feelingsIndexSchema,
   imagesSchema,
+  landingSchema,
+  mediaSchema,
   revelationOrderSchema,
   siteSchema,
   storyPartsSchema,
@@ -66,6 +68,8 @@ function listJson(dir: string): string[] {
 
 const site = load('site.json', siteSchema);
 const images = load('images.json', imagesSchema);
+const media = load('media.json', mediaSchema);
+const landing = load('landing.json', landingSchema);
 const copy = load('copy/en.json', copySchema);
 const revelationOrder = load('revelation-order.json', revelationOrderSchema);
 const chapters = load('journey/chapters.json', chaptersSchema);
@@ -111,12 +115,24 @@ if (!meta.success) {
   });
 }
 
-const parsed = site && copy && images && revelationOrder && chapters && storyParts && duas && feelingsIndex;
+const parsed =
+  site &&
+  copy &&
+  images &&
+  media &&
+  landing &&
+  revelationOrder &&
+  chapters &&
+  storyParts &&
+  duas &&
+  feelingsIndex;
 if (parsed) {
   const bundle: ContentBundle = {
     site,
     copy,
     images,
+    media,
+    landing,
     revelationOrder,
     surahs,
     chapters,

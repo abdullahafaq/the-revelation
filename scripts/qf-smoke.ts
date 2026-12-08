@@ -13,6 +13,7 @@ import {
   getChapterReciters,
   getTafsir,
   getTranslations,
+  getVerse,
   getVersesPage,
   search,
 } from '../lib/qf/content.ts';
@@ -61,6 +62,11 @@ await step(`verses ${SURAH} (words + translation ${translationId})`, async () =>
     page = result.nextPage;
   }
   return `${verses} verses in ${pages} pages, ${words} words, ${translated} translated`;
+});
+
+await step('verse 96:1 by key', async () => {
+  const verse = await getVerse('96:1', { translationId });
+  return `${verse.key}, ${verse.words.length} words, translated: ${verse.translation.length > 0}`;
 });
 
 await step(`audio ${SURAH}, reciter ${defaultReciterId}`, async () => {
@@ -157,6 +163,7 @@ async function record(): Promise<void> {
     const data = await raw(`${v4}/verses/by_chapter/${SURAH}`, { ...words, per_page: 50, page });
     save(`verses-68-p${page}`, { ...data, verses: (data.verses as unknown[]).slice(0, 2) });
   }
+  save('verse-96-1', await raw(`${v4}/verses/by_key/96:1`, words));
   save('tafsir-169-68-4', await raw(`${v4}/tafsirs/${tafsirId}/by_ayah/${SURAH}:4`));
   const translations = await raw(`${v4}/resources/translations`, { language: 'en' });
   save('translations', { translations: (translations.translations as unknown[]).slice(0, 5) });

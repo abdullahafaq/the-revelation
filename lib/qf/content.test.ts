@@ -12,6 +12,7 @@ const routes: Array<[RegExp, () => unknown]> = [
   [/\/chapters$/, () => ({})],
   [/\/juzs$/, () => ({})],
   [/\/verses\/by_chapter\/68$/, () => fixture('verses-68-p1')],
+  [/\/verses\/by_key\/96:1$/, () => fixture('verse-96-1')],
   [/\/tafsirs\/169\/by_ayah\/68:4$/, () => fixture('tafsir-169-68-4')],
   [/\/resources\/chapter_reciters$/, () => fixture('chapter-reciters')],
   [/\/chapter_recitations\/174\/68$/, () => fixture('audio-174-68')],
@@ -221,5 +222,14 @@ describe('content getters', () => {
       },
       { number: 2, ranges: [{ surah: 2, from: 142, to: 252 }] },
     ]);
+  });
+
+  it('loads one ayah by key, taking the first ayah of a range', async () => {
+    const { getVerse } = await load();
+    const verse = await getVerse('96:1-5', { translationId: 20 });
+    expect(requested[0]?.pathname).toMatch(/\/verses\/by_key\/96:1$/);
+    expect(verse.key).toBe('96:1');
+    expect(verse.words.length).toBeGreaterThan(0);
+    await expect(getVerse('nope')).rejects.toMatchObject({ kind: 'bad_request' });
   });
 });

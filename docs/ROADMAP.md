@@ -29,11 +29,11 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] Images copied into `public/images/` (WebP, sized)
 - [x] Nav, the gradient footer, PaintedHero, loading/error/not-found states, security headers
 
-## M2 · Quran Foundation client (Wed 9)
+## M2 · Quran Foundation client + landing → `v0.1.1` (Wed 9)
 
 - [x] Token cache, typed content getters, zod parsing, error handling (`pnpm qf:smoke` live check)
 - [x] QF metadata snapshot (114 chapters, ayah counts) for `content:check`; every verse key in range, revelation order matches QF
-- [ ] Landing page (`/`)
+- [x] Landing page (`/`)
 
 ## M3 · Read → `v0.2.0` (Thu 10)
 
@@ -73,7 +73,8 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Main: the command palette still offers "Turn on Kids mode"; don't port it (Kids mode was removed)
 - [ ] Reader (M3): try QF's ornamental surah-name font for surah names (decided earlier for the Quran index) and keep whichever looks better than Aref Ruqaa (only its 700 weight, for the logo, ships today; surah names need 400)
 - [ ] Assets the boards use but `Assets/` doesn't have: Story's navy أكملت (the ending screen), the reader's night-tint bismillah, Journey's road grain texture
-- [ ] Landing (M2): copy `Assets/video/hero-intro` + `hero-loop` (and add `media-src` if they move off-site)
+- [x] Landing (M2): copy `Assets/video/hero-intro` + `hero-loop` (re-encoded without sound, served from `public/video/`, so no `media-src` change)
+- [ ] Landing: the Sign in links are hidden until Quran ID sign-in lands; set `"signIn": true` in `content/site.json` in M5
 - [ ] Footer links need pages: "How we source stories" (`/sources`) and "Privacy" (`/privacy`)
 - [ ] Nav: the search button links to `/search` for now; it opens the ⌘K palette once Search lands (M5)
 - [ ] PaintedHero: light paintings (Madinah, the morning plain) need the board's dark-ink hero text (`heroInk`) when a page uses them

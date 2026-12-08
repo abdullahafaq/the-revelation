@@ -1,0 +1,410 @@
+/* The 23 years (Landing board §3): a sticky stage over 6.4 screens of scroll. */
+
+.years {
+  scroll-margin-top: 0;
+}
+
+.still {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion {
+    display: none;
+  }
+
+  .still {
+    display: block;
+  }
+}
+
+.pinned {
+  position: relative;
+  height: 640svh;
+  background: var(--navy-900);
+  color: var(--on-dark);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.painting {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos);
+  opacity: 0;
+  transform: scale(1);
+  transition:
+    opacity 800ms ease,
+    transform 800ms linear;
+}
+
+.painting[data-on] {
+  opacity: 1;
+  transform: scale(1.03);
+  transition:
+    opacity 800ms ease,
+    transform 9000ms linear;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: var(--land-years-shade-left);
+  transition: background 800ms ease;
+}
+
+.shade[data-side="right"] {
+  background: var(--land-years-shade-right);
+}
+
+.dissolve {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--land-dissolve);
+  pointer-events: none;
+}
+
+.content {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 44px;
+  /* A scrim under the caption, darker than the board's, so ivory text stays readable on the
+     bright paintings (632, the morning plain). */
+  background: var(--land-years-caption-scrim);
+}
+
+.inner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.captionRow {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.captionRow[data-side="right"] {
+  justify-content: flex-end;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3-5);
+  max-width: 560px;
+  text-shadow: var(--land-caption-shadow);
+}
+
+.captionRow[data-side="right"] .caption {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.captionTitle {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: var(--weight-light);
+  line-height: 1.02;
+  letter-spacing: var(--tracking-display);
+}
+
+.year {
+  color: var(--gold-glow);
+  font-variant-numeric: tabular-nums;
+}
+
+.captionText {
+  max-width: 45ch;
+  color: color-mix(in srgb, var(--on-dark) 92%, transparent);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.finale {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: var(--space-5-5);
+  margin-top: var(--space-2);
+  text-shadow: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: var(--space-3-5) 0;
+  text-shadow: var(--land-text-shadow);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding: 0 var(--space-5);
+  border-left: 1px solid color-mix(in srgb, var(--gold-500) 55%, transparent);
+}
+
+.stat:first-child {
+  align-items: flex-start;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.captionRow[data-side="right"] .stat:first-child {
+  align-items: center;
+}
+
+.statValue {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: var(--weight-light);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  color: color-mix(in srgb, var(--on-dark) 78%, transparent);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+}
+
+.timeline {
+  position: relative;
+  height: 64px;
+}
+
+.track,
+.fill {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  height: 1px;
+}
+
+.track {
+  right: 0;
+  background: color-mix(in srgb, var(--on-dark) 30%, transparent);
+}
+
+.fill {
+  background: var(--gold-500);
+  box-shadow: var(--land-timeline-glow);
+  transition: width 220ms linear;
+}
+
+.mark {
+  position: absolute;
+  top: -12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: var(--tap);
+  gap: var(--space-2);
+  width: 64px;
+  margin-left: -32px;
+  padding: 12px 0 0;
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--on-dark) 78%, transparent);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.dot {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--on-dark) 70%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--navy-900) 40%, transparent);
+  transition: all 300ms ease;
+}
+
+.mark[data-state="past"] .dot {
+  border-color: var(--on-dark);
+  background: var(--on-dark);
+}
+
+.mark[data-state="now"] {
+  color: var(--on-dark);
+}
+
+.mark[data-state="now"] .dot {
+  width: 16px;
+  height: 16px;
+  border-color: var(--gold-ring);
+  background: var(--gold-glow);
+  box-shadow: var(--land-dot-glow);
+}
+
+.markYear {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.markPlace {
+  color: color-mix(in srgb, var(--on-dark) 72%, transparent);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.topFade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: var(--z-landing-fade);
+  height: 70svh;
+  background: var(--land-years-top);
+  pointer-events: none;
+}
+
+.stacked {
+  position: relative;
+  background: var(--navy-900);
+  color: var(--on-dark);
+}
+
+.panel {
+  position: relative;
+  height: 90svh;
+  overflow: hidden;
+}
+
+.panelPainting {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos);
+}
+
+.panelShade {
+  position: absolute;
+  inset: 0;
+  background: var(--land-stack-shade);
+}
+
+.panelText {
+  position: absolute;
+  right: 0;
+  bottom: 48px;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.walk {
+  align-self: flex-start;
+  margin-top: var(--space-2);
+}
+
+.summary {
+  margin-top: var(--space-1-5);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.stackFade {
+  height: 50svh;
+  background: var(--land-stack-fade);
+}
+
+@media (max-width: 743px) {
+  .painting,
+  .panelPainting {
+    object-position: var(--pos-m);
+  }
+
+  .shade[data-side="right"] {
+    background: var(--land-years-shade-left);
+  }
+
+  .content {
+    padding-bottom: 28px;
+  }
+
+  .inner {
+    gap: var(--space-5-5);
+  }
+
+  .captionRow[data-side="right"] {
+    justify-content: flex-start;
+  }
+
+  .captionRow[data-side="right"] .caption {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .captionTitle {
+    font-size: 40px;
+  }
+
+  .captionText {
+    font-size: 16px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat:nth-child(odd) {
+    align-items: flex-start;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .stat:nth-child(even) {
+    border-left: 1px solid color-mix(in srgb, var(--gold-500) 55%, transparent);
+  }
+
+  .timeline {
+    height: 44px;
+  }
+
+  .mark:not([data-state="now"]) :is(.markYear, .markPlace) {
+    display: none;
+  }
+
+  /* On a phone the gutter is narrower than a label, so the end labels hug the screen edge. */
+  .mark[data-edge="start"] {
+    align-items: flex-start;
+    margin-left: -8px;
+  }
+
+  .mark[data-edge="end"] {
+    align-items: flex-end;
+    margin-left: -56px;
+  }
+}

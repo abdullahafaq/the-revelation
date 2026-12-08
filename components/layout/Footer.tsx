@@ -14,10 +14,12 @@ interface FooterProps {
   translation?: string;
   /** Shown once a reciter is chosen (M3). */
   recitation?: string;
+  /** On the landing page the footer sits on the painted night, with no sunset band of its own. */
+  painted?: boolean;
 }
 
 /** The sunset band (ivory → amber → navy) and the navy footer on every app page. */
-export function Footer({ translation, recitation }: FooterProps) {
+export function Footer({ translation, recitation, painted = false }: FooterProps) {
   const site = getSite();
   const credit = copy('footer.credit', {
     translation: translation ?? copy('footer.defaultTranslation'),
@@ -26,8 +28,8 @@ export function Footer({ translation, recitation }: FooterProps) {
 
   return (
     <>
-      <div className={styles.dusk} aria-hidden="true" />
-      <footer className={styles.footer}>
+      {painted ? null : <div className={styles.dusk} aria-hidden="true" />}
+      <footer className={[styles.footer, painted ? styles.painted : ''].filter(Boolean).join(' ')}>
         <div className={styles.inner}>
           <div className={styles.row}>
             <div className={styles.brand}>

@@ -87,6 +87,7 @@
   --text-5xl: 52px;
   --text-display: clamp(60px, 4vw + 44px, 104px);
   --text-quran: 34px;
+  --text-quran-sm: 22px;
 
   --leading-hero: 0.98;
   --leading-tight: 1.05;
@@ -207,6 +208,147 @@
   --press-scale-card: 0.99;
   --lift: -2px;
 
+  /* Landing (Landing board): the desert night, the opening and the bento */
+  --night-950: #03040b;
+  --night-900: #05060f;
+  --navy-850: #0b1022;
+  --star: #fff6e2;
+  --star-glow: rgb(255 246 226 / 0.9);
+  --gold-glow: #e2b257;
+  --gold-ring: #f0c46a;
+  --gold-word: #f3cf85;
+  --gold-deep: #c8922e;
+  --gold-ink: #855f12;
+  --gold-stroke: #a87b22;
+  --road-lit: #e8b65a;
+  --road-tonight: #ffe3a8;
+  --day-card: #efe4cf;
+  --ramadan-sky: radial-gradient(90% 120% at 75% 0%, #2a2d5c, var(--navy-700) 70%);
+  --land-horizon: radial-gradient(
+    50% 50% at 50% 50%,
+    rgb(255 190 120 / 0.42) 0%,
+    rgb(240 150 80 / 0.16) 45%,
+    rgb(240 150 80 / 0) 75%
+  );
+  --land-dawn: linear-gradient(
+    0deg,
+    rgb(255 172 96 / 0.42) 0%,
+    rgb(255 172 96 / 0.12) 45%,
+    rgb(120 110 170 / 0.1) 100%
+  );
+  --land-vignette: radial-gradient(120% 95% at 50% 42%, rgb(5 6 15 / 0) 55%, rgb(5 6 15 / 0.62) 100%);
+  --land-hero-blend: linear-gradient(
+    180deg,
+    rgb(11 13 30 / 0) 0%,
+    rgb(11 13 30 / 0.55) 55%,
+    var(--navy-900) 100%
+  );
+  --land-thread: linear-gradient(
+    0deg,
+    rgb(255 200 130 / 0) 0%,
+    rgb(255 214 150 / 0.95) 30%,
+    rgb(255 236 200) 100%
+  );
+  --land-thread-glow: 0 0 12px rgb(255 200 130 / 0.8);
+  --land-ripple: inset 0 0 0 1px rgb(255 214 160 / 0.55), 0 0 12px rgb(255 200 130 / 0.15);
+  --land-word-halo: radial-gradient(circle, rgb(255 214 160 / 0.2) 0%, rgb(255 214 160 / 0) 65%);
+  --land-word-shadow: drop-shadow(0 0 26px rgb(255 214 160 / 0.28));
+  --land-wahy-halo: radial-gradient(circle, rgb(255 200 140 / 0.22) 0%, rgb(255 200 140 / 0) 65%);
+  --land-wahy-shadow: drop-shadow(0 0 22px rgb(255 214 160 / 0.25));
+  --land-text-shadow: 0 2px 20px rgb(5 6 15 / 0.8);
+  --land-caption-shadow: 0 2px 24px rgb(5 6 15 / 0.65);
+  /* DESIGN.md §1 (gold only) over the board's blue glow; navy with a breath of gold instead. */
+  --land-bento-glow: radial-gradient(
+    closest-side,
+    rgb(42 39 68 / 0.55),
+    rgb(217 164 65 / 0.04) 60%,
+    rgb(42 39 68 / 0)
+  );
+  --land-card: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.025));
+  --land-card-edge: inset 0 0 0 1px rgb(245 239 228 / 0.1), 0 30px 60px -40px rgb(0 0 0 / 0.8);
+  --land-card-edge-hover: inset 0 0 0 1px rgb(245 239 228 / 0.24), 0 40px 70px -40px rgb(0 0 0 / 0.9);
+  --land-card-ivory-edge: 0 30px 60px -40px rgb(0 0 0 / 0.8);
+  --land-card-ivory-hover: inset 0 0 0 1px rgb(217 164 65 / 0.5), 0 40px 70px -40px rgb(0 0 0 / 0.9);
+  --land-story-shade: linear-gradient(
+    180deg,
+    rgb(8 10 26 / 0.7) 0%,
+    rgb(8 10 26 / 0.08) 38%,
+    rgb(8 10 26 / 0.1) 55%,
+    rgb(8 10 26 / 0.82) 100%
+  );
+  --land-glass-dark: rgb(14 16 36 / 0.6);
+  --land-menu: rgb(14 16 36 / 0.88);
+  --land-menu-shadow: inset 0 0 0 1px rgb(245 239 228 / 0.12), 0 24px 50px -20px rgb(0 0 0 / 0.8);
+  --land-nav-solid: rgb(11 13 30 / 0.72);
+  --land-phone-shade: linear-gradient(180deg, rgb(10 11 26 / 0.35), rgb(10 11 26 / 0.8));
+  --land-years-shade-left:
+    radial-gradient(80% 70% at 0% 100%, rgb(8 9 22 / 0.78) 0%, rgb(8 9 22 / 0.35) 45%, rgb(8 9 22 / 0) 75%),
+    linear-gradient(0deg, rgb(8 9 22 / 0.55) 0%, rgb(8 9 22 / 0) 30%);
+  --land-years-shade-right:
+    radial-gradient(80% 70% at 100% 100%, rgb(8 9 22 / 0.78) 0%, rgb(8 9 22 / 0.35) 45%, rgb(8 9 22 / 0) 75%),
+    linear-gradient(0deg, rgb(8 9 22 / 0.55) 0%, rgb(8 9 22 / 0) 30%);
+  --land-years-caption-scrim: linear-gradient(
+    0deg,
+    rgb(8 9 22 / 0.6) 0%,
+    rgb(8 9 22 / 0.35) 35%,
+    rgb(8 9 22 / 0) 60%
+  );
+  --land-years-top: linear-gradient(
+    180deg,
+    var(--navy-900) 0%,
+    rgb(11 13 30 / 0.85) 30%,
+    rgb(11 13 30 / 0) 100%
+  );
+  --land-dissolve: linear-gradient(
+    180deg,
+    rgb(245 239 228 / 0) 0%,
+    rgb(245 239 228 / 0.75) 45%,
+    var(--ivory-200) 70%
+  );
+  --land-stack-shade: linear-gradient(
+    180deg,
+    var(--navy-900) 0%,
+    rgb(11 13 30 / 0.15) 20%,
+    rgb(11 13 30 / 0.05) 45%,
+    rgb(11 13 30 / 0.8) 85%,
+    var(--navy-900) 100%
+  );
+  --land-stack-fade: linear-gradient(
+    180deg,
+    var(--navy-900) 0%,
+    var(--navy-500) 30%,
+    #b98363 62%,
+    var(--ivory-200) 100%
+  );
+  --land-foot-top: linear-gradient(180deg, var(--navy-900) 0%, rgb(11 13 30 / 0) 100%);
+  --land-foot-vignette: radial-gradient(120% 95% at 50% 40%, rgb(5 6 15 / 0) 55%, rgb(5 6 15 / 0.6) 100%);
+  --land-foot-bottom: linear-gradient(
+    180deg,
+    rgb(6 7 18 / 0) 0%,
+    rgb(6 7 18 / 0.72) 55%,
+    rgb(6 7 18 / 0.92) 100%
+  );
+  --land-light-card: inset 0 0 0 1px rgb(27 26 46 / 0.06), 0 30px 60px -40px rgb(60 40 10 / 0.4);
+  --land-navy-card: 0 30px 60px -40px rgb(18 20 43 / 0.8);
+  --land-phone: 0 24px 40px -20px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(245 239 228 / 0.14);
+  --land-timeline-glow: 0 0 10px rgb(217 164 65 / 0.7);
+  --land-dot-glow: 0 0 0 6px rgb(226 178 87 / 0.18), 0 0 16px rgb(226 178 87 / 0.7);
+  --land-road-shadow: rgb(25 18 10 / 0.45);
+  --land-road-sand: rgb(228 208 170 / 0.5);
+  --land-road-halo: rgb(255 214 150 / 0.35);
+  /* "Two orders" tiles: the board's blue and green are out (DESIGN.md §1), so navy, sand and gold. */
+  --orders-makkah: var(--navy-500);
+  --orders-madinah: var(--amber-400);
+  --orders-first: var(--gold-deep);
+  --land-hero-h: max(640px, 100svh);
+  --land-ease-tiles: cubic-bezier(0.32, 1.15, 0.5, 1);
+  --land-ease-thread: cubic-bezier(0.5, 0, 0.2, 1);
+  --land-ease-ripple: cubic-bezier(0.2, 0.6, 0.3, 1);
+  --z-landing-content: 1;
+  --z-landing-fade: 3;
+  --z-landing-nav: 10;
+  --z-skip: 30;
+
   /* Layout */
   --content-max: 1200px;
   --reading-max: 680px;
@@ -230,6 +372,7 @@
 @media (max-width: 743px) {
   :root {
     --gutter: 20px;
+    --land-hero-h: max(600px, 100svh);
     --nav-h: 54px;
     --nav-top: 10px;
     --nav-pad: var(--space-2);

@@ -1,0 +1,26 @@
+.page {
+  min-height: 100dvh;
+  /* The bento's glow is wider than a phone; clip, not hidden, so the 23 years can stay sticky. */
+  overflow-x: clip;
+  background: var(--navy-900);
+  color: var(--on-dark);
+}
+
+.skip {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-skip);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  box-shadow: var(--shadow-pill);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}

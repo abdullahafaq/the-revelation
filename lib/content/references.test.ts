@@ -1,6 +1,40 @@
 import { describe, expect, it } from 'vitest';
 import { type CheckOptions, type ContentBundle, checkReferences } from './references.ts';
-import type { SurahStory } from './schemas.ts';
+import type { Landing, SurahStory } from './schemas.ts';
+
+const moment: SurahStory['moment'] = {
+  place: 'Makkah',
+  year: '610',
+  stage: 's',
+  happening: 'h',
+  known: true,
+  highlight: '96:1',
+  listen: ['l'],
+  prompt: 'p',
+};
+
+const landing = (): Landing => ({
+  links: { openApp: '/today', beginReading: '/quran', walkYears: '/journey', signIn: '/api/auth/login' },
+  hero: { still: 'scene.a', word: 'scene.a', bismillah: 'scene.a', intro: 'video.a', loop: 'video.a' },
+  story: { surah: 96, title: 't · {year}', image: 'scene.a' },
+  reader: { verse: '96:1' },
+  feelings: ['sad'],
+  wrapped: Array.from({ length: 3 }, () => ({ value: '1', line: 'stat', image: 'scene.a' })),
+  years: [610, 613, 622, 624, 632].map((year) => ({
+    year,
+    title: 't',
+    place: 'p',
+    text: 't',
+    image: 'scene.a',
+    position: '50% 50%',
+    mobilePosition: '50% 50%',
+    side: 'left' as const,
+  })),
+  stats: Array.from({ length: 4 }, () => ({ value: 1, label: 'stat' })),
+  everyDay: { surah: 93, minutes: 3 },
+  ramadan: { nights: 30, tonight: 12 },
+  footer: { painting: 'scene.a', word: 'scene.a' },
+});
 
 const surah = (n: number, patch: Partial<SurahStory> = {}): SurahStory => ({
   number: n,
@@ -26,10 +60,14 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       prerenderSurahs: [1],
       quran: { translationId: 1, tafsirId: 1, defaultReciterId: 1 },
     },
-    copy: { nav: { quran: 'Quran' }, footer: { privacy: 'Privacy' } },
+    copy: { nav: { quran: 'Quran' }, footer: { privacy: 'Privacy' }, landing: { stat: 'Stat' } },
     images: { 'scene.a': { src: '/images/a.webp', width: 1, height: 1, alt: 'A' } },
+    media: { 'video.a': { src: '/video/a.mp4', type: 'video/mp4', width: 1, height: 1, note: 'n' } },
+    landing: landing(),
     revelationOrder: Array.from({ length: 114 }, (_, i) => i + 1),
-    surahs: new Map(Array.from({ length: 114 }, (_, i) => [i + 1, surah(i + 1)])),
+    surahs: new Map(
+      Array.from({ length: 114 }, (_, i) => [i + 1, i + 1 === 96 ? surah(96, { moment }) : surah(i + 1)]),
+    ),
     chapters: [
       {
         id: 1,
@@ -138,9 +176,9 @@ describe('checkReferences', () => {
   });
 
   it('needs a copy label for every nav and footer link', () => {
-    expect(messages(bundle({ copy: { nav: {}, footer: { privacy: 'Privacy' } } }))).toEqual([
-      'nav "quran" needs a label at nav.quran in copy/en.json',
-    ]);
+    expect(
+      messages(bundle({ copy: { nav: {}, footer: { privacy: 'Privacy' }, landing: { stat: 'Stat' } } })),
+    ).toEqual(['nav "quran" needs a label at nav.quran in copy/en.json']);
   });
 
   it('keeps feelings/index.json and the feeling files in step', () => {
@@ -159,5 +197,25 @@ describe('checkReferences', () => {
         message: "2 surahs are placed differently from QF's revelation_order: 1, 2",
       },
     ]);
+  });
+
+  it('checks what the landing page points at', () => {
+    const content = bundle();
+    content.landing.feelings.push('lost');
+    content.landing.hero.intro = 'video.nope';
+    content.landing.wrapped[0] = { value: '1', line: 'missing', image: 'scene.a' };
+    content.landing.years[1] = { ...content.landing.years[1], year: 600 } as Landing['years'][number];
+    content.surahs.set(96, surah(96));
+    const found = messages(content);
+    expect(found).toContain('feeling "lost" has no feelings/lost.json');
+    expect(found).toContain('video "video.nope" is not in media.json');
+    expect(found).toContain('"missing" needs a label at landing.missing in copy/en.json');
+    expect(found).toContain('years must go up, stop by stop');
+    expect(found).toContain('story surah 96 needs a "moment" in its surah file');
+  });
+
+  it('requires video files on disk', () => {
+    const found = messages(bundle(), { ...options, publicFileExists: (src) => !src.endsWith('.mp4') });
+    expect(found).toContain('"video.a" points at /video/a.mp4, which isn\'t in public/');
   });
 });

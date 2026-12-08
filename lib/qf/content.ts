@@ -16,6 +16,7 @@ import {
   searchResponse,
   tafsirResponse,
   translationsResponse,
+  verseResponse,
   versesResponse,
 } from './schemas.ts';
 import type {
@@ -159,6 +160,27 @@ export async function getVersesPage(
     nextPage: data.pagination.next_page,
     totalVerses: data.pagination.total_records,
   };
+}
+
+/** One ayah, word by word, with one translation. A range key gives its first ayah. */
+export async function getVerse(
+  verseKey: string,
+  { translationId }: { translationId?: number } = {},
+): Promise<Verse> {
+  const range = parseVerseKey(verseKey);
+  if (!range) throw new QfError('bad_request', 'verse: a verse key like 68:4');
+  const data = await qfGet(
+    `${QF_CONTENT_PATH}/verses/by_key/${range.surah}:${range.from}`,
+    {
+      language: 'en',
+      words: true,
+      word_fields: 'text_uthmani',
+      fields: 'text_uthmani',
+      translations: translationId === undefined ? undefined : positiveInt(translationId, 'translation id'),
+    },
+    verseResponse,
+  );
+  return toVerse(data.verse);
 }
 
 /** A tafsir passage for one ayah, as plain paragraphs (D-013: QF HTML is never rendered). */

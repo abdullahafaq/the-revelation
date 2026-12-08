@@ -1,0 +1,116 @@
+.card {
+  grid-column: span 5;
+}
+
+.toggle {
+  display: flex;
+  align-self: flex-start;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.option {
+  position: relative;
+  height: 36px;
+  min-width: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+/* The pill is 36px like the board; the hit area reaches 44px. */
+.option::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.option[data-showing] {
+  background: var(--ink);
+  color: var(--ivory-200);
+}
+
+.option:active {
+  transform: scale(var(--press-scale));
+}
+
+.stage {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+}
+
+.tiles {
+  position: relative;
+  width: 100%;
+}
+
+/* Tiles sit in a grid (columns, row height and gap come from lib/ui/orders) and glide between orders. */
+.tile {
+  --w: calc((100% - (var(--per-row) - 1) * var(--gap)) / var(--per-row));
+  position: absolute;
+  top: calc((var(--row) + 1) * var(--row-h) - var(--h));
+  left: calc(var(--col) * (var(--w) + var(--gap)));
+  width: var(--w);
+  height: var(--h);
+  border-radius: 2px;
+  background: var(--orders-makkah);
+  transition:
+    left 700ms var(--land-ease-tiles),
+    top 700ms var(--land-ease-tiles);
+}
+
+.tile[data-place="madinah"],
+.key[data-place="madinah"]::before {
+  background: var(--orders-madinah);
+}
+
+.tile[data-place="first"],
+.key[data-place="first"]::before {
+  background: var(--orders-first);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5) var(--space-4);
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+  font-size: var(--text-sm);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.key::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--orders-makkah);
+}
+
+@media (max-width: 743px) {
+  .card {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+}
