@@ -22,9 +22,7 @@ describe('shape guards', () => {
     expect(isTafsir({ resourceName: '', verseKeys: [], paragraphs: [] })).toBe(true);
     expect(isTafsir({ error: 'upstream' })).toBe(false);
     expect(isTafsir(null)).toBe(false);
-    expect(isReflectFeed({ posts: [], total: 0, moreUrl: 'https://quranreflect.com/1/1?feed=true' })).toBe(
-      true,
-    );
+    expect(isReflectFeed({ posts: [], moreUrl: 'https://quranreflect.com/1/1?feed=true' })).toBe(true);
     expect(isReflectFeed({ posts: [] })).toBe(false);
     expect(isReflectFeed('posts')).toBe(false);
   });

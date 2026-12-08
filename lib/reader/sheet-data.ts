@@ -12,7 +12,7 @@ export function isTafsir(value: unknown): value is Tafsir {
 export function isReflectFeed(value: unknown): value is ReflectFeed {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as ReflectFeed;
-  return Array.isArray(v.posts) && typeof v.total === 'number' && typeof v.moreUrl === 'string';
+  return Array.isArray(v.posts) && typeof v.moreUrl === 'string';
 }
 
 export function sheetUrl(surah: number, ayah: number, tab: SheetTab): string {

@@ -71,5 +71,5 @@ export async function getReflectFeed(surah: number, ayah: number, kind: ReflectK
     .map((raw) => toPost(raw, kind))
     .filter((post): post is ReflectPost => post !== null)
     .slice(0, MAX_POSTS);
-  return { posts, total: feed.total, moreUrl: reflectVerseUrl(surah, ayah) };
+  return { posts, moreUrl: reflectVerseUrl(surah, ayah) };
 }

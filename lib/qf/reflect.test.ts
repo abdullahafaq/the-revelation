@@ -35,7 +35,6 @@ describe('getReflectFeed', () => {
     const { getReflectFeed } = await load();
     const feed = await getReflectFeed(68, 4, 'reflections');
     expect(feed.posts.map((p) => p.id)).toEqual(['1001', '1002', '1007', '1008']);
-    expect(feed.total).toBe(42);
   });
 
   it('falls back from full name to first and last name, to username, to null', async () => {

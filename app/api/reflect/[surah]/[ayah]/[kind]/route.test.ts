@@ -33,7 +33,7 @@ describe('GET /api/reflect/[surah]/[ayah]/[kind]', () => {
   });
 
   it('passes the kind through and caches for an hour', async () => {
-    const feed = { posts: [], total: 0, moreUrl: 'https://example.test' };
+    const feed = { posts: [], moreUrl: 'https://example.test' };
     getReflectFeed.mockResolvedValue(feed);
     for (const kind of ['lessons', 'reflections'] as const) {
       const response = await call('68', '4', kind);

@@ -131,8 +131,6 @@ export interface ReflectPost {
 
 export interface ReflectFeed {
   posts: ReflectPost[];
-  /** QF's count for this verse before our filter; for "More on QuranReflect". */
-  total: number;
   /** The verse's page on QuranReflect, built by us. */
   moreUrl: string;
 }

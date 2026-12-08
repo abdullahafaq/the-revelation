@@ -110,14 +110,15 @@ export function ReaderSheet({
     );
     footer = (
       <div className={styles.steps}>
-        <button type="button" className={styles.step} onClick={() => step(-1)} disabled={ayah === 1}>
+        {/* aria-disabled, not disabled: the button keeps focus when a step lands on the first or last ayah. */}
+        <button type="button" className={styles.step} onClick={() => step(-1)} aria-disabled={ayah === 1}>
           {s.sheetPreviousVerse}
         </button>
         <button
           type="button"
           className={styles.step}
           onClick={() => step(1)}
-          disabled={ayah === surah.versesCount}
+          aria-disabled={ayah === surah.versesCount}
         >
           {s.sheetNextVerse}
         </button>
@@ -134,12 +135,7 @@ export function ReaderSheet({
             <p className={styles.translation}>{verse.translation}</p>
           </div>
         ) : null}
-        <div
-          id={PANEL_ID}
-          role="tabpanel"
-          aria-label={tabs.find((x) => x.value === tab)?.label}
-          className={styles.panel}
-        >
+        <div id={PANEL_ID} role="tabpanel" aria-labelledby={`${PANEL_ID}-${tab}`} className={styles.panel}>
           {tab === 'tafsir' ? (
             <TafsirPanel
               key={key}
@@ -184,7 +180,13 @@ export function ReaderSheet({
       closeLabel={t.common.close}
       toolbar={toolbar}
       footer={footer}
-      scrollKey={view?.kind === 'verse' ? `${view.ayah}:${view.tab}` : (view?.kind ?? '')}
+      scrollKey={
+        view?.kind === 'verse'
+          ? `${view.ayah}:${view.tab}`
+          : view?.kind === 'verse-story'
+            ? `story:${view.index}`
+            : (view?.kind ?? '')
+      }
     >
       <div className={styles.body}>{body}</div>
     </Sheet>
@@ -288,7 +290,8 @@ function Paragraph({ text }: { text: string }) {
 
 function Loading({ t, lines }: { t: ReaderCopy['surah']; lines: number[] }) {
   return (
-    <div className={styles.loading} role="status" aria-label={t.sheetLoadingAria}>
+    <div className={styles.loading} role="status">
+      <span className="visually-hidden">{t.sheetLoadingAria}</span>
       {lines.map((width) => (
         <Skeleton key={width} shape="text" width={`${width}%`} height={11} />
       ))}
@@ -399,7 +402,9 @@ function FeedBody({
             const author = post.author ?? s.reflectAuthorFallback;
             return (
               <li key={post.id} className={styles.post}>
-                <span className={styles.author}>{author}</span>
+                <span dir="auto" className={styles.author}>
+                  {author}
+                </span>
                 {post.paragraphs.map((paragraph, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: a static excerpt that never reorders.
                   <Paragraph key={i} text={paragraph} />

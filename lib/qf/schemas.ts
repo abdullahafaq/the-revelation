@@ -150,5 +150,4 @@ const reflectPost = z.object({
 
 export const reflectFeedResponse = z.object({
   data: z.array(reflectPost).default([]),
-  total: z.number().default(0),
 });

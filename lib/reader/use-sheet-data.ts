@@ -41,6 +41,8 @@ export function useSheetData<T>(
         const body: unknown = response.ok ? await response.json() : null;
         if (!isShape(body)) throw new Error(`sheet ${response.status}`);
         remember(url, body);
+        // A request that finished after the url moved on must not overwrite the newer state.
+        if (controller.signal.aborted) return;
         setState({ url, data: { status: 'ok', data: body } });
       })
       .catch(() => {

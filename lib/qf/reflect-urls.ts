@@ -1,3 +1,5 @@
+import 'server-only';
+
 const QURAN_REFLECT_ORIGIN = 'https://quranreflect.com';
 
 const POST_ID = /^\d{1,20}$/;
