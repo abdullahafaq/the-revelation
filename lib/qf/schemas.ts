@@ -52,6 +52,8 @@ const verse = z.object({
   translations: z.array(z.object({ resource_id: z.int(), text: z.string() })).default([]),
 });
 
+export const verseResponse = z.object({ verse });
+
 export const versesResponse = z.object({
   verses: z.array(verse),
   pagination: z.object({
