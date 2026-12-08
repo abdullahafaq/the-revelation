@@ -15,6 +15,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
   - the end of the surah: the road with its neighbours in revelation order, Keep reading, and the goal card once a goal exists
   - keyboard: space, ←/→ and B
   - long surahs: the first 50 ayahs server-rendered, the rest loaded as you scroll through a cached `/api/verses` route
+- The reader's side sheet on any verse: Tafsir (Ibn Kathir as plain text, Arabic lines set right to left), Lessons and Reflections from QuranReflect (reviewed posts only, each linking to the original), your own note above the community's, previous / next verse, and a quiet error with Try again when Quran Foundation doesn't answer (D-035). Open it from the Tafsirs · Lessons · Reflections chips under each verse, "Go to Tafsir" in the ⋯ menu, or "Tafsir of the surah" and "Reflections" at the end of the surah.
 - `lib/progress`: one interface for bookmarks, the last reading session, notes, read surahs, goal, prefs and seen Moments, stored in `localStorage` for now (Quran ID in M5).
 - QF's Uthmanic Hafs font, self-hosted, with the credit "Quran fonts provided by Quran Foundation" in the footer and README.
 
