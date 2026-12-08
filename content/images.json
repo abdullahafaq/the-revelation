@@ -1,0 +1,159 @@
+{
+  "scene.hira-night": {
+    "src": "/images/scenes/hira-night-16x9.webp",
+    "portrait": "/images/scenes/hira-night-9x16.webp",
+    "focal": "68% 38%",
+    "width": 2000,
+    "height": 1125,
+    "alt": "A rocky peak under the Milky Way at night, a faint light glowing in a cave near its top"
+  },
+  "scene.makkah-predawn": {
+    "src": "/images/scenes/makkah-predawn-16x9.webp",
+    "portrait": "/images/scenes/makkah-predawn-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "alt": "Rocky mountains around a dusty road at first light, the sky turning pink before dawn"
+  },
+  "scene.hijrah-dusk": {
+    "src": "/images/scenes/hijrah-dusk-16x9.webp",
+    "portrait": "/images/scenes/hijrah-dusk-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "alt": "A track winding across the desert at dusk, past acacia trees, under a single bright star"
+  },
+  "scene.madinah-golden": {
+    "src": "/images/scenes/madinah-golden-16x9.webp",
+    "portrait": "/images/scenes/madinah-golden-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "alt": "Palm groves, gardens, a well and mud-brick houses below red mountains in golden evening light"
+  },
+  "scene.morning-plain": {
+    "src": "/images/scenes/morning-plain-16x9.webp",
+    "portrait": "/images/scenes/morning-plain-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "alt": "A wide, pale desert plain in morning light, with a low rocky hill and scattered acacia trees"
+  },
+  "scene.desert-night": {
+    "src": "/images/scenes/desert-night-16x9.webp",
+    "portrait": "/images/scenes/desert-night-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "alt": "Sand dunes under a starry night sky, with a last glow along the horizon"
+  },
+  "calligraphy.iqra": {
+    "src": "/images/calligraphy/iqra.webp",
+    "width": 1024,
+    "height": 1024,
+    "alt": "اقرأ, Iqra: Read"
+  },
+  "calligraphy.bismillah": {
+    "src": "/images/calligraphy/bismillah.webp",
+    "width": 1330,
+    "height": 398,
+    "alt": "بسم الله الرحمن الرحيم, Bismillah ir-Rahman ir-Rahim"
+  },
+  "calligraphy.al-wahy": {
+    "src": "/images/calligraphy/al-wahy.webp",
+    "width": 950,
+    "height": 803,
+    "alt": "الوحي, al-Wahy: the Revelation"
+  },
+  "calligraphy.duas": {
+    "src": "/images/calligraphy/duas/ud-uni.webp",
+    "width": 1081,
+    "height": 797,
+    "alt": "ادعوني, Ud'uni: Call upon Me"
+  },
+  "calligraphy.chapter-1": {
+    "src": "/images/calligraphy/iqra.webp",
+    "width": 1024,
+    "height": 1024,
+    "alt": "اقرأ, Iqra: Read"
+  },
+  "calligraphy.chapter-2": {
+    "src": "/images/calligraphy/journey/makkah.webp",
+    "width": 773,
+    "height": 731,
+    "alt": "مكة, Makkah"
+  },
+  "calligraphy.chapter-3": {
+    "src": "/images/calligraphy/journey/ad-dawah.webp",
+    "width": 977,
+    "height": 770,
+    "alt": "الدعوة, ad-Da'wah: The call"
+  },
+  "calligraphy.chapter-4": {
+    "src": "/images/calligraphy/journey/al-anbiya.webp",
+    "width": 956,
+    "height": 812,
+    "alt": "الأنبياء, al-Anbiya: The prophets"
+  },
+  "calligraphy.chapter-5": {
+    "src": "/images/calligraphy/journey/al-muqataah.webp",
+    "width": 1270,
+    "height": 755,
+    "alt": "المقاطعة, al-Muqata'ah: The boycott"
+  },
+  "calligraphy.chapter-6": {
+    "src": "/images/calligraphy/journey/al-isra.webp",
+    "width": 1011,
+    "height": 791,
+    "alt": "الإسراء, al-Isra: The Night Journey"
+  },
+  "calligraphy.chapter-7": {
+    "src": "/images/calligraphy/journey/al-hijrah.webp",
+    "width": 952,
+    "height": 799,
+    "alt": "الهجرة, al-Hijrah: The migration"
+  },
+  "calligraphy.chapter-8": {
+    "src": "/images/calligraphy/journey/al-ansar.webp",
+    "width": 1226,
+    "height": 797,
+    "alt": "الأنصار, al-Ansar: The helpers"
+  },
+  "calligraphy.chapter-9": {
+    "src": "/images/calligraphy/journey/akmaltu.webp",
+    "width": 1039,
+    "height": 777,
+    "alt": "أكملت, Akmaltu: I have perfected"
+  },
+  "calligraphy.part-1": {
+    "src": "/images/calligraphy/iqra.webp",
+    "width": 1024,
+    "height": 1024,
+    "alt": "اقرأ, Iqra: Read"
+  },
+  "calligraphy.part-2": {
+    "src": "/images/calligraphy/journey/ad-dawah.webp",
+    "width": 977,
+    "height": 770,
+    "alt": "الدعوة, ad-Da'wah: The call"
+  },
+  "calligraphy.part-3": {
+    "src": "/images/calligraphy/story/fasbir.webp",
+    "width": 1103,
+    "height": 774,
+    "alt": "فاصبر, Fasbir: So be patient"
+  },
+  "calligraphy.part-4": {
+    "src": "/images/calligraphy/journey/al-hijrah.webp",
+    "width": 952,
+    "height": 799,
+    "alt": "الهجرة, al-Hijrah: The migration"
+  },
+  "calligraphy.part-5": {
+    "src": "/images/calligraphy/journey/al-ansar.webp",
+    "width": 1226,
+    "height": 797,
+    "alt": "الأنصار, al-Ansar: The helpers"
+  },
+  "calligraphy.part-6": {
+    "src": "/images/calligraphy/journey/akmaltu.webp",
+    "width": 1039,
+    "height": 777,
+    "alt": "أكملت, Akmaltu: I have perfected"
+  }
+}
