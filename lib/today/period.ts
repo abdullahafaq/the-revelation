@@ -13,7 +13,7 @@ function minutesOf(clock: string): number {
  * The slot whose `from` is the latest at or before `minutes` past local midnight. Slots are in
  * time order (content:check); before the first one, the last slot is still running from last night.
  */
-export function pickAt<T extends Slot>(slots: readonly T[], minutes: number): T | undefined {
+function pickAt<T extends Slot>(slots: readonly T[], minutes: number): T | undefined {
   let picked = slots.at(-1);
   for (const slot of slots) if (minutesOf(slot.from) <= minutes) picked = slot;
   return picked;

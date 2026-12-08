@@ -1,0 +1,128 @@
+.box {
+  position: relative;
+  height: var(--today-road-h);
+  overflow: hidden;
+  border-radius: var(--radius-thumb);
+  background: var(--navy-700);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: var(--today-road-shade);
+}
+
+.svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.shadowPath,
+.bed,
+.gold {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shadowPath {
+  stroke: var(--today-road-shadow);
+  stroke-width: 18;
+}
+
+.bed {
+  stroke: var(--today-road-bed);
+  stroke-width: 11;
+}
+
+.gold {
+  stroke: var(--gold-ring);
+  stroke-width: 3;
+}
+
+.stop {
+  --size: 10px;
+  --glow: 28px;
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.dense {
+  --size: 6px;
+  --glow: 24px;
+}
+
+.current {
+  --size: 14px;
+}
+
+.dense.current {
+  --size: 11px;
+}
+
+.dot {
+  position: absolute;
+  top: calc(var(--size) / -2);
+  left: calc(var(--size) / -2);
+  box-sizing: border-box;
+  width: var(--size);
+  height: var(--size);
+  border: 1.5px solid var(--on-art);
+  border-radius: 50%;
+  background: var(--today-stop-empty);
+}
+
+.dense .dot {
+  border-color: var(--today-stop-ring-dense);
+}
+
+.done .dot {
+  border-color: var(--on-art);
+  background: var(--on-art);
+}
+
+.current .dot {
+  border-color: var(--road-tonight);
+  background: var(--gold-ring);
+}
+
+.glow {
+  position: absolute;
+  top: calc(var(--glow) / -2);
+  left: calc(var(--glow) / -2);
+  width: var(--glow);
+  height: var(--glow);
+  border-radius: 50%;
+  background: var(--today-stop-glow);
+  animation: breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    animation: none;
+  }
+}

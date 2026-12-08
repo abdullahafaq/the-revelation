@@ -1,0 +1,262 @@
+/* Today hero (Today board §1). The painting and ink follow html[data-today-period]; with no
+   attribute (script blocked) the night painting shows, as the last period runs past midnight. */
+.hero {
+  --hero-h: max(var(--today-hero-min), 60vh);
+  --paint-h: calc(var(--hero-h) + var(--today-paint-extra));
+  --fade: calc(var(--hero-h) * 0.5);
+  --fade-mid: calc((var(--hero-h) * 0.5 + var(--paint-h)) / 2);
+  --mist-on-dark: linear-gradient(
+    180deg,
+    rgb(var(--hero-mist-rgb) / 0) var(--fade),
+    rgb(var(--hero-mist-rgb) / 0.45) 72%,
+    rgb(var(--hero-mist-rgb) / 0.85) 100%
+  );
+  --mist-on-light: linear-gradient(
+    180deg,
+    rgb(var(--today-mist-light-rgb) / 0) var(--fade),
+    rgb(var(--today-mist-light-rgb) / 0.25) 70%,
+    rgb(var(--today-mist-light-rgb) / 0.6) 100%
+  );
+  position: relative;
+  isolation: isolate;
+}
+
+.paint {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--paint-h);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 var(--fade),
+    rgb(0 0 0 / 0.7) calc(var(--fade-mid) - 12%),
+    rgb(0 0 0 / 0.3) calc(var(--fade-mid) + 14%),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 var(--fade),
+    rgb(0 0 0 / 0.7) calc(var(--fade-mid) - 12%),
+    rgb(0 0 0 / 0.3) calc(var(--fade-mid) + 14%),
+    transparent 100%
+  );
+}
+
+.layer {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 112%;
+  background-color: var(--paint-night-base, var(--navy-700));
+  background-image: var(--paint-night);
+  background-position: var(--paint-night-pos, 50% 45%);
+  background-repeat: no-repeat;
+  background-size: cover;
+  transform-origin: 50% 0;
+  scale: 1.08;
+}
+
+.top,
+.mist {
+  position: absolute;
+  inset: 0;
+}
+
+.top {
+  background: var(--top-night);
+}
+
+.mist {
+  background: var(--mist-night);
+}
+
+.content {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: calc(var(--nav-reserve) + var(--space-9)) var(--gutter) var(--today-hero-gap);
+  color: var(--ink-night);
+  text-shadow: var(--shadow-night);
+}
+
+:global(html[data-today-period="dawn"]) .layer {
+  background-color: var(--paint-dawn-base, var(--navy-700));
+  background-image: var(--paint-dawn);
+  background-position: var(--paint-dawn-pos, 50% 45%);
+}
+
+:global(html[data-today-period="dawn"]) .top {
+  background: var(--top-dawn);
+}
+
+:global(html[data-today-period="dawn"]) .mist {
+  background: var(--mist-dawn);
+}
+
+:global(html[data-today-period="dawn"]) .content {
+  color: var(--ink-dawn);
+  text-shadow: var(--shadow-dawn);
+}
+
+:global(html[data-today-period="day"]) .layer {
+  background-color: var(--paint-day-base, var(--navy-700));
+  background-image: var(--paint-day);
+  background-position: var(--paint-day-pos, 50% 45%);
+}
+
+:global(html[data-today-period="day"]) .top {
+  background: var(--top-day);
+}
+
+:global(html[data-today-period="day"]) .mist {
+  background: var(--mist-day);
+}
+
+:global(html[data-today-period="day"]) .content {
+  color: var(--ink-day);
+  text-shadow: var(--shadow-day);
+}
+
+:global(html[data-today-period="evening"]) .layer {
+  background-color: var(--paint-evening-base, var(--navy-700));
+  background-image: var(--paint-evening);
+  background-position: var(--paint-evening-pos, 50% 45%);
+}
+
+:global(html[data-today-period="evening"]) .top {
+  background: var(--top-evening);
+}
+
+:global(html[data-today-period="evening"]) .mist {
+  background: var(--mist-evening);
+}
+
+:global(html[data-today-period="evening"]) .content {
+  color: var(--ink-evening);
+  text-shadow: var(--shadow-evening);
+}
+
+:global(html[data-today-period="night"]) .layer {
+  background-color: var(--paint-night-base, var(--navy-700));
+  background-image: var(--paint-night);
+  background-position: var(--paint-night-pos, 50% 45%);
+}
+
+:global(html[data-today-period="night"]) .top {
+  background: var(--top-night);
+}
+
+:global(html[data-today-period="night"]) .mist {
+  background: var(--mist-night);
+}
+
+:global(html[data-today-period="night"]) .content {
+  color: var(--ink-night);
+  text-shadow: var(--shadow-night);
+}
+
+/* Only after TodayPage's first set: arriving never cross-fades, a period change while open does. */
+:global(html[data-today-ready]) .layer {
+  transition:
+    background-image var(--dur-crossfade) ease,
+    background-color var(--dur-crossfade) ease;
+}
+
+:global(html[data-today-ready]) .top,
+:global(html[data-today-ready]) .mist {
+  transition: background var(--dur-crossfade) ease;
+}
+
+:global(html[data-today-ready]) .content {
+  transition: color var(--dur-hero-ink) ease;
+}
+
+.date {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  line-height: 1.5;
+  opacity: 0.86;
+}
+
+.greeting {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--today-h1);
+  font-weight: var(--weight-light);
+  line-height: 1;
+  letter-spacing: var(--tracking-hero);
+}
+
+.greeting > span {
+  display: none;
+}
+
+:global(html:not([data-today-greeting])) .greeting > span:last-child,
+:global(html[data-today-greeting="0"]) .greeting > span:nth-child(1),
+:global(html[data-today-greeting="1"]) .greeting > span:nth-child(2),
+:global(html[data-today-greeting="2"]) .greeting > span:nth-child(3),
+:global(html[data-today-greeting="3"]) .greeting > span:nth-child(4),
+:global(html[data-today-greeting="4"]) .greeting > span:nth-child(5),
+:global(html[data-today-greeting="5"]) .greeting > span:nth-child(6) {
+  display: inline;
+}
+
+.sub {
+  margin: 0;
+  font-size: var(--today-sub);
+  line-height: 1.45;
+  opacity: 0.82;
+}
+
+@media (max-width: 743px) {
+  .content {
+    padding-top: calc(var(--nav-reserve) + var(--space-6));
+  }
+
+  .layer {
+    background-image: var(--paint-night-p);
+    background-position: 50% 50%;
+  }
+
+  :global(html[data-today-period="dawn"]) .layer {
+    background-image: var(--paint-dawn-p);
+    background-position: 50% 50%;
+  }
+
+  :global(html[data-today-period="day"]) .layer {
+    background-image: var(--paint-day-p);
+    background-position: 50% 50%;
+  }
+
+  :global(html[data-today-period="evening"]) .layer {
+    background-image: var(--paint-evening-p);
+    background-position: 50% 50%;
+  }
+
+  :global(html[data-today-period="night"]) .layer {
+    background-image: var(--paint-night-p);
+    background-position: 50% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    scale: 1;
+  }
+
+  :global(html[data-today-ready]) .layer,
+  :global(html[data-today-ready]) .top,
+  :global(html[data-today-ready]) .mist,
+  :global(html[data-today-ready]) .content {
+    transition: none;
+  }
+}

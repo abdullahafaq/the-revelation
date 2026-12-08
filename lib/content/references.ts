@@ -265,6 +265,7 @@ function checkToday(content: ContentBundle, { error, image }: Reporters): void {
   ordered(today.greetings, 'greetings');
   for (const id of duplicates(today.periods.map((p) => p.id))) error(file, `period "${id}" appears twice`);
   for (const period of today.periods) image(file, period.scene);
+  image(file, today.seasonScene);
   for (const greeting of today.greetings) {
     if (!todayCopy[greeting.copy])
       error(file, `greeting "${greeting.copy}" is not in the copy file's today group`);

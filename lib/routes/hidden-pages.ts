@@ -4,7 +4,7 @@
 // scripts/warm.ts cannot drift apart.
 
 /** The hidden root. proxy.ts repeats it as a literal in its matcher, which Next reads statically. */
-export const HIDDEN_ROOT = '/cached';
+const HIDDEN_ROOT = '/cached';
 /** The one value each hidden route's dynamic segment accepts. */
 export const HIDDEN_PARAM = 'all';
 

@@ -220,7 +220,11 @@ export const todaySchema = z.strictObject({
     )
     .min(1),
   /** Same rule as periods; `copy` is a key in the copy file's `today` group. */
-  greetings: z.array(z.strictObject({ from: clockTime, copy: text })).min(1),
+  // At most six: the hero's CSS has a rule per greeting (components/today/TodayHero.module.css).
+  greetings: z
+    .array(z.strictObject({ from: clockTime, copy: text }))
+    .min(1)
+    .max(6),
   /** Ramadan's countdown card shows from this many days before the first night. */
   countdownDays: z.int().min(1).max(355),
   fridaySurah: surahNumber,
@@ -229,6 +233,11 @@ export const todaySchema = z.strictObject({
   storyOfDay: z.array(surahNumber).min(1),
   /** The "How are you feeling?" chips, in order: slugs in feelings/index.json. */
   feelings: z.array(id).min(1),
+  /** The painting behind the season card and the Ramadan journey road. */
+  seasonScene: imageKey,
+  /** "What stayed with you from …?" when there is no note and no last session. */
+  reflectSurah: surahNumber,
+  links: z.strictObject({ journey: text, feeling: text.regex(/\{slug\}/, 'needs {slug}') }),
 });
 export type TodayContent = z.infer<typeof todaySchema>;
 

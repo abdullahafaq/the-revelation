@@ -16,7 +16,8 @@ const SEASONS: Record<string, SeasonPreview> = {
   countdown: 'countdown',
   normal: 'normal',
 };
-const PERIODS: Record<string, PeriodId> = {
+/** Period tokens, shared with the pre-paint script so both read `?preview=` the same way. */
+export const PERIOD_TOKENS: Readonly<Record<string, PeriodId>> = {
   predawn: 'dawn',
   dawn: 'dawn',
   day: 'day',
@@ -31,7 +32,7 @@ export function parsePreview(search: string): TodayPreview {
   for (const token of raw.toLowerCase().split(',')) {
     const name = token.trim();
     const season = Object.hasOwn(SEASONS, name) ? SEASONS[name] : undefined;
-    const period = Object.hasOwn(PERIODS, name) ? PERIODS[name] : undefined;
+    const period = Object.hasOwn(PERIOD_TOKENS, name) ? PERIOD_TOKENS[name] : undefined;
     if (season) preview.season = season;
     if (period) preview.period = period;
   }

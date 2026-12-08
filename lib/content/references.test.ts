@@ -144,6 +144,9 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       countdownSurah: 1,
       storyOfDay: [96],
       feelings: ['sad'],
+      seasonScene: 'scene.a',
+      reflectSurah: 96,
+      links: { journey: '/journey', feeling: '/feelings/{slug}' },
     },
     ...patch,
   };
