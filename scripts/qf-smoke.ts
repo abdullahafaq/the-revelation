@@ -85,6 +85,27 @@ await step('reciters with word timings (checked on surah 1)', async () => {
   return `${withTimings.length} of ${reciters.length}: ${withTimings.join(' · ')}`;
 });
 
+// Timings made for a different cut of a recording than the file QF serves (Ad-Dussary's trimmed
+// `qdc` files) make every highlight lag. Reported, not failed: it is QF's data, flagged by
+// lib/qf as `timingsMatchFile: false`.
+const TIMING_SURAHS = [1, 2, 68];
+await step(`timings that fit their audio file (surahs ${TIMING_SURAHS.join(', ')})`, async () => {
+  const reciters = await getChapterReciters();
+  const mismatched: string[] = [];
+  for (const reciter of reciters) {
+    for (const surah of TIMING_SURAHS) {
+      const audio = await getChapterAudio(reciter.id, surah).catch(() => undefined);
+      if (audio && !audio.timingsMatchFile) {
+        const overrun = (audio.verses.at(-1)?.toMs ?? 0) - audio.durationMs;
+        mismatched.push(`${reciter.id} ${reciter.name} ${surah} (+${overrun} ms)`);
+      }
+    }
+  }
+  return mismatched.length === 0
+    ? `all ${reciters.length} reciters fit`
+    : `⚠ ${mismatched.length} mismatched: ${mismatched.join(' · ')}`;
+});
+
 await step('translation ids', async () => {
   const saheeh = (await getTranslations()).find((t) => /saheeh/i.test(t.name));
   return `Saheeh International = ${saheeh?.id ?? 'not found'} (site.json uses ${translationId})`;

@@ -35,6 +35,12 @@ import type {
 /** QF's maximum page size; long surahs load in pages this size (D-015). */
 const VERSES_PER_PAGE = 50;
 const MAX_QUERY_LENGTH = 200;
+/**
+ * How far QF's verse timings may run past the file's end before they can't belong to it. QF
+ * reports durations in whole seconds, so up to a second of overrun is rounding; Ad-Dussary's
+ * trimmed `qdc` files overrun by 3–4 s (timings made for the untrimmed copy).
+ */
+const TIMING_OVERRUN_MS = 1500;
 
 function surahPath(n: number): number {
   if (!Number.isInteger(n) || n < 1 || n > SURAH_COUNT) throw new QfError('bad_request', `surah ${n}`);
@@ -253,6 +259,8 @@ export async function getChapterAudio(reciterId: number, n: number): Promise<Cha
     durationMs: file.duration ?? last?.toMs ?? 0,
     verses,
     hasWordTimings: verses.length > 0 && verses.every((v) => v.words.length > 0),
+    timingsMatchFile:
+      file.duration == null || last === undefined || last.toMs - file.duration <= TIMING_OVERRUN_MS,
   };
 }
 

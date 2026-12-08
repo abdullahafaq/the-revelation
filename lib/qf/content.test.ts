@@ -167,6 +167,32 @@ describe('content getters', () => {
     expect(audio.verses.length).toBeGreaterThan(0);
   });
 
+  it('flags timings that run past the end of the audio file', async () => {
+    // Ad-Dussary 68 as QF serves it: a 337,000 ms file with timings that end at 340,690 ms,
+    // made for an untrimmed copy of the recording.
+    type Raw = { audio_file: { duration: number; timestamps: { timestamp_to: number }[] } };
+    const raw = fixture('audio-174-68') as Raw;
+    const last = raw.audio_file.timestamps.at(-1);
+    if (!last) throw new Error('fixture has no timestamps');
+    raw.audio_file.duration = 337_000;
+    last.timestamp_to = 340_690;
+    override = raw;
+    const { getChapterAudio } = await load();
+    expect((await getChapterAudio(174, 68)).timingsMatchFile).toBe(false);
+  });
+
+  it('accepts timings that end within 1.5 s of the file, as QF rounds durations to seconds', async () => {
+    type Raw = { audio_file: { duration: number; timestamps: { timestamp_to: number }[] } };
+    const raw = fixture('audio-174-68') as Raw;
+    const last = raw.audio_file.timestamps.at(-1);
+    if (!last) throw new Error('fixture has no timestamps');
+    raw.audio_file.duration = 47_000;
+    last.timestamp_to = 47_970;
+    override = raw;
+    const { getChapterAudio } = await load();
+    expect((await getChapterAudio(174, 68)).timingsMatchFile).toBe(true);
+  });
+
   it('lists chapter reciters', async () => {
     const { getChapterReciters } = await load();
     const reciters = await getChapterReciters();

@@ -8,6 +8,7 @@ const audio: ChapterAudio = {
   url: 'https://example.test/a.mp3',
   durationMs: 9000,
   hasWordTimings: false,
+  timingsMatchFile: true,
   verses: [
     { key: '68:1', fromMs: 1000, toMs: 3000, words: [w(1, 1000, 1800), w(2, 2000, 3000)] },
     { key: '68:2', fromMs: 3000, toMs: 5000, words: [] },

@@ -78,6 +78,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Footer links need pages: "How we source stories" (`/sources`) and "Privacy" (`/privacy`)
 - [ ] Nav: the search button links to `/search` for now; it opens the ⌘K palette once Search lands (M5)
 - [ ] PaintedHero: light paintings (Madinah, the morning plain) need the board's dark-ink hero text (`heroInk`) when a page uses them
+- [ ] Reader: recitations whose timings don't fit QF's file (Ad-Dussary 2 and 68, AbdulBaset Mujawwad 2, Ali Jabir 68; D-033): owner to decide the reader's behaviour and the default reciter
 - [ ] Reader: a translation picker (QF English translations), Tier 3
 - [ ] Reader: Saheeh International footnotes (QF `foot_notes`), left out in M3
 - [ ] Toast sits under an open Sheet (the dialog is in the top layer); move toasts into the top layer if a sheet flow needs one

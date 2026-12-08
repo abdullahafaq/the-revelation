@@ -93,6 +93,11 @@ export interface ChapterAudio {
   verses: VerseTiming[];
   /** True when every verse has word timings, so the reader can highlight word by word. */
   hasWordTimings: boolean;
+  /**
+   * False when the timings end well past the file (more than 1.5 s): they were made for another
+   * cut of the recording, so any highlight from them would lag or lead the voice.
+   */
+  timingsMatchFile: boolean;
 }
 
 export interface SearchResult {
