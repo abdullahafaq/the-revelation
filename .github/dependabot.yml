@@ -2,6 +2,10 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    ignore:
+      # TypeScript 7 is the new native compiler; Next.js 16 builds need TypeScript 6 (PR #1).
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
     schedule:
       interval: weekly
     cooldown:
