@@ -39,7 +39,7 @@
 
 .word {
   fill: currentColor;
-  font-family: var(--font-surah-name);
+  font-family: var(--font-logo);
   font-size: 15.5px;
   font-weight: 700;
   text-anchor: middle;

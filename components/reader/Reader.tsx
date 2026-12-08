@@ -25,6 +25,7 @@ import { ReaderHero } from './ReaderHero';
 import { ReaderSheet, type SheetView } from './ReaderSheet';
 import { ReadingView } from './ReadingView';
 import { SurahEnd } from './SurahEnd';
+import { surahNameFont } from './surah-name-font';
 import { type VerseActions, VerseRow } from './VerseRow';
 
 interface ReaderProps {
@@ -334,7 +335,10 @@ export function Reader({ data, t }: ReaderProps) {
       : null;
 
   return (
-    <div className={styles.reader} data-player={recitation.state === 'off' ? undefined : ''}>
+    <div
+      className={`${styles.reader} ${surahNameFont.variable}`}
+      data-player={recitation.state === 'off' ? undefined : ''}
+    >
       <ReaderHero
         image={data.image}
         nameArabic={surah.nameArabic}

@@ -1,6 +1,7 @@
 .reader {
   --skeleton-base: var(--reader-skel);
   position: relative;
+  overflow-x: clip;
   background: var(--reader-bg);
   color: var(--reader-ink);
 }

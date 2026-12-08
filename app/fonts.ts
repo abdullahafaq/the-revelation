@@ -25,11 +25,10 @@ export const notoNaskh = Noto_Naskh_Arabic({
   variable: '--font-noto-naskh',
 });
 
-// The logo mark is on every page, so this one is preloaded. 700 is the logo's; 400 is for surah
-// names.
+// The logo mark is on every page, so this one is preloaded, in the logo's weight only.
 export const arefRuqaa = Aref_Ruqaa({
   subsets: ['arabic'],
-  weight: ['400', '700'],
+  weight: '700',
   display: 'swap',
   variable: '--font-aref-ruqaa',
 });
