@@ -31,14 +31,14 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 
 ## M2 · Quran Foundation client (Wed 9)
 
-- [ ] Token cache, typed content getters, zod parsing, error handling
-- [ ] QF metadata snapshot (114 chapters, ayah counts) for `content:check`
+- [x] Token cache, typed content getters, zod parsing, error handling (`pnpm qf:smoke` live check)
+- [x] QF metadata snapshot (114 chapters, ayah counts) for `content:check`; every verse key in range, revelation order matches QF
 - [ ] Landing page (`/`)
 
 ## M3 · Read → `v0.2.0` (Thu 10)
 
 - [ ] Surah reader: intro, bismillah, verse rows, word hover + audio, player, Aa, Reading mode, end block
-- [ ] Tafsir / Lessons / Reflections sheet (check QuranReflect availability)
+- [ ] Tafsir / Lessons / Reflections sheet (QuranReflect `posts/feed` is readable with our credentials, checked 8 Dec)
 - [ ] Quran index (revelation / mushaf / juz)
 - [ ] Today
 - [ ] **Content:** the 114 one-line surah stories drafted

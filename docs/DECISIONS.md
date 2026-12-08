@@ -60,7 +60,7 @@ One entry per decision, newest last. Never rewrite an old entry: supersede it. F
 
 ### D-015 · 2026-12-08 · Pre-render a few surahs; cache the rest on first visit
 
-**Decision:** pre-render only the surahs in `content/site.json` → `prerenderSurahs` (the demo path); the others render on demand and are cached in KV forever; a `pnpm warm` script visits all 114 after each deploy. Long surahs load verses in pages of about 50. **Why:** building all 114 with word-by-word data makes builds slow, risks QF rate limits, and gives Al-Baqarah a huge first payload. **Revisit when:** QF publishes rate limits that allow a full build in under 2 minutes.
+**Decision:** pre-render only the surahs in `content/site.json` → `prerenderSurahs` (the demo path); the others render on demand and are cached in KV (forever at first; every 6 days since D-023); a `pnpm warm` script visits all 114 after each deploy. Long surahs load verses in pages of about 50. **Why:** building all 114 with word-by-word data makes builds slow, risks QF rate limits, and gives Al-Baqarah a huge first payload. **Revisit when:** QF publishes rate limits that allow a full build in under 2 minutes.
 
 ### D-016 · 2026-12-08 · Check the Worker size and Node version on day one
 
@@ -89,3 +89,15 @@ One entry per decision, newest last. Never rewrite an old entry: supersede it. F
 ### D-022 · 2026-12-08 · Surah names in Aref Ruqaa; Reem Kufi dropped
 
 **Decision:** self-host Aref Ruqaa (Arabic subset, not preloaded) for surah-name labels and the logo's اقرأ, as the boards do; Reem Kufi is never used by the boards, so it isn't shipped. **Why:** the locked design uses it on Tier 1 pages. **Revisit when:** M3 tries QF's ornamental surah-name font; keep whichever looks better.
+
+### D-023 · 2026-12-08 · Pages revalidate every 6 days; a weekly job visits them all
+
+**Decision:** pages built from QF content (surah pages, and the landing page's sample verse) use `revalidate` of 6 days instead of caching forever (this changes D-015). OpenNext's memory queue re-renders a stale page through the `WORKER_SELF_REFERENCE` binding while the cached copy is served. A weekly GitHub Actions job (`.github/workflows/warm.yml`, Mondays) runs `node scripts/warm.ts`, which visits `/` and all 114 surah pages, so even pages nobody opened re-render within the week. **Why:** QF's developer terms let us keep cached API content for at most one week (fonts and mushaf images are exempt); QF itself sends `cache-control: max-age=604800`. `lib/quran/meta.json` keeps only structural facts (ayah counts, place, order, pages, juz), never names or text, for `content:check`. **Revisit when:** QF's terms change.
+
+### D-024 · 2026-12-08 · `server-only` guards lib/qf; scripts run with the react-server condition
+
+**Decision:** add `server-only` (exact version, SECURITY.md rule 1), so a client component importing `lib/qf` fails the build. Scripts that use `lib/qf` (`qf:smoke`, `qf:snapshot`) run with `node --conditions=react-server`, which resolves `server-only` to its empty module; Vitest aliases it to the same file. Scripts load `.dev.vars` with `process.loadEnvFile` and pass the credentials in with `setQfCredentials`; in the app they come from `getCloudflareContext()`. **Why:** the guard costs nothing and keeps the QF secret off the client; no extra runner is needed (D-021).
+
+### D-025 · 2026-12-08 · QF tests use recorded fixtures with the Quran text redacted
+
+**Decision:** `pnpm qf:smoke --record` saves trimmed live responses to `lib/qf/__fixtures__/`, replacing every text field (Arabic, translation, tafsir, search matches) with a placeholder or a fixed HTML sample. Unit tests replay them through a stubbed `fetch`; no test calls QF. **Why:** the tests check our parsing against QF's real shapes, while rule 2 (we never store Quran text) still holds. **Revisit when:** QF changes a response shape; re-record and re-run.

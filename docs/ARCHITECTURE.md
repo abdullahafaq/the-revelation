@@ -9,13 +9,13 @@ flowchart LR
   W -->|cached pages| KV[(KV incremental cache)]
   W -->|client-credentials token| QFC[QF Content API<br/>text · translation · tafsir · search]
   W -->|user token from an encrypted cookie| QFU[QF User APIs<br/>bookmarks · sessions · goals · notes · activity]
-  B -->|audio streams directly| CDN[QF audio CDN]
+  B -->|audio streams directly| CDN[QF audio hosts<br/>download.quranicaudio.com · audio.qurancdn.com]
   B -->|signed out| LS[(localStorage<br/>progress · prefs)]
 ```
 
 - **No database of our own.** Our content is JSON in the repo. A user's data lives in their Quran ID (QF User APIs), or in `localStorage` when signed out.
 - **Secrets stay on the Worker.** The browser never talks to QF's authenticated APIs directly. It calls our `/api/*` routes, which add the tokens.
-- **Quran pages are cached, not all built up front.** A short list of surahs (`content/site.json` → `prerenderSurahs`) is pre-rendered at build; every other surah renders on its first visit and is then cached in Workers KV for good (`dynamicParams = true`, `revalidate = false`). `pnpm warm` visits all 114 after a deploy, so judges never hit a cold page.
+- **Quran pages are cached, not all built up front.** A short list of surahs (`content/site.json` → `prerenderSurahs`) is pre-rendered at build; every other surah renders on its first visit and is then cached in Workers KV (`dynamicParams = true`). QF lets us keep its content for at most a week, so pages revalidate every 6 days (D-023). `pnpm warm` visits all 114 after a deploy, and a weekly GitHub Actions job does the same, so judges never hit a cold page.
 
 ## Folder structure
 
@@ -35,19 +35,20 @@ components/
   styleguide/             demos for /styleguide only
   reader/ journey/ …      feature components, one per file, with a .module.css beside each
 lib/
-  qf/                     Quran Foundation clients (server-only): token.ts, content.ts, user.ts, types.ts
+  qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters); user.ts in M5; __fixtures__/ (redacted, D-025)
   content/                loads + validates content/*.json: schemas.ts, one loader per file, references.ts + gaps.ts (used by content:check)
   auth/                   PKCE, state, encrypted session cookie (server-only)
   progress/               one interface, two stores: quranIdStore + localStore
-  quran/                  pure helpers: verse keys, revelation order, juz/page maths
-  security/               response headers (CSP etc.) for next.config.ts
+  quran/                  pure helpers: verse keys, revelation order, juz/page maths; meta.json (QF chapter metadata snapshot) + meta.ts
+  security/               response headers (CSP etc.) for next.config.ts; qf-hosts.ts (QF audio hosts: CSP + URL checks)
+  text/                   html-to-text (QF HTML → plain paragraphs)
   ui/                     pure UI maths: star path, hero fade, progress, sheet gesture, toast queue
   goals/ heatmap/ …       pure logic, each with tests
 content/                  everything editable (see docs/CONTENT.md)
 public/images/            scenes, calligraphy, surah paintings (WebP)
 styles/                   tokens.css (the design system), globals.css (reset, fonts, base)
 design/reference/         the locked Claude Design boards (*.dc.html): the visual spec, not production code
-scripts/                  content-check.ts (run by Node 26 directly, no build step), qf-meta-snapshot.ts (M2)
+scripts/                  content-check.ts, qf-smoke.ts, qf-meta-snapshot.ts, warm.ts (run by Node 26 directly, no build step)
 tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit beside their code
 ```
 
@@ -55,10 +56,33 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 
 ### Quran content (server)
 
-1. `lib/qf/token.ts` gets a client-credentials token from QF OAuth and caches it in memory until about 5 minutes before it expires.
-2. `lib/qf/content.ts` exposes typed getters: `getChapter(n)`, `getVerses(n, { translation, words: true })`, `getTafsir(key)`, `getRecitation(n, reciter)`, `search(q)`. Responses are parsed with zod into our own types, and the rest of the app never sees raw QF shapes.
-3. Surah pages use `generateStaticParams` for the pre-render list only, and are cached in KV on first visit. Long surahs load in pages of about 50 verses: the first page is server-rendered, and the rest load as you scroll, so Al-Baqarah never ships 286 verses of word data at once. Tafsir is fetched on demand through a route handler and cached.
-4. Tafsir HTML is converted to plain paragraphs on the server (all tags stripped). We never render QF HTML, so there is no `dangerouslySetInnerHTML` anywhere.
+1. `lib/qf/token.ts` gets a client-credentials token from QF OAuth (granular `content.*` and `search` scopes) and caches it in memory until about 5 minutes before it expires; callers that arrive while a request is in flight share it.
+2. `lib/qf/http.ts` (`qfGet`) adds `x-auth-token` and `x-client-id`, times out after 8 s, retries only 429, 5xx, timeouts and network errors (3 attempts, exponential backoff with jitter, `Retry-After` honoured) and refreshes the token once on a 401. Failures are typed `QfError`s (`kind`, `status`, `path`); nothing logs tokens or response bodies.
+3. `lib/qf/content.ts` exposes typed getters: `getChapters()`, `getChapter(n)`, `getChapterInfo(n)`, `getVersesPage(n, { page, translationId })`, `getJuzs()`, `getTafsir(key, tafsirId)`, `getTranslations()`, `getChapterReciters()`, `getChapterAudio(reciterId, n)`, `search(q)`. Responses are parsed with zod (`schemas.ts`) into our own types (`types.ts`); the rest of the app never sees raw QF shapes. Resource ids come from `content/site.json` → `quran`.
+4. Surah pages use `generateStaticParams` for the pre-render list only, and are cached in KV on first visit, revalidating every 6 days (D-023). Long surahs load in pages of 50 verses (QF's maximum): the first page is server-rendered, and the rest load as you scroll, so Al-Baqarah never ships 286 verses of word data at once. Tafsir is fetched on demand through a route handler and cached.
+5. Tafsir, chapter info and translation HTML is converted to plain paragraphs on the server (`lib/text/html-to-text.ts`: tags, comments and footnote markers stripped). We never render QF HTML, so there is no `dangerouslySetInnerHTML` anywhere.
+6. `lib/quran/meta.json` is a committed snapshot of QF chapter metadata (ayah counts, place, order, pages, juz; no names, never Quran text), written by `pnpm qf:snapshot`. `content:check` bounds-checks every verse key against it and compares our revelation order with QF's.
+
+### Quran Foundation endpoints (checked against api-docs.quran.foundation and the live API, 8 Dec 2026)
+
+| What                 | Request                                                                                                                               | Notes                                                                                                                                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Token                | `POST https://oauth2.quran.foundation/oauth2/token`                                                                                   | `grant_type=client_credentials`, HTTP Basic client id/secret, form body, `scope=content.quran.read content.translations.read content.tafsirs.read content.audio.read content.reflections.read search` (the legacy `content` scope is refused). `expires_in` 3600, no refresh token |
+| Every API call       | host `https://apis.quran.foundation`                                                                                                  | headers `x-auth-token: <token>`, `x-client-id: <id>` (not Bearer). Errors are `{ message, type, success: false }`; no rate-limit headers are documented                                                                                                                            |
+| Chapters             | `GET /content/api/v4/chapters`, `/chapters/{n}`                                                                                       | `verses_count`, `revelation_place`, `revelation_order`, `bismillah_pre`, `pages: [first, last]`                                                                                                                                                                                    |
+| Chapter info         | `GET /content/api/v4/chapters/{n}/info?language=en`                                                                                   | HTML `text`; `chapter_info` can be null                                                                                                                                                                                                                                            |
+| Verses               | `GET /content/api/v4/verses/by_chapter/{n}?words=true&word_fields=text_uthmani&fields=text_uthmani&translations=20&per_page=50&page=` | `per_page` max 50; `pagination.next_page` is null on the last page; words include an `end` marker (dropped) and a relative `audio_url`                                                                                                                                             |
+| Translations         | `GET /content/api/v4/resources/translations?language=en`                                                                              | **20 = Saheeh International**                                                                                                                                                                                                                                                      |
+| Tafsir               | `GET /content/api/v4/tafsirs/169/by_ayah/{key}`                                                                                       | **169 = Ibn Kathir (Abridged), English** (slug `en-tafisr-ibn-kathir`); one passage covers several ayahs (`verses` lists them)                                                                                                                                                     |
+| Reciters             | `GET /content/api/v4/resources/chapter_reciters`                                                                                      | chapter-reciter ids (not `/resources/recitations` ids). **174 = Yasser ad-Dussary** (our default)                                                                                                                                                                                  |
+| Chapter audio        | `GET /content/api/v4/chapter_recitations/{reciterId}/{n}?segments=true`                                                               | `audio_url` on `download.quranicaudio.com`; `timestamps[].segments` = `[word, startMs, endMs]`. All 21 chapter reciters have word segments (checked on surah 1, 8 Dec)                                                                                                             |
+| Juz                  | `GET /content/api/v4/juzs`                                                                                                            | `verse_mapping` per juz (QF repeats some entries; deduplicated)                                                                                                                                                                                                                    |
+| Search               | `GET /search/api/v1/search?mode=quick&query=&get_text=1&highlight=1&translation_ids=20`                                               | a separate API; `search` scope; matches arrive in `navigation` and `verses`, merged by key                                                                                                                                                                                         |
+| Reflections          | `GET /quran-reflect/v1/posts/feed?filter[references][0][chapterId]=&…[from]=&…[to]=&filter[postTypeIds]=1`                            | `content.reflections.read` works with our client credentials (`postTypeIds` 1 reflections, 2 lessons); `posts/by-verse` needs a user token                                                                                                                                         |
+| Word audio (browser) | `https://audio.qurancdn.com/{audio_url}`                                                                                              | public files, no token                                                                                                                                                                                                                                                             |
+| Fonts (M3)           | `https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2`, `…/surah-names/v1/sura_names.woff2`        | may be bundled with credit "Quran fonts provided by Quran Foundation" while our developer account is active                                                                                                                                                                        |
+
+`api.quran.com` and `api.qurancdn.com` were deprecated on 1 Dec 2026; never use them. Prelive (`apis-prelive`, `prelive-oauth2`) only serves surahs 1–2 and is not used.
 
 ### Our content (build)
 
@@ -90,13 +114,16 @@ Scopes granted: `openid profile bookmark reading_session goal note activity_day 
 | `QF_ENV`                           | `wrangler.jsonc` vars                                | `production` (QF access granted 8 Dec) |
 | `APP_URL`                          | `wrangler.jsonc` vars                                | `https://quranrevelation.org`          |
 
-QF endpoints (check against the QF docs while building M2): auth at `https://oauth2.quran.foundation`, Content API at `https://apis.quran.foundation/content/api/v4`, User APIs at `https://apis.quran.foundation/auth/v1`. Requests send `x-auth-token` and `x-client-id`.
+QF endpoints: see "Quran Foundation endpoints" above. User APIs (M5) are at `https://apis.quran.foundation/auth/v1`. In the app, `lib/qf/env.ts` reads the credentials from `getCloudflareContext()` (`.dev.vars` under `pnpm dev`, secrets on Workers); scripts load `.dev.vars` themselves (D-024). `bindings.d.ts` types our secrets on `CloudflareEnv`.
+
+Scripts: `pnpm qf:smoke` (live check of the client, prints counts only; `--record` refreshes the redacted fixtures), `pnpm qf:snapshot` (rewrites `lib/quran/meta.json`), `pnpm warm [origin]`.
 
 Redirect URIs registered with QF: `http://localhost:3000/callback` and `https://quranrevelation.org/callback`.
 
 ## Deployment
 
-- `pnpm run deploy` = `opennextjs-cloudflare build && opennextjs-cloudflare deploy`, run by the owner from `main`.
+- `pnpm run deploy` = `opennextjs-cloudflare build && opennextjs-cloudflare deploy`, run by the owner from `main`, then `pnpm warm`.
+- Stale pages re-render through OpenNext's memory queue (`open-next.config.ts`, the `WORKER_SELF_REFERENCE` binding); `.github/workflows/warm.yml` visits every page weekly (D-023).
 - `quranrevelation.org` is a Workers Custom Domain. The free plan allows a 3 MiB Worker; switch to Workers Paid (10 MiB) if the bundle grows past that.
 - Images are pre-sized WebP with `images.unoptimized` (no image optimisation service).
 
