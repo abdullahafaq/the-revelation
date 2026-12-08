@@ -36,6 +36,20 @@ interface ReaderProps {
 
 /** How long a verse must stay at the top before it becomes the Continue point (board: 2.5s). */
 const SESSION_DWELL_MS = 2500;
+/** About a second of frames to wait for a new row to commit before giving up on scrolling to it. */
+const ROW_WAIT_FRAMES = 60;
+
+function rowWhenRendered(id: string): Promise<HTMLElement | null> {
+  return new Promise((resolve) => {
+    let frames = 0;
+    const look = () => {
+      const row = document.getElementById(id);
+      if (row || ++frames >= ROW_WAIT_FRAMES) resolve(row);
+      else requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+}
 /** A tapped word stays lit this long while its audio plays (board: 700ms). */
 const WORD_FLASH_MS = 700;
 /** The recitation stops pulling the page along for this long after the reader scrolls. */
@@ -183,12 +197,9 @@ export function Reader({ data, t }: ReaderProps) {
   const scrollToAyah = useCallback(
     async (ayah: number) => {
       if (!(await pages.ensureLoaded(ayah))) return;
-      // Rows render after the state update; wait a frame for the new one.
-      requestAnimationFrame(() => {
-        document
-          .getElementById(`ayah-${ayah}`)
-          ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-      });
+      // A freshly loaded page of rows can take more than a frame to commit: wait for the row.
+      const row = await rowWhenRendered(`ayah-${ayah}`);
+      row?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     },
     [pages.ensureLoaded],
   );
@@ -200,8 +211,13 @@ export function Reader({ data, t }: ReaderProps) {
     if (hashChecked.current) return;
     hashChecked.current = true;
     const at = ayahFromHash(window.location.hash, surah.versesCount);
-    if (at !== null && at > 1) void scrollToAyah(at);
-  }, [scrollToAyah, surah.versesCount]);
+    if (at === null || at === 1) return;
+    const arrived = performance.now();
+    // Loading the pages above can take a while; once the reader scrolls on their own, leave them be.
+    void pages.ensureLoaded(at).then((loaded) => {
+      if (loaded && userScrolledAt.current < arrived) void scrollToAyah(at);
+    });
+  }, [pages.ensureLoaded, scrollToAyah, surah.versesCount]);
 
   const copyText = useCallback(
     async (text: string, message: string) => {
