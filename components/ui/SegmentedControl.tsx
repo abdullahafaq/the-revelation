@@ -4,7 +4,7 @@ import { MotionConfig, motion } from 'motion/react';
 import { type KeyboardEvent, useId, useRef } from 'react';
 import styles from './SegmentedControl.module.css';
 
-export interface SegmentedOption {
+interface SegmentedOption {
   value: string;
   label: string;
 }

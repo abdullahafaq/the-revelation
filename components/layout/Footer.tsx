@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Fragment } from 'react';
 import { Logo } from '@/components/layout/Logo';
 import { Button } from '@/components/ui/Button';
 import { copy, pageCopy } from '@/lib/content/copy';
@@ -40,21 +41,22 @@ export function Footer({ translation, recitation }: FooterProps) {
                 {site.footerLinks.map((link, index) => {
                   const external = link.href.startsWith('http');
                   return (
-                    <li
-                      key={link.id}
-                      className={styles.item}
-                      data-row-start={index === PHONE_ROW_BREAK || undefined}
-                    >
-                      {external ? (
-                        <a href={link.href} className={styles.link} rel="noopener noreferrer">
-                          {pageCopy('footer', link.id)}
-                        </a>
-                      ) : (
-                        <Link href={link.href} className={styles.link}>
-                          {pageCopy('footer', link.id)}
-                        </Link>
-                      )}
-                    </li>
+                    <Fragment key={link.id}>
+                      {index === PHONE_ROW_BREAK ? (
+                        <li aria-hidden="true" className={styles.rowBreak} />
+                      ) : null}
+                      <li className={styles.item} data-row-start={index === PHONE_ROW_BREAK || undefined}>
+                        {external ? (
+                          <a href={link.href} className={styles.link} rel="noopener noreferrer">
+                            {pageCopy('footer', link.id)}
+                          </a>
+                        ) : (
+                          <Link href={link.href} className={styles.link}>
+                            {pageCopy('footer', link.id)}
+                          </Link>
+                        )}
+                      </li>
+                    </Fragment>
                   );
                 })}
               </ul>

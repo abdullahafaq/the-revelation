@@ -9,7 +9,7 @@ interface PopoverProps {
   trigger: ReactNode;
   children: ReactNode;
   placement?: 'top' | 'bottom';
-  triggerClassName?: string;
+  triggerClassName?: string | undefined;
 }
 
 // Space between the trigger and the popover, and the closest it may get to a viewport edge.

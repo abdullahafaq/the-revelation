@@ -30,7 +30,7 @@ export function PaintedHero({ imageKey, size = 'page', children, priority = fals
   return (
     <section className={styles.hero} style={style as CSSProperties}>
       <div className={styles.paint} aria-hidden="true">
-        <picture>
+        <picture className={styles.picture}>
           {image.portrait ? <source media="(max-width: 743px)" srcSet={image.portrait} /> : null}
           <img
             src={image.src}
