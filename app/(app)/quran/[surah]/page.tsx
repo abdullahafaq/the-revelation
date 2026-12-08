@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Reader } from '@/components/reader/Reader';
 import { copyGroup } from '@/lib/content/copy';
-import { getSite } from '@/lib/content/site';
 import { parseRouteInt } from '@/lib/quran/route-params';
 import { SURAH_COUNT } from '@/lib/quran/verse-key';
 import { loadSurah } from '@/lib/reader/load-surah';
@@ -14,8 +13,10 @@ export const dynamicParams = true;
 
 type Props = { params: Promise<{ surah: string }> };
 
+// Nothing is built at deploy: the build has no QF keys (CI), and `pnpm warm` fills the cache for
+// all 114 surahs right after each deploy (D-015, D-031).
 export function generateStaticParams(): { surah: string }[] {
-  return getSite().prerenderSurahs.map((n) => ({ surah: String(n) }));
+  return [];
 }
 
 async function surahFrom(params: Props['params']): Promise<number> {
