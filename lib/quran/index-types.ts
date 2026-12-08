@@ -48,7 +48,8 @@ export interface IndexChapter {
   title: string;
   years: string;
   line: string;
-  image: { src: string; alt: string; width: number; height: number };
+  /** Drawn decoratively (alt=""): the heading's text says the same. */
+  image: { src: string; width: number; height: number };
 }
 
 export interface QuranIndexData {

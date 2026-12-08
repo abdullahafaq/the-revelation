@@ -291,11 +291,12 @@
     "cardAriaRead": ", read",
     "cardAriaInProgress": ", in progress",
     "juzLabel": "Juz {n}",
+    "juzNameHidden": ", {name}",
     "juzAriaRead": ", read",
     "juzAriaStarted": ", started",
     "juzMore": "and {n} more",
-    "badgeTonight": "TONIGHT",
-    "badgeContinue": "CONTINUE"
+    "badgeTonight": "Tonight",
+    "badgeContinue": "Continue"
   },
   "surah": {
     "surahTitle": "{n} · {name} · {meaning}",

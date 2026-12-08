@@ -57,7 +57,7 @@
 
   .toolbar {
     height: 112px;
-    border-radius: 30px;
+    border-radius: var(--radius-toolbar);
   }
 
   .card {

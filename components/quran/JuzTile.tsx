@@ -27,7 +27,7 @@ export function JuzTile({ card, t }: JuzTileProps) {
         <span className={styles.titles}>
           <span className={styles.label}>
             {fill(t.juzLabel, { n: card.number })}
-            <span className="visually-hidden">, {card.transliteration}</span>
+            <span className="visually-hidden">{fill(t.juzNameHidden, { name: card.transliteration })}</span>
           </span>
           {card.name ? (
             <span lang="ar" dir="rtl" className={styles.name} aria-hidden="true">

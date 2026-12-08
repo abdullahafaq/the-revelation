@@ -78,6 +78,16 @@ describe('qfGet', () => {
     expect(apiRequests).toHaveLength(3);
   });
 
+  it('makes only as many attempts as asked', async () => {
+    apiReplies = [json({}, 503), json({ ok: true })];
+    const { qfGet } = await load();
+    expect(await settle(qfGet('/x', {}, schema, { attempts: 1 }))).toMatchObject({
+      kind: 'server',
+      status: 503,
+    });
+    expect(apiRequests).toHaveLength(1);
+  });
+
   it('does not retry client errors', async () => {
     apiReplies = [json({}, 404)];
     const { qfGet } = await load();

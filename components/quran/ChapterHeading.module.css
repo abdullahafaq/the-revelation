@@ -30,7 +30,7 @@
   flex: none;
   width: 128px;
   height: 72px;
-  border-radius: 14px;
+  border-radius: var(--radius-thumb);
   object-fit: cover;
   box-shadow: var(--thumb-shadow);
 }
@@ -45,7 +45,7 @@
 .title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: var(--text-chapter);
   font-weight: var(--weight-light);
   line-height: 1.1;
   letter-spacing: var(--tracking-tight);
@@ -138,7 +138,7 @@
   }
 
   .title {
-    font-size: 22px;
+    font-size: var(--text-chapter-sm);
   }
 
   .bannerText {

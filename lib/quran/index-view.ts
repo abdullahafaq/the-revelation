@@ -71,7 +71,14 @@ const MIN_PCT = 4;
 const MAX_RANGES_SHOWN = 3;
 
 const LATIN_NOISE = /[\s\-'’‘`ʿʾ]/gu;
-const ARABIC_MARKS = /[ؐ-ؚـً-ٰٟۖ-ۭ]/gu;
+// Tashkeel, tatweel and Quranic marks; the range stops short of the Arabic-Indic digits (U+0660–0669).
+const ARABIC_MARKS = /[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/gu;
+const ARABIC_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/gu;
+
+/** "١٨" and "۱۸" (Arabic-Indic and Persian digits) read as 18. */
+function latinDigits(text: string): string {
+  return text.replace(ARABIC_DIGITS, (d) => String((d.codePointAt(0) ?? 0) & 0xf));
+}
 
 function normaliseLatin(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(LATIN_NOISE, '');
@@ -89,7 +96,7 @@ function stripArabicMarks(text: string): string {
 function matchesQuery(surah: IndexSurah, query: string): boolean {
   const trimmed = query.trim();
   if (trimmed === '') return true;
-  if (String(surah.number) === trimmed) return true;
+  if (String(surah.number) === latinDigits(trimmed)) return true;
   const latin = normaliseLatin(trimmed);
   if (latin !== '' && normaliseLatin(surah.name).includes(latin)) return true;
   if (surah.meaning.toLowerCase().includes(trimmed.toLowerCase())) return true;

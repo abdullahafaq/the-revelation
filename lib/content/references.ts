@@ -141,6 +141,15 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
     if (surah.moment) verse(file, surah.moment.highlight);
   }
 
+  // The Quran index groups revelation order by chapter (D-036): each chapter must be one run.
+  const runs: number[] = [];
+  for (const n of content.revelationOrder) {
+    const chapter = content.surahs.get(n)?.chapter;
+    if (chapter !== undefined && runs.at(-1) !== chapter) runs.push(chapter);
+  }
+  for (const id of duplicates(runs))
+    error('journey/chapters.json', `chapter ${id}'s surahs are not together in revelation order`);
+
   const chaptersInUse = new Set([...content.surahs.values()].map((s) => s.chapter));
   for (const chapter of content.chapters) {
     const file = 'journey/chapters.json';

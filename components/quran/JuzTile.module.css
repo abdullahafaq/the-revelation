@@ -13,8 +13,10 @@
   box-shadow: var(--shadow-card);
   color: var(--ink);
   text-decoration: none;
-  animation: rise 520ms var(--ease-spring) backwards;
-  animation-delay: calc(var(--i, 0) * 28ms);
+  /* Clears the fixed nav and the sticky toolbar when focus scrolls a card into view. */
+  scroll-margin-top: calc(var(--nav-reserve) + var(--index-toolbar-h) + var(--space-4));
+  animation: rise var(--dur-rise) var(--ease-spring) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger-step));
   transition:
     transform var(--dur-medium) var(--ease-out),
     box-shadow var(--dur-medium) ease;
@@ -33,7 +35,7 @@
 
 .tile:active {
   transform: scale(var(--press-scale));
-  transition-duration: 60ms;
+  transition-duration: var(--dur-tap);
 }
 
 @keyframes clamp-fade {
@@ -41,6 +43,15 @@
   to {
     -webkit-mask-image: var(--clamp-fade);
     mask-image: var(--clamp-fade);
+  }
+}
+
+/* Fades the end only when the text overflows: a scroll timeline is inactive otherwise. Browsers
+   without scroll timelines just clip (the animation would otherwise pin the fade on for good). */
+@supports (animation-timeline: scroll()) {
+  .partName {
+    animation: clamp-fade linear both;
+    animation-timeline: scroll(self inline);
   }
 }
 
@@ -121,9 +132,6 @@
 .partName {
   min-width: 0;
   overflow: hidden;
-  /* Fades the end only when the text overflows: the scroll timeline is inactive otherwise. */
-  animation: clamp-fade linear both;
-  animation-timeline: scroll(self inline);
 }
 
 .range,
@@ -150,6 +158,7 @@
   font-size: var(--text-2xs);
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-badge);
+  text-transform: uppercase;
 }
 
 .badgeDot {

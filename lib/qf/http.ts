@@ -92,12 +92,14 @@ async function attemptOnce<S extends z.ZodType>(
 /**
  * GETs a QF API path and parses the JSON with `schema`. Retries only rate limits, server errors,
  * timeouts and network failures, with backoff (the token request included); refreshes the token
- * once on a 401 without using up an attempt.
+ * once on a 401 without using up an attempt. `attempts` lowers the retry count for calls that
+ * fail soft and must not hold a render (the Quran index's juz names).
  */
 export async function qfGet<S extends z.ZodType>(
   path: string,
   query: Record<string, QueryValue>,
   schema: S,
+  { attempts = MAX_ATTEMPTS }: { attempts?: number } = {},
 ): Promise<z.infer<S>> {
   const url = buildUrl(path, query);
   const { clientId } = await qfCredentials();
@@ -113,7 +115,8 @@ export async function qfGet<S extends z.ZodType>(
       attempt--;
       continue;
     }
-    if (!isRetryable(result.error.kind) || attempt + 1 >= MAX_ATTEMPTS) throw result.error;
+    if (!isRetryable(result.error.kind) || attempt + 1 >= Math.min(attempts, MAX_ATTEMPTS))
+      throw result.error;
     await sleep(result.delayMs ?? backoff(attempt));
   }
 }

@@ -8,14 +8,20 @@ export type Season = { ramadan: true; night: number; preview: boolean } | { rama
 
 const RAMADAN_MONTH = 9;
 
+const CALENDAR = 'islamic-umalqura';
+
 /** The Umm al-Qura date for `date` in the runtime's local time zone; null if the runtime lacks the calendar. */
 export function hijriDate(date: Date): HijriDate | null {
   try {
-    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+    const format = new Intl.DateTimeFormat(`en-u-ca-${CALENDAR}`, {
       day: 'numeric',
       month: 'numeric',
       year: 'numeric',
-    }).formatToParts(date);
+    });
+    // A runtime without the calendar silently falls back to Gregorian, where every September
+    // would read as Ramadan.
+    if (format.resolvedOptions().calendar !== CALENDAR) return null;
+    const parts = format.formatToParts(date);
     const read = (type: string) => Number(parts.find((part) => part.type === type)?.value);
     const result = { day: read('day'), month: read('month'), year: read('year') };
     return Object.values(result).every(Number.isInteger) ? result : null;

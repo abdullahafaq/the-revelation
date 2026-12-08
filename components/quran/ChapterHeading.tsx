@@ -13,6 +13,8 @@ interface ChapterHeadingProps {
 /** A Journey chapter above its surahs in revelation order (QuranIndex board, D-Quran-Rev). */
 export function ChapterHeading({ chapter, count, banner, t }: ChapterHeadingProps) {
   const countText = count === 1 ? t.countSurahOne : fill(t.countSurahs, { n: count });
+  // The banner sets the years in gold, so the title template is split around them.
+  const [beforeYears = '', afterYears = ''] = t.chapterTitle.split('{years}');
   if (banner) {
     return (
       <div className={styles.banner}>
@@ -31,7 +33,9 @@ export function ChapterHeading({ chapter, count, banner, t }: ChapterHeadingProp
           <span className={styles.bannerShade} aria-hidden="true" />
           <div className={styles.bannerText}>
             <h2 className={styles.bannerTitle}>
-              <span className={styles.years}>{chapter.years}</span> · {chapter.title}
+              {fill(beforeYears, { title: chapter.title })}
+              <span className={styles.years}>{chapter.years}</span>
+              {fill(afterYears, { title: chapter.title })}
             </h2>
             <p className={styles.bannerSub}>
               {t.hijrahDividerSub} <span className={styles.bannerCount}>{countText}</span>

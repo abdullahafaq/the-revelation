@@ -1,5 +1,7 @@
 /* Overlaps the painted hero by 80px (56px at 390), as in the QuranIndex board. */
 .body {
+  /* The sticky toolbar's height, for the cards' scroll margin. */
+  --index-toolbar-h: 64px;
   position: relative;
   z-index: 2;
   display: flex;
@@ -44,15 +46,23 @@
 }
 
 .noteLink {
+  position: relative;
   min-height: 0;
   padding: 0;
   font-size: inherit;
 }
 
+/* The link sits in a sentence at text height; this keeps its tap target at 44px. */
+.noteLink::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--tap) - 1lh) / -2) 0;
+}
+
 .view {
   display: flex;
   flex-direction: column;
-  animation: fade 360ms ease;
+  animation: fade var(--dur-view) ease;
 }
 
 @keyframes fade {
@@ -141,12 +151,13 @@
 .emptyTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: var(--text-empty);
   font-weight: var(--weight-light);
 }
 
 @media (max-width: 743px) {
   .body {
+    --index-toolbar-h: 120px;
     margin-top: calc(-1 * var(--space-11) + var(--space-2));
   }
 

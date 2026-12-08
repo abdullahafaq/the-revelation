@@ -53,7 +53,7 @@ test.describe('Quran index', () => {
       );
     });
     await page.goto('/quran?order=juz');
-    await expect(page.locator('a[href="/quran/2#ayah-142"]')).toHaveAccessibleName(/CONTINUE/);
+    await expect(page.locator('a[href="/quran/2#ayah-142"]')).toHaveAccessibleName(/Continue/);
     await page.goto('/quran');
     await expect(page.locator('a[href="/quran/112"]')).toHaveAccessibleName(/, read/);
     await expect(page.getByRole('button', { name: 'Not read' })).toBeVisible();

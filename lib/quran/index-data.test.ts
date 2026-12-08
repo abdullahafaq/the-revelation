@@ -74,7 +74,7 @@ describe('mergeJuzs', () => {
 
 describe('toIndexChapter', () => {
   it('keeps the heading fields and the image', () => {
-    const image = { src: '/a.webp', alt: 'a', width: 1, height: 2 };
+    const image = { src: '/a.webp', width: 1, height: 2 };
     expect(toIndexChapter({ id: 3, title: 't', years: 'y', line: 'l' }, image)).toEqual({
       id: 3,
       title: 't',

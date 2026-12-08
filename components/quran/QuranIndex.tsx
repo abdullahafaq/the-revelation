@@ -189,7 +189,7 @@ export function QuranIndex({ data, t, ordersHref }: QuranIndexProps) {
         <div key={order} className={[styles.view, order === 'revelation' ? styles.groups : ''].join(' ')}>
           {view.groups.map((group, g) => (
             <section
-              key={group.chapter?.id ?? 'all'}
+              key={`${group.chapter?.id ?? 'none'}-${group.surahs[0]?.number ?? g}`}
               aria-label={
                 group.chapter
                   ? fill(q.chapterTitle, { years: group.chapter.years, title: group.chapter.title })

@@ -168,6 +168,15 @@ describe('checkReferences', () => {
     ]);
   });
 
+  it('needs each chapter to be one run in revelation order', () => {
+    const content = bundle();
+    const [first] = content.chapters;
+    if (!first) throw new Error('fixture has no chapter');
+    content.chapters.push({ ...first, id: 2 });
+    content.surahs.set(3, surah(3, { chapter: 2 }));
+    expect(messages(content)).toContain("chapter 1's surahs are not together in revelation order");
+  });
+
   it('checks that a juz name points at a real ayah', () => {
     const content = bundle({ juzNames: [{ juz: 1, nameFrom: '112:5', word: 1, transliteration: 't' }] });
     expect(messages(content)).toEqual([]);

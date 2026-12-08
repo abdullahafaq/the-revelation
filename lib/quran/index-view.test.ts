@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { IndexChapter, IndexSurah, QuranIndexData } from './index-types';
 import { buildIndexView, type IndexView, type IndexViewInput } from './index-view';
 
-const image = { src: 'x', alt: 'x', width: 1, height: 1 };
+const image = { src: 'x', width: 1, height: 1 };
 const chapter = (id: number): IndexChapter => ({ id, title: `c${id}`, years: '', line: '', image });
 const surah = (over: Partial<IndexSurah> & Pick<IndexSurah, 'number'>): IndexSurah => ({
   name: `S${over.number}`,
@@ -116,6 +116,10 @@ describe('search', () => {
   it('matches Arabic with or without tashkeel', () => {
     expect(numbers(surahsView({ query: 'الفاتحة' }))).toEqual([1]);
     expect(numbers(surahsView({ query: 'ٱلْبَقَرَةِ' }))).toEqual([2]);
+  });
+  it('reads Arabic-Indic and Persian digits as the surah number', () => {
+    expect(numbers(surahsView({ query: '٢' }))).toEqual([2]);
+    expect(numbers(surahsView({ query: '۳' }))).toEqual([3]);
   });
   it('returns nothing for a miss', () => {
     expect(surahsView({ query: 'zzz' }).total).toBe(0);

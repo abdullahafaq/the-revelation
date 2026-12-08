@@ -91,6 +91,11 @@
   --text-display: clamp(60px, 4vw + 44px, 104px);
   --text-quran: 34px;
   --text-quran-sm: 22px;
+  /* The Quran index (QuranIndex board): Arabic surah names on cards, chapter headings, the empty state. */
+  --text-card-arabic: 34px;
+  --text-chapter: 30px;
+  --text-chapter-sm: 22px;
+  --text-empty: 26px;
 
   --leading-hero: 0.98;
   --leading-tight: 1.05;
@@ -137,9 +142,11 @@
 
   /* Shape */
   --radius-xs: 6px;
+  --radius-thumb: 14px;
   --radius-sm: 12px;
   --radius-md: 24px;
   --radius-lg: 28px;
+  --radius-toolbar: 30px;
   --radius-nav: 32px;
   --radius-pill: 999px;
 
@@ -148,6 +155,8 @@
   --shadow-card-hover: inset 0 0 0 1px rgb(200 146 46 / 0.45), 0 26px 44px -30px rgb(60 40 10 / 0.45);
   /* Clamps one line of non-Quran text with a soft fade at the end (DESIGN.md §1: never "…"). */
   --clamp-fade: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  /* The ivory band behind a stuck toolbar fades out over its last 28px. */
+  --band-fade: linear-gradient(180deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
   /* The Quran index's revelation rail: a thin gold line with a dot at each chapter. */
   --rail-gold: rgb(200 146 46 / 0.55);
   --rail-glow: 0 0 6px rgb(217 164 65 / 0.35);
@@ -223,6 +232,11 @@
   --dur-slow: 420ms;
   --dur-enter: 700ms;
   --dur-shimmer: 1.6s;
+  /* Quran index: a view cross-fades, cards rise in a 28ms stagger, a tapped card settles fast. */
+  --dur-view: 360ms;
+  --dur-rise: 520ms;
+  --stagger-step: 28ms;
+  --dur-tap: 60ms;
   --delay-tooltip: 300ms;
   --delay-skeleton: 150ms;
   --press-scale: 0.97;
