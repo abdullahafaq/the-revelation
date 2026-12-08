@@ -17,10 +17,12 @@ import { fill } from '@/lib/text/template';
 import { AaPanel } from './AaPanel';
 import { Bismillah } from './Bismillah';
 import { LoadMore } from './LoadMore';
+import { Moment } from './Moment';
 import { Player } from './Player';
 import styles from './Reader.module.css';
 import { ReaderBar } from './ReaderBar';
 import { ReaderHero } from './ReaderHero';
+import { ReaderSheet, type SheetView } from './ReaderSheet';
 import { ReadingView } from './ReadingView';
 import { type VerseActions, VerseRow } from './VerseRow';
 
@@ -44,6 +46,7 @@ function prefersReducedMotion(): boolean {
 export function Reader({ data, t }: ReaderProps) {
   const { surah } = data;
   const store = useProgress();
+  const hasMoment = data.story.moment !== null;
   const toast = useToast();
   const list = useRef<HTMLDivElement>(null);
   const pages = useVersePages(surah.number, data.firstPage);
@@ -56,6 +59,12 @@ export function Reader({ data, t }: ReaderProps) {
   const [flash, setFlash] = useState<{ key: string; position: number } | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [aaOpen, setAaOpen] = useState(false);
+  const [sheet, setSheet] = useState<{ view: SheetView | null; open: boolean }>({ view: null, open: false });
+  const [momentOpen, setMomentOpen] = useState(false);
+  const openSheet = useCallback((view: SheetView) => {
+    setAaOpen(false);
+    setSheet({ view, open: true });
+  }, []);
 
   const updatePrefs = useCallback(
     (patch: Partial<ReaderPrefs>) => {
@@ -103,8 +112,10 @@ export function Reader({ data, t }: ReaderProps) {
       store.getBookmarks(),
       store.getLastSession(),
       store.getReadSurahs(),
-    ]).then(([savedPrefs, savedBookmarks, session, readSurahs]) => {
+      store.getSeenMoments(),
+    ]).then(([savedPrefs, savedBookmarks, session, readSurahs, seenMoments]) => {
       if (!live) return;
+      if (hasMoment && !seenMoments.includes(surah.number)) setMomentOpen(true);
       setPrefs(savedPrefs);
       setBookmarks(new Set(savedBookmarks));
       setLastSession(session);
@@ -113,7 +124,7 @@ export function Reader({ data, t }: ReaderProps) {
     return () => {
       live = false;
     };
-  }, [store, surah.number]);
+  }, [store, surah.number, hasMoment]);
 
   // The verse at the top becomes the Continue point once the reader has stayed on it.
   useEffect(() => {
@@ -206,8 +217,8 @@ export function Reader({ data, t }: ReaderProps) {
           void copyText(text, fill(t.toasts.copiedWithTranslation, { key: verse.key }));
         }
       },
-      note: () => undefined,
-      story: () => undefined,
+      note: (key) => openSheet({ kind: 'note', ayah: Number(key.split(':')[1]) }),
+      story: (index) => openSheet({ kind: 'verse-story', index }),
       word: (verse, position) => {
         const url = verse.words.find((w) => w.position === position)?.audioUrl;
         if (!url) return;
@@ -217,7 +228,7 @@ export function Reader({ data, t }: ReaderProps) {
         window.setTimeout(() => setFlash(null), WORD_FLASH_MS);
       },
     };
-  }, [bookmarks, store, toast, t.toasts, copyText, playingKey, recitation]);
+  }, [bookmarks, store, toast, t.toasts, copyText, playingKey, recitation, openSheet]);
 
   // Keyboard: space plays or pauses, ←/→ move a verse, B bookmarks it (PRD reader row).
   useEffect(() => {
@@ -230,7 +241,7 @@ export function Reader({ data, t }: ReaderProps) {
         ctrlKey: event.ctrlKey,
         altKey: event.altKey,
       });
-      if (!action || action === 'escape') return;
+      if (!action || action === 'escape' || aaOpen || sheet.open || momentOpen) return;
       event.preventDefault();
       const playingAyah = playingKey ? Number(playingKey.split(':')[1]) : null;
       const here = playingAyah ?? selected ?? current ?? 1;
@@ -245,7 +256,19 @@ export function Reader({ data, t }: ReaderProps) {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [playingKey, selected, current, recitation, actions, scrollToAyah, surah.number, surah.versesCount]);
+  }, [
+    playingKey,
+    selected,
+    current,
+    recitation,
+    actions,
+    scrollToAyah,
+    surah.number,
+    surah.versesCount,
+    aaOpen,
+    sheet.open,
+    momentOpen,
+  ]);
 
   // Each "behind" paragraph about some ayahs gets an "Its story" chip on its first ayah.
   const storyAt = useMemo(() => {
@@ -298,9 +321,11 @@ export function Reader({ data, t }: ReaderProps) {
         playing={recitation.state === 'playing'}
         onListen={() => recitation.toggle(firstKey)}
         story={
-          data.story.behind.length > 0 ? { label: t.surah.storyBehindButton, onOpen: () => undefined } : null
+          data.story.behind.length > 0
+            ? { label: t.surah.storyBehindButton, onOpen: () => openSheet({ kind: 'story' }) }
+            : null
         }
-        info={{ label: t.surah.surahInfoButton, onOpen: () => undefined }}
+        info={{ label: t.surah.surahInfoButton, onOpen: () => openSheet({ kind: 'info' }) }}
         resume={
           resumeAyah === null
             ? null
@@ -402,6 +427,35 @@ export function Reader({ data, t }: ReaderProps) {
           />
         </div>
       </div>
+      <ReaderSheet
+        view={sheet.view}
+        open={sheet.open}
+        data={data}
+        t={t}
+        verses={pages.verses}
+        onView={(view) => setSheet({ view, open: true })}
+        onClose={() => setSheet((was) => ({ ...was, open: false }))}
+        onReplayMoment={
+          hasMoment
+            ? () => {
+                setSheet((was) => ({ ...was, open: false }));
+                setMomentOpen(true);
+              }
+            : null
+        }
+        ensureLoaded={pages.ensureLoaded}
+      />
+      {momentOpen ? (
+        <Moment
+          data={data}
+          t={t}
+          highlight={pages.verses.find((v) => v.key === data.story.moment?.highlight) ?? null}
+          onClose={() => {
+            setMomentOpen(false);
+            void store.markMomentSeen(surah.number);
+          }}
+        />
+      ) : null}
       <Player
         t={t.surah}
         surahName={surah.name}

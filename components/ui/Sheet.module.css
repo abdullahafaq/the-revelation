@@ -143,3 +143,15 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* Inside the surah reader's Night theme the sheet takes the reader's palette (Surah board). */
+:global(:root[data-reader-theme="night"]) .dialog {
+  --ivory-100: var(--reader-card);
+  --ink: var(--reader-ink);
+  --ink-muted: var(--reader-muted);
+  --hairline: var(--reader-hair);
+  --track: var(--reader-track);
+  --chip: var(--reader-seg);
+  --glass-pill-hover: var(--gold-tint);
+  --scrim: var(--reader-scrim);
+}

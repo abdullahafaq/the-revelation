@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Reader } from '@/components/reader/Reader';
-import { ReaderThemeScript } from '@/components/reader/ReaderThemeScript';
 import { copyGroup } from '@/lib/content/copy';
 import { getSite } from '@/lib/content/site';
 import { parseRouteInt } from '@/lib/quran/route-params';
@@ -40,10 +39,5 @@ const readerCopy: ReaderCopy = {
 
 export default async function SurahPage({ params }: Props) {
   const data = await loadSurah(await surahFrom(params));
-  return (
-    <>
-      <ReaderThemeScript />
-      <Reader key={data.surah.number} data={data} t={readerCopy} />
-    </>
-  );
+  return <Reader key={data.surah.number} data={data} t={readerCopy} />;
 }

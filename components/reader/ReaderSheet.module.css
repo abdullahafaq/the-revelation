@@ -1,0 +1,173 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 24px;
+  color: var(--reader-ink);
+}
+
+.badge {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--reader-tag-ring);
+  color: var(--reader-gold-ink);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.paragraph {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.key {
+  color: var(--reader-gold-ink);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+
+.lead {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-normal);
+}
+
+.hook {
+  margin: 0;
+  color: var(--reader-tr);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-light);
+  line-height: 1.55;
+}
+
+.text {
+  margin: 0;
+  color: var(--reader-tr);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+}
+
+.source,
+.sourceText {
+  margin: 0;
+  color: var(--reader-faint);
+  font-size: var(--text-xs);
+}
+
+.report {
+  color: var(--reader-gold-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(140px, auto) 1fr;
+  gap: 18px;
+}
+
+.fact dt {
+  color: var(--reader-muted);
+}
+
+.fact dd {
+  margin: 0;
+}
+
+.verse {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--reader-hair);
+}
+
+.arabic {
+  margin: 0;
+  color: var(--reader-ar);
+  font-family: var(--font-quran);
+  font-size: var(--text-2xl);
+  line-height: 2;
+  text-align: right;
+}
+
+.translation {
+  margin: 0;
+  color: var(--reader-tr);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: var(--weight-light);
+  line-height: 1.55;
+}
+
+.prompt {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--reader-note);
+  color: var(--reader-ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: var(--leading-relaxed);
+  resize: vertical;
+}
+
+.saveRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.saveNote {
+  color: var(--reader-muted);
+  font-size: var(--text-xs);
+}
+
+.steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px -8px 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--reader-hair);
+}
+
+.step {
+  min-height: var(--tap);
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--teal-500);
+  font: inherit;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+:global(:root[data-reader-theme="night"]) .step {
+  color: var(--teal-on-dark);
+}

@@ -376,6 +376,10 @@
   --reader-menu-shadow: 0 22px 44px -24px rgb(27 26 46 / 0.45);
   --reader-player-shadow: 0 -14px 34px -24px rgb(27 26 46 / 0.4);
   --reader-mini-shadow: 0 16px 32px -18px rgb(27 26 46 / 0.55);
+  --reader-moment-shade:
+    linear-gradient(90deg, rgb(8 10 24 / 0.72) 0%, rgb(8 10 24 / 0.38) 55%, rgb(8 10 24 / 0.18) 100%),
+    linear-gradient(0deg, rgb(8 10 24 / 0.6) 0%, rgb(8 10 24 / 0) 40%);
+  --reader-chip-dark: rgb(27 26 46 / 0.5);
   --reader-panel-shadow: 0 30px 60px -30px rgb(27 26 46 / 0.5);
   --reader-note: rgb(27 26 46 / 0.045);
   --reader-seg: rgb(27 26 46 / 0.05);
