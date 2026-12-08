@@ -17,7 +17,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] Docs, agent rules, repo conventions
 - [x] Export the Claude Design prototype into `design/reference/` (15 boards + 72 states, 8 Dec)
 - [x] Scaffold Next.js + OpenNext, Biome, Knip, Vitest, Playwright, the `pnpm check` hook (Next 16.4.6; Worker 840 KiB gzipped, under the free 3 MiB)
-- [ ] Create the public GitHub repo, protect `main`, enable secret scanning + push protection
+- [x] Create the public GitHub repo, protect `main`, enable secret scanning + push protection (v0.1.0 released 8 Dec)
 - [x] `wrangler login`, secrets set, deploy the skeleton to quranrevelation.org (live 8 Dec; KV cache namespace created)
 - [x] Add `https://quranrevelation.org/callback` in the QF app
 
