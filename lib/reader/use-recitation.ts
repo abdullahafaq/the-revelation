@@ -1,0 +1,235 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { adjacentVerse, type Located, locate, seekMs } from '../audio/timing.ts';
+import type { ChapterAudio } from '../qf/types.ts';
+
+export type RecitationState = 'off' | 'loading' | 'playing' | 'paused' | 'error';
+export type Repeat = 'off' | 'verse';
+
+/** The board's speed cycle: 1 → 1.25 → 1.5 → 0.75 → 1. */
+export const SPEEDS = [1, 1.25, 1.5, 0.75] as const;
+
+function isChapterAudio(value: unknown): value is ChapterAudio {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as ChapterAudio).url === 'string' &&
+    Array.isArray((value as ChapterAudio).verses)
+  );
+}
+
+interface Options {
+  surah: number;
+  reciterId: number;
+  /** Called before a seek past the verses on screen, so the highlight has a row to land on. */
+  ensureLoaded(ayah: number): Promise<boolean>;
+  onError(): void;
+}
+
+/**
+ * The whole-surah recitation: fetched from our /api/audio route on the first play only (audio is
+ * never preloaded), played from one <audio>, with the verse and word under the playhead found by
+ * binary search each frame. Verses without word timings report `word: null` (verse-level glow).
+ */
+export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Options) {
+  const [state, setState] = useState<RecitationState>('off');
+  const [current, setCurrent] = useState<Located | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [speed, setSpeedState] = useState<(typeof SPEEDS)[number]>(1);
+  const [repeat, setRepeat] = useState<Repeat>('off');
+
+  const element = useRef<HTMLAudioElement | null>(null);
+  const timings = useRef<{ reciterId: number; audio: ChapterAudio } | null>(null);
+  const frame = useRef(0);
+  const currentRef = useRef<Located | null>(null);
+  const repeatRef = useRef<Repeat>('off');
+  repeatRef.current = repeat;
+  const ensureRef = useRef(ensureLoaded);
+  ensureRef.current = ensureLoaded;
+  const errorRef = useRef(onError);
+  errorRef.current = onError;
+
+  const audioElement = useCallback((): HTMLAudioElement => {
+    if (!element.current) {
+      const el = new Audio();
+      el.preload = 'none';
+      element.current = el;
+    }
+    return element.current;
+  }, []);
+
+  const tick = useCallback(() => {
+    const el = element.current;
+    const audio = timings.current?.audio;
+    if (!el || !audio) return;
+    const ms = el.currentTime * 1000;
+    const verse = currentRef.current
+      ? audio.verses.find((v) => v.key === currentRef.current?.verseKey)
+      : undefined;
+    if (repeatRef.current === 'verse' && verse && ms >= verse.toMs) {
+      el.currentTime = verse.fromMs / 1000;
+    } else {
+      const found = locate(audio, ms);
+      const was = currentRef.current;
+      if (found && (found.verseKey !== was?.verseKey || found.word !== was?.word)) {
+        currentRef.current = found;
+        setCurrent(found);
+        if (found.verseKey !== was?.verseKey) {
+          void ensureRef.current(Number(found.verseKey.split(':')[1]) + 1);
+        }
+      }
+    }
+    setProgress(audio.durationMs > 0 ? Math.min(1, ms / audio.durationMs) : 0);
+    frame.current = requestAnimationFrame(tick);
+  }, []);
+
+  const startLoop = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(tick);
+  }, [tick]);
+
+  const load = useCallback(async (): Promise<ChapterAudio | null> => {
+    if (timings.current?.reciterId === reciterId) return timings.current.audio;
+    try {
+      const response = await fetch(`/api/audio/${reciterId}/${surah}`);
+      if (!response.ok) throw new Error(`audio ${response.status}`);
+      const data: unknown = await response.json();
+      if (!isChapterAudio(data)) throw new Error('audio: unexpected response');
+      timings.current = { reciterId, audio: data };
+      return data;
+    } catch {
+      return null;
+    }
+  }, [reciterId, surah]);
+
+  const playFrom = useCallback(
+    async (verseKey: string) => {
+      setState('loading');
+      const audio = await load();
+      if (!audio) {
+        setState('error');
+        errorRef.current();
+        return;
+      }
+      const el = audioElement();
+      if (el.src !== audio.url) el.src = audio.url;
+      el.playbackRate = speed;
+      const at = seekMs(audio, verseKey) ?? 0;
+      el.currentTime = at / 1000;
+      const ayah = Number(verseKey.split(':')[1]);
+      void ensureRef.current(ayah);
+      currentRef.current = locate(audio, at);
+      setCurrent(currentRef.current);
+      try {
+        await el.play();
+        setState('playing');
+        startLoop();
+      } catch {
+        setState('error');
+        errorRef.current();
+      }
+    },
+    [audioElement, load, speed, startLoop],
+  );
+
+  const pause = useCallback(() => {
+    element.current?.pause();
+    cancelAnimationFrame(frame.current);
+    setState((s) => (s === 'playing' || s === 'loading' ? 'paused' : s));
+  }, []);
+
+  const resume = useCallback(async () => {
+    const el = element.current;
+    if (!el || !el.src) return;
+    try {
+      await el.play();
+      setState('playing');
+      startLoop();
+    } catch {
+      setState('error');
+      errorRef.current();
+    }
+  }, [startLoop]);
+
+  /** Plays from the start, pauses, or resumes, as the Listen button and space bar do. */
+  const toggle = useCallback(
+    (fromKey: string) => {
+      if (state === 'playing' || state === 'loading') pause();
+      else if (state === 'paused' && element.current?.src) void resume();
+      else void playFrom(currentRef.current?.verseKey ?? fromKey);
+    },
+    [state, pause, resume, playFrom],
+  );
+
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      const audio = timings.current?.audio;
+      const from = currentRef.current?.verseKey;
+      if (!audio || !from) return;
+      const next = adjacentVerse(audio, from, dir);
+      if (next) void playFrom(next);
+    },
+    [playFrom],
+  );
+
+  const stop = useCallback(() => {
+    const el = element.current;
+    if (el) {
+      el.pause();
+      el.currentTime = 0;
+    }
+    cancelAnimationFrame(frame.current);
+    currentRef.current = null;
+    setCurrent(null);
+    setProgress(0);
+    setState('off');
+  }, []);
+
+  const cycleSpeed = useCallback(() => {
+    setSpeedState((s) => {
+      const next = SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length] ?? 1;
+      if (element.current) element.current.playbackRate = next;
+      return next;
+    });
+  }, []);
+
+  // A new reciter picks up where the old one was, at the same verse.
+  const lastReciter = useRef(reciterId);
+  useEffect(() => {
+    if (lastReciter.current === reciterId) return;
+    lastReciter.current = reciterId;
+    const at = currentRef.current?.verseKey;
+    if (state === 'playing' && at) void playFrom(at);
+    else if (state !== 'off') stop();
+  }, [reciterId, state, playFrom, stop]);
+
+  useEffect(() => {
+    const el = audioElement();
+    const ended = () => {
+      cancelAnimationFrame(frame.current);
+      setState('paused');
+    };
+    el.addEventListener('ended', ended);
+    return () => {
+      el.removeEventListener('ended', ended);
+      el.pause();
+      cancelAnimationFrame(frame.current);
+    };
+  }, [audioElement]);
+
+  return {
+    state,
+    current,
+    progress,
+    speed,
+    repeat,
+    playFrom,
+    toggle,
+    pause,
+    step,
+    stop,
+    cycleSpeed,
+    toggleRepeat: () => setRepeat((r) => (r === 'off' ? 'verse' : 'off')),
+  };
+}

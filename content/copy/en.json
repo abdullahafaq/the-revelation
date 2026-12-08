@@ -396,6 +396,8 @@
     "playerStopAria": "Stop and close the player",
     "playerMiniPlayingAria": "Playing {key}. Show the player",
     "playerMiniPausedAria": "Paused at {key}. Show the player",
+    "playerError": "The recitation couldn't load from Quran Foundation. Try again in a moment.",
+    "playerNow": "{surah} · {key}",
     "aaTitle": "Reading settings",
     "aaMode": "Mode",
     "aaArabicSize": "Arabic size",

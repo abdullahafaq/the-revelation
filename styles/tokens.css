@@ -27,6 +27,7 @@
   --gold-700: #7a520c;
   --gold-soft: rgb(217 164 65 / 0.22);
   --gold-tint: rgb(217 164 65 / 0.1);
+  --gold-progress-glow: 0 0 8px rgb(217 164 65 / 0.6);
   --on-gold: #241604;
 
   --teal-500: #2f6f69;
@@ -372,6 +373,8 @@
   --reader-card: var(--ivory-50);
   --reader-card-shadow: var(--shadow-card);
   --reader-menu-shadow: 0 22px 44px -24px rgb(27 26 46 / 0.45);
+  --reader-player-shadow: 0 -14px 34px -24px rgb(27 26 46 / 0.4);
+  --reader-mini-shadow: 0 16px 32px -18px rgb(27 26 46 / 0.55);
   --reader-note: rgb(27 26 46 / 0.045);
   --reader-seg: rgb(27 26 46 / 0.05);
   --reader-seg-on: var(--ivory-50);

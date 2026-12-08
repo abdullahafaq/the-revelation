@@ -81,7 +81,7 @@ export function VerseMenu({ label, items, triggerClassName }: VerseMenuProps) {
         aria-expanded={open}
         popoverTarget={id}
       >
-        <Icon name="more" size={17} />
+        <Icon name="more" size={17} style={{ strokeWidth: 2.6 }} />
       </button>
       <div
         ref={menu}

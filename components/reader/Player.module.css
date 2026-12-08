@@ -1,0 +1,244 @@
+.player {
+  position: fixed;
+  z-index: 15;
+  right: 0;
+  bottom: var(--reader-player-bottom, 0px);
+  left: 0;
+  height: 64px;
+  box-sizing: border-box;
+  background: var(--reader-player);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 var(--reader-hair),
+    var(--reader-player-shadow);
+  color: var(--reader-ink);
+  animation: rise 360ms var(--ease-spring) both;
+  transition: bottom var(--dur-medium) var(--ease-out);
+}
+
+.progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold-600), var(--gold-400));
+  box-shadow: var(--gold-progress-glow);
+  transition: width 300ms linear;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  max-width: var(--content-max);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.controls,
+.extras {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--reader-icon);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.tool:hover {
+  background: var(--gold-tint);
+  color: var(--gold-600);
+}
+
+.tool[data-on] {
+  color: var(--gold-550);
+}
+
+.text {
+  padding: 0 10px;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+
+.wide.text {
+  font-weight: var(--weight-regular);
+}
+
+.disc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: 50%;
+  background: var(--reader-disc);
+  color: var(--reader-disc-ink);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.disc:active,
+.mini:active {
+  transform: scale(var(--press-scale));
+}
+
+.nudge {
+  margin-left: 2px;
+}
+
+.now {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.nowLine {
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.reciter {
+  position: relative;
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  color: var(--reader-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.reciterName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.reciter select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.reciter:has(select:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-xs);
+}
+
+.mini {
+  position: fixed;
+  z-index: 15;
+  right: 28px;
+  bottom: calc(var(--reader-player-bottom, 0px) + 16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--reader-player);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 0 0 1px var(--reader-hair),
+    var(--reader-mini-shadow);
+  color: var(--reader-ink);
+  cursor: pointer;
+  animation: pop 320ms var(--ease-overshoot) both;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.track,
+.fill {
+  fill: none;
+  stroke-width: 2;
+}
+
+.track {
+  stroke: var(--reader-track);
+}
+
+.fill {
+  stroke: var(--gold-500);
+  stroke-linecap: round;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@media (max-width: 743px) {
+  .inner {
+    gap: 6px;
+    padding: 0 8px;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .mini {
+    right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player,
+  .mini {
+    animation: fade var(--dur-base) ease both;
+  }
+
+  .progress {
+    transition: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -7,13 +7,16 @@ import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { ReaderPrefs, ReadingSession } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
 import { parseVerseKey } from '@/lib/quran/verse-key';
+import { readerKeyAction } from '@/lib/reader/keys';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
+import { useRecitation } from '@/lib/reader/use-recitation';
 import { useVersePages } from '@/lib/reader/use-verse-pages';
 import { ordinal } from '@/lib/text/ordinal';
 import { fill } from '@/lib/text/template';
 import { Bismillah } from './Bismillah';
 import { LoadMore } from './LoadMore';
+import { Player } from './Player';
 import styles from './Reader.module.css';
 import { ReaderHero } from './ReaderHero';
 import { type VerseActions, VerseRow } from './VerseRow';
@@ -25,6 +28,10 @@ interface ReaderProps {
 
 /** How long a verse must stay at the top before it becomes the Continue point (board: 2.5s). */
 const SESSION_DWELL_MS = 2500;
+/** A tapped word stays lit this long while its audio plays (board: 700ms). */
+const WORD_FLASH_MS = 700;
+/** The recitation stops pulling the page along for this long after the reader scrolls. */
+const FOLLOW_PAUSE_MS = 2000;
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,6 +50,20 @@ export function Reader({ data, t }: ReaderProps) {
   const [bookmarks, setBookmarks] = useState<ReadonlySet<string>>(new Set());
   const [lastSession, setLastSession] = useState<ReadingSession | null>(null);
   const [read, setRead] = useState(false);
+  const [flash, setFlash] = useState<{ key: string; position: number } | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+
+  const reciterId = data.reciters.some((r) => r.id === prefs.reciterId)
+    ? (prefs.reciterId ?? data.defaultReciterId)
+    : data.defaultReciterId;
+  const recitation = useRecitation({
+    surah: surah.number,
+    reciterId,
+    ensureLoaded: pages.ensureLoaded,
+    onError: () => toast({ message: t.surah.playerError }),
+  });
+  const playingKey = recitation.state === 'off' ? null : (recitation.current?.verseKey ?? null);
+  const firstKey = `${surah.number}:1`;
 
   useEffect(() => {
     let live = true;
@@ -71,6 +92,29 @@ export function Reader({ data, t }: ReaderProps) {
     }, SESSION_DWELL_MS);
     return () => window.clearTimeout(timer);
   }, [current, store, surah.number]);
+
+  // The page follows the recitation, unless the reader has just scrolled it themselves.
+  const userScrolledAt = useRef(0);
+  useEffect(() => {
+    const mark = () => {
+      userScrolledAt.current = performance.now();
+    };
+    window.addEventListener('wheel', mark, { passive: true });
+    window.addEventListener('touchmove', mark, { passive: true });
+    return () => {
+      window.removeEventListener('wheel', mark);
+      window.removeEventListener('touchmove', mark);
+    };
+  }, []);
+  useEffect(() => {
+    if (!playingKey || recitation.state !== 'playing') return;
+    if (performance.now() - userScrolledAt.current < FOLLOW_PAUSE_MS) return;
+    const row = document.getElementById(`ayah-${playingKey.split(':')[1]}`);
+    if (!row) return;
+    const { top, bottom } = row.getBoundingClientRect();
+    if (top >= 140 && bottom <= window.innerHeight - 96) return;
+    row.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  }, [playingKey, recitation.state]);
 
   const scrollToAyah = useCallback(
     async (ayah: number) => {
@@ -101,7 +145,10 @@ export function Reader({ data, t }: ReaderProps) {
     const withKey = (verse: Verse) => `${verse.text} (${verse.key})`;
     const withTranslation = (verse: Verse) => `${verse.text}\n\n${verse.translation} (${verse.key})`;
     return {
-      play: () => undefined,
+      play: (key) => {
+        if (playingKey === key && recitation.state === 'playing') recitation.pause();
+        else void recitation.playFrom(key);
+      },
       bookmark: (key) => {
         const was = bookmarks.has(key);
         const optimistic = new Set(bookmarks);
@@ -130,9 +177,44 @@ export function Reader({ data, t }: ReaderProps) {
       },
       note: () => undefined,
       story: () => undefined,
-      word: () => undefined,
+      word: (verse, position) => {
+        const url = verse.words.find((w) => w.position === position)?.audioUrl;
+        if (!url) return;
+        recitation.pause();
+        void new Audio(url).play().catch(() => undefined);
+        setFlash({ key: verse.key, position });
+        window.setTimeout(() => setFlash(null), WORD_FLASH_MS);
+      },
     };
-  }, [bookmarks, store, toast, t.toasts, copyText]);
+  }, [bookmarks, store, toast, t.toasts, copyText, playingKey, recitation]);
+
+  // Keyboard: space plays or pauses, ←/→ move a verse, B bookmarks it (PRD reader row).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      const action = readerKeyAction({
+        key: event.key,
+        target: target ? { tagName: target.tagName, isContentEditable: target.isContentEditable } : null,
+        metaKey: event.metaKey,
+        ctrlKey: event.ctrlKey,
+        altKey: event.altKey,
+      });
+      if (!action || action === 'escape') return;
+      event.preventDefault();
+      const playingAyah = playingKey ? Number(playingKey.split(':')[1]) : null;
+      const here = playingAyah ?? selected ?? current ?? 1;
+      if (action === 'toggle') recitation.toggle(`${surah.number}:${here}`);
+      else if (action === 'bookmark') actions.bookmark(`${surah.number}:${here}`);
+      else if (recitation.state === 'playing') recitation.step(action === 'next' ? 1 : -1);
+      else {
+        const to = Math.min(surah.versesCount, Math.max(1, here + (action === 'next' ? 1 : -1)));
+        setSelected(to);
+        void scrollToAyah(to);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [playingKey, selected, current, recitation, actions, scrollToAyah, surah.number, surah.versesCount]);
 
   // Each "behind" paragraph about some ayahs gets an "Its story" chip on its first ayah.
   const storyAt = useMemo(() => {
@@ -161,16 +243,16 @@ export function Reader({ data, t }: ReaderProps) {
       : null;
 
   return (
-    <div className={styles.reader}>
+    <div className={styles.reader} data-player={recitation.state === 'off' ? undefined : ''}>
       <ReaderHero
         image={data.image}
         nameArabic={surah.nameArabic}
         title={`${surah.number} · ${surah.name} · ${surah.meaning}`}
         facts={facts}
         storyLine={data.story.line}
-        listenLabel={t.surah.listenButton}
-        playing={false}
-        onListen={() => undefined}
+        listenLabel={recitation.state === 'playing' ? t.surah.pauseButton : t.surah.listenButton}
+        playing={recitation.state === 'playing'}
+        onListen={() => recitation.toggle(firstKey)}
         story={
           data.story.behind.length > 0 ? { label: t.surah.storyBehindButton, onOpen: () => undefined } : null
         }
@@ -195,8 +277,22 @@ export function Reader({ data, t }: ReaderProps) {
               t={t.surah}
               reportHref={data.reportHref}
               bookmarked={bookmarks.has(verse.key)}
-              audio={null}
-              activeWord={null}
+              audio={
+                playingKey === verse.key
+                  ? recitation.state === 'playing'
+                    ? 'playing'
+                    : 'paused'
+                  : selected === verse.number
+                    ? 'paused'
+                    : null
+              }
+              activeWord={
+                flash?.key === verse.key
+                  ? flash.position
+                  : playingKey === verse.key
+                    ? (recitation.current?.word ?? null)
+                    : null
+              }
               wordByWord={prefs.wordByWord}
               storyIndex={storyAt.get(verse.number) ?? null}
               actions={actions}
@@ -211,6 +307,25 @@ export function Reader({ data, t }: ReaderProps) {
           />
         </div>
       </div>
+      <Player
+        t={t.surah}
+        surahName={surah.name}
+        state={recitation.state}
+        verseKey={playingKey}
+        progress={recitation.progress}
+        speed={recitation.speed}
+        repeat={recitation.repeat}
+        reciters={data.reciters}
+        reciterId={reciterId}
+        onToggle={() => recitation.toggle(firstKey)}
+        onStep={recitation.step}
+        onSpeed={recitation.cycleSpeed}
+        onRepeat={recitation.toggleRepeat}
+        onStop={recitation.stop}
+        onReciter={(id) => {
+          void store.setPrefs({ reciterId: id }).then(setPrefs);
+        }}
+      />
     </div>
   );
 }
