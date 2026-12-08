@@ -63,3 +63,42 @@
 .text {
   position: relative;
 }
+
+/* The Quran index toolbar (QuranIndex board): taller options, 15px text, the semibold selection. */
+.toolbar .option {
+  min-height: 40px;
+  padding: 0 var(--space-4-5);
+  color: var(--ink);
+  font-size: var(--text-base);
+}
+
+.toolbar .selected {
+  font-weight: var(--weight-semibold);
+}
+
+.toolbar .pill {
+  box-shadow: var(--shadow-sm);
+}
+
+.short {
+  display: none;
+}
+
+@media (max-width: 743px) {
+  .fill {
+    display: flex;
+  }
+
+  .fill .option {
+    flex: 1;
+    padding: 0 var(--space-2-5);
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+}

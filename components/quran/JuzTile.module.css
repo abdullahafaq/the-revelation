@@ -1,0 +1,218 @@
+/* QuranIndex board, the juz card: 170px at 1440 (two columns of 150px at 390). */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  box-sizing: border-box;
+  min-height: 170px;
+  padding: var(--space-6);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  text-decoration: none;
+  /* Clears the fixed nav and the sticky toolbar when focus scrolls a card into view. */
+  scroll-margin-top: calc(var(--nav-reserve) + var(--index-toolbar-h) + var(--space-4));
+  animation: rise var(--dur-rise) var(--ease-spring) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger-step));
+  transition:
+    transform var(--dur-medium) var(--ease-out),
+    box-shadow var(--dur-medium) ease;
+}
+
+.current {
+  box-shadow: var(--shadow-card-current);
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(var(--lift));
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.tile:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--dur-tap);
+}
+
+@keyframes clamp-fade {
+  from,
+  to {
+    -webkit-mask-image: var(--clamp-fade);
+    mask-image: var(--clamp-fade);
+  }
+}
+
+/* Fades the end only when the text overflows: a scroll timeline is inactive otherwise. Browsers
+   without scroll timelines just clip (the animation would otherwise pin the fade on for good). */
+@supports (animation-timeline: scroll()) {
+  .partName {
+    animation: clamp-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.current .head {
+  padding-right: 96px;
+}
+
+.titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2-5);
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+}
+
+/* QF's words in QF's font (D-029), gold as in the board. */
+.name {
+  font-family: var(--font-quran);
+  font-size: var(--text-xl);
+  line-height: 1.5;
+  color: var(--gold-700);
+  white-space: nowrap;
+}
+
+.done {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gold-500);
+  color: var(--on-gold);
+}
+
+.done svg {
+  stroke-width: 3.4;
+}
+
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.part {
+  display: flex;
+  gap: 0.3em;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.partName {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.range,
+.more {
+  color: var(--ink-muted);
+}
+
+.range {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-4-5);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1) var(--space-2-5);
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  color: var(--gold-700);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-badge);
+  text-transform: uppercase;
+}
+
+.badgeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-500);
+  box-shadow: var(--gold-progress-glow);
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--gold-500);
+}
+
+@media (max-width: 743px) {
+  .tile {
+    min-height: 150px;
+    padding: var(--space-4);
+  }
+
+  .current {
+    padding-top: var(--space-9);
+  }
+
+  .current .head {
+    padding-right: 0;
+  }
+
+  .label {
+    font-size: var(--text-2xl);
+  }
+
+  .name {
+    font-size: var(--text-lg);
+  }
+
+  .badge {
+    top: var(--space-2-5);
+    right: var(--space-2-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    animation: none;
+  }
+
+  .tile:hover,
+  .tile:active {
+    transform: none;
+  }
+}

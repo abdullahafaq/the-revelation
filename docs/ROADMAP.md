@@ -39,7 +39,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 
 - [x] Surah reader: intro, bismillah, verse rows, word hover + audio, player, Aa, Reading mode, end block
 - [x] Tafsir / Lessons / Reflections sheet (Ibn Kathir; reviewed QuranReflect posts only, D-035)
-- [ ] Quran index (revelation / mushaf / juz)
+- [x] Quran index (revelation / mushaf / juz; Ramadan's Tonight, D-036)
 - [ ] Today
 - [ ] **Content:** the 114 one-line surah stories drafted
 

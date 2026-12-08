@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import juzNames from '../content/juz.json' with { type: 'json' };
 import site from '../content/site.json' with { type: 'json' };
 import {
   getChapter,
@@ -20,6 +21,7 @@ import {
 import { setQfCredentials } from '../lib/qf/env.ts';
 import { QfError } from '../lib/qf/errors.ts';
 import { qfGet } from '../lib/qf/http.ts';
+import { juzNameFromWords } from '../lib/quran/index-data.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 process.loadEnvFile(join(root, '.dev.vars'));
@@ -68,6 +70,17 @@ await step(`verses ${SURAH} (words + translation ${translationId})`, async () =>
 await step('verse 96:1 by key', async () => {
   const verse = await getVerse('96:1', { translationId });
   return `${verse.key}, ${verse.words.length} words, translated: ${verse.translation.length > 0}`;
+});
+
+await step('juz names (30 verses by key)', async () => {
+  const resolved: string[] = [];
+  for (const entry of juzNames) {
+    const verse = await getVerse(entry.nameFrom);
+    const name = juzNameFromWords(verse.words, entry);
+    if (name === null) throw new Error(`juz ${entry.juz}: word ${entry.word} missing in ${entry.nameFrom}`);
+    resolved.push(name);
+  }
+  return `${resolved.length} resolved: ${resolved.join(' ')}`;
 });
 
 await step(`audio ${SURAH}, reciter ${defaultReciterId}`, async () => {

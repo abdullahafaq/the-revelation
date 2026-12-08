@@ -1,0 +1,31 @@
+.bench {
+  padding-top: calc(var(--nav-reserve) + 120px);
+}
+
+/* Bench chrome, not design: plain and out of the way. */
+.toggle {
+  position: fixed;
+  z-index: 50;
+  bottom: 100px;
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--track);
+  font:
+    12px system-ui,
+    sans-serif;
+  transform: translateX(-50%);
+}
+
+.toggle a {
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.toggle a[aria-current="page"] {
+  background: var(--ivory-50);
+}

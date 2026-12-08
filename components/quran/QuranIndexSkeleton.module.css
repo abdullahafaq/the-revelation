@@ -1,0 +1,66 @@
+.page {
+  min-height: 100dvh;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  height: 420px;
+  margin: 0 auto;
+  padding: calc(var(--nav-reserve) + var(--space-11)) var(--gutter) 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  box-sizing: border-box;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: calc(-1 * var(--space-11) - var(--space-4)) auto 0;
+  padding: 0 var(--gutter);
+}
+
+.toolbar {
+  width: 100%;
+  height: 64px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.card {
+  height: 196px;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 743px) {
+  .hero {
+    height: 330px;
+    padding-top: calc(var(--nav-reserve) + var(--space-8));
+  }
+
+  .body {
+    margin-top: calc(-1 * var(--space-11) + var(--space-2));
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2-5);
+  }
+
+  .toolbar {
+    height: 112px;
+    border-radius: var(--radius-toolbar);
+  }
+
+  .card {
+    height: 86px;
+  }
+}

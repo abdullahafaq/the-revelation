@@ -173,7 +173,7 @@ export async function getVersesPage(
 /** One ayah, word by word, with one translation. A range key gives its first ayah. */
 export async function getVerse(
   verseKey: string,
-  { translationId }: { translationId?: number } = {},
+  { translationId, attempts }: { translationId?: number; attempts?: number } = {},
 ): Promise<Verse> {
   const range = parseVerseKey(verseKey);
   if (!range) throw new QfError('bad_request', 'verse: a verse key like 68:4');
@@ -186,6 +186,7 @@ export async function getVerse(
       translations: translationId === undefined ? undefined : positiveInt(translationId, 'translation id'),
     },
     verseResponse,
+    attempts === undefined ? {} : { attempts },
   );
   return toVerse(data.verse);
 }

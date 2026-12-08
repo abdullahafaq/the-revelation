@@ -32,6 +32,8 @@ export const siteSchema = z.strictObject({
       z.strictObject({ id, href: z.string().regex(/^(\/|https:\/\/)/, 'use a /path or an https:// URL') }),
     )
     .min(1),
+  /** Each app page's painted hero: a scene key in images.json (its 9:16 version is used on phones). */
+  heroes: z.strictObject({ quran: imageKey }),
   /** Shows the Sign in links (landing nav and the Quran ID note). Off until Quran ID sign-in lands (M5). */
   signIn: z.boolean(),
   /** Quran Foundation resource ids, checked against the live API by `pnpm qf:smoke`. */
@@ -206,8 +208,26 @@ export const copySchema = z.record(z.string(), z.record(z.string(), text));
 
 export const revelationOrderSchema = z.array(surahNumber).length(114);
 
+/** Points at the words of QF's text that make a juz's traditional name; the text itself is never ours. */
+export const juzNamesSchema = z
+  .array(
+    z.strictObject({
+      juz: z.int().min(1).max(30),
+      /** One ayah, e.g. "2:142"; the name is read from it. */
+      nameFrom: z.string().regex(/^\d{1,3}:\d{1,3}$/, 'write one ayah, like 2:142'),
+      /** 1-based position of the name's first word in that ayah. */
+      word: z.int().positive(),
+      /** How many words the name spans; 1 when left out. */
+      words: z.int().positive().optional(),
+      transliteration: text,
+    }),
+  )
+  .length(30)
+  .refine((names) => names.every((n, i) => n.juz === i + 1), 'juz must be 1–30 in order');
+
 export type Site = z.infer<typeof siteSchema>;
 export type SurahStory = z.infer<typeof surahSchema>;
+export type JuzName = z.infer<typeof juzNamesSchema>[number];
 export type Chapter = z.infer<typeof chapterSchema>;
 export type StoryPart = z.infer<typeof storyPartSchema>;
 export type Feeling = z.infer<typeof feelingSchema>;

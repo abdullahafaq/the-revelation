@@ -20,6 +20,7 @@ import {
   feelingSchema,
   feelingsIndexSchema,
   imagesSchema,
+  juzNamesSchema,
   landingSchema,
   mediaSchema,
   revelationOrderSchema,
@@ -72,6 +73,7 @@ const media = load('media.json', mediaSchema);
 const landing = load('landing.json', landingSchema);
 const copy = load('copy/en.json', copySchema);
 const revelationOrder = load('revelation-order.json', revelationOrderSchema);
+const juzNames = load('juz.json', juzNamesSchema);
 const chapters = load('journey/chapters.json', chaptersSchema);
 const storyParts = load('story/parts.json', storyPartsSchema);
 const duas = load('duas.json', duasSchema);
@@ -122,6 +124,7 @@ const parsed =
   media &&
   landing &&
   revelationOrder &&
+  juzNames &&
   chapters &&
   storyParts &&
   duas &&
@@ -134,6 +137,7 @@ if (parsed) {
     media,
     landing,
     revelationOrder,
+    juzNames,
     surahs,
     chapters,
     storyParts,

@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useToast } from '@/components/ui/Toast';
 import { DEFAULT_PREFS } from '@/lib/progress/local-store';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
+import { ayahFromHash } from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
 import { readerKeyAction } from '@/lib/reader/keys';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
@@ -25,7 +27,6 @@ import { ReaderHero } from './ReaderHero';
 import { ReaderSheet, type SheetView } from './ReaderSheet';
 import { ReadingView } from './ReadingView';
 import { SurahEnd } from './SurahEnd';
-import { surahNameFont } from './surah-name-font';
 import { type VerseActions, VerseRow } from './VerseRow';
 
 interface ReaderProps {
@@ -35,6 +36,20 @@ interface ReaderProps {
 
 /** How long a verse must stay at the top before it becomes the Continue point (board: 2.5s). */
 const SESSION_DWELL_MS = 2500;
+/** About a second of frames to wait for a new row to commit before giving up on scrolling to it. */
+const ROW_WAIT_FRAMES = 60;
+
+function rowWhenRendered(id: string): Promise<HTMLElement | null> {
+  return new Promise((resolve) => {
+    let frames = 0;
+    const look = () => {
+      const row = document.getElementById(id);
+      if (row || ++frames >= ROW_WAIT_FRAMES) resolve(row);
+      else requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+}
 /** A tapped word stays lit this long while its audio plays (board: 700ms). */
 const WORD_FLASH_MS = 700;
 /** The recitation stops pulling the page along for this long after the reader scrolls. */
@@ -182,15 +197,27 @@ export function Reader({ data, t }: ReaderProps) {
   const scrollToAyah = useCallback(
     async (ayah: number) => {
       if (!(await pages.ensureLoaded(ayah))) return;
-      // Rows render after the state update; wait a frame for the new one.
-      requestAnimationFrame(() => {
-        document
-          .getElementById(`ayah-${ayah}`)
-          ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-      });
+      // A freshly loaded page of rows can take more than a frame to commit: wait for the row.
+      const row = await rowWhenRendered(`ayah-${ayah}`);
+      row?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     },
     [pages.ensureLoaded],
   );
+
+  // `/quran/2#ayah-142` (a juz card) may point past the first page, which the browser can't scroll
+  // to on its own: load that page, then go there. Read once, on arrival.
+  const hashChecked = useRef(false);
+  useEffect(() => {
+    if (hashChecked.current) return;
+    hashChecked.current = true;
+    const at = ayahFromHash(window.location.hash, surah.versesCount);
+    if (at === null || at === 1) return;
+    const arrived = performance.now();
+    // Loading the pages above can take a while; once the reader scrolls on their own, leave them be.
+    void pages.ensureLoaded(at).then((loaded) => {
+      if (loaded && userScrolledAt.current < arrived) void scrollToAyah(at);
+    });
+  }, [pages.ensureLoaded, scrollToAyah, surah.versesCount]);
 
   const copyText = useCallback(
     async (text: string, message: string) => {

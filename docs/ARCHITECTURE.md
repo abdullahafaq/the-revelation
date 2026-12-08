@@ -20,11 +20,12 @@ flowchart LR
 ## Folder structure
 
 ```
-proxy.ts                  sends reader URLs that can't exist to the 404 page before rendering (D-033)
+proxy.ts                  sends reader URLs that can't exist, and the hidden /quran-index route, to the 404 page before rendering (D-033, D-036)
 app/                      routes only: thin, compose components, no logic
   (marketing)/            the landing page `/`: its own nav and painted footer, no app shell; no loading.tsx (the page is prerendered, and a Suspense skeleton would hide the hero from LCP)
   (app)/                  app shell: nav + gradient footer, loading.tsx, error.tsx; styleguide/ (noindex)
-    today/ quran/ quran/[surah]/ journey/ story/ feelings/ duas/ profile/ wrapped/ welcome/
+    today/ quran/[surah]/ journey/ story/ feelings/ duas/ profile/ wrapped/ welcome/
+    quran-index/[view]/   the Quran index, served as /quran by a next.config rewrite (D-036)
     */loading.tsx         a skeleton for every route
   callback/route.ts       Quran ID OAuth redirect (the exact URI registered with QF)
   api/auth/{login,logout}/route.ts
@@ -38,13 +39,16 @@ components/
   styleguide/             demos for /styleguide only
   landing/                the landing page's sections and bento cards
   reader/                 the surah reader: Reader (the client island), hero, rows, player, Aa, Reading mode, sheet, Moment, end block
+  quran/                  the Quran index: QuranIndex (the client island), toolbar, surah and juz tiles, chapter headings, skeleton
   journey/ …              feature components, one per file, with a .module.css beside each
 lib/
   qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers); user.ts in M5; __fixtures__/ (redacted, D-025)
   content/                loads + validates content/*.json: schemas.ts, one loader per file, references.ts + gaps.ts (used by content:check)
   auth/                   PKCE, state, encrypted session cookie (server-only)
   progress/               one interface, two stores: quranIdStore + localStore
-  quran/                  pure helpers: verse keys, revelation order, juz/page maths; meta.json (QF chapter metadata snapshot) + meta.ts
+  quran/                  pure helpers: verse keys, revelation order, juz/page maths; meta.json (QF chapter + juz metadata snapshot) + meta.ts; the index's loader (load-index.ts, server-only), view logic (index-view.ts) and route constants (index-route.ts)
+  season/                 the Hijri date and Ramadan night from Intl's islamic-umalqura calendar (no dependency)
+  async/                  mapLimit (bounded concurrency for QF calls)
   security/               response headers (CSP etc.) for next.config.ts; qf-hosts.ts (QF audio hosts: CSP + URL checks)
   text/                   html-to-text (QF HTML → plain paragraphs)
   ui/                     pure UI maths: star path, hero fade, progress, sheet gesture, toast queue, the end-of-surah road
@@ -69,7 +73,8 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 3. `lib/qf/content.ts` exposes typed getters: `getChapters()`, `getChapter(n)`, `getChapterInfo(n)`, `getVersesPage(n, { page, translationId })`, `getJuzs()`, `getTafsir(key, tafsirId)`, `getTranslations()`, `getChapterReciters()`, `getChapterAudio(reciterId, n)`, `search(q)`. Responses are parsed with zod (`schemas.ts`) into our own types (`types.ts`); the rest of the app never sees raw QF shapes. Resource ids come from `content/site.json` → `quran`.
 4. Surah pages are not pre-rendered (D-034) and are cached in KV on first visit, revalidating every 6 days (D-023). Long surahs load in pages of 50 verses (QF's maximum): the first page is server-rendered, and the rest load as you scroll from `/api/verses/{surah}/{page}`, a route handler cached in KV like the pages and warmed by `pnpm warm`, so Al-Baqarah never ships 286 verses of word data at once. A QF failure there is thrown, never returned, so it is never cached (D-031). Chapter audio comes from `/api/audio/{reciter}/{surah}`, which is never cached in KV (browser cache only, D-031). The reader sheet's Tafsir and QuranReflect posts load when a tab opens, from `/api/tafsir/{surah}/{ayah}` and `/api/reflect/{surah}/{ayah}/{lessons|reflections}`. Both are `force-dynamic`, cached in the browser only, never in KV (D-035).
 5. Tafsir, chapter info and translation HTML is converted to plain paragraphs on the server (`lib/text/html-to-text.ts`: tags, comments and footnote markers stripped). We never render QF HTML, so there is no `dangerouslySetInnerHTML` anywhere. (The reader's pre-paint theme script is a constant string passed to `next/script` in the root layout, D-032.)
-6. `lib/quran/meta.json` is a committed snapshot of QF chapter metadata (ayah counts, place, order, pages, juz; no names, never Quran text), written by `pnpm qf:snapshot`. `content:check` bounds-checks every verse key against it and compares our revelation order with QF's.
+6. `/quran` is cached like a surah page through a hidden route (D-036): one QF `/chapters` call for names, the 30 juz-name verses (words referenced by `content/juz.json`), and everything else from meta.json and content. Read ticks, Continue and Ramadan are worked out in the browser.
+7. `lib/quran/meta.json` is a committed snapshot of QF chapter metadata (ayah counts, place, order, pages, juz, and each juz's surah ranges; no names, never Quran text), written by `pnpm qf:snapshot`. `content:check` bounds-checks every verse key against it and compares our revelation order with QF's.
 
 ### Quran Foundation endpoints (checked against api-docs.quran.foundation and the live API, 8 Dec 2026)
 
@@ -84,7 +89,7 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 | Tafsir               | `GET /content/api/v4/tafsirs/169/by_ayah/{key}`                                                                                       | **169 = Ibn Kathir (Abridged), English** (slug `en-tafisr-ibn-kathir`); one passage covers several ayahs (`verses` lists them)                                                                                                                                                     |
 | Reciters             | `GET /content/api/v4/resources/chapter_reciters`                                                                                      | chapter-reciter ids (not `/resources/recitations` ids). **174 = Yasser ad-Dussary** (our default)                                                                                                                                                                                  |
 | Chapter audio        | `GET /content/api/v4/chapter_recitations/{reciterId}/{n}?segments=true`                                                               | `audio_url` on `download.quranicaudio.com`; `timestamps[].segments` = `[word, startMs, endMs]`. All 21 chapter reciters have word segments (checked on surah 1, 8 Dec). Some timings don't fit their file: Ad-Dussary's `qdc` files are trimmed by 3 s (D-033; `timingsMatchFile`) |
-| Juz                  | `GET /content/api/v4/juzs`                                                                                                            | `verse_mapping` per juz (QF repeats some entries; deduplicated)                                                                                                                                                                                                                    |
+| Juz                  | `GET /content/api/v4/juzs`                                                                                                            | snapshotted into meta.json (D-036); `verse_mapping` per juz (QF repeats some entries; deduplicated)                                                                                                                                                                                |
 | Search               | `GET /search/api/v1/search?mode=quick&query=&get_text=1&highlight=1&translation_ids=20`                                               | a separate API; `search` scope; matches arrive in `navigation` and `verses`, merged by key                                                                                                                                                                                         |
 | Reflections          | `GET /quran-reflect/v1/posts/feed?filter[references][0][chapterId]=&…[from]=&…[to]=&filter[postTypeIds]=1`                            | `content.reflections.read` works with our client credentials (`postTypeIds` 1 reflections, 2 lessons); `languages=2` is English; we show only `reviewStatus` 1 (reviewed) or `verified` posts, and build links from the id (D-035); `posts/by-verse` needs a user token            |
 | Word audio (browser) | `https://audio.qurancdn.com/{audio_url}`                                                                                              | public files, no token                                                                                                                                                                                                                                                             |
