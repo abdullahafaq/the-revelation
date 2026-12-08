@@ -4,23 +4,25 @@ Everything a reader sees that isn't Quran text lives in `content/` as JSON, or i
 
 ## Where things live
 
-| What                                        | File                                                    | Shape (validated by `lib/content/schemas.ts`)                                          |
-| ------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| A surah's story, painting and chapter       | `content/surahs/068.json` (one file per surah, 001–114) | `{ "number", "status", "line", "behind": [{ "text", "source" }], "image", "chapter" }` |
-| Journey chapters (9)                        | `content/journey/chapters.json`                         | id, title, Arabic title image, years, painting, one-line description                   |
-| Story mode (6 parts)                        | `content/story/parts.json`                              | part, title image, steps with sources, key ayah key                                    |
-| Feelings                                    | `content/feelings/<slug>.json`                          | the Arabic word, three ayah keys with their occasion and source, one dua key           |
-| Duas                                        | `content/duas.json`                                     | ayah key, who said it, when, need tags                                                 |
-| Every image                                 | `content/images.json`                                   | key → `{ "src", "alt", "focal" }`                                                      |
-| Page copy (headings, buttons, empty states) | `content/copy/en.json`                                  | keyed by page, then element                                                            |
-| Site details (name, links, credits)         | `content/site.json`                                     |                                                                                        |
-| Revelation order                            | `content/revelation-order.json`                         | the Tanzil order. Edit only with a source.                                             |
+| What                                              | File                                                    | Shape (validated by `lib/content/schemas.ts`)                                                                                                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A surah's story, painting and chapter             | `content/surahs/068.json` (one file per surah, 001–114) | `{ "number", "status", "line", "short"?, "chapter", "image", "behind": [{ "text", "source", "verses"? }], "moment"? }`                                                                                                 |
+| Journey chapters (9)                              | `content/journey/chapters.json`                         | id, title, short?, years, start/end (year bounds), Arabic title, calligraphy and scene image keys, story part, one-line description                                                                                    |
+| Story mode (6 parts)                              | `content/story/parts.json`                              | part, title, years, place, calligraphy and scene keys, surahs, intro, a source link, key ayah, steps (`step`, `ayah`, `map`) with sources                                                                              |
+| Feelings                                          | `content/feelings/<slug>.json` + `feelings/index.json`  | the Arabic word, three ayah keys with their occasion (`story` or `about`) and source, and its dua (`verses`, `who`, `context`, `link` to `duas.json` when it's there). `index.json` sets which feelings show, in order |
+| Duas                                              | `content/duas.json`                                     | `duas` (ayah key, title, who, when, note, source?), `needs` (each lists dua ids), `people` (each lists dua ids)                                                                                                        |
+| Every image                                       | `content/images.json`                                   | key → `{ "src", "portrait"?, "width", "height", "alt", "focal"? }`                                                                                                                                                     |
+| Page copy (headings, buttons, empty states)       | `content/copy/en.json`                                  | keyed by page, then element; `{name}` marks a value filled in at runtime                                                                                                                                               |
+| Site details (name, nav with icons, footer links) | `content/site.json`                                     |                                                                                                                                                                                                                        |
+| Revelation order                                  | `content/revelation-order.json`                         | the Tanzil order. Edit only with a source.                                                                                                                                                                             |
+
+The surah, chapter, story, feeling and dua drafts were imported from the design boards on 8 Dec (M1), so nothing had to be retyped.
 
 **Quran text is never in these files.** Content refers to verses by key (`"68:4"`, or `"68:1-7"` for a range), and the app fetches the Arabic, the translation and the audio from the Quran Foundation.
 
 ## The status flag
 
-Every story, feeling and dua note has `"status": "draft" | "reviewed"`. A `draft` shows the "Draft · needs scholar review" label. Only the owner changes it to `reviewed`.
+Every surah story, Journey chapter, Story part, feeling and dua has `"status": "draft" | "reviewed"`. A `draft` shows the "Draft · needs scholar review" label. Only the owner changes it to `reviewed`.
 
 ## Common changes
 
@@ -46,6 +48,10 @@ Claude edits the one JSON file (and copies the image into place), runs `pnpm con
 ## What `pnpm content:check` verifies
 
 - every file matches its schema (required fields, no unknown fields)
-- every verse key is real (the surah exists and the ayah is within its count)
-- every image key exists in `images.json`, every `src` exists on disk, and every image has alt text
-- all 114 surah files are present and every `chapter` id exists
+- every verse key is well formed and the surah exists (ayah ranges are checked against QF's ayah counts once M2's metadata snapshot lands)
+- every image key exists in `images.json`, every `src` exists in `public/`, and every image has alt text
+- every `chapter`, story part, dua id and feeling slug points at something that exists; the revelation order lists all 114 once
+- every nav and footer link in `site.json` has its label in `copy/en.json`
+- all 114 surah files are present: a missing one is a warning now, and an error with `pnpm content:check --complete` (from M3)
+
+`pnpm content:check --report` also prints the writing gap report: how many surahs have a story line and "the story behind it", feelings whose dua isn't in `duas.json`, dua notes without a source, and years in a surah's text that don't fit its Journey chapter.

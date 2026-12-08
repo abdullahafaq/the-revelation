@@ -8,29 +8,32 @@ The design was finished and locked in Claude Design on 8 Dec 2026. **`design/ref
 - **No moons, ghost watermarks, grid patterns or hard edges** between sections. Painted heroes fade into ivory.
 - **One card system:** ivory cards. **One primary action per area:** the ivory pill. Everything else is a glass pill or a teal text link.
 - **App pages:** a painted hero at the top fading into ivory, and the sunset gradient footer (ivory → amber → navy). The full painted الوحي footer is on the landing page only.
-- **Panels and switches on paintings:** frosted navy glass (navy at ~72%, `blur(32px) saturate(150%)`, a 1px highlight on the top edge).
+- **Panels and switches on paintings:** frosted navy glass (navy at 72%, `blur(24px) saturate(150%)` as in the boards' `rvGlass`, a 1px highlight on the top edge).
 - **Navigation lists use the sans**, never the display serif (the serif at small sizes looks generated).
 - **Never truncate Quran text** (Arabic or translation). Clamp other long text with a soft fade, never "…".
-- **No people or prophets depicted.** Calligraphy is rendered single words in Thuluth (PNG), never typed in a calligraphic font.
+- **No people or prophets depicted.** Calligraphy is rendered single words in Thuluth (PNG), never typed in a calligraphic font. The one exception: surah-name labels and the logo's اقرأ are set in Aref Ruqaa, as in the boards (§8).
 
 ## 2. Tokens (`styles/tokens.css`)
 
-Values are copied from the reference boards in roadmap item M1. Components use only these variables, never raw values.
+Values were copied from the boards in M1 (Main's stylesheet and `RV_THEMES.light` first, then Footer, Landing, Surah); where boards disagreed, the most-used value won. Components use only these variables, never raw values. `/styleguide` shows every one.
 
-| Group   | Tokens                                                                                                                                              |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Colour  | `--navy-900 … --navy-500`, `--ivory-50 … --ivory-300`, `--gold-300 … --gold-700`, `--teal-500`, `--amber-400`, `--ink`, `--ink-muted`, `--hairline` |
-| Heatmap | `--heat-0 … --heat-4` (none + four golds)                                                                                                           |
-| Type    | `--font-display` (serif), `--font-sans`, `--font-quran` (QF Uthmani Hafs), sizes `--text-xs … --text-5xl`, `--leading-*`, `--tracking-*`            |
-| Space   | `--space-1 … --space-12` (4px base)                                                                                                                 |
-| Shape   | `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-pill`                                                                                        |
-| Depth   | `--shadow-card`, `--shadow-float`, `--glass-navy`, `--glass-ivory`, `--blur-glass`                                                                  |
-| Motion  | `--ease-out`, `--ease-in-out`, `--dur-fast` (120ms), `--dur-base` (220ms), `--dur-slow` (420ms)                                                     |
-| Layout  | `--content-max`, `--reading-max` (680px), `--nav-h`, `--reader-bar-h`                                                                               |
+| Group    | Tokens                                                                                                                                                                                                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Colour   | `--navy-900 … --navy-500`, `--ivory-50 … --ivory-300`, `--gold-300 … --gold-700`, `--gold-soft`, `--teal-500`, `--teal-on-dark`, `--amber-400`, `--ink`, `--ink-2`, `--ink-muted`, `--hairline`, `--on-dark*`, `--on-art`, `--pill-*`, `--glass-pill-*`                  |
+| Heatmap  | `--heat-0 … --heat-4` (none + four golds)                                                                                                                                                                                                                                |
+| Type     | `--font-display` (Fraunces), `--font-sans` (Inter), `--font-arabic` (Noto Naskh), `--font-surah-name` (Aref Ruqaa), `--font-quran` (Naskh until QF Uthmani Hafs in M3), sizes `--text-2xs … --text-5xl`, `--text-display`, `--text-quran`, `--leading-*`, `--tracking-*` |
+| Space    | `--space-1 … --space-12` (4, 8 … 32, 40, 48, 64, 96) plus half-steps `--space-0-5 … --space-5-5` (the boards use 2px steps often)                                                                                                                                        |
+| Shape    | `--radius-xs` (6), `--radius-sm` (12), `--radius-md` (24), `--radius-lg` (28), `--radius-nav` (32), `--radius-pill`                                                                                                                                                      |
+| Depth    | `--shadow-card`, `--shadow-card-hover`, `--shadow-sm`, `--shadow-float`, `--shadow-pill`, `--glass-navy`, `--glass-ivory`, `--glass-nav`, `--blur-glass`, `--blur-nav`, `--blur-pill`                                                                                    |
+| Gradient | `--sunset-app`, `--sunset-landing`, `--hero-scrim`, `--divider-gold`                                                                                                                                                                                                     |
+| Motion   | `--ease-out`, `--ease-spring`, `--ease-in-out`, `--ease-overshoot`, `--dur-instant` (120ms), `--dur-fast` (160ms, press), `--dur-base` (200ms), `--dur-medium` (320ms), `--dur-slow` (420ms), `--dur-enter` (700ms), `--dur-shimmer` (1.6s)                              |
+| Layout   | `--content-max` (1200px), `--reading-max` (680px), `--gutter` (48/20), `--nav-h` (64, 54 scrolled), `--nav-reserve`, `--tabbar-h`, `--reader-bar-h` (56px), `--dusk-h`, `--tap` (44px)                                                                                   |
+
+The focus ring is gold (`--focus-ring`); the boards' blue focus colour is not ported.
 
 ## 3. Components (`components/ui/`)
 
-Button (ivory pill / glass pill / text link; sm · md), IconButton (44px target), Card, GlassPanel, SegmentedControl, Chip, Sheet (side on desktop, bottom on mobile, dim backdrop, focus trap), Popover, Tooltip, Skeleton, ProgressRing, ProgressBar, PaintedHero, CalligraphyTitle, VerseKey ornament, DraftLabel, EmptyState, ErrorState.
+Button (ivory pill / glass pill / text link; sm · md), IconButton (44px target), Icon, Card, GlassPanel, SegmentedControl, Chip, Sheet (side on desktop, bottom on mobile, dim backdrop, focus trap), Popover, Tooltip, Toast, Skeleton, ProgressRing, ProgressBar, CalligraphyTitle, VerseKey ornament, Divider, DraftLabel, EmptyState, ErrorState. The shell (`components/layout/`): Logo, Nav, Footer, PaintedHero, PageSkeleton, PageError.
 
 Each has one job, a typed props interface, a `.module.css`, and every state: hover, pressed, focus-visible, disabled, loading.
 
@@ -96,6 +99,6 @@ Each has one job, a typed props interface, a `.module.css`, and every state: hov
 
 ## 8. Typography
 
-- **Fraunces** (display serif, optical sizes) for titles and the translation; **Inter** for UI, navigation and metadata; **QF Uthmani Hafs** for Quran Arabic (about 34px, line-height 2.0; the prototype used Amiri Quran as a stand-in); Noto Naskh Arabic for other Arabic UI text. Reem Kufi and Aref Ruqaa appear in the prototype; check each use while porting. All are Google Fonts (OFL), self-hosted through `next/font`.
+- **Fraunces** (display serif, optical sizes) for titles and the translation; **Inter** for UI, navigation and metadata; **QF Uthmani Hafs** for Quran Arabic (about 34px, line-height 2.0; the prototype used Amiri Quran as a stand-in); Noto Naskh Arabic for other Arabic UI text. **Aref Ruqaa** sets the Arabic surah names and the logo's اقرأ (checked in M1: the boards use it on the reader hero, Quran index, Today, Journey and the logo). Reem Kufi was loaded by the prototype but never used, so it isn't shipped. All are Google Fonts (OFL), self-hosted through `next/font`; the Arabic faces aren't preloaded.
 - Negative tracking on large display text, about 0 on body, slightly positive on small caps.
 - Fonts are self-hosted and preloaded only where used. Licensed fonts that can't be redistributed are never committed.

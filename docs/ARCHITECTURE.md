@@ -21,8 +21,8 @@ flowchart LR
 
 ```
 app/                      routes only: thin, compose components, no logic
-  (marketing)/page.tsx    landing
-  (app)/                  app shell: nav + gradient footer
+  (marketing)/page.tsx    landing (M2; until then (app)/page.tsx is a placeholder home in the shell)
+  (app)/                  app shell: nav + gradient footer, loading.tsx, error.tsx; styleguide/ (noindex)
     today/ quran/ quran/[surah]/ journey/ story/ feelings/ duas/ profile/ wrapped/ welcome/
     */loading.tsx         a skeleton for every route
   callback/route.ts       Quran ID OAuth redirect (the exact URI registered with QF)
@@ -31,20 +31,23 @@ app/                      routes only: thin, compose components, no logic
   api/search/route.ts
 components/
   ui/                     primitives: Button, GlassPanel, Card, Sheet, Skeleton, Tooltip, Pill …
-  layout/                 Nav, Footer, ReaderBar, PaintedHero
+  layout/                 Logo, Nav, Footer, PaintedHero, PageSkeleton, PageError (ReaderBar in M3)
+  styleguide/             demos for /styleguide only
   reader/ journey/ …      feature components, one per file, with a .module.css beside each
 lib/
   qf/                     Quran Foundation clients (server-only): token.ts, content.ts, user.ts, types.ts
-  content/                loads + validates content/*.json: schemas.ts, surahs.ts, images.ts, copy.ts
+  content/                loads + validates content/*.json: schemas.ts, one loader per file, references.ts + gaps.ts (used by content:check)
   auth/                   PKCE, state, encrypted session cookie (server-only)
   progress/               one interface, two stores: quranIdStore + localStore
   quran/                  pure helpers: verse keys, revelation order, juz/page maths
+  security/               response headers (CSP etc.) for next.config.ts
+  ui/                     pure UI maths: star path, hero fade, progress, sheet gesture, toast queue
   goals/ heatmap/ …       pure logic, each with tests
 content/                  everything editable (see docs/CONTENT.md)
 public/images/            scenes, calligraphy, surah paintings (WebP)
 styles/                   tokens.css (the design system), globals.css (reset, fonts, base)
 design/reference/         the locked Claude Design boards (*.dc.html): the visual spec, not production code
-scripts/                  content-check.ts, qf-meta-snapshot.ts
+scripts/                  content-check.ts (run by Node 26 directly, no build step), qf-meta-snapshot.ts (M2)
 tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit beside their code
 ```
 
@@ -59,7 +62,7 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 
 ### Our content (build)
 
-`lib/content` imports `content/*.json`, validates it with zod, and exposes getters (`getSurahStory(68)`, `getImage('scene.hira')`, `copy('reader.listen')`). A schema failure fails `pnpm content:check` and the build, never at runtime.
+`lib/content` imports `content/*.json`, validates it with zod, and exposes getters (`getSurahStory(68)`, `getImage('scene.hira-night')`, `copy('footer.backToTop')`). Surah and feeling files are loaded with templated dynamic imports, so each is its own small module. A schema failure fails `pnpm content:check` and the build, never at runtime. Client components never import `lib/content` (it would ship zod and the copy file): a server parent passes them the strings they need.
 
 ### User data
 
