@@ -73,3 +73,11 @@ One entry per decision, newest last. Never rewrite an old entry: supersede it. F
 ### D-018 · 2026-12-08 · Workers KV for the page cache, not R2
 
 **Decision:** OpenNext's incremental cache uses Workers KV (binding `NEXT_INC_CACHE_KV`; the namespace `the-revelation-cache` was created with `wrangler kv namespace create` and its id is in `wrangler.jsonc`, since OpenNext fills the cache before the Worker exists). This supersedes the R2 part of D-005. **Why:** R2 isn't enabled on the account and turning it on needs a payment method; KV's free tier covers about 114 cached surah pages easily. **Revisit when:** the cache needs more than KV's free tier (1 GB, 1,000 writes a day).
+
+### D-019 · 2026-12-08 · zod for content and API validation
+
+**Decision:** add `zod` (exact version) for the content schemas in `lib/content/schemas.ts` and, from M2, for QF responses and route input. **Why:** one schema gives both the runtime check and the TypeScript type; `content:check` and the route handlers share it. **Revisit when:** never for this build.
+
+### D-020 · 2026-12-08 · Motion only where CSS can't do it well
+
+**Decision:** add `motion` (exact version) for two primitives only: the Sheet's drag-to-close with velocity and the SegmentedControl's sliding pill. Press, hover, the bookmark pop, skeletons, tooltips and toasts stay in CSS. Motion is imported only by those client components, so routes without them don't ship it. **Why:** a gesture with velocity and a shared layout animation are where hand-rolled code gets fiddly; everything else is cheaper in CSS. **Revisit when:** the reader player or the Journey light (M3/M4) needs it; each new use is a line here.
