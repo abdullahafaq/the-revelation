@@ -35,6 +35,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 ### Fixed
 
 - On a full load, Today's hero shows the right painting and greeting from the first frame, and a saved Night theme no longer flashes Ivory on a surah page: the pre-paint scripts are now one inline `<script>` in `<head>`, run before the first paint (D-037, D-032).
+- QF-backed pages no longer fail at random on Workers after a burst of requests: the QF token is no longer shared between requests as a pending promise, which Workers can't settle across requests (D-038).
 
 ## [0.1.1] - 2026-12-08 · Foundations, the Quran Foundation client and the landing page (M1, M2)
 
