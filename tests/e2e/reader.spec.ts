@@ -40,6 +40,29 @@ test.describe('surah reader', () => {
     await axe(page);
   });
 
+  test('a full load with a saved Night theme is Night from the first frame', async ({ page }) => {
+    const warnings: string[] = [];
+    page.on('console', (message) => {
+      if (/hydrat|script tag/i.test(message.text())) warnings.push(message.text());
+    });
+    await page.addInitScript((key) => {
+      localStorage.setItem(key, JSON.stringify({ theme: 'night' }));
+      const themes: (string | null)[] = [];
+      Object.assign(window, { __themes: themes });
+      const watch = () => {
+        if (document.body) themes.push(document.documentElement.getAttribute('data-reader-theme'));
+        requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+    }, PREFS);
+    await page.goto('/quran/2');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const themes = await page.evaluate(() => (window as unknown as { __themes: (string | null)[] }).__themes);
+    expect(themes.length).toBeGreaterThan(0);
+    expect(themes.every((t) => t === 'night')).toBe(true);
+    expect(warnings).toEqual([]);
+  });
+
   test('play shows the player, and the playing verse lights up', async ({ page }) => {
     await silenceAudio(page);
     await page.goto('/quran/68');

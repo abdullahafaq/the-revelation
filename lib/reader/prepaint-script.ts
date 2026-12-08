@@ -1,8 +1,8 @@
 import { PROGRESS_KEYS } from '../progress/local-store.ts';
 
 /**
- * Runs from the root layout before hydration, so a saved Night theme or text size never flashes
- * the defaults on a surah page. Only real surah pages (/quran/1 to /quran/114) take it; it writes to <html> only,
+ * Runs from the root layout's <head> while the page is parsed (lib/prepaint/script.ts), so a saved
+ * Night theme or text size never flashes the defaults on a surah page. Only real surah pages (/quran/1 to /quran/114) take it; it writes to <html> only,
  * which app/layout.tsx marks suppressHydrationWarning, and the reader removes it when it unmounts.
  * A constant string we wrote; no data is ever interpolated into it (D-032).
  */

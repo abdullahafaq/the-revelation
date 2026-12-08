@@ -1,7 +1,6 @@
-/* Today hero (Today board §1). The painting and ink follow html[data-today-period]. Until it is
-   set (next/script's beforeInteractive runs once Next's client chunks load, which can be after the
-   first paint) the hero is its plain base colour: no painting is named, so none is downloaded and
-   none flashes. */
+/* Today hero (Today board §1). The painting and ink follow html[data-today-period], which the
+   <head> script sets before the first paint. Without it (no JavaScript) the hero is its plain base
+   colour: no painting is named, so none is downloaded and none is wrong. */
 .hero {
   --hero-h: max(var(--today-hero-min), 60vh);
   --paint-h: calc(var(--hero-h) + var(--today-paint-extra));

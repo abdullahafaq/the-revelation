@@ -13,8 +13,8 @@ const periods = today.periods.map((p) => [p.id, minutes(p.from)]);
 const greetings = today.greetings.map((g) => minutes(g.from));
 
 /**
- * Runs from the root layout before the first paint of a full load of /today, so the hero's painting
- * and greeting never flash the wrong time of day (TodayPage does the same on client navigation).
+ * Runs from the root layout's <head> (lib/prepaint/script.ts) before the first paint of a full load
+ * of /today, so the hero's painting and greeting never flash the wrong time of day (TodayPage does the same on client navigation).
  * The same rule as `todayClock` in period.ts; prepaint-script.test.ts checks every minute against
  * it. Only our build-time content is serialised into it, never request data (D-032, D-037).
  */
