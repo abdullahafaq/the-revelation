@@ -14,19 +14,38 @@ const period = (page: Page) =>
 const greeting = (page: Page) => page.getByRole('heading', { level: 1 });
 const seasonCard = (page: Page) => page.locator('section[aria-labelledby="se-h"]');
 
-/** Records the hero's painting on every frame, from the moment the hero exists. */
+/** Records the hero's painting and the period on every frame, from the moment the hero exists. */
 function recordPaintings() {
   const seen: string[] = [];
-  (window as unknown as { __paintings: string[] }).__paintings = seen;
+  const periods: (string | null)[] = [];
+  Object.assign(window, { __paintings: seen, __periods: periods });
   const watch = () => {
     const layer = document
       .querySelector('#today-h')
       ?.closest('section')
       ?.querySelector('[aria-hidden] > div');
-    if (layer) seen.push(getComputedStyle(layer).backgroundImage);
+    if (layer) {
+      seen.push(getComputedStyle(layer).backgroundImage);
+      periods.push(document.documentElement.getAttribute('data-today-period'));
+    }
     requestAnimationFrame(watch);
   };
   requestAnimationFrame(watch);
+}
+
+const recorded = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as { __paintings: string[]; __periods: (string | null)[] };
+    return { paintings: w.__paintings, periods: w.__periods };
+  });
+
+/** React's warnings about hydration and about <script> tags, which the pre-paint script must not cause. */
+function reactWarnings(page: Page) {
+  const warnings: string[] = [];
+  page.on('console', (message) => {
+    if (/hydrat|script tag/i.test(message.text())) warnings.push(message.text());
+  });
+  return warnings;
 }
 
 async function seed(page: Page, items: Record<string, unknown>) {
@@ -42,10 +61,7 @@ test.describe('Today', () => {
 
   test('at night before Ramadan it counts down, with no accessibility violations', async ({ page }) => {
     test.slow();
-    const hydration: string[] = [];
-    page.on('console', (message) => {
-      if (/hydrat/i.test(message.text())) hydration.push(message.text());
-    });
+    const warnings = reactWarnings(page);
     await page.clock.install({ time: at('2026-12-08T20:30:00') });
     await page.goto('/today');
     await expect(greeting(page)).toHaveAccessibleName('Good night');
@@ -53,19 +69,26 @@ test.describe('Today', () => {
     await expect(seasonCard(page)).toContainText('Ramadan in 62 days');
     await expect(page.locator('a[href^="/quran/"]').first()).toBeVisible();
     await axe(page);
-    expect(hydration).toEqual([]);
+    expect(warnings).toEqual([]);
   });
 
-  test('a full load before dawn never shows or fetches another painting', async ({ page }) => {
+  test('a full load before dawn shows the dawn painting from the first frame and fetches no other', async ({
+    page,
+  }) => {
+    const warnings = reactWarnings(page);
     await page.clock.install({ time: at('2026-11-04T04:30:00') });
     await page.addInitScript(recordPaintings);
     await page.goto('/today');
     await expect(greeting(page)).toHaveAccessibleName('Good morning');
     expect(await period(page)).toBe('dawn');
     await page.waitForLoadState('networkidle');
-    const paintings = await page.evaluate(() => (window as unknown as { __paintings: string[] }).__paintings);
-    // Before the attribute the hero is its base colour (no image); after it, only the dawn painting.
-    expect(paintings.filter((p) => p !== 'none').every((p) => p.includes('makkah-predawn'))).toBe(true);
+    // The <head> script sets the period while the page is parsed, so every frame, the first
+    // included, already names dawn and shows its painting.
+    const { paintings, periods } = await recorded(page);
+    expect(paintings.length).toBeGreaterThan(0);
+    expect(periods.every((p) => p === 'dawn')).toBe(true);
+    expect(paintings.every((p) => p.includes('makkah-predawn'))).toBe(true);
+    expect(warnings).toEqual([]);
     // 4 Nov has no season card, so the night painting is on no <img>: every scene fetched that no
     // <img> shows is the hero's, and the only one allowed is dawn.
     const heroFetches = await page.evaluate(() => {
@@ -82,21 +105,9 @@ test.describe('Today', () => {
 
   test('arriving by client navigation shows dawn with no night frame', async ({ page }) => {
     test.slow();
+    const warnings = reactWarnings(page);
     await page.clock.install({ time: at('2026-12-08T04:30:00') });
-    // Record the hero's painting on every frame, from the moment the hero exists.
-    await page.addInitScript(() => {
-      const seen: string[] = [];
-      (window as unknown as { __paintings: string[] }).__paintings = seen;
-      const watch = () => {
-        const layer = document
-          .querySelector('#today-h')
-          ?.closest('section')
-          ?.querySelector('[aria-hidden] > div');
-        if (layer) seen.push(getComputedStyle(layer).backgroundImage);
-        requestAnimationFrame(watch);
-      };
-      requestAnimationFrame(watch);
-    });
+    await page.addInitScript(recordPaintings);
     await page.goto('/quran');
     // The top nav on desktop, the tab bar on phones: whichever Today link is showing.
     // By keyboard: in dev, Next's overlay badge sits over the phone tab bar's first item.
@@ -105,9 +116,10 @@ test.describe('Today', () => {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/today$/);
     await expect(greeting(page)).toHaveAccessibleName('Good morning');
-    const paintings = await page.evaluate(() => (window as unknown as { __paintings: string[] }).__paintings);
+    const { paintings } = await recorded(page);
     expect(paintings.length).toBeGreaterThan(0);
     expect(paintings.every((p) => p.includes('makkah-predawn'))).toBe(true);
+    expect(warnings).toEqual([]);
   });
 
   test('the period changes while the page is open', async ({ page }) => {

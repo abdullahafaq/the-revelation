@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import type { ReactNode } from 'react';
 import { getSite } from '@/lib/content/site';
-import { READER_PREPAINT_SCRIPT } from '@/lib/reader/prepaint-script';
-import { TODAY_PREPAINT_SCRIPT } from '@/lib/today/prepaint-script';
+import { PREPAINT_SCRIPT } from '@/lib/prepaint/script';
 import { arefRuqaa, fraunces, inter, notoNaskh, quranHafs } from './fonts';
 import '@/styles/globals.css';
 
@@ -21,17 +19,15 @@ const fontVariables = [fraunces, inter, notoNaskh, arefRuqaa, quranHafs]
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // The pre-paint scripts set the reader's theme and sizes, and Today's time of day, on <html> before hydration.
+    // The pre-paint script sets the reader's theme and sizes, and Today's time of day, on <html> while
+    // the page is parsed: a plain inline script, because next/script's beforeInteractive runs only once
+    // Next's chunks load, which can be after the first paint (D-037).
     <html lang="en" className={fontVariables} suppressHydrationWarning>
-      <body>
-        <Script id="reader-prepaint" strategy="beforeInteractive">
-          {READER_PREPAINT_SCRIPT}
-        </Script>
-        <Script id="today-prepaint" strategy="beforeInteractive">
-          {TODAY_PREPAINT_SCRIPT}
-        </Script>
-        {children}
-      </body>
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant string we wrote, with no request data (D-032, D-037) */}
+        <script dangerouslySetInnerHTML={{ __html: PREPAINT_SCRIPT }} />
+      </head>
+      <body>{children}</body>
     </html>
   );
 }
