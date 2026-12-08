@@ -21,7 +21,7 @@ flowchart LR
 
 ```
 app/                      routes only: thin, compose components, no logic
-  (marketing)/page.tsx    landing (M2; until then (app)/page.tsx is a placeholder home in the shell)
+  (marketing)/            the landing page `/`: its own nav and painted footer, no app shell; no loading.tsx (the page is prerendered, and a Suspense skeleton would hide the hero from LCP)
   (app)/                  app shell: nav + gradient footer, loading.tsx, error.tsx; styleguide/ (noindex)
     today/ quran/ quran/[surah]/ journey/ story/ feelings/ duas/ profile/ wrapped/ welcome/
     */loading.tsx         a skeleton for every route
@@ -33,6 +33,7 @@ components/
   ui/                     primitives: Button, GlassPanel, Card, Sheet, Skeleton, Tooltip, Pill …
   layout/                 Logo, Nav, Footer, PaintedHero, PageSkeleton, PageError (ReaderBar in M3)
   styleguide/             demos for /styleguide only
+  landing/                the landing page's sections and bento cards
   reader/ journey/ …      feature components, one per file, with a .module.css beside each
 lib/
   qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters); user.ts in M5; __fixtures__/ (redacted, D-025)
@@ -129,4 +130,4 @@ Redirect URIs registered with QF: `http://localhost:3000/callback` and `https://
 
 ## Performance budget
 
-LCP under 2.5s on 4G for `/` and `/quran/1` · JS per route under 150 KB gzipped (Motion loaded only where used) · hero paintings served as AVIF/WebP with explicit sizes · audio never preloaded until play.
+LCP under 2.5s on 4G for `/` and `/quran/1` (on `/`, Chrome ignores the full-screen still as a background, so the LCP is اقرأ at the end of the opening; see the M2 landing PR) · JS per route under 150 KB gzipped (Motion loaded only where used) · hero paintings served as AVIF/WebP with explicit sizes · audio never preloaded until play.
