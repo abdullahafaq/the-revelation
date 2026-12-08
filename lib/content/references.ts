@@ -1,0 +1,148 @@
+import { SURAH_COUNT, verseKeyProblem } from '../quran/verse-key.ts';
+import type { Chapter, DuasFile, Feeling, ImageEntry, Site, StoryPart, SurahStory } from './schemas.ts';
+
+/** Everything in content/, already parsed by its schema. */
+export interface ContentBundle {
+  site: Site;
+  images: Record<string, ImageEntry>;
+  revelationOrder: number[];
+  surahs: Map<number, SurahStory>;
+  chapters: Chapter[];
+  storyParts: StoryPart[];
+  feelingsIndex: string[];
+  feelings: Map<string, Feeling>;
+  duas: DuasFile;
+}
+
+export interface CheckOptions {
+  /** From M3 every surah file must exist; before that a missing one is only a warning. */
+  complete: boolean;
+  /** Whether a public path like /images/x.webp exists on disk. */
+  publicFileExists: (src: string) => boolean;
+  /** Surah → ayah count from the QF metadata snapshot, once it exists (M2). */
+  ayahCounts?: ReadonlyMap<number, number>;
+}
+
+export interface Problem {
+  level: 'error' | 'warning';
+  file: string;
+  message: string;
+}
+
+export function surahFileName(n: number): string {
+  return `surahs/${String(n).padStart(3, '0')}.json`;
+}
+
+function duplicates<T>(values: readonly T[]): T[] {
+  const seen = new Set<T>();
+  const repeated = new Set<T>();
+  for (const value of values) {
+    if (seen.has(value)) repeated.add(value);
+    seen.add(value);
+  }
+  return [...repeated];
+}
+
+/** Checks everything a schema can't see: links between files, files on disk, verse ranges. */
+export function checkReferences(content: ContentBundle, options: CheckOptions): Problem[] {
+  const problems: Problem[] = [];
+  const error = (file: string, message: string) => problems.push({ level: 'error', file, message });
+  const warn = (file: string, message: string) => problems.push({ level: 'warning', file, message });
+
+  const verse = (file: string, key: string) => {
+    const problem = verseKeyProblem(key, options.ayahCounts);
+    if (problem) error(file, problem);
+  };
+  const image = (file: string, key: string) => {
+    if (!(key in content.images)) error(file, `image "${key}" is not in images.json`);
+  };
+
+  for (const [key, entry] of Object.entries(content.images)) {
+    for (const src of [entry.src, entry.portrait]) {
+      if (src !== undefined && !options.publicFileExists(src)) {
+        error('images.json', `"${key}" points at ${src}, which isn't in public/`);
+      }
+    }
+  }
+
+  const order = content.revelationOrder;
+  const missingFromOrder = Array.from({ length: SURAH_COUNT }, (_, i) => i + 1).filter(
+    (n) => !order.includes(n),
+  );
+  if (missingFromOrder.length > 0 || duplicates(order).length > 0) {
+    error(
+      'revelation-order.json',
+      `must list every surah once (missing: ${missingFromOrder.join(', ') || 'none'}; repeated: ${duplicates(order).join(', ') || 'none'})`,
+    );
+  }
+
+  const chapterIds = new Set(content.chapters.map((c) => c.id));
+  for (const id of duplicates(content.chapters.map((c) => c.id)))
+    error('journey/chapters.json', `chapter ${id} is listed twice`);
+  const partIds = new Set(content.storyParts.map((p) => p.part));
+  for (const id of duplicates(content.storyParts.map((p) => p.part)))
+    error('story/parts.json', `part ${id} is listed twice`);
+
+  for (let n = 1; n <= SURAH_COUNT; n++) {
+    const file = surahFileName(n);
+    const surah = content.surahs.get(n);
+    if (!surah) {
+      (options.complete ? error : warn)(file, 'missing');
+      continue;
+    }
+    if (surah.number !== n) error(file, `"number" is ${surah.number}, but the file is for surah ${n}`);
+    if (!chapterIds.has(surah.chapter))
+      error(file, `chapter ${surah.chapter} is not in journey/chapters.json`);
+    image(file, surah.image);
+    for (const paragraph of surah.behind) if (paragraph.verses) verse(file, paragraph.verses);
+    if (surah.moment) verse(file, surah.moment.highlight);
+  }
+
+  const chaptersInUse = new Set([...content.surahs.values()].map((s) => s.chapter));
+  for (const chapter of content.chapters) {
+    const file = 'journey/chapters.json';
+    image(file, chapter.calligraphy);
+    image(file, chapter.scene);
+    if (!partIds.has(chapter.storyPart))
+      error(file, `chapter ${chapter.id}: story part ${chapter.storyPart} doesn't exist`);
+    if (chapter.start >= chapter.end) error(file, `chapter ${chapter.id}: "start" must be before "end"`);
+    if (!chaptersInUse.has(chapter.id)) warn(file, `chapter ${chapter.id} has no surahs`);
+  }
+
+  for (const part of content.storyParts) {
+    const file = 'story/parts.json';
+    image(file, part.calligraphy);
+    image(file, part.scene);
+    verse(file, part.keyAyah);
+    for (const step of part.steps) if (step.verses) verse(file, step.verses);
+  }
+
+  const duaIds = new Set(content.duas.duas.map((d) => d.id));
+  for (const id of duplicates(content.duas.duas.map((d) => d.id)))
+    error('duas.json', `dua "${id}" is listed twice`);
+  for (const dua of content.duas.duas) verse('duas.json', dua.verses);
+  for (const group of [...content.duas.needs, ...content.duas.people]) {
+    for (const id of [...group.duas, ...('also' in group ? (group.also ?? []) : [])]) {
+      if (!duaIds.has(id)) error('duas.json', `"${group.id}" lists dua "${id}", which doesn't exist`);
+    }
+  }
+
+  for (const slug of duplicates(content.feelingsIndex))
+    error('feelings/index.json', `"${slug}" is listed twice`);
+  for (const slug of content.feelingsIndex) {
+    if (!content.feelings.has(slug))
+      error('feelings/index.json', `lists "${slug}", but feelings/${slug}.json is missing`);
+  }
+  for (const [slug, feeling] of content.feelings) {
+    const file = `feelings/${slug}.json`;
+    if (!content.feelingsIndex.includes(slug))
+      warn(file, 'not listed in feelings/index.json, so it is never shown');
+    if (feeling.slug !== slug) error(file, `"slug" is "${feeling.slug}", but the file is ${slug}.json`);
+    for (const step of feeling.steps) verse(file, step.verses);
+    verse(file, feeling.dua.verses);
+    if (feeling.dua.link && !duaIds.has(feeling.dua.link))
+      error(file, `dua link "${feeling.dua.link}" doesn't exist`);
+  }
+
+  return problems;
+}

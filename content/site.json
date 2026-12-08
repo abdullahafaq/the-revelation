@@ -2,5 +2,26 @@
   "name": "The Revelation",
   "tagline": "Every surah has a story.",
   "description": "The Quran with the context behind each surah, in the order it was revealed.",
-  "url": "https://quranrevelation.org"
+  "url": "https://quranrevelation.org",
+  "nav": [
+    { "id": "today", "href": "/today" },
+    { "id": "quran", "href": "/quran" },
+    { "id": "journey", "href": "/journey" },
+    { "id": "feelings", "href": "/feelings" },
+    { "id": "duas", "href": "/duas" },
+    { "id": "profile", "href": "/profile" }
+  ],
+  "footerLinks": [
+    { "id": "today", "href": "/today" },
+    { "id": "quran", "href": "/quran" },
+    { "id": "journey", "href": "/journey" },
+    { "id": "feelings", "href": "/feelings" },
+    { "id": "duas", "href": "/duas" },
+    { "id": "sources", "href": "/sources" },
+    {
+      "id": "report",
+      "href": "https://github.com/abdullahafaq/the-revelation/issues/new?template=content-error.yml"
+    },
+    { "id": "privacy", "href": "/privacy" }
+  ]
 }

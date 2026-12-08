@@ -18,7 +18,8 @@
     "knip": "knip",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "pnpm typecheck && pnpm lint && pnpm knip && pnpm test",
+    "content:check": "node scripts/content-check.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm knip && pnpm test && pnpm content:check",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {

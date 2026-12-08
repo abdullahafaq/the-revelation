@@ -1,6 +1,7 @@
-import site from '@/content/site.json';
+import data from '@/content/site.json';
+import { type Site, siteSchema } from './schemas.ts';
 
-export type Site = typeof site;
+const site = siteSchema.parse(data);
 
 export function getSite(): Site {
   return site;
