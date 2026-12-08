@@ -22,3 +22,20 @@ export function ayahFromHash(hash: string, versesCount: number): number | null {
   if (!hash.startsWith(AYAH_HASH_PREFIX)) return null;
   return parseRouteInt(hash.slice(AYAH_HASH_PREFIX.length), 1, versesCount);
 }
+
+/** The fragment that opens a surah's story sheet on arrival (`/quran/96#story`). */
+const STORY_HASH = '#story';
+
+export function isStoryHash(hash: string): boolean {
+  return hash === STORY_HASH;
+}
+
+/** A surah in the reader, at an ayah when it isn't the first. */
+export function readerHref(surah: number, ayah = 1): string {
+  return ayah > 1 ? `/quran/${surah}${ayahHash(ayah)}` : `/quran/${surah}`;
+}
+
+/** A surah in the reader with its story sheet open. */
+export function storyHref(surah: number): string {
+  return `/quran/${surah}${STORY_HASH}`;
+}

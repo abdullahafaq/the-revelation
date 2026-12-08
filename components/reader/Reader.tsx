@@ -7,7 +7,7 @@ import { DEFAULT_PREFS } from '@/lib/progress/local-store';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
-import { ayahFromHash } from '@/lib/quran/route-params';
+import { ayahFromHash, isStoryHash } from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
 import { readerKeyAction } from '@/lib/reader/keys';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
@@ -210,6 +210,15 @@ export function Reader({ data, t }: ReaderProps) {
   useEffect(() => {
     if (hashChecked.current) return;
     hashChecked.current = true;
+    if (isStoryHash(window.location.hash)) {
+      if (data.story.behind.length === 0) return;
+      // Two frames on: the Sheet's mount-time "closed" animation must finish first, or it would
+      // close the sheet it is opening (see the handoff's Sheet trap).
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => openSheet({ kind: 'story' }));
+      });
+      return;
+    }
     const at = ayahFromHash(window.location.hash, surah.versesCount);
     if (at === null || at === 1) return;
     const arrived = performance.now();
@@ -217,7 +226,7 @@ export function Reader({ data, t }: ReaderProps) {
     void pages.ensureLoaded(at).then((loaded) => {
       if (loaded && userScrolledAt.current < arrived) void scrollToAyah(at);
     });
-  }, [pages.ensureLoaded, scrollToAyah, surah.versesCount]);
+  }, [pages.ensureLoaded, scrollToAyah, surah.versesCount, data.story.behind.length, openSheet]);
 
   const copyText = useCallback(
     async (text: string, message: string) => {
