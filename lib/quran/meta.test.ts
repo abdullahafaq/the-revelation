@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ayahCounts, type QuranMeta, qfRevelationOrder, quranMetaSchema } from './meta.ts';
+import {
+  ayahCounts,
+  juzCoverageProblem,
+  type QuranMeta,
+  qfRevelationOrder,
+  quranMetaSchema,
+} from './meta.ts';
 import { verseKeyProblem } from './verse-key.ts';
 
 const chapter = (number: number, versesCount: number, revelationOrder: number) => ({
@@ -17,6 +23,7 @@ const meta: QuranMeta = {
   source: 'test',
   fetched: '2026-12-08',
   chapters: [chapter(1, 7, 2), chapter(2, 286, 1)],
+  juzs: [],
 };
 
 describe('QF metadata', () => {
@@ -35,5 +42,39 @@ describe('QF metadata', () => {
 
   it('orders surahs by revelation', () => {
     expect(qfRevelationOrder(meta)).toEqual([2, 1]);
+  });
+
+  describe('juz coverage', () => {
+    const tiny = (ranges: { surah: number; from: number; to: number }[][]): QuranMeta => ({
+      ...meta,
+      chapters: [chapter(1, 3, 1), chapter(2, 4, 2)],
+      juzs: ranges.map((r, i) => ({ number: i + 1, ranges: r })),
+    });
+
+    it('accepts ranges that tile every ayah once', () => {
+      const ok = tiny([
+        [
+          { surah: 1, from: 1, to: 3 },
+          { surah: 2, from: 1, to: 2 },
+        ],
+        [{ surah: 2, from: 3, to: 4 }],
+      ]);
+      expect(juzCoverageProblem(ok)).toBeNull();
+    });
+
+    it('reports a gap, an overlap and a short tail', () => {
+      expect(
+        juzCoverageProblem(tiny([[{ surah: 1, from: 1, to: 2 }], [{ surah: 1, from: 4, to: 4 }]])),
+      ).toMatch(/expected 1:3/);
+      expect(
+        juzCoverageProblem(tiny([[{ surah: 1, from: 1, to: 3 }], [{ surah: 1, from: 3, to: 3 }]])),
+      ).toMatch(/expected 2:1/);
+      expect(juzCoverageProblem(tiny([[{ surah: 1, from: 1, to: 3 }]]))).toMatch(/stop before 2:1/);
+    });
+
+    it('the committed snapshot covers every ayah exactly once', () => {
+      const file = JSON.parse(readFileSync(new URL('./meta.json', import.meta.url), 'utf8'));
+      expect(juzCoverageProblem(quranMetaSchema.parse(file))).toBeNull();
+    });
   });
 });

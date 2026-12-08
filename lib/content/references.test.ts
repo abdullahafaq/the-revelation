@@ -57,6 +57,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       nav: [{ id: 'quran', href: '/quran', icon: 'quran' }],
       search: { href: '/search' },
       footerLinks: [{ id: 'privacy', href: '/privacy' }],
+      heroes: { quran: 'scene.a' },
       signIn: false,
       quran: { translationId: 1, tafsirId: 1, defaultReciterId: 1, hiddenReciters: [] },
     },
@@ -65,6 +66,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
     media: { 'video.a': { src: '/video/a.mp4', type: 'video/mp4', width: 1, height: 1, note: 'n' } },
     landing: landing(),
     revelationOrder: Array.from({ length: 114 }, (_, i) => i + 1),
+    juzNames: [{ juz: 1, nameFrom: '1:1', word: 1, transliteration: 't' }],
     surahs: new Map(
       Array.from({ length: 114 }, (_, i) => [i + 1, i + 1 === 96 ? surah(96, { moment }) : surah(i + 1)]),
     ),
@@ -160,6 +162,14 @@ describe('checkReferences', () => {
   it('checks verse keys, including ayah counts when they are known', () => {
     const content = bundle();
     content.surahs.set(3, surah(3, { behind: [{ text: 't', source: 's', verses: '112:5' }] }));
+    expect(messages(content)).toEqual([]);
+    expect(messages(content, { ...options, ayahCounts: new Map([[112, 4]]) })).toEqual([
+      '"112:5" goes past the end of surah 112 (4 ayahs)',
+    ]);
+  });
+
+  it('checks that a juz name points at a real ayah', () => {
+    const content = bundle({ juzNames: [{ juz: 1, nameFrom: '112:5', word: 1, transliteration: 't' }] });
     expect(messages(content)).toEqual([]);
     expect(messages(content, { ...options, ayahCounts: new Map([[112, 4]]) })).toEqual([
       '"112:5" goes past the end of surah 112 (4 ayahs)',

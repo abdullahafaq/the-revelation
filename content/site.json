@@ -73,6 +73,9 @@
       "href": "/privacy"
     }
   ],
+  "heroes": {
+    "quran": "scene.makkah-predawn"
+  },
   "signIn": false,
   "quran": {
     "translationId": 20,

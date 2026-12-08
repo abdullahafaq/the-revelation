@@ -1,5 +1,5 @@
 // Writes lib/quran/meta.json from the Quran Foundation API: `pnpm qf:snapshot`. Structural
-// metadata only (ayah counts, place, order, pages, juz): no names, never Quran text. content:check bounds-checks
+// metadata only (ayah counts, place, order, pages, juz and its ranges): no names, never Quran text. content:check bounds-checks
 // every verse key against it. Re-run only if QF's metadata changes; commit the result.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,6 +30,7 @@ const file = quranMetaSchema.parse({
   source: 'Quran Foundation Content API v4 (/chapters, /juzs)',
   fetched: new Date().toISOString().slice(0, 10),
   chapters: meta,
+  juzs: juzs.map((juz) => ({ number: juz.number, ranges: juz.ranges })),
 });
 writeFileSync(join(root, 'lib/quran/meta.json'), `${JSON.stringify(file, null, 2)}\n`);
 const ayahs = meta.reduce((sum, chapter) => sum + chapter.versesCount, 0);

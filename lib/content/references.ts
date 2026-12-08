@@ -4,6 +4,7 @@ import type {
   DuasFile,
   Feeling,
   ImageEntry,
+  JuzName,
   Landing,
   MediaEntry,
   Site,
@@ -20,6 +21,7 @@ export interface ContentBundle {
   media: Record<string, MediaEntry>;
   landing: Landing;
   revelationOrder: number[];
+  juzNames: JuzName[];
   surahs: Map<number, SurahStory>;
   chapters: Chapter[];
   storyParts: StoryPart[];
@@ -115,6 +117,8 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
     }
   }
 
+  for (const name of content.juzNames) verse('juz.json', name.nameFrom);
+
   const chapterIds = new Set(content.chapters.map((c) => c.id));
   for (const id of duplicates(content.chapters.map((c) => c.id)))
     error('journey/chapters.json', `chapter ${id} is listed twice`);
@@ -187,6 +191,7 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
     if (!options.publicFileExists(entry.src))
       error('media.json', `"${key}" points at ${entry.src}, which isn't in public/`);
   }
+  for (const key of Object.values(content.site.heroes)) image('site.json', key);
   checkLanding(content, { error, image, verse });
 
   return problems;
