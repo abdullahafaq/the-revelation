@@ -10,7 +10,7 @@ interface LoadMoreProps {
   loadingLabel: string;
   errorText: string;
   retryLabel: string;
-  onLoad(): void;
+  onLoad(): unknown;
 }
 
 /** Loads the next 50 ayahs a viewport before the reader reaches the end (D-Surah-Partial). */

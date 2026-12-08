@@ -40,6 +40,9 @@ const WORD_FLASH_MS = 700;
 /** The recitation stops pulling the page along for this long after the reader scrolls. */
 const FOLLOW_PAUSE_MS = 2000;
 
+const withKey = (verse: Verse) => `${verse.text} (${verse.key})`;
+const withTranslation = (verse: Verse) => `${verse.text}\n\n${verse.translation} (${verse.key})`;
+
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -52,9 +55,11 @@ export function Reader({ data, t }: ReaderProps) {
   const toast = useToast();
   const list = useRef<HTMLDivElement>(null);
   const pages = useVersePages(surah.number, data.firstPage);
-  const current = useCurrentVerse(list, pages.verses.length);
 
   const [prefs, setPrefs] = useState<ReaderPrefs>(DEFAULT_PREFS);
+  // False until the saved prefs are read; until then the pre-paint script's values stand.
+  const [prefsLoaded, setPrefsLoaded] = useState(false);
+  const current = useCurrentVerse(list, `${pages.verses.length}:${prefs.mode}:${prefs.readingTab}`);
   const [bookmarks, setBookmarks] = useState<ReadonlySet<string>>(new Set());
   const [lastSession, setLastSession] = useState<ReadingSession | null>(null);
   const [readMap, setReadMap] = useState<Record<number, string>>({});
@@ -81,12 +86,13 @@ export function Reader({ data, t }: ReaderProps) {
   // The theme and text sizes live on <html> (the pre-paint script set them first), so the page
   // behind the footer follows Night too; they leave with the reader.
   useEffect(() => {
+    if (!prefsLoaded) return;
     const root = document.documentElement;
     if (prefs.theme === 'night') root.setAttribute('data-reader-theme', 'night');
     else root.removeAttribute('data-reader-theme');
     root.style.setProperty('--reader-ar-size', `${prefs.arabicSize}px`);
     root.style.setProperty('--reader-tr-size', `${prefs.translationSize}px`);
-  }, [prefs.theme, prefs.arabicSize, prefs.translationSize]);
+  }, [prefsLoaded, prefs.theme, prefs.arabicSize, prefs.translationSize]);
   useEffect(
     () => () => {
       const root = document.documentElement;
@@ -122,6 +128,7 @@ export function Reader({ data, t }: ReaderProps) {
       if (!live) return;
       if (hasMoment && !seenMoments.includes(surah.number)) setMomentOpen(true);
       setPrefs(savedPrefs);
+      setPrefsLoaded(true);
       setBookmarks(new Set(savedBookmarks));
       setLastSession(session);
       setReadMap(readSurahs);
@@ -131,6 +138,12 @@ export function Reader({ data, t }: ReaderProps) {
       live = false;
     };
   }, [store, surah.number, hasMoment]);
+
+  // The Moment's "listen for" ayah may sit past the first 50; fetch its page while the Moment opens.
+  const highlightAyah = data.story.moment ? (parseVerseKey(data.story.moment.highlight)?.from ?? null) : null;
+  useEffect(() => {
+    if (momentOpen && highlightAyah !== null) void pages.ensureLoaded(highlightAyah);
+  }, [momentOpen, highlightAyah, pages.ensureLoaded]);
 
   // The verse at the top becomes the Continue point once the reader has stayed on it.
   useEffect(() => {
@@ -189,52 +202,78 @@ export function Reader({ data, t }: ReaderProps) {
     [toast, t.toasts.copyUnavailable],
   );
 
-  const actions = useMemo<VerseActions>(() => {
-    const withKey = (verse: Verse) => `${verse.text} (${verse.key})`;
-    const withTranslation = (verse: Verse) => `${verse.text}\n\n${verse.translation} (${verse.key})`;
-    return {
-      play: (key) => {
-        if (playingKey === key && recitation.state === 'playing') recitation.pause();
-        else void recitation.playFrom(key);
-      },
-      bookmark: (key) => {
-        const was = bookmarks.has(key);
-        const optimistic = new Set(bookmarks);
-        if (was) optimistic.delete(key);
-        else optimistic.add(key);
-        setBookmarks(optimistic);
-        store.toggleBookmark(key).then(
-          (now) => toast({ message: now ? fill(t.toasts.bookmarked, { key }) : t.toasts.bookmarkRemoved }),
-          () => setBookmarks(bookmarks),
-        );
-      },
-      copy: (verse, translation) =>
-        void copyText(
-          translation ? withTranslation(verse) : withKey(verse),
-          translation
-            ? fill(t.toasts.copiedWithTranslation, { key: verse.key })
-            : fill(t.toasts.copied, { label: verse.key }),
-        ),
-      share: (verse) => {
-        const text = withTranslation(verse);
-        if (typeof navigator.share === 'function') {
-          navigator.share({ text }).catch(() => undefined);
-        } else {
-          void copyText(text, fill(t.toasts.copiedWithTranslation, { key: verse.key }));
-        }
-      },
-      note: (key) => openSheet({ kind: 'note', ayah: Number(key.split(':')[1]) }),
-      story: (index) => openSheet({ kind: 'verse-story', index }),
-      word: (verse, position) => {
-        const url = verse.words.find((w) => w.position === position)?.audioUrl;
-        if (!url) return;
-        recitation.pause();
-        void new Audio(url).play().catch(() => undefined);
-        setFlash({ key: verse.key, position });
-        window.setTimeout(() => setFlash(null), WORD_FLASH_MS);
-      },
-    };
-  }, [bookmarks, store, toast, t.toasts, copyText, playingKey, recitation, openSheet]);
+  // One word clip at a time, and one flash timer, so quick taps never overlap or cut each other off.
+  const wordAudio = useRef<HTMLAudioElement | null>(null);
+  const flashTimer = useRef(0);
+  useEffect(
+    () => () => {
+      wordAudio.current?.pause();
+      window.clearTimeout(flashTimer.current);
+    },
+    [],
+  );
+
+  // The row handlers read the latest state through a ref, so `actions` never changes identity and
+  // the memoised rows don't all re-render as the recitation moves word by word.
+  const handlers: VerseActions = {
+    play: (key) => {
+      if (playingKey === key && recitation.state === 'playing') recitation.pause();
+      else void recitation.playFrom(key);
+    },
+    bookmark: (key) => {
+      const was = bookmarks.has(key);
+      const optimistic = new Set(bookmarks);
+      if (was) optimistic.delete(key);
+      else optimistic.add(key);
+      setBookmarks(optimistic);
+      store.toggleBookmark(key).then(
+        (now) => toast({ message: now ? fill(t.toasts.bookmarked, { key }) : t.toasts.bookmarkRemoved }),
+        () => setBookmarks(bookmarks),
+      );
+    },
+    copy: (verse, translation) =>
+      void copyText(
+        translation ? withTranslation(verse) : withKey(verse),
+        translation
+          ? fill(t.toasts.copiedWithTranslation, { key: verse.key })
+          : fill(t.toasts.copied, { label: verse.key }),
+      ),
+    share: (verse) => {
+      const text = withTranslation(verse);
+      if (typeof navigator.share === 'function') {
+        navigator.share({ text }).catch(() => undefined);
+      } else {
+        void copyText(text, fill(t.toasts.copiedWithTranslation, { key: verse.key }));
+      }
+    },
+    note: (key) => openSheet({ kind: 'note', ayah: Number(key.split(':')[1]) }),
+    story: (index) => openSheet({ kind: 'verse-story', index }),
+    word: (verse, position) => {
+      const url = verse.words.find((w) => w.position === position)?.audioUrl;
+      if (!url) return;
+      recitation.pause();
+      wordAudio.current?.pause();
+      wordAudio.current = new Audio(url);
+      void wordAudio.current.play().catch(() => undefined);
+      setFlash({ key: verse.key, position });
+      window.clearTimeout(flashTimer.current);
+      flashTimer.current = window.setTimeout(() => setFlash(null), WORD_FLASH_MS);
+    },
+  };
+  const latest = useRef(handlers);
+  latest.current = handlers;
+  const actions = useMemo<VerseActions>(
+    () => ({
+      play: (key) => latest.current.play(key),
+      bookmark: (key) => latest.current.bookmark(key),
+      copy: (verse, translation) => latest.current.copy(verse, translation),
+      share: (verse) => latest.current.share(verse),
+      note: (key) => latest.current.note(key),
+      story: (index) => latest.current.story(index),
+      word: (verse, position) => latest.current.word(verse, position),
+    }),
+    [],
+  );
 
   // Keyboard: space plays or pauses, ←/→ move a verse, B bookmarks it (PRD reader row).
   useEffect(() => {
@@ -248,9 +287,14 @@ export function Reader({ data, t }: ReaderProps) {
         altKey: event.altKey,
       });
       if (!action || action === 'escape' || aaOpen || sheet.open || momentOpen) return;
+      // A control that already used the key (a radiogroup, the ⋯ menu) keeps it.
+      if (event.defaultPrevented || target?.closest('[role="radiogroup"], [role="menu"], [role="dialog"]'))
+        return;
       event.preventDefault();
       const playingAyah = playingKey ? Number(playingKey.split(':')[1]) : null;
-      const here = playingAyah ?? selected ?? current ?? 1;
+      // While playing, the recitation is "here"; once paused, the verse picked with ←/→ is.
+      const here =
+        (recitation.state === 'playing' ? playingAyah : null) ?? selected ?? playingAyah ?? current ?? 1;
       if (action === 'toggle') recitation.toggle(`${surah.number}:${here}`);
       else if (action === 'bookmark') actions.bookmark(`${surah.number}:${here}`);
       else if (recitation.state === 'playing') recitation.step(action === 'next' ? 1 : -1);
@@ -344,12 +388,13 @@ export function Reader({ data, t }: ReaderProps) {
   return (
     <div
       className={`${styles.reader} ${surahNameFont.variable}`}
+      data-reader=""
       data-player={recitation.state === 'off' ? undefined : ''}
     >
       <ReaderHero
         image={data.image}
         nameArabic={surah.nameArabic}
-        title={`${surah.number} · ${surah.name} · ${surah.meaning}`}
+        title={fill(t.surah.surahTitle, { n: surah.number, name: surah.name, meaning: surah.meaning })}
         facts={facts}
         storyLine={data.story.line}
         listenLabel={recitation.state === 'playing' ? t.surah.pauseButton : t.surah.listenButton}
@@ -458,7 +503,7 @@ export function Reader({ data, t }: ReaderProps) {
             loadingLabel={fill(t.surah.restLoadingAria, { surah: surah.name })}
             errorText={t.surah.restError}
             retryLabel={t.common.tryAgain}
-            onLoad={() => void pages.loadNext()}
+            onLoad={pages.loadNext}
           />
         </div>
         {pages.status === 'done' ? (

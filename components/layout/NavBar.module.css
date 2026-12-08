@@ -155,7 +155,7 @@
 }
 
 /* The surah reader sends the nav away while its reader is scrolled down (Surah board, "away"). */
-:global(:root[data-reader-away]) .bar {
+:global(:root[data-reader-away]) .bar:not(:focus-within) {
   opacity: 0;
   transform: translate(-50%, calc(-100% - var(--nav-top)));
   pointer-events: none;
@@ -193,7 +193,7 @@
       opacity var(--dur-base) ease;
   }
 
-  :global(:root[data-reader-away]) .tabbar {
+  :global(:root[data-reader-away]) .tabbar:not(:focus-within) {
     opacity: 0;
     transform: translateY(calc(100% + var(--space-3-5)));
     pointer-events: none;

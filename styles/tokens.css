@@ -444,7 +444,6 @@
 /* The reader's Night theme (SU_THEME.night). Set on <html> by the reader's pre-paint script, so
    the page behind the footer and the scrollbars follow it too. */
 :root[data-reader-theme="night"] {
-  color-scheme: dark;
   --reader-bg: var(--navy-700);
   --reader-ink: var(--ivory-200);
   --reader-ar: var(--ivory-200);

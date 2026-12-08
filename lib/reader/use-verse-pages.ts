@@ -2,7 +2,6 @@
 
 import { useCallback, useRef, useState } from 'react';
 import type { Verse, VersePage } from '../qf/types.ts';
-import { pagesToLoad } from '../quran/paging.ts';
 
 export type PagesStatus = 'idle' | 'loading' | 'error' | 'done';
 
@@ -52,7 +51,9 @@ export function useVersePages(surah: number, firstPage: VersePage) {
   /** Loads pages in order until `ayah` is in; resolves false if it couldn't be reached. */
   const ensureLoaded = useCallback(
     async (ayah: number): Promise<boolean> => {
-      for (const _page of pagesToLoad(loadedThrough.current, ayah)) {
+      // Checked after each page rather than counted up front: a scroll-triggered load may land
+      // in between and already bring the ayah in.
+      while (loadedThrough.current < ayah && next.current !== null) {
         if (!(await loadNext())) return false;
       }
       return loadedThrough.current >= ayah;

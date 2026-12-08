@@ -94,7 +94,7 @@ function PageRule({ label, t }: { label: number; t: ReaderCopy['surah'] }) {
     <div className={styles.rule}>
       <span className="visually-hidden">{fill(t.pageEndAria, { n: label })}</span>
       <span aria-hidden="true" className={styles.line} />
-      <span aria-hidden="true">— {label} —</span>
+      <span aria-hidden="true">{fill(t.pageRule, { n: label })}</span>
       <span aria-hidden="true" className={styles.line} />
     </div>
   );

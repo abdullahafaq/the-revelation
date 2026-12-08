@@ -36,18 +36,27 @@ export function AaPanel({
 }: AaPanelProps) {
   const panel = useRef<HTMLElement>(null);
 
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  // Once per opening: focus moves to the first setting (not Close) and returns to the Aa button.
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    panel.current?.querySelector<HTMLElement>('input, select, button')?.focus();
+    const first = [
+      ...(panel.current?.querySelectorAll<HTMLElement>(
+        'input, select, [role="radio"][aria-checked="true"]',
+      ) ?? []),
+    ].find((el) => el.getClientRects().length > 0);
+    first?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') close.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       opener?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <>

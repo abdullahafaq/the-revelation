@@ -5,7 +5,7 @@
 }
 
 /* The reader's Night theme fades straight from its navy page into the footer (Surah board). */
-:global(:root[data-reader-theme="night"]) .dusk {
+:global(:root[data-reader-theme="night"]:has([data-reader])) .dusk {
   background: linear-gradient(180deg, var(--reader-bg) 0%, var(--navy-800) 100%);
 }
 

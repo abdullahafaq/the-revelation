@@ -49,8 +49,8 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
   const steps: Step[] = [
     {
       kicker: fill(s.momentWhenWhereKicker, { surah: surah.name }),
-      title: `${moment.place}, ${moment.year}`,
-      text: `${moment.stage}.`,
+      title: fill(s.momentWhenWhereTitle, { place: moment.place, year: moment.year }),
+      text: fill(s.momentStage, { stage: moment.stage }),
       map: true,
     },
     {
@@ -71,7 +71,7 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
     },
     {
       kicker: fill(s.momentAboutKicker, { surah: surah.name }),
-      title: `${surah.name} · ${surah.meaning}`,
+      title: fill(s.nameMeaning, { name: surah.name, meaning: surah.meaning }),
       text: fill(s.momentAboutText, {
         hook: data.story.line ?? '',
         era: surah.place === 'madinah' ? s.eraMadani : s.eraMakkan,
@@ -123,7 +123,7 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
           </button>
         </div>
       </div>
-      <div className={styles.copy} key={step}>
+      <div className={styles.copy} key={step} aria-live="polite">
         <p className={styles.kicker}>{current.kicker}</p>
         <h2 className={styles.title}>{current.title}</h2>
         {current.text ? <p className={styles.text}>{current.text}</p> : null}

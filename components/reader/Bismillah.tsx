@@ -18,7 +18,6 @@ export function Bismillah({ src, width, height, alt, translation }: BismillahPro
       <span
         role="img"
         aria-label={alt}
-        lang="ar"
         className={styles.art}
         style={{
           maskImage: `url(${src})`,

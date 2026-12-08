@@ -125,7 +125,7 @@ export function Player(props: PlayerProps) {
           </button>
         </div>
         <div className={styles.now}>
-          <span className={styles.nowLine} aria-live="polite">
+          <span className={styles.nowLine}>
             {fill(t.playerNow, { surah: props.surahName, key: verseKey })}
           </span>
           <label className={styles.reciter}>
@@ -151,7 +151,7 @@ export function Player(props: PlayerProps) {
             onClick={props.onSpeed}
             aria-label={fill(t.playerSpeedAria, { speed: props.speed })}
           >
-            {props.speed}×
+            {fill(t.playerSpeedLabel, { speed: props.speed })}
           </button>
           <button
             type="button"

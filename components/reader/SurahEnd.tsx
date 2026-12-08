@@ -54,7 +54,8 @@ export function SurahEnd({
       (entries) => {
         if (entries.some((e) => e.isIntersecting) && reached.current()) observer.disconnect();
       },
-      { threshold: REACHED },
+      // Several thresholds, so it asks again as the reader scrolls on, not only when crossing 25%.
+      { threshold: [REACHED, 0.5, 0.75, 1] },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -92,7 +93,7 @@ export function SurahEnd({
     cards.push({
       href: `/quran/${n.number}`,
       kicker: s.keepNextMushafKicker,
-      title: `${n.name} · ${n.number}`,
+      title: fill(s.nameNumber, { name: n.name, n: n.number }),
       sub: fill(s.keepNextMushafSub, { meaning: n.meaning, n: n.versesCount }),
       line: n.line,
       next: false,

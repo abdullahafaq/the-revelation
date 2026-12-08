@@ -20,6 +20,13 @@ interface VerseMenuProps {
   triggerClassName: string | undefined;
 }
 
+/** The items on screen: the phone-only ones are display:none on wider screens. */
+function visibleItems(menu: HTMLElement): HTMLElement[] {
+  return [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')].filter(
+    (el) => el.getClientRects().length > 0,
+  );
+}
+
 const GAP = 6;
 const MARGIN = 8;
 
@@ -49,11 +56,11 @@ export function VerseMenu({ label, items, triggerClassName }: VerseMenuProps) {
     setOpen(isOpen);
     if (!isOpen) return;
     place();
-    event.currentTarget.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    visibleItems(event.currentTarget)[0]?.focus();
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const all = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    const all = visibleItems(event.currentTarget);
     const at = all.indexOf(document.activeElement as HTMLElement);
     const go = (i: number) => all[(i + all.length) % all.length]?.focus();
     if (event.key === 'ArrowDown') go(at + 1);

@@ -25,8 +25,13 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* The reader's Night theme colours the whole page, so no ivory shows around the reader. */
-:root[data-reader-theme="night"] body {
+/* The reader's Night theme colours the whole page, so no ivory shows around the reader. Gated on
+   the reader being there, so an error or 404 page reached from a surah URL never turns navy. */
+:root[data-reader-theme="night"]:has([data-reader]) {
+  color-scheme: dark;
+}
+
+:root[data-reader-theme="night"]:has([data-reader]) body {
   background: var(--reader-bg);
   color: var(--reader-ink);
 }

@@ -1,11 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { adjacentVerse, type Located, locate, seekMs } from '../audio/timing.ts';
 import type { ChapterAudio } from '../qf/types.ts';
 
 export type RecitationState = 'off' | 'loading' | 'playing' | 'paused' | 'error';
 export type Repeat = 'off' | 'verse';
+
+/** Progress moves in half-percent steps, so the player re-renders a few times a verse, not 60/s. */
+const PROGRESS_STEP = 200;
 
 /** The board's speed cycle: 1 → 1.25 → 1.5 → 0.75 → 1. */
 export const SPEEDS = [1, 1.25, 1.5, 0.75] as const;
@@ -49,6 +52,8 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
   ensureRef.current = ensureLoaded;
   const errorRef = useRef(onError);
   errorRef.current = onError;
+  // Bumped by every play, pause and stop: an async play that finds it changed has been overtaken.
+  const generation = useRef(0);
 
   const audioElement = useCallback((): HTMLAudioElement => {
     if (!element.current) {
@@ -80,7 +85,9 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
         }
       }
     }
-    setProgress(audio.durationMs > 0 ? Math.min(1, ms / audio.durationMs) : 0);
+    const ratio = audio.durationMs > 0 ? Math.min(1, ms / audio.durationMs) : 0;
+    const stepped = Math.round(ratio * PROGRESS_STEP) / PROGRESS_STEP;
+    setProgress((was) => (was === stepped ? was : stepped));
     frame.current = requestAnimationFrame(tick);
   }, []);
 
@@ -105,8 +112,10 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
 
   const playFrom = useCallback(
     async (verseKey: string) => {
+      const run = ++generation.current;
       setState('loading');
       const audio = await load();
+      if (run !== generation.current) return;
       if (!audio) {
         setState('error');
         errorRef.current();
@@ -123,9 +132,14 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
       setCurrent(currentRef.current);
       try {
         await el.play();
+        if (run !== generation.current) {
+          el.pause();
+          return;
+        }
         setState('playing');
         startLoop();
       } catch {
+        if (run !== generation.current) return;
         setState('error');
         errorRef.current();
       }
@@ -134,6 +148,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
   );
 
   const pause = useCallback(() => {
+    generation.current++;
     element.current?.pause();
     cancelAnimationFrame(frame.current);
     setState((s) => (s === 'playing' || s === 'loading' ? 'paused' : s));
@@ -142,8 +157,13 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
   const resume = useCallback(async () => {
     const el = element.current;
     if (!el?.src) return;
+    const run = ++generation.current;
     try {
       await el.play();
+      if (run !== generation.current) {
+        el.pause();
+        return;
+      }
       setState('playing');
       startLoop();
     } catch {
@@ -174,6 +194,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
   );
 
   const stop = useCallback(() => {
+    generation.current++;
     const el = element.current;
     if (el) {
       el.pause();
@@ -214,22 +235,30 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
     return () => {
       el.removeEventListener('ended', ended);
       el.pause();
+      // Stop the download too, not only the sound, when the reader leaves.
+      el.removeAttribute('src');
+      el.load();
       cancelAnimationFrame(frame.current);
     };
   }, [audioElement]);
 
-  return {
-    state,
-    current,
-    progress,
-    speed,
-    repeat,
-    playFrom,
-    toggle,
-    pause,
-    step,
-    stop,
-    cycleSpeed,
-    toggleRepeat: () => setRepeat((r) => (r === 'off' ? 'verse' : 'off')),
-  };
+  const toggleRepeat = useCallback(() => setRepeat((r) => (r === 'off' ? 'verse' : 'off')), []);
+
+  return useMemo(
+    () => ({
+      state,
+      current,
+      progress,
+      speed,
+      repeat,
+      playFrom,
+      toggle,
+      pause,
+      step,
+      stop,
+      cycleSpeed,
+      toggleRepeat,
+    }),
+    [state, current, progress, speed, repeat, playFrom, toggle, pause, step, stop, cycleSpeed, toggleRepeat],
+  );
 }
