@@ -1,0 +1,26 @@
+name: Warm
+
+# QF content may be cached for at most a week, so pages revalidate every 6 days (D-023). This
+# visits every page daily, so even pages nobody opened re-render well within the week.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  warm:
+    name: Warm all pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # Plain Node, no install: the script has no dependencies (D-021).
+      - run: node scripts/warm.ts

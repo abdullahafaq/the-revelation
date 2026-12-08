@@ -1,0 +1,225 @@
+import { readFileSync } from 'node:fs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Fixtures are recorded from the live API by `pnpm qf:smoke --record`, with Quran text redacted
+// (we never store it), so these tests check the mapping, not the words.
+const fixture = (name: string): unknown =>
+  JSON.parse(readFileSync(new URL(`./__fixtures__/${name}.json`, import.meta.url), 'utf8'));
+
+const routes: Array<[RegExp, () => unknown]> = [
+  [/\/chapters\/68\/info$/, () => fixture('chapter-info-68')],
+  [/\/chapters\/68$/, () => fixture('chapter-68')],
+  [/\/chapters$/, () => ({})],
+  [/\/juzs$/, () => ({})],
+  [/\/verses\/by_chapter\/68$/, () => fixture('verses-68-p1')],
+  [/\/tafsirs\/169\/by_ayah\/68:4$/, () => fixture('tafsir-169-68-4')],
+  [/\/resources\/chapter_reciters$/, () => fixture('chapter-reciters')],
+  [/\/chapter_recitations\/174\/68$/, () => fixture('audio-174-68')],
+  [/\/search\/api\/v1\/search$/, () => fixture('search-mercy')],
+  [/\/resources\/translations$/, () => fixture('translations')],
+];
+
+const requested: URL[] = [];
+let override: unknown;
+
+const fetchMock = vi.fn<typeof fetch>(async (input) => {
+  const url = new URL(String(input));
+  if (url.hostname.startsWith('oauth2.')) {
+    return new Response(JSON.stringify({ access_token: 'tok', expires_in: 3600 }));
+  }
+  requested.push(url);
+  if (url.pathname.endsWith('/verses/by_chapter/68') && url.searchParams.get('page') === '2') {
+    return new Response(JSON.stringify(fixture('verses-68-p2')));
+  }
+  const route = routes.find(([pattern]) => pattern.test(url.pathname));
+  if (!route) return new Response('{}', { status: 404 });
+  return new Response(JSON.stringify(override ?? route[1]()));
+});
+
+async function load() {
+  vi.resetModules();
+  const env = await import('./env.ts');
+  env.setQfCredentials({ clientId: 'client', clientSecret: 'secret' });
+  return import('./content.ts');
+}
+
+beforeEach(() => {
+  requested.length = 0;
+  override = undefined;
+  vi.stubGlobal('fetch', fetchMock);
+});
+
+describe('content getters', () => {
+  it('maps a chapter into our shape', async () => {
+    const { getChapter } = await load();
+    const chapter = await getChapter(68);
+    expect(chapter).toMatchObject({ number: 68, revelationPlace: 'makkah', bismillahPre: true });
+    expect(chapter.pages).toHaveLength(2);
+    expect(chapter.versesCount).toBeGreaterThan(0);
+  });
+
+  it('rejects a surah number outside 1–114 without calling QF', async () => {
+    const { getChapter } = await load();
+    await expect(getChapter(115)).rejects.toMatchObject({ kind: 'bad_request' });
+    expect(requested).toHaveLength(0);
+  });
+
+  it('loads verses 50 at a time, word by word, with one translation', async () => {
+    const { getVersesPage } = await load();
+    const page = await getVersesPage(68, { translationId: 20 });
+    const params = requested[0]?.searchParams;
+    expect(params?.get('per_page')).toBe('50');
+    expect(params?.get('words')).toBe('true');
+    expect(params?.get('translations')).toBe('20');
+    expect(page.nextPage).toBe(2);
+    expect(page.totalVerses).toBeGreaterThan(page.verses.length);
+
+    const verse = page.verses[0];
+    expect(verse?.key).toBe('68:1');
+    expect(verse?.words.length).toBeGreaterThan(0);
+    for (const word of verse?.words ?? []) {
+      expect(word.audioUrl).toMatch(/^https:\/\/audio\.qurancdn\.com\/wbw\//);
+    }
+    expect(verse?.translation).not.toMatch(/[<>]/);
+  });
+
+  it('leaves out the ayah-end marker and reports the last page', async () => {
+    const { getVersesPage } = await load();
+    const page = await getVersesPage(68, { page: 2 });
+    expect(page.nextPage).toBeNull();
+    const raw = fixture('verses-68-p2') as { verses: { words: unknown[] }[] };
+    expect(page.verses[0]?.words.length).toBe((raw.verses[0]?.words.length ?? 0) - 1);
+  });
+
+  it('turns tafsir HTML into plain paragraphs and lists the ayahs it covers', async () => {
+    const { getTafsir } = await load();
+    const tafsir = await getTafsir('68:4', 169);
+    expect(tafsir.paragraphs).toEqual(['Heading', 'First & second line.', 'Last.']);
+    expect(tafsir.verseKeys).toContain('68:4');
+  });
+
+  it('asks tafsir for exactly one verse', async () => {
+    const { getTafsir } = await load();
+    await expect(getTafsir('68:1-3', 169)).rejects.toMatchObject({ kind: 'bad_request' });
+    await expect(getTafsir('nope', 169)).rejects.toMatchObject({ kind: 'bad_request' });
+    expect(requested).toHaveLength(0);
+  });
+
+  it('reads chapter info as plain paragraphs', async () => {
+    const { getChapterInfo } = await load();
+    const info = await getChapterInfo(68);
+    expect(info?.paragraphs).toEqual(['Heading', 'First & second line.', 'Last.']);
+    override = { chapter_info: null };
+    expect(await getChapterInfo(68)).toBeNull();
+  });
+
+  it('maps chapter audio with word timings', async () => {
+    const { getChapterAudio } = await load();
+    const audio = await getChapterAudio(174, 68);
+    expect(requested[0]?.searchParams.get('segments')).toBe('true');
+    expect(audio.url).toMatch(/^https:\/\//);
+    expect(audio.hasWordTimings).toBe(true);
+    const words = audio.verses[0]?.words ?? [];
+    expect(words[0]?.position).toBe(1);
+    expect(words[0]?.fromMs).toBeLessThan(words[0]?.toMs ?? 0);
+  });
+
+  it('says so when a recitation has no word timings', async () => {
+    const raw = fixture('audio-174-68') as { audio_file: { timestamps: { segments: unknown }[] } };
+    for (const timestamp of raw.audio_file.timestamps) timestamp.segments = [];
+    override = raw;
+    const { getChapterAudio } = await load();
+    const audio = await getChapterAudio(174, 68);
+    expect(audio.hasWordTimings).toBe(false);
+    expect(audio.verses.length).toBeGreaterThan(0);
+  });
+
+  it('lists chapter reciters', async () => {
+    const { getChapterReciters } = await load();
+    const reciters = await getChapterReciters();
+    expect(reciters.length).toBeGreaterThan(0);
+    expect(reciters.every((r) => Number.isInteger(r.id) && r.name.length > 0)).toBe(true);
+  });
+
+  it('merges search results by key and strips highlight markup', async () => {
+    const { search } = await load();
+    const results = await search('  mercy  ', { translationId: 20 });
+    expect(requested[0]?.searchParams.get('query')).toBe('mercy');
+    expect(new Set(results.map((r) => r.key)).size).toBe(results.length);
+    expect(results.every((r) => !/[<>]/.test(r.text ?? ''))).toBe(true);
+    await expect(search('   ')).rejects.toMatchObject({ kind: 'bad_request' });
+  });
+
+  it('drops a search result that appears in both QF lists', async () => {
+    const item = (key: string) => ({ key, result_type: 'ayah', name: '<em>x</em> y', arabic: null });
+    override = { result: { navigation: [item('1:1'), item('2:3')], verses: [item('2:3'), item('3:4')] } };
+    const { search } = await load();
+    const results = await search('x');
+    expect(results.map((r) => r.key)).toEqual(['1:1', '2:3', '3:4']);
+    expect(results[0]?.text).toBe('x y');
+  });
+
+  it('refuses chapter audio from a host the CSP does not allow', async () => {
+    const raw = fixture('audio-174-68') as { audio_file: { audio_url: string } };
+    raw.audio_file.audio_url = 'https://elsewhere.test/68.mp3';
+    override = raw;
+    const { getChapterAudio } = await load();
+    await expect(getChapterAudio(174, 68)).rejects.toMatchObject({ kind: 'parse' });
+  });
+
+  it('drops word audio that resolves off QF hosts', async () => {
+    const raw = fixture('verses-68-p1') as { verses: { words: { audio_url: string }[] }[] };
+    const first = raw.verses[0]?.words[0];
+    if (first) first.audio_url = '//elsewhere.test/a.mp3';
+    override = raw;
+    const { getVersesPage } = await load();
+    const page = await getVersesPage(68);
+    expect(page.verses[0]?.words[0]?.audioUrl).toBeNull();
+  });
+
+  it('rejects ids and pages that are not positive integers, without calling QF', async () => {
+    const { getChapterAudio, getTafsir, getVersesPage } = await load();
+    await expect(getChapterAudio(1.5, 68)).rejects.toMatchObject({ kind: 'bad_request' });
+    await expect(getTafsir('68:4', Number.NaN)).rejects.toMatchObject({ kind: 'bad_request' });
+    await expect(getVersesPage(68, { page: 0 })).rejects.toMatchObject({ kind: 'bad_request' });
+    expect(requested).toHaveLength(0);
+  });
+
+  it('lists translations', async () => {
+    const { getTranslations } = await load();
+    const translations = await getTranslations();
+    expect(translations.length).toBeGreaterThan(0);
+    expect(translations.every((t) => Number.isInteger(t.id) && t.language.length > 0)).toBe(true);
+  });
+
+  it('lists all 114 chapters', async () => {
+    const one = (fixture('chapter-68') as { chapter: Record<string, unknown> }).chapter;
+    override = {
+      chapters: Array.from({ length: 114 }, (_, i) => ({ ...one, id: i + 1, revelation_order: i + 1 })),
+    };
+    const { getChapters } = await load();
+    const chapters = await getChapters();
+    expect(chapters.map((c) => c.number)).toEqual(Array.from({ length: 114 }, (_, i) => i + 1));
+  });
+
+  it('reads juz as surah ranges, once each, in order', async () => {
+    override = {
+      juzs: [
+        { juz_number: 2, verse_mapping: { '2': '142-252' } },
+        { juz_number: 1, verse_mapping: { '1': '1-7', '2': '1-141' } },
+        { juz_number: 2, verse_mapping: { '2': '142-252' } },
+      ],
+    };
+    const { getJuzs } = await load();
+    expect(await getJuzs()).toEqual([
+      {
+        number: 1,
+        ranges: [
+          { surah: 1, from: 1, to: 7 },
+          { surah: 2, from: 1, to: 141 },
+        ],
+      },
+      { number: 2, ranges: [{ surah: 2, from: 142, to: 252 }] },
+    ]);
+  });
+});

@@ -1,0 +1,253 @@
+{
+  "verses": [
+    {
+      "id": 5272,
+      "verse_number": 1,
+      "verse_key": "68:1",
+      "hizb_number": 57,
+      "rub_el_hizb_number": 226,
+      "ruku_number": 500,
+      "manzil_number": 7,
+      "sajdah_number": null,
+      "text_uthmani": "[text_uthmani]",
+      "page_number": 564,
+      "juz_number": 29,
+      "words": [
+        {
+          "id": 582,
+          "position": 1,
+          "audio_url": "wbw/068_001_001.mp3",
+          "char_type_name": "word",
+          "text_uthmani": "[text_uthmani]",
+          "page_number": 564,
+          "line_number": 8,
+          "text": "[text]",
+          "translation": {
+            "text": "[text]",
+            "language_name": "english"
+          },
+          "transliteration": {
+            "text": "[text]",
+            "language_name": "english"
+          }
+        },
+        {
+          "id": 584,
+          "position": 2,
+          "audio_url": "wbw/068_001_002.mp3",
+          "char_type_name": "word",
+          "text_uthmani": "[text_uthmani]",
+          "page_number": 564,
+          "line_number": 8,
+          "text": "[text]",
+          "translation": {
+            "text": "[text]",
+            "language_name": "english"
+          },
+          "transliteration": {
+            "text": "[text]",
+            "language_name": "english"
+          }
+        },
+        {
+          "id": 585,
+          "position": 3,
+          "audio_url": "wbw/068_001_003.mp3",
+          "char_type_name": "word",
+          "text_uthmani": "[text_uthmani]",
+          "page_number": 564,
+          "line_number": 8,
+          "text": "[text]",
+          "translation": {
+            "text": "[text]",
+            "language_name": "english"
+          },
+          "transliteration": {
+            "text": "[text]",
+            "language_name": "english"
+          }
+        },
+        {
+          "id": 586,
+          "position": 4,
+          "audio_url": "wbw/068_001_004.mp3",
+          "char_type_name": "word",
+          "text_uthmani": "[text_uthmani]",
+          "page_number": 564,
+          "line_number": 8,
+          "text": "[text]",
+          "translation": {
+            "text": "[text]",
+            "language_name": "english"
+          },
+          "transliteration": {
+            "text": "[text]",
+            "language_name": "english"
+          }
+        },
+        {
+          "id": 587,
+          "position": 5,
+          "audio_url": null,
+          "char_type_name": "end",
+          "text_uthmani": "[text_uthmani]",
+          "page_number": 564,
+          "line_number": 8,
+          "text": "[text]",
+          "translation": {
+            "text": "[text]",
+            "language_name": "english"
+          },
+          "transliteration": {
+            "text": null,
+            "language_name": "english"
+          }
+        }
+      ],
+      "translations": [
+        {
+          "id": 101099,
+          "resource_id": 20,
+          "text": "<h2 class=\"title\">Heading</h2><p>First &amp; second<sup foot_note=\"1\">1</sup> line.</p><p>Last.</p>"
+        }
+      ]
+    },
+    {
+      "id": 5273,
+      "verse_number": 2,
+      "verse_key": "68:2",
+      "hizb_number": 57,
+      "rub_el_hizb_number": 226,
+      "ruku_number": 500,
+      "manzil_number": 7,
+      "sajdah_number": null,
+      "text_uthmani": "[text_uthmani]",
+      "page_number": 564,
+      "juz_number": 29,
+      "words": [
+        {
+          "id": 1475,
+          "position": 1,
+          "audio_url": "wbw/068_002_001.mp3",
+          "char_type_name": "word",
+          "text_uthmani": "[text_uthmani]",
+          "page_number": 564,
+          "line_number": 8,
+          "text": "[text]",
+          "translation": {
+            "text": "[text]",
+            "language_name": "english"
+          },
+          "transliteration": {
+            "text": "[text]",
+            "language_name": "english"
+          }
+        },
+        {
+          "id": 1476,
+          "position": 2,
+          "audio_url": "wbw/068_002_002.mp3",
+          "char_type_name": "word",
+          "text_uthmani": "[text_uthmani]",
+          "page_number": 564,
+          "line_number": 8,
+          "text": "[text]",
+          "translation": {
+            "text": "[text]",
+            "language_name": "english"
+          },
+          "transliteration": {
+            "text": "[text]",
+            "language_name": "english"
+          }
+        },
+        {
+          "id": 1477,
+          "position": 3,
+          "audio_url": "wbw/068_002_003.mp3",
+          "char_type_name": "word",
+          "text_uthmani": "[text_uthmani]",
+          "page_number": 564,
+          "line_number": 8,
+          "text": "[text]",
+          "translation": {
+            "text": "[text]",
+            "language_name": "english"
+          },
+          "transliteration": {
+            "text": "[text]",
+            "language_name": "english"
+          }
+        },
+        {
+          "id": 1478,
+          "position": 4,
+          "audio_url": "wbw/068_002_004.mp3",
+          "char_type_name": "word",
+          "text_uthmani": "[text_uthmani]",
+          "page_number": 564,
+          "line_number": 8,
+          "text": "[text]",
+          "translation": {
+            "text": "[text]",
+            "language_name": "english"
+          },
+          "transliteration": {
+            "text": "[text]",
+            "language_name": "english"
+          }
+        },
+        {
+          "id": 1479,
+          "position": 5,
+          "audio_url": "wbw/068_002_005.mp3",
+          "char_type_name": "word",
+          "text_uthmani": "[text_uthmani]",
+          "page_number": 564,
+          "line_number": 8,
+          "text": "[text]",
+          "translation": {
+            "text": "[text]",
+            "language_name": "english"
+          },
+          "transliteration": {
+            "text": "[text]",
+            "language_name": "english"
+          }
+        },
+        {
+          "id": 1480,
+          "position": 6,
+          "audio_url": null,
+          "char_type_name": "end",
+          "text_uthmani": "[text_uthmani]",
+          "page_number": 564,
+          "line_number": 8,
+          "text": "[text]",
+          "translation": {
+            "text": "[text]",
+            "language_name": "english"
+          },
+          "transliteration": {
+            "text": null,
+            "language_name": "english"
+          }
+        }
+      ],
+      "translations": [
+        {
+          "id": 101111,
+          "resource_id": 20,
+          "text": "[text]"
+        }
+      ]
+    }
+  ],
+  "pagination": {
+    "per_page": 50,
+    "current_page": 1,
+    "next_page": 2,
+    "total_pages": 2,
+    "total_records": 52
+  }
+}

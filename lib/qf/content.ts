@@ -1,0 +1,262 @@
+import 'server-only';
+import type { z } from 'zod';
+import { parseVerseKey, SURAH_COUNT } from '../quran/verse-key.ts';
+import { isQfAudioUrl, QF_WORD_AUDIO_HOST } from '../security/qf-hosts.ts';
+import { htmlToParagraphs, htmlToText } from '../text/html-to-text.ts';
+import { QF_CONTENT_PATH, QF_SEARCH_PATH } from './config.ts';
+import { QfError } from './errors.ts';
+import { qfGet } from './http.ts';
+import {
+  chapterAudioResponse,
+  chapterInfoResponse,
+  chapterRecitersResponse,
+  chapterResponse,
+  chaptersResponse,
+  juzsResponse,
+  searchResponse,
+  tafsirResponse,
+  translationsResponse,
+  versesResponse,
+} from './schemas.ts';
+import type {
+  Chapter,
+  ChapterAudio,
+  ChapterInfo,
+  Juz,
+  Reciter,
+  SearchResult,
+  Tafsir,
+  Translation,
+  Verse,
+  VersePage,
+} from './types.ts';
+
+/** QF's maximum page size; long surahs load in pages this size (D-015). */
+const VERSES_PER_PAGE = 50;
+const MAX_QUERY_LENGTH = 200;
+
+function surahPath(n: number): number {
+  if (!Number.isInteger(n) || n < 1 || n > SURAH_COUNT) throw new QfError('bad_request', `surah ${n}`);
+  return n;
+}
+
+/** Resource ids and page numbers go into URLs, so they must be plain positive integers. */
+function positiveInt(n: number, what: string): number {
+  if (!Number.isInteger(n) || n < 1) throw new QfError('bad_request', what);
+  return n;
+}
+
+function toChapter(raw: z.infer<typeof chapterResponse>['chapter']): Chapter {
+  return {
+    number: raw.id,
+    nameSimple: raw.name_simple,
+    nameArabic: raw.name_arabic,
+    nameTranslated: raw.translated_name.name,
+    versesCount: raw.verses_count,
+    revelationPlace: raw.revelation_place,
+    revelationOrder: raw.revelation_order,
+    bismillahPre: raw.bismillah_pre,
+    pages: raw.pages,
+  };
+}
+
+/** Word audio paths are relative; anything that resolves off QF's audio hosts is dropped. */
+function absoluteAudio(path: string | null | undefined): string | null {
+  if (!path) return null;
+  const url = new URL(path, `${QF_WORD_AUDIO_HOST}/`).toString();
+  return isQfAudioUrl(url) ? url : null;
+}
+
+function toVerse(raw: z.infer<typeof versesResponse>['verses'][number]): Verse {
+  return {
+    key: raw.verse_key,
+    number: raw.verse_number,
+    text: raw.text_uthmani,
+    words: raw.words
+      .filter((word) => word.char_type_name === 'word')
+      .map((word) => ({
+        position: word.position,
+        text: word.text_uthmani,
+        translation: word.translation?.text ?? null,
+        transliteration: word.transliteration?.text ?? null,
+        audioUrl: absoluteAudio(word.audio_url),
+      })),
+    translation: raw.translations.map((t) => htmlToText(t.text)).join(' '),
+    page: raw.page_number,
+    juz: raw.juz_number,
+    hizb: raw.hizb_number,
+    sajdah: raw.sajdah_number != null,
+  };
+}
+
+export async function getChapters(): Promise<Chapter[]> {
+  const data = await qfGet(`${QF_CONTENT_PATH}/chapters`, { language: 'en' }, chaptersResponse);
+  return data.chapters.map(toChapter);
+}
+
+export async function getChapter(n: number): Promise<Chapter> {
+  const data = await qfGet(
+    `${QF_CONTENT_PATH}/chapters/${surahPath(n)}`,
+    { language: 'en' },
+    chapterResponse,
+  );
+  return toChapter(data.chapter);
+}
+
+/** The 30 juz, each as surah ranges. QF's list repeats some juz, so they are de-duplicated. */
+export async function getJuzs(): Promise<Juz[]> {
+  const data = await qfGet(`${QF_CONTENT_PATH}/juzs`, {}, juzsResponse);
+  const juzs = new Map<number, Juz>();
+  for (const juz of data.juzs) {
+    juzs.set(juz.juz_number, {
+      number: juz.juz_number,
+      ranges: Object.entries(juz.verse_mapping).map(([surah, range]) => {
+        const [from, to] = range.split('-').map(Number);
+        return { surah: Number(surah), from: from ?? 0, to: to ?? 0 };
+      }),
+    });
+  }
+  return [...juzs.values()].sort((a, b) => a.number - b.number);
+}
+
+/** QF's own introduction to a surah, as plain paragraphs; null when QF has none. */
+export async function getChapterInfo(n: number): Promise<ChapterInfo | null> {
+  const data = await qfGet(
+    `${QF_CONTENT_PATH}/chapters/${surahPath(n)}/info`,
+    { language: 'en' },
+    chapterInfoResponse,
+  );
+  const info = data.chapter_info;
+  if (!info) return null;
+  return {
+    chapter: info.chapter_id,
+    short: info.short_text ? htmlToText(info.short_text) : null,
+    source: info.source ? htmlToText(info.source) : null,
+    paragraphs: htmlToParagraphs(info.text),
+  };
+}
+
+/** One page (up to 50 ayahs) of a surah, word by word, with one translation. */
+export async function getVersesPage(
+  n: number,
+  { page = 1, translationId }: { page?: number; translationId?: number } = {},
+): Promise<VersePage> {
+  const data = await qfGet(
+    `${QF_CONTENT_PATH}/verses/by_chapter/${surahPath(n)}`,
+    {
+      language: 'en',
+      words: true,
+      word_fields: 'text_uthmani',
+      fields: 'text_uthmani',
+      translations: translationId === undefined ? undefined : positiveInt(translationId, 'translation id'),
+      per_page: VERSES_PER_PAGE,
+      page: positiveInt(page, 'page'),
+    },
+    versesResponse,
+  );
+  return {
+    verses: data.verses.map(toVerse),
+    nextPage: data.pagination.next_page,
+    totalVerses: data.pagination.total_records,
+  };
+}
+
+/** A tafsir passage for one ayah, as plain paragraphs (D-013: QF HTML is never rendered). */
+export async function getTafsir(verseKey: string, tafsirId: number): Promise<Tafsir> {
+  const range = parseVerseKey(verseKey);
+  if (!range || range.from !== range.to) throw new QfError('bad_request', 'tafsir: one verse key like 68:4');
+  const key = `${range.surah}:${range.from}`;
+  const data = await qfGet(
+    `${QF_CONTENT_PATH}/tafsirs/${positiveInt(tafsirId, 'tafsir id')}/by_ayah/${key}`,
+    {},
+    tafsirResponse,
+  );
+  return {
+    resourceName: data.tafsir.resource_name,
+    verseKeys: Object.keys(data.tafsir.verses),
+    paragraphs: htmlToParagraphs(data.tafsir.text),
+  };
+}
+
+export async function getTranslations(language = 'en'): Promise<Translation[]> {
+  const data = await qfGet(`${QF_CONTENT_PATH}/resources/translations`, { language }, translationsResponse);
+  return data.translations.map((t) => ({
+    id: t.id,
+    name: t.name,
+    author: t.author_name ?? null,
+    language: t.language_name,
+  }));
+}
+
+/** Reciters with whole-surah audio (chapter-reciter ids, not the ayah-by-ayah recitation ids). */
+export async function getChapterReciters(): Promise<Reciter[]> {
+  const data = await qfGet(
+    `${QF_CONTENT_PATH}/resources/chapter_reciters`,
+    { language: 'en' },
+    chapterRecitersResponse,
+  );
+  return data.reciters.map((r) => ({
+    id: r.id,
+    name: r.translated_name?.name ?? r.name,
+    style: r.style?.name ?? null,
+  }));
+}
+
+/** A whole-surah recording with verse and (when QF has them) word timings. */
+export async function getChapterAudio(reciterId: number, n: number): Promise<ChapterAudio> {
+  const data = await qfGet(
+    `${QF_CONTENT_PATH}/chapter_recitations/${positiveInt(reciterId, 'reciter id')}/${surahPath(n)}`,
+    { segments: true },
+    chapterAudioResponse,
+  );
+  const file = data.audio_file;
+  // The CSP only lets the browser play QF's audio hosts; fail here, not silently in the player.
+  if (!isQfAudioUrl(file.audio_url))
+    throw new QfError('parse', 'chapter audio', undefined, 'unknown audio host');
+  const verses = file.timestamps.map((t) => ({
+    key: t.verse_key,
+    fromMs: t.timestamp_from,
+    toMs: t.timestamp_to,
+    words: (t.segments ?? []).flatMap((segment) => {
+      const [position, fromMs, toMs] = segment;
+      return position !== undefined && fromMs !== undefined && toMs !== undefined
+        ? [{ position, fromMs, toMs }]
+        : [];
+    }),
+  }));
+  const last = verses.at(-1);
+  return {
+    url: file.audio_url,
+    durationMs: file.duration ?? last?.toMs ?? 0,
+    verses,
+    hasWordTimings: verses.length > 0 && verses.every((v) => v.words.length > 0),
+  };
+}
+
+/**
+ * QF Search API (a separate API from Content; needs the `search` scope). QF splits matches into
+ * "navigation" and "verses" lists that overlap; we return one list, deduplicated by key.
+ */
+export async function search(
+  query: string,
+  { translationId }: { translationId?: number } = {},
+): Promise<SearchResult[]> {
+  const q = query.trim();
+  if (q.length === 0 || q.length > MAX_QUERY_LENGTH) throw new QfError('bad_request', 'search: query length');
+  const data = await qfGet(
+    `${QF_SEARCH_PATH}/search`,
+    { mode: 'quick', query: q, get_text: 1, highlight: 1, translation_ids: translationId },
+    searchResponse,
+  );
+  const results = new Map<string, SearchResult>();
+  for (const item of [...data.result.navigation, ...data.result.verses]) {
+    if (results.has(item.key)) continue;
+    results.set(item.key, {
+      key: item.key,
+      type: item.result_type,
+      text: item.name ? htmlToText(item.name) : null,
+      arabic: item.arabic ? htmlToText(item.arabic) : null,
+    });
+  }
+  return [...results.values()];
+}

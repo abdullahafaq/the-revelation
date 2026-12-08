@@ -1,0 +1,1032 @@
+{
+  "source": "Quran Foundation Content API v4 (/chapters, /juzs)",
+  "fetched": "2026-12-08",
+  "chapters": [
+    {
+      "number": 1,
+      "versesCount": 7,
+      "revelationPlace": "makkah",
+      "revelationOrder": 5,
+      "bismillahPre": false,
+      "pages": [1, 1],
+      "juz": [1]
+    },
+    {
+      "number": 2,
+      "versesCount": 286,
+      "revelationPlace": "madinah",
+      "revelationOrder": 87,
+      "bismillahPre": true,
+      "pages": [2, 49],
+      "juz": [1, 2, 3]
+    },
+    {
+      "number": 3,
+      "versesCount": 200,
+      "revelationPlace": "madinah",
+      "revelationOrder": 89,
+      "bismillahPre": true,
+      "pages": [50, 76],
+      "juz": [3, 4]
+    },
+    {
+      "number": 4,
+      "versesCount": 176,
+      "revelationPlace": "madinah",
+      "revelationOrder": 92,
+      "bismillahPre": true,
+      "pages": [77, 106],
+      "juz": [4, 5, 6]
+    },
+    {
+      "number": 5,
+      "versesCount": 120,
+      "revelationPlace": "madinah",
+      "revelationOrder": 112,
+      "bismillahPre": true,
+      "pages": [106, 127],
+      "juz": [6, 7]
+    },
+    {
+      "number": 6,
+      "versesCount": 165,
+      "revelationPlace": "makkah",
+      "revelationOrder": 55,
+      "bismillahPre": true,
+      "pages": [128, 150],
+      "juz": [7, 8]
+    },
+    {
+      "number": 7,
+      "versesCount": 206,
+      "revelationPlace": "makkah",
+      "revelationOrder": 39,
+      "bismillahPre": true,
+      "pages": [151, 176],
+      "juz": [8, 9]
+    },
+    {
+      "number": 8,
+      "versesCount": 75,
+      "revelationPlace": "madinah",
+      "revelationOrder": 88,
+      "bismillahPre": true,
+      "pages": [177, 186],
+      "juz": [9, 10]
+    },
+    {
+      "number": 9,
+      "versesCount": 129,
+      "revelationPlace": "madinah",
+      "revelationOrder": 113,
+      "bismillahPre": false,
+      "pages": [187, 207],
+      "juz": [10, 11]
+    },
+    {
+      "number": 10,
+      "versesCount": 109,
+      "revelationPlace": "makkah",
+      "revelationOrder": 51,
+      "bismillahPre": true,
+      "pages": [208, 221],
+      "juz": [11]
+    },
+    {
+      "number": 11,
+      "versesCount": 123,
+      "revelationPlace": "makkah",
+      "revelationOrder": 52,
+      "bismillahPre": true,
+      "pages": [221, 235],
+      "juz": [11, 12]
+    },
+    {
+      "number": 12,
+      "versesCount": 111,
+      "revelationPlace": "makkah",
+      "revelationOrder": 53,
+      "bismillahPre": true,
+      "pages": [235, 248],
+      "juz": [12, 13]
+    },
+    {
+      "number": 13,
+      "versesCount": 43,
+      "revelationPlace": "madinah",
+      "revelationOrder": 96,
+      "bismillahPre": true,
+      "pages": [249, 255],
+      "juz": [13]
+    },
+    {
+      "number": 14,
+      "versesCount": 52,
+      "revelationPlace": "makkah",
+      "revelationOrder": 72,
+      "bismillahPre": true,
+      "pages": [255, 261],
+      "juz": [13]
+    },
+    {
+      "number": 15,
+      "versesCount": 99,
+      "revelationPlace": "makkah",
+      "revelationOrder": 54,
+      "bismillahPre": true,
+      "pages": [262, 267],
+      "juz": [14]
+    },
+    {
+      "number": 16,
+      "versesCount": 128,
+      "revelationPlace": "makkah",
+      "revelationOrder": 70,
+      "bismillahPre": true,
+      "pages": [267, 281],
+      "juz": [14]
+    },
+    {
+      "number": 17,
+      "versesCount": 111,
+      "revelationPlace": "makkah",
+      "revelationOrder": 50,
+      "bismillahPre": true,
+      "pages": [282, 293],
+      "juz": [15]
+    },
+    {
+      "number": 18,
+      "versesCount": 110,
+      "revelationPlace": "makkah",
+      "revelationOrder": 69,
+      "bismillahPre": true,
+      "pages": [293, 304],
+      "juz": [15, 16]
+    },
+    {
+      "number": 19,
+      "versesCount": 98,
+      "revelationPlace": "makkah",
+      "revelationOrder": 44,
+      "bismillahPre": true,
+      "pages": [305, 312],
+      "juz": [16]
+    },
+    {
+      "number": 20,
+      "versesCount": 135,
+      "revelationPlace": "makkah",
+      "revelationOrder": 45,
+      "bismillahPre": true,
+      "pages": [312, 321],
+      "juz": [16]
+    },
+    {
+      "number": 21,
+      "versesCount": 112,
+      "revelationPlace": "makkah",
+      "revelationOrder": 73,
+      "bismillahPre": true,
+      "pages": [322, 331],
+      "juz": [17]
+    },
+    {
+      "number": 22,
+      "versesCount": 78,
+      "revelationPlace": "madinah",
+      "revelationOrder": 103,
+      "bismillahPre": true,
+      "pages": [332, 341],
+      "juz": [17]
+    },
+    {
+      "number": 23,
+      "versesCount": 118,
+      "revelationPlace": "makkah",
+      "revelationOrder": 74,
+      "bismillahPre": true,
+      "pages": [342, 349],
+      "juz": [18]
+    },
+    {
+      "number": 24,
+      "versesCount": 64,
+      "revelationPlace": "madinah",
+      "revelationOrder": 102,
+      "bismillahPre": true,
+      "pages": [350, 359],
+      "juz": [18]
+    },
+    {
+      "number": 25,
+      "versesCount": 77,
+      "revelationPlace": "makkah",
+      "revelationOrder": 42,
+      "bismillahPre": true,
+      "pages": [359, 366],
+      "juz": [18, 19]
+    },
+    {
+      "number": 26,
+      "versesCount": 227,
+      "revelationPlace": "makkah",
+      "revelationOrder": 47,
+      "bismillahPre": true,
+      "pages": [367, 376],
+      "juz": [19]
+    },
+    {
+      "number": 27,
+      "versesCount": 93,
+      "revelationPlace": "makkah",
+      "revelationOrder": 48,
+      "bismillahPre": true,
+      "pages": [377, 385],
+      "juz": [19, 20]
+    },
+    {
+      "number": 28,
+      "versesCount": 88,
+      "revelationPlace": "makkah",
+      "revelationOrder": 49,
+      "bismillahPre": true,
+      "pages": [385, 396],
+      "juz": [20]
+    },
+    {
+      "number": 29,
+      "versesCount": 69,
+      "revelationPlace": "makkah",
+      "revelationOrder": 85,
+      "bismillahPre": true,
+      "pages": [396, 404],
+      "juz": [20, 21]
+    },
+    {
+      "number": 30,
+      "versesCount": 60,
+      "revelationPlace": "makkah",
+      "revelationOrder": 84,
+      "bismillahPre": true,
+      "pages": [404, 410],
+      "juz": [21]
+    },
+    {
+      "number": 31,
+      "versesCount": 34,
+      "revelationPlace": "makkah",
+      "revelationOrder": 57,
+      "bismillahPre": true,
+      "pages": [411, 414],
+      "juz": [21]
+    },
+    {
+      "number": 32,
+      "versesCount": 30,
+      "revelationPlace": "makkah",
+      "revelationOrder": 75,
+      "bismillahPre": true,
+      "pages": [415, 417],
+      "juz": [21]
+    },
+    {
+      "number": 33,
+      "versesCount": 73,
+      "revelationPlace": "madinah",
+      "revelationOrder": 90,
+      "bismillahPre": true,
+      "pages": [418, 427],
+      "juz": [21, 22]
+    },
+    {
+      "number": 34,
+      "versesCount": 54,
+      "revelationPlace": "makkah",
+      "revelationOrder": 58,
+      "bismillahPre": true,
+      "pages": [428, 434],
+      "juz": [22]
+    },
+    {
+      "number": 35,
+      "versesCount": 45,
+      "revelationPlace": "makkah",
+      "revelationOrder": 43,
+      "bismillahPre": true,
+      "pages": [434, 440],
+      "juz": [22]
+    },
+    {
+      "number": 36,
+      "versesCount": 83,
+      "revelationPlace": "makkah",
+      "revelationOrder": 41,
+      "bismillahPre": true,
+      "pages": [440, 445],
+      "juz": [22, 23]
+    },
+    {
+      "number": 37,
+      "versesCount": 182,
+      "revelationPlace": "makkah",
+      "revelationOrder": 56,
+      "bismillahPre": true,
+      "pages": [446, 452],
+      "juz": [23]
+    },
+    {
+      "number": 38,
+      "versesCount": 88,
+      "revelationPlace": "makkah",
+      "revelationOrder": 38,
+      "bismillahPre": true,
+      "pages": [453, 458],
+      "juz": [23]
+    },
+    {
+      "number": 39,
+      "versesCount": 75,
+      "revelationPlace": "makkah",
+      "revelationOrder": 59,
+      "bismillahPre": true,
+      "pages": [458, 467],
+      "juz": [23, 24]
+    },
+    {
+      "number": 40,
+      "versesCount": 85,
+      "revelationPlace": "makkah",
+      "revelationOrder": 60,
+      "bismillahPre": true,
+      "pages": [467, 476],
+      "juz": [24]
+    },
+    {
+      "number": 41,
+      "versesCount": 54,
+      "revelationPlace": "makkah",
+      "revelationOrder": 61,
+      "bismillahPre": true,
+      "pages": [477, 482],
+      "juz": [24, 25]
+    },
+    {
+      "number": 42,
+      "versesCount": 53,
+      "revelationPlace": "makkah",
+      "revelationOrder": 62,
+      "bismillahPre": true,
+      "pages": [483, 489],
+      "juz": [25]
+    },
+    {
+      "number": 43,
+      "versesCount": 89,
+      "revelationPlace": "makkah",
+      "revelationOrder": 63,
+      "bismillahPre": true,
+      "pages": [489, 495],
+      "juz": [25]
+    },
+    {
+      "number": 44,
+      "versesCount": 59,
+      "revelationPlace": "makkah",
+      "revelationOrder": 64,
+      "bismillahPre": true,
+      "pages": [496, 498],
+      "juz": [25]
+    },
+    {
+      "number": 45,
+      "versesCount": 37,
+      "revelationPlace": "makkah",
+      "revelationOrder": 65,
+      "bismillahPre": true,
+      "pages": [499, 502],
+      "juz": [25]
+    },
+    {
+      "number": 46,
+      "versesCount": 35,
+      "revelationPlace": "makkah",
+      "revelationOrder": 66,
+      "bismillahPre": true,
+      "pages": [502, 506],
+      "juz": [26]
+    },
+    {
+      "number": 47,
+      "versesCount": 38,
+      "revelationPlace": "madinah",
+      "revelationOrder": 95,
+      "bismillahPre": true,
+      "pages": [507, 510],
+      "juz": [26]
+    },
+    {
+      "number": 48,
+      "versesCount": 29,
+      "revelationPlace": "madinah",
+      "revelationOrder": 111,
+      "bismillahPre": true,
+      "pages": [511, 515],
+      "juz": [26]
+    },
+    {
+      "number": 49,
+      "versesCount": 18,
+      "revelationPlace": "madinah",
+      "revelationOrder": 106,
+      "bismillahPre": true,
+      "pages": [515, 517],
+      "juz": [26]
+    },
+    {
+      "number": 50,
+      "versesCount": 45,
+      "revelationPlace": "makkah",
+      "revelationOrder": 34,
+      "bismillahPre": true,
+      "pages": [518, 520],
+      "juz": [26]
+    },
+    {
+      "number": 51,
+      "versesCount": 60,
+      "revelationPlace": "makkah",
+      "revelationOrder": 67,
+      "bismillahPre": true,
+      "pages": [520, 523],
+      "juz": [26, 27]
+    },
+    {
+      "number": 52,
+      "versesCount": 49,
+      "revelationPlace": "makkah",
+      "revelationOrder": 76,
+      "bismillahPre": true,
+      "pages": [523, 525],
+      "juz": [27]
+    },
+    {
+      "number": 53,
+      "versesCount": 62,
+      "revelationPlace": "makkah",
+      "revelationOrder": 23,
+      "bismillahPre": true,
+      "pages": [526, 528],
+      "juz": [27]
+    },
+    {
+      "number": 54,
+      "versesCount": 55,
+      "revelationPlace": "makkah",
+      "revelationOrder": 37,
+      "bismillahPre": true,
+      "pages": [528, 531],
+      "juz": [27]
+    },
+    {
+      "number": 55,
+      "versesCount": 78,
+      "revelationPlace": "madinah",
+      "revelationOrder": 97,
+      "bismillahPre": true,
+      "pages": [531, 534],
+      "juz": [27]
+    },
+    {
+      "number": 56,
+      "versesCount": 96,
+      "revelationPlace": "makkah",
+      "revelationOrder": 46,
+      "bismillahPre": true,
+      "pages": [534, 537],
+      "juz": [27]
+    },
+    {
+      "number": 57,
+      "versesCount": 29,
+      "revelationPlace": "madinah",
+      "revelationOrder": 94,
+      "bismillahPre": true,
+      "pages": [537, 541],
+      "juz": [27]
+    },
+    {
+      "number": 58,
+      "versesCount": 22,
+      "revelationPlace": "madinah",
+      "revelationOrder": 105,
+      "bismillahPre": true,
+      "pages": [542, 545],
+      "juz": [28]
+    },
+    {
+      "number": 59,
+      "versesCount": 24,
+      "revelationPlace": "madinah",
+      "revelationOrder": 101,
+      "bismillahPre": true,
+      "pages": [545, 548],
+      "juz": [28]
+    },
+    {
+      "number": 60,
+      "versesCount": 13,
+      "revelationPlace": "madinah",
+      "revelationOrder": 91,
+      "bismillahPre": true,
+      "pages": [549, 551],
+      "juz": [28]
+    },
+    {
+      "number": 61,
+      "versesCount": 14,
+      "revelationPlace": "madinah",
+      "revelationOrder": 109,
+      "bismillahPre": true,
+      "pages": [551, 552],
+      "juz": [28]
+    },
+    {
+      "number": 62,
+      "versesCount": 11,
+      "revelationPlace": "madinah",
+      "revelationOrder": 110,
+      "bismillahPre": true,
+      "pages": [553, 554],
+      "juz": [28]
+    },
+    {
+      "number": 63,
+      "versesCount": 11,
+      "revelationPlace": "madinah",
+      "revelationOrder": 104,
+      "bismillahPre": true,
+      "pages": [554, 555],
+      "juz": [28]
+    },
+    {
+      "number": 64,
+      "versesCount": 18,
+      "revelationPlace": "madinah",
+      "revelationOrder": 108,
+      "bismillahPre": true,
+      "pages": [556, 557],
+      "juz": [28]
+    },
+    {
+      "number": 65,
+      "versesCount": 12,
+      "revelationPlace": "madinah",
+      "revelationOrder": 99,
+      "bismillahPre": true,
+      "pages": [558, 559],
+      "juz": [28]
+    },
+    {
+      "number": 66,
+      "versesCount": 12,
+      "revelationPlace": "madinah",
+      "revelationOrder": 107,
+      "bismillahPre": true,
+      "pages": [560, 561],
+      "juz": [28]
+    },
+    {
+      "number": 67,
+      "versesCount": 30,
+      "revelationPlace": "makkah",
+      "revelationOrder": 77,
+      "bismillahPre": true,
+      "pages": [562, 564],
+      "juz": [29]
+    },
+    {
+      "number": 68,
+      "versesCount": 52,
+      "revelationPlace": "makkah",
+      "revelationOrder": 2,
+      "bismillahPre": true,
+      "pages": [564, 566],
+      "juz": [29]
+    },
+    {
+      "number": 69,
+      "versesCount": 52,
+      "revelationPlace": "makkah",
+      "revelationOrder": 78,
+      "bismillahPre": true,
+      "pages": [566, 568],
+      "juz": [29]
+    },
+    {
+      "number": 70,
+      "versesCount": 44,
+      "revelationPlace": "makkah",
+      "revelationOrder": 79,
+      "bismillahPre": true,
+      "pages": [568, 570],
+      "juz": [29]
+    },
+    {
+      "number": 71,
+      "versesCount": 28,
+      "revelationPlace": "makkah",
+      "revelationOrder": 71,
+      "bismillahPre": true,
+      "pages": [570, 571],
+      "juz": [29]
+    },
+    {
+      "number": 72,
+      "versesCount": 28,
+      "revelationPlace": "makkah",
+      "revelationOrder": 40,
+      "bismillahPre": true,
+      "pages": [572, 573],
+      "juz": [29]
+    },
+    {
+      "number": 73,
+      "versesCount": 20,
+      "revelationPlace": "makkah",
+      "revelationOrder": 3,
+      "bismillahPre": true,
+      "pages": [574, 575],
+      "juz": [29]
+    },
+    {
+      "number": 74,
+      "versesCount": 56,
+      "revelationPlace": "makkah",
+      "revelationOrder": 4,
+      "bismillahPre": true,
+      "pages": [575, 577],
+      "juz": [29]
+    },
+    {
+      "number": 75,
+      "versesCount": 40,
+      "revelationPlace": "makkah",
+      "revelationOrder": 31,
+      "bismillahPre": true,
+      "pages": [577, 578],
+      "juz": [29]
+    },
+    {
+      "number": 76,
+      "versesCount": 31,
+      "revelationPlace": "madinah",
+      "revelationOrder": 98,
+      "bismillahPre": true,
+      "pages": [578, 580],
+      "juz": [29]
+    },
+    {
+      "number": 77,
+      "versesCount": 50,
+      "revelationPlace": "makkah",
+      "revelationOrder": 33,
+      "bismillahPre": true,
+      "pages": [580, 581],
+      "juz": [29]
+    },
+    {
+      "number": 78,
+      "versesCount": 40,
+      "revelationPlace": "makkah",
+      "revelationOrder": 80,
+      "bismillahPre": true,
+      "pages": [582, 583],
+      "juz": [30]
+    },
+    {
+      "number": 79,
+      "versesCount": 46,
+      "revelationPlace": "makkah",
+      "revelationOrder": 81,
+      "bismillahPre": true,
+      "pages": [583, 584],
+      "juz": [30]
+    },
+    {
+      "number": 80,
+      "versesCount": 42,
+      "revelationPlace": "makkah",
+      "revelationOrder": 24,
+      "bismillahPre": true,
+      "pages": [585, 585],
+      "juz": [30]
+    },
+    {
+      "number": 81,
+      "versesCount": 29,
+      "revelationPlace": "makkah",
+      "revelationOrder": 7,
+      "bismillahPre": true,
+      "pages": [586, 586],
+      "juz": [30]
+    },
+    {
+      "number": 82,
+      "versesCount": 19,
+      "revelationPlace": "makkah",
+      "revelationOrder": 82,
+      "bismillahPre": true,
+      "pages": [587, 587],
+      "juz": [30]
+    },
+    {
+      "number": 83,
+      "versesCount": 36,
+      "revelationPlace": "makkah",
+      "revelationOrder": 86,
+      "bismillahPre": true,
+      "pages": [587, 589],
+      "juz": [30]
+    },
+    {
+      "number": 84,
+      "versesCount": 25,
+      "revelationPlace": "makkah",
+      "revelationOrder": 83,
+      "bismillahPre": true,
+      "pages": [589, 589],
+      "juz": [30]
+    },
+    {
+      "number": 85,
+      "versesCount": 22,
+      "revelationPlace": "makkah",
+      "revelationOrder": 27,
+      "bismillahPre": true,
+      "pages": [590, 590],
+      "juz": [30]
+    },
+    {
+      "number": 86,
+      "versesCount": 17,
+      "revelationPlace": "makkah",
+      "revelationOrder": 36,
+      "bismillahPre": true,
+      "pages": [591, 591],
+      "juz": [30]
+    },
+    {
+      "number": 87,
+      "versesCount": 19,
+      "revelationPlace": "makkah",
+      "revelationOrder": 8,
+      "bismillahPre": true,
+      "pages": [591, 592],
+      "juz": [30]
+    },
+    {
+      "number": 88,
+      "versesCount": 26,
+      "revelationPlace": "makkah",
+      "revelationOrder": 68,
+      "bismillahPre": true,
+      "pages": [592, 592],
+      "juz": [30]
+    },
+    {
+      "number": 89,
+      "versesCount": 30,
+      "revelationPlace": "makkah",
+      "revelationOrder": 10,
+      "bismillahPre": true,
+      "pages": [593, 594],
+      "juz": [30]
+    },
+    {
+      "number": 90,
+      "versesCount": 20,
+      "revelationPlace": "makkah",
+      "revelationOrder": 35,
+      "bismillahPre": true,
+      "pages": [594, 594],
+      "juz": [30]
+    },
+    {
+      "number": 91,
+      "versesCount": 15,
+      "revelationPlace": "makkah",
+      "revelationOrder": 26,
+      "bismillahPre": true,
+      "pages": [595, 595],
+      "juz": [30]
+    },
+    {
+      "number": 92,
+      "versesCount": 21,
+      "revelationPlace": "makkah",
+      "revelationOrder": 9,
+      "bismillahPre": true,
+      "pages": [595, 596],
+      "juz": [30]
+    },
+    {
+      "number": 93,
+      "versesCount": 11,
+      "revelationPlace": "makkah",
+      "revelationOrder": 11,
+      "bismillahPre": true,
+      "pages": [596, 596],
+      "juz": [30]
+    },
+    {
+      "number": 94,
+      "versesCount": 8,
+      "revelationPlace": "makkah",
+      "revelationOrder": 12,
+      "bismillahPre": true,
+      "pages": [596, 596],
+      "juz": [30]
+    },
+    {
+      "number": 95,
+      "versesCount": 8,
+      "revelationPlace": "makkah",
+      "revelationOrder": 28,
+      "bismillahPre": true,
+      "pages": [597, 597],
+      "juz": [30]
+    },
+    {
+      "number": 96,
+      "versesCount": 19,
+      "revelationPlace": "makkah",
+      "revelationOrder": 1,
+      "bismillahPre": true,
+      "pages": [597, 597],
+      "juz": [30]
+    },
+    {
+      "number": 97,
+      "versesCount": 5,
+      "revelationPlace": "makkah",
+      "revelationOrder": 25,
+      "bismillahPre": true,
+      "pages": [598, 598],
+      "juz": [30]
+    },
+    {
+      "number": 98,
+      "versesCount": 8,
+      "revelationPlace": "madinah",
+      "revelationOrder": 100,
+      "bismillahPre": true,
+      "pages": [598, 599],
+      "juz": [30]
+    },
+    {
+      "number": 99,
+      "versesCount": 8,
+      "revelationPlace": "madinah",
+      "revelationOrder": 93,
+      "bismillahPre": true,
+      "pages": [599, 599],
+      "juz": [30]
+    },
+    {
+      "number": 100,
+      "versesCount": 11,
+      "revelationPlace": "makkah",
+      "revelationOrder": 14,
+      "bismillahPre": true,
+      "pages": [599, 600],
+      "juz": [30]
+    },
+    {
+      "number": 101,
+      "versesCount": 11,
+      "revelationPlace": "makkah",
+      "revelationOrder": 30,
+      "bismillahPre": true,
+      "pages": [600, 600],
+      "juz": [30]
+    },
+    {
+      "number": 102,
+      "versesCount": 8,
+      "revelationPlace": "makkah",
+      "revelationOrder": 16,
+      "bismillahPre": true,
+      "pages": [600, 600],
+      "juz": [30]
+    },
+    {
+      "number": 103,
+      "versesCount": 3,
+      "revelationPlace": "makkah",
+      "revelationOrder": 13,
+      "bismillahPre": true,
+      "pages": [601, 601],
+      "juz": [30]
+    },
+    {
+      "number": 104,
+      "versesCount": 9,
+      "revelationPlace": "makkah",
+      "revelationOrder": 32,
+      "bismillahPre": true,
+      "pages": [601, 601],
+      "juz": [30]
+    },
+    {
+      "number": 105,
+      "versesCount": 5,
+      "revelationPlace": "makkah",
+      "revelationOrder": 19,
+      "bismillahPre": true,
+      "pages": [601, 601],
+      "juz": [30]
+    },
+    {
+      "number": 106,
+      "versesCount": 4,
+      "revelationPlace": "makkah",
+      "revelationOrder": 29,
+      "bismillahPre": true,
+      "pages": [602, 602],
+      "juz": [30]
+    },
+    {
+      "number": 107,
+      "versesCount": 7,
+      "revelationPlace": "makkah",
+      "revelationOrder": 17,
+      "bismillahPre": true,
+      "pages": [602, 602],
+      "juz": [30]
+    },
+    {
+      "number": 108,
+      "versesCount": 3,
+      "revelationPlace": "makkah",
+      "revelationOrder": 15,
+      "bismillahPre": true,
+      "pages": [602, 602],
+      "juz": [30]
+    },
+    {
+      "number": 109,
+      "versesCount": 6,
+      "revelationPlace": "makkah",
+      "revelationOrder": 18,
+      "bismillahPre": true,
+      "pages": [603, 603],
+      "juz": [30]
+    },
+    {
+      "number": 110,
+      "versesCount": 3,
+      "revelationPlace": "madinah",
+      "revelationOrder": 114,
+      "bismillahPre": true,
+      "pages": [603, 603],
+      "juz": [30]
+    },
+    {
+      "number": 111,
+      "versesCount": 5,
+      "revelationPlace": "makkah",
+      "revelationOrder": 6,
+      "bismillahPre": true,
+      "pages": [603, 603],
+      "juz": [30]
+    },
+    {
+      "number": 112,
+      "versesCount": 4,
+      "revelationPlace": "makkah",
+      "revelationOrder": 22,
+      "bismillahPre": true,
+      "pages": [604, 604],
+      "juz": [30]
+    },
+    {
+      "number": 113,
+      "versesCount": 5,
+      "revelationPlace": "makkah",
+      "revelationOrder": 20,
+      "bismillahPre": true,
+      "pages": [604, 604],
+      "juz": [30]
+    },
+    {
+      "number": 114,
+      "versesCount": 6,
+      "revelationPlace": "makkah",
+      "revelationOrder": 21,
+      "bismillahPre": true,
+      "pages": [604, 604],
+      "juz": [30]
+    }
+  ]
+}

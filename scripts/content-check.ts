@@ -25,6 +25,7 @@ import {
   storyPartsSchema,
   surahSchema,
 } from '../lib/content/schemas.ts';
+import { ayahCounts, qfRevelationOrder, quranMetaSchema } from '../lib/quran/meta.ts';
 import { SURAH_COUNT } from '../lib/quran/verse-key.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -99,6 +100,17 @@ for (const path of walk(contentDir)) {
   }
 }
 
+// QF metadata (pnpm qf:snapshot) lets every verse key be checked against the real ayah counts.
+const metaPath = join(root, 'lib/quran/meta.json');
+const meta = quranMetaSchema.safeParse(JSON.parse(readFileSync(metaPath, 'utf8')));
+if (!meta.success) {
+  problems.push({
+    level: 'error',
+    file: '../lib/quran/meta.json',
+    message: 'does not match its schema; re-run pnpm qf:snapshot',
+  });
+}
+
 const parsed = site && copy && images && revelationOrder && chapters && storyParts && duas && feelingsIndex;
 if (parsed) {
   const bundle: ContentBundle = {
@@ -117,6 +129,9 @@ if (parsed) {
     ...checkReferences(bundle, {
       complete: args.has('--complete'),
       publicFileExists: (src) => existsSync(join(root, 'public', src)),
+      ...(meta.success
+        ? { ayahCounts: ayahCounts(meta.data), qfRevelationOrder: qfRevelationOrder(meta.data) }
+        : {}),
     }),
   );
   if (args.has('--report')) console.log(`${contentGapReport(bundle)}\n`);

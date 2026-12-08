@@ -22,6 +22,9 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       nav: [{ id: 'quran', href: '/quran', icon: 'quran' }],
       search: { href: '/search' },
       footerLinks: [{ id: 'privacy', href: '/privacy' }],
+      signIn: false,
+      prerenderSurahs: [1],
+      quran: { translationId: 1, tafsirId: 1, defaultReciterId: 1 },
     },
     copy: { nav: { quran: 'Quran' }, footer: { privacy: 'Privacy' } },
     images: { 'scene.a': { src: '/images/a.webp', width: 1, height: 1, alt: 'A' } },
@@ -143,5 +146,18 @@ describe('checkReferences', () => {
   it('keeps feelings/index.json and the feeling files in step', () => {
     const content = bundle({ feelingsIndex: ['sad', 'lost'] });
     expect(messages(content)).toContain('lists "lost", but feelings/lost.json is missing');
+  });
+
+  it("warns when our revelation order differs from QF's", () => {
+    const qfRevelationOrder = Array.from({ length: 114 }, (_, i) => i + 1);
+    expect(checkReferences(bundle(), { ...options, qfRevelationOrder })).toEqual([]);
+    [qfRevelationOrder[0], qfRevelationOrder[1]] = [2, 1];
+    expect(checkReferences(bundle(), { ...options, qfRevelationOrder })).toEqual([
+      {
+        level: 'warning',
+        file: 'revelation-order.json',
+        message: "2 surahs are placed differently from QF's revelation_order: 1, 2",
+      },
+    ]);
   });
 });
