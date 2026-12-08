@@ -1,0 +1,96 @@
+{
+  "data": [
+    {
+      "id": 1001,
+      "body": "[body one]\n[second paragraph]",
+      "draft": false,
+      "reported": false,
+      "verified": false,
+      "postTypeId": 1,
+      "postTypeName": "Reflection",
+      "languageId": 2,
+      "reviewStatus": 1,
+      "url": "https://evil.example/x",
+      "link": "javascript:alert(1)",
+      "author": { "firstName": "Aya", "lastName": "Test", "username": "ayat", "fullName": "Aya Test" },
+      "references": [{ "id": 1, "from": 4, "to": 4, "chapterId": 68 }],
+      "tags": [],
+      "mentions": []
+    },
+    {
+      "id": 1002,
+      "body": "[pending but verified]",
+      "draft": false,
+      "reported": false,
+      "verified": true,
+      "postTypeId": 1,
+      "reviewStatus": 2,
+      "author": { "firstName": "Sam", "lastName": "Sample", "username": "sams", "fullName": "" }
+    },
+    {
+      "id": 1003,
+      "body": "[pending unverified]",
+      "draft": false,
+      "reported": false,
+      "verified": false,
+      "postTypeId": 1,
+      "reviewStatus": 2,
+      "author": { "fullName": "Dropped One" }
+    },
+    {
+      "id": 1004,
+      "body": "[draft]",
+      "draft": true,
+      "reported": false,
+      "verified": true,
+      "postTypeId": 1,
+      "reviewStatus": 1,
+      "author": { "fullName": "Dropped Two" }
+    },
+    {
+      "id": 1005,
+      "body": "[reported]",
+      "draft": false,
+      "reported": true,
+      "verified": true,
+      "postTypeId": 1,
+      "reviewStatus": 1,
+      "author": { "fullName": "Dropped Three" }
+    },
+    {
+      "id": 1006,
+      "body": "[wrong type]",
+      "draft": false,
+      "reported": false,
+      "verified": true,
+      "postTypeId": 2,
+      "postTypeName": "Lesson",
+      "reviewStatus": 1,
+      "author": { "fullName": "Dropped Four" }
+    },
+    {
+      "id": 1007,
+      "body": "[username only]",
+      "draft": false,
+      "reported": false,
+      "verified": false,
+      "postTypeId": 1,
+      "reviewStatus": 1,
+      "author": { "username": "anon_user" }
+    },
+    {
+      "id": 1008,
+      "body": "[long body] word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+      "draft": false,
+      "reported": false,
+      "verified": false,
+      "postTypeId": 1,
+      "reviewStatus": 1,
+      "author": null
+    }
+  ],
+  "total": 42,
+  "limit": 10,
+  "pages": 5,
+  "currentPage": 1
+}

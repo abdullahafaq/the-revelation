@@ -113,3 +113,26 @@ export interface Juz {
   number: number;
   ranges: { surah: number; from: number; to: number }[];
 }
+
+export type ReflectKind = 'lessons' | 'reflections';
+
+export interface ReflectPost {
+  /** QuranReflect post id, digits only. */
+  id: string;
+  /** The author's public name; null when QF gives none (the UI shows a fallback). */
+  author: string | null;
+  /** Plain-text paragraphs of the excerpt (never HTML). */
+  paragraphs: string[];
+  /** True when the excerpt was cut short of the full post. */
+  truncated: boolean;
+  /** https://quranreflect.com/posts/{id}, built by us, never taken from the API. */
+  url: string;
+}
+
+export interface ReflectFeed {
+  posts: ReflectPost[];
+  /** QF's count for this verse before our filter; for "More on QuranReflect". */
+  total: number;
+  /** The verse's page on QuranReflect, built by us. */
+  moreUrl: string;
+}

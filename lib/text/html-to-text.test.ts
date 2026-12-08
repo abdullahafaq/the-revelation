@@ -41,3 +41,27 @@ describe('htmlToParagraphs', () => {
     expect(htmlToParagraphs('<p>  a \n b  </p><p> </p>')).toEqual(['a b']);
   });
 });
+
+describe('htmlToParagraphs hardening', () => {
+  it('flattens nested tags', () => {
+    expect(htmlToParagraphs('<div><p><b><i>x</i></b> y</p></div>')).toEqual(['x y']);
+  });
+
+  it('removes script contents', () => {
+    expect(htmlToParagraphs('<p>a</p><script>var secret = 1;</script><p>b</p>')).toEqual(['a', 'b']);
+  });
+
+  it('keeps link text and never emits a javascript: URL', () => {
+    const out = htmlToParagraphs('<a href="javascript:alert(1)">link</a>');
+    expect(out).toEqual(['link']);
+    expect(JSON.stringify(out)).not.toContain('javascript:');
+  });
+
+  it('returns no paragraphs for empty input', () => {
+    expect(htmlToParagraphs('')).toEqual([]);
+  });
+
+  it('keeps paragraph breaks across p and br', () => {
+    expect(htmlToParagraphs('<p>one</p><p>two<br/>three</p>')).toEqual(['one', 'two', 'three']);
+  });
+});
