@@ -10,8 +10,10 @@ const TIMEOUT_MS = 8000;
 
 const tokenResponse = z.object({ access_token: z.string().min(1), expires_in: z.number().positive() });
 
+// Only the settled token is kept between requests, never a pending promise: on Workers a promise
+// created by one request can't settle in another, and if that request ends first, every later
+// caller in the isolate waits on it forever (D-038).
 let cached: { token: string; expiresAt: number } | undefined;
-let inFlight: Promise<string> | undefined;
 
 async function requestToken(): Promise<string> {
   const { clientId, clientSecret } = await qfCredentials();
@@ -41,10 +43,7 @@ async function requestToken(): Promise<string> {
   return parsed.data.access_token;
 }
 
-/**
- * On Workers a fetch started for one request can be cancelled when that request ends, leaving its
- * promise pending forever; the deadline makes sure a shared request always settles.
- */
+/** A token request that hangs past its own timeout still settles, so a render never waits forever. */
 function withDeadline(promise: Promise<string>): Promise<string> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
@@ -54,15 +53,12 @@ function withDeadline(promise: Promise<string>): Promise<string> {
 }
 
 /**
- * A client-credentials token, cached in memory until about 5 minutes before it expires. Callers
- * that arrive while a request is in flight share it, so a burst of renders asks QF once.
+ * A client-credentials token, cached in memory until about 5 minutes before it expires. Until one
+ * is cached, each caller asks QF itself: a burst on a cold isolate costs a few token requests, once.
  */
 export async function getToken(): Promise<string> {
   if (cached && Date.now() < cached.expiresAt - REFRESH_EARLY_MS) return cached.token;
-  inFlight ??= withDeadline(requestToken()).finally(() => {
-    inFlight = undefined;
-  });
-  return inFlight;
+  return withDeadline(requestToken());
 }
 
 /**

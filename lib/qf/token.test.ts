@@ -50,12 +50,21 @@ describe('getToken', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('shares one request between concurrent callers', async () => {
-    fetchMock.mockResolvedValue(tokenReply());
+  it('never shares a pending request between callers (Workers requests cannot share promises, D-038)', async () => {
+    fetchMock.mockImplementation(async () => tokenReply());
     const { getToken } = await load();
-    const tokens = await Promise.all(Array.from({ length: 5 }, () => getToken()));
-    expect(new Set(tokens)).toEqual(new Set(['tok']));
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const tokens = await Promise.all(Array.from({ length: 3 }, () => getToken()));
+    expect(tokens).toEqual(['tok', 'tok', 'tok']);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(await getToken()).toBe('tok');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("one caller's stuck request never blocks the next caller", async () => {
+    fetchMock.mockReturnValueOnce(new Promise(() => {})).mockResolvedValueOnce(tokenReply());
+    const { getToken } = await load();
+    void getToken().catch(() => {});
+    expect(await getToken()).toBe('tok');
   });
 
   it('asks again after a failure, and never puts secrets in the error', async () => {
@@ -78,15 +87,6 @@ describe('getToken', () => {
     invalidateToken('first');
     expect(await getToken()).toBe('second');
     expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it('rejects every waiting caller when the shared request fails, then clears it', async () => {
-    fetchMock.mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(tokenReply());
-    const { getToken } = await load();
-    const results = await Promise.allSettled([getToken(), getToken(), getToken()]);
-    expect(results.every((r) => r.status === 'rejected')).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(await getToken()).toBe('tok');
   });
 
   it('gives up on a request that never settles', async () => {
