@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { QuranIndex } from '@/components/quran/QuranIndex';
 import { copyGroup } from '@/lib/content/copy';
-import { ORDERS_EXPLAINER_HREF } from '@/lib/quran/index-route';
 import { WORST_CASE_STATES, type WorstCaseState, worstCaseIndex } from '@/lib/quran/index-worst-case';
+import { ORDERS_EXPLAINER_HREF } from '@/lib/quran/links';
 import { loadQuranIndex } from '@/lib/quran/load-index';
 import styles from './page.module.css';
 
