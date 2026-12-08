@@ -1,0 +1,75 @@
+# Decisions log
+
+One entry per decision, newest last. Never rewrite an old entry: supersede it. Format: **Decision · Why · Revisit when**.
+
+### D-001 · 2026-12-07 · Context first, not another Quran wrapper
+
+**Decision:** the product is the story behind each surah, with reading built on top. **Why:** no app tells the Quran's story in revelation order. **Revisit when:** never for this build.
+
+### D-002 · 2026-12-07 · No hasanat, points, streaks or rankings
+
+**Decision:** completion moments only. **Why:** Quran Foundation guidelines, and it isn't the spirit of reading. **Revisit when:** never.
+
+### D-003 · 2026-12-07 · Quran text only from the Quran Foundation
+
+**Decision:** Arabic, translation (Saheeh International), tafsir (Ibn Kathir) and audio come verbatim from the QF API by verse key; no AI tafsir. Our stories cite classical sources and are labelled Draft until reviewed. **Why:** trust; the track requires the Content API.
+
+### D-004 · 2026-12-08 · Quran ID is optional
+
+**Decision:** everything works signed out (`localStorage`); Quran ID syncs bookmarks, sessions, goals, notes and activity. **Why:** organisers value low friction, and they score meaningful User API use.
+
+### D-005 · 2026-12-08 · Cloudflare Workers via OpenNext, not Vercel
+
+**Decision:** Next.js on Workers with `@opennextjs/cloudflare`, the R2 incremental cache, and quranrevelation.org as a Workers Custom Domain. **Why:** the domain is on Cloudflare; scale and cost; no migration later. **Revisit when:** the bundle exceeds 10 MiB.
+
+### D-006 · 2026-12-08 · No database of our own
+
+**Decision:** our content is JSON in git; user data lives in Quran ID or `localStorage`. **Why:** nothing to host or secure; every content change is reviewed in git.
+
+### D-007 · 2026-12-08 · The design is locked; the boards are the spec
+
+**Decision:** `design/reference/*.dc.html` from Claude Design is ported 1:1; leftovers are fixed in code, not with new design rounds. **Why:** five days left.
+
+### D-008 · 2026-12-08 · Everything editable lives in `content/`
+
+**Decision:** stories, chapters, duas, feelings, copy and image choices are JSON validated by zod; components hold no copy, hex values or image paths. **Why:** the owner will keep changing stories and pictures; a change should touch one file and run one fast check.
+
+### D-009 · 2026-12-08 · Tests check logic, not content
+
+**Decision:** unit tests for pure logic; one Playwright + axe smoke test per page; no pixel snapshots; content is checked only by `content:check`. **Why:** content edits must never break tests; the time goes into the product.
+
+### D-010 · 2026-12-08 · CSS Modules + tokens; micro-interactions built in-house
+
+**Decision:** `styles/tokens.css` + one `.module.css` per component; our own small `components/ui`. The small details Astryx was meant for (button press and hover states, loading states, skeletons, toggles, tooltips) are built into these primitives with CSS and Motion, listed in `docs/DESIGN.md` §4.1. The Astryx docs (`astryx docs`, `astryx component`) may be read as a reference for interaction details, but the package is not installed. **Why:** same polish with no extra dependency, and nothing that can restyle the locked design. **Revisit when:** a detail can't be done well with CSS and Motion.
+
+### D-011 · 2026-12-08 · Biome + Knip
+
+**Decision:** Biome for lint and format (one fast tool), Knip for dead files, exports and dependencies. **Why:** fast local checks, and no dead code reaches `main`.
+
+### D-012 · 2026-12-08 · CSP without nonces
+
+**Decision:** a strict CSP except `script-src 'self' 'unsafe-inline'`. **Why:** nonces force dynamic rendering, which would turn off static caching of the surah pages. **Revisit when:** Next.js supports hashed inline scripts for static pages.
+
+### D-013 · 2026-12-08 · Tafsir is rendered as text
+
+**Decision:** QF tafsir HTML is stripped to plain paragraphs on the server. **Why:** no `dangerouslySetInnerHTML` and no sanitiser dependency.
+
+### D-014 · 2026-12-08 · Checks run locally; CI is one light job
+
+**Decision:** `pnpm check` before every push (a git hook); GitHub Actions runs one job (install, check, build) on PRs. Deploys run from the owner's machine. **Why:** fast feedback; Actions minutes are free for public repos but waiting on CI wastes time.
+
+### D-015 · 2026-12-08 · Pre-render a few surahs; cache the rest on first visit
+
+**Decision:** pre-render only the surahs in `content/site.json` → `prerenderSurahs` (the demo path); the others render on demand and are cached in KV forever; a `pnpm warm` script visits all 114 after each deploy. Long surahs load verses in pages of about 50. **Why:** building all 114 with word-by-word data makes builds slow, risks QF rate limits, and gives Al-Baqarah a huge first payload. **Revisit when:** QF publishes rate limits that allow a full build in under 2 minutes.
+
+### D-016 · 2026-12-08 · Check the Worker size and Node version on day one
+
+**Decision:** M0 deploys the empty skeleton first and records the compressed Worker size. If it is over 3 MiB, switch to Workers Paid ($5/month, 10 MiB) straight away rather than trimming features. Node 26 (Active LTS since Oct 2026, already used with wrangler and Playwright in the owner's other project); fall back to Node 24 LTS only if a tool fails on 26. **Why:** find hosting problems on day one, not on Saturday night. **Measured 8 Dec:** the skeleton Worker is 840 KiB gzipped, so the free plan is fine for now.
+
+### D-017 · 2026-12-08 · Priority tiers decide what slips
+
+**Decision:** Tier 1 (Landing, Quran index, reader, Journey, Today, Quran ID bookmarks + Continue) must be flawless before Tier 2 (Duas, Feelings, Search, Profile, Story); Tier 3 is extras. See `docs/ROADMAP.md`. **Why:** a reviewer flagged 12 routes in 5 days; a flawless core beats a rushed whole.
+
+### D-018 · 2026-12-08 · Workers KV for the page cache, not R2
+
+**Decision:** OpenNext's incremental cache uses Workers KV (binding `NEXT_INC_CACHE_KV`; the namespace `the-revelation-cache` was created with `wrangler kv namespace create` and its id is in `wrangler.jsonc`, since OpenNext fills the cache before the Worker exists). This supersedes the R2 part of D-005. **Why:** R2 isn't enabled on the account and turning it on needs a payment method; KV's free tier covers about 114 cached surah pages easily. **Revisit when:** the cache needs more than KV's free tier (1 GB, 1,000 writes a day).

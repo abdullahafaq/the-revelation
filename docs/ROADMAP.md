@@ -1,0 +1,73 @@
+# Roadmap and progress
+
+The single source of truth for what's next and what's done. Tick an item in the same PR that finishes it. Each milestone ends with a GitHub release. Times are the owner's (UTC+8); the deadline is **Mon 14 Dec, 12:59 PM** (Sun 13 Dec, 11:59 PM EST).
+
+Legend: `[ ]` to do · `[~]` in progress · `[x]` done · ✂ cut first if late
+
+## Priority tiers (what slips first)
+
+- **Tier 1, the demo path (must be flawless):** Landing → Quran index → Surah reader → Journey → Today, plus Quran ID sign-in with bookmarks and Continue synced.
+- **Tier 2 (polished, simpler; they reuse Tier 1 parts):** Duas, Feelings, Search, Profile (without the heatmap first), Story.
+- **Tier 3 (only once Tiers 1 and 2 are polished):** the Profile heatmap, onboarding beyond one screen, Patterns, mushaf order on Journey, Wrapped.
+
+Never start a Tier 2 page while a Tier 1 page has a known bug.
+
+## M0 · Live skeleton → `v0.1.0` (Tue 8, tonight)
+
+- [x] Docs, agent rules, repo conventions
+- [x] Export the Claude Design prototype into `design/reference/` (15 boards + 72 states, 8 Dec)
+- [x] Scaffold Next.js + OpenNext, Biome, Knip, Vitest, Playwright, the `pnpm check` hook (Next 16.4.6; Worker 840 KiB gzipped, under the free 3 MiB)
+- [ ] Create the public GitHub repo, protect `main`, enable secret scanning + push protection
+- [x] `wrangler login`, secrets set, deploy the skeleton to quranrevelation.org (live 8 Dec; KV cache namespace created)
+- [x] Add `https://quranrevelation.org/callback` in the QF app
+
+## M1 · Foundations → part of `v0.1.0` (Wed 9)
+
+- [ ] `styles/tokens.css` + fonts from the boards
+- [ ] `components/ui` primitives (Button, Card, GlassPanel, Sheet, Skeleton, Tooltip …)
+- [ ] Content layer: schemas, loaders, `pnpm content:check`, `images.json`, `copy/en.json`
+- [ ] Images copied into `public/images/` (WebP, sized)
+- [ ] Nav, the gradient footer, PaintedHero, security headers
+
+## M2 · Quran Foundation client (Wed 9)
+
+- [ ] Token cache, typed content getters, zod parsing, error handling
+- [ ] QF metadata snapshot (114 chapters, ayah counts) for `content:check`
+- [ ] Landing page (`/`)
+
+## M3 · Read → `v0.2.0` (Thu 10)
+
+- [ ] Surah reader: intro, bismillah, verse rows, word hover + audio, player, Aa, Reading mode, end block
+- [ ] Tafsir / Lessons / Reflections sheet (check QuranReflect availability)
+- [ ] Quran index (revelation / mushaf / juz)
+- [ ] Today
+- [ ] **Content:** the 114 one-line surah stories drafted
+
+## M4 · The story → `v0.3.0` (Fri 11)
+
+- [ ] Journey (desktop sideways road, mobile vertical, chapter panel, switch)
+- [ ] Story mode (6 parts)
+- [ ] ✂ Patterns · ✂ mushaf order on Journey
+
+## M5 · Your Quran → `v0.4.0` (Sat 12)
+
+- [ ] Feelings
+- [ ] Duas
+- [ ] Quran ID sign-in + `lib/progress` (bookmarks, sessions, goals, notes, activity)
+- [ ] Profile (✂ the heatmap calendar last)
+- [ ] Search
+
+## M6 · Ship → `v1.0.0` (Sun 13)
+
+- [ ] Onboarding (✂ down to one screen)
+- [ ] ✂ Wrapped
+- [ ] Full pass: axe, keyboard, mobile 390, reduced motion, Lighthouse
+- [ ] README screenshots + GIF, the demo video (≤ 4 min), release notes
+- [ ] Submit by Sun evening (owner's time: Mon morning)
+
+## Build leftovers from the design rounds
+
+- [ ] Journey: the hairline at the road's left start; year ranges in `journey/chapters.json` (Al-Anfal 624)
+- [ ] Reader: the goal ring is full when "Today's surah ✓"; "months left" counts from the goal's creation; the real Uthmani Hafs font + word timings
+- [ ] Profile: heatmap from QF `activity_day`; reminders become `.ics` files or are hidden
+- [ ] Main: the command palette still offers "Turn on Kids mode"; don't port it (Kids mode was removed)
