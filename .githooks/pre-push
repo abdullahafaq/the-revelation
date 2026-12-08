@@ -1,0 +1,9 @@
+#!/bin/sh
+# Runs before every push (D-014): the full local check, then a secret scan.
+set -e
+pnpm check
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --no-banner --redact
+else
+  echo "gitleaks not installed: secret scan skipped (brew install gitleaks)" >&2
+fi

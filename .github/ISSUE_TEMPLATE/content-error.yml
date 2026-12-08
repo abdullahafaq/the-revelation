@@ -1,0 +1,17 @@
+name: Report a content error
+description: A story, source or translation looks wrong
+labels: [content]
+body:
+  - type: input
+    id: ref
+    attributes:
+      label: Surah, verse or page
+      placeholder: 68:4, or the Al-Qalam story
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What's wrong, and your source if you have one
+    validations:
+      required: true
