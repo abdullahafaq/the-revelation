@@ -10,7 +10,10 @@ interface StoryOfDayProps {
   linkLabel: string;
 }
 
-/** The story of the day (board §4): the whole card opens that surah's story in the reader. */
+/**
+ * The story of the day (board §4): the whole card opens that surah's story in the reader. Its name is
+ * its visible text (kicker, title, line, "Read the story"), so what is read out matches what is seen.
+ */
 export function StoryOfDay({ heading, view, linkLabel }: StoryOfDayProps) {
   return (
     <section aria-labelledby="sod-h" className={styles.section}>
@@ -18,7 +21,7 @@ export function StoryOfDay({ heading, view, linkLabel }: StoryOfDayProps) {
         {heading}
       </h2>
       {view ? (
-        <Link href={view.href} aria-label={view.label} className={styles.card}>
+        <Link href={view.href} className={styles.card}>
           <picture className={styles.picture}>
             {view.image.portrait ? <source media="(max-width: 743px)" srcSet={view.image.portrait} /> : null}
             <img src={view.image.src} alt="" className={styles.image} loading="lazy" decoding="async" />
@@ -27,7 +30,7 @@ export function StoryOfDay({ heading, view, linkLabel }: StoryOfDayProps) {
           <span className={styles.kicker}>{view.kicker}</span>
           <span className={styles.title}>{view.title}</span>
           <span className={styles.text}>{view.text}</span>
-          <span aria-hidden="true" className={styles.pill}>
+          <span className={styles.pill}>
             {linkLabel}
             <Icon name="arrow" size={16} />
           </span>

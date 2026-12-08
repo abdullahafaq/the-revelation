@@ -167,3 +167,18 @@ test.describe('surah reader', () => {
     await expect(sheet.getByRole('tabpanel').locator('p').nth(1)).toBeVisible();
   });
 });
+
+test.describe('Reader deep links', () => {
+  test('#story opens the story sheet instead of the Moment', async ({ page }) => {
+    await page.goto('/quran/96#story');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    // The Moment is the one with "Skip to reading"; the story sheet is not it.
+    await expect(page.getByRole('button', { name: 'Skip to reading' })).toHaveCount(0);
+  });
+
+  test('#story on a surah with no story just opens the reader', async ({ page }) => {
+    await page.goto('/quran/2#story');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+});

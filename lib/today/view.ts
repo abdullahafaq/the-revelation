@@ -61,7 +61,6 @@ export interface StoryView {
   kicker: string;
   title: string;
   text: string;
-  label: string;
   href: string;
   image: TodayImage;
 }
@@ -243,7 +242,6 @@ export function dayView(data: TodayData, t: T, now: Date, preview?: SeasonPrevie
       }),
       title,
       text: story.happening,
-      label: fill(t.storyOfDayAria, { title }),
       href: storyHref(n),
       image: story.image,
     };

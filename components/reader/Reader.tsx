@@ -143,7 +143,9 @@ export function Reader({ data, t }: ReaderProps) {
       store.getGoal(),
     ]).then(([savedPrefs, savedBookmarks, session, readSurahs, seenMoments, savedGoal]) => {
       if (!live) return;
-      if (hasMoment && !seenMoments.includes(surah.number)) setMomentOpen(true);
+      // Arriving for the story sheet (#story, from Today) is not the moment to show the Moment.
+      const askedForStory = isStoryHash(window.location.hash) && data.story.behind.length > 0;
+      if (hasMoment && !askedForStory && !seenMoments.includes(surah.number)) setMomentOpen(true);
       setPrefs(savedPrefs);
       setPrefsLoaded(true);
       setBookmarks(new Set(savedBookmarks));
@@ -154,7 +156,7 @@ export function Reader({ data, t }: ReaderProps) {
     return () => {
       live = false;
     };
-  }, [store, surah.number, hasMoment]);
+  }, [store, surah.number, hasMoment, data.story.behind.length]);
 
   // The Moment's "listen for" ayah may sit past the first 50; fetch its page while the Moment opens.
   const highlightAyah = data.story.moment ? (parseVerseKey(data.story.moment.highlight)?.from ?? null) : null;
