@@ -240,8 +240,11 @@ export const landingSchema = z.strictObject({
     intro: mediaKey,
     loop: mediaKey,
   }),
-  /** The surah whose story the "story behind it" card cycles through (needs a moment). */
-  story: z.strictObject({ surah: surahNumber, image: imageKey }),
+  /**
+   * The surah whose story the "story behind it" card cycles through (needs a moment), and the
+   * first step's title for it; `{year}` is filled from the surah's moment.
+   */
+  story: z.strictObject({ surah: surahNumber, title: text, image: imageKey }),
   /** One ayah shown word by word on the reader card, fetched from QF. */
   reader: z.strictObject({ verse: verseKey }),
   /** Feeling slugs, in chip order; each card shows the feeling's first ayah. */

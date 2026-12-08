@@ -16,7 +16,7 @@ const moment: SurahStory['moment'] = {
 const landing = (): Landing => ({
   links: { openApp: '/today', beginReading: '/quran', walkYears: '/journey', signIn: '/api/auth/login' },
   hero: { still: 'scene.a', word: 'scene.a', bismillah: 'scene.a', intro: 'video.a', loop: 'video.a' },
-  story: { surah: 96, image: 'scene.a' },
+  story: { surah: 96, title: 't · {year}', image: 'scene.a' },
   reader: { verse: '96:1' },
   feelings: ['sad'],
   wrapped: Array.from({ length: 3 }, () => ({ value: '1', line: 'stat', image: 'scene.a' })),
