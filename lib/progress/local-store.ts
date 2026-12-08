@@ -178,6 +178,16 @@ export function createLocalStore(source: StorageSource): ProgressStore {
     async getNote(key) {
       return loadNotes()[key] ?? null;
     },
+    async getLatestNote() {
+      const position = (key: string) => {
+        const range = parseVerseKey(key);
+        return range ? range.surah * 1000 + range.from : 0;
+      };
+      const notes = Object.values(loadNotes()).sort(
+        (a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt) || position(b.key) - position(a.key),
+      );
+      return notes[0] ?? null;
+    },
     async saveNote(key, text) {
       const note: Note = { key, text, updatedAt: new Date().toISOString() };
       // Invalid input saves nothing and hands back what is stored (or the unsaved note if nothing is).

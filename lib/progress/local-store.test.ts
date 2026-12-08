@@ -237,3 +237,41 @@ describe('times and late storage', () => {
     expect(await store.getBookmarks()).toEqual(['1:1', '6:6']);
   });
 });
+
+describe('latest note', () => {
+  const note = (key: string, text: string, updatedAt: string) => ({ key, text, updatedAt });
+
+  it('is null with no notes', async () => {
+    expect(await createLocalStore(new FakeStorage()).getLatestNote()).toBeNull();
+  });
+
+  it('is the most recently updated note, skipping bad entries', async () => {
+    const storage = new FakeStorage();
+    storage.setItem(
+      PROGRESS_KEYS.notes,
+      JSON.stringify({
+        '1:1': note('1:1', 'old', '2026-12-01T10:00:00.000Z'),
+        '68:4': note('68:4', 'new', '2026-12-08T10:00:00.000Z'),
+        '2:2': note('2:2', 'middle', '2026-12-05T10:00:00.000Z'),
+        '999:1': note('999:1', 'bad key', '2026-12-09T10:00:00.000Z'),
+        '3:3': note('3:3', 'bad time', 'yesterday'),
+      }),
+    );
+    expect((await createLocalStore(storage).getLatestNote())?.key).toBe('68:4');
+  });
+
+  it('breaks a tie by the later verse in mushaf order, never by storage order', async () => {
+    const storage = new FakeStorage();
+    const at = '2026-12-08T10:00:00.000Z';
+    storage.setItem(PROGRESS_KEYS.notes, JSON.stringify({ '2:5': note('2:5', 'b', at), '2:10': note('2:10', 'a', at) }));
+    expect((await createLocalStore(storage).getLatestNote())?.key).toBe('2:10');
+  });
+
+  it('is null again once the only note is deleted', async () => {
+    const store = createLocalStore(new FakeStorage());
+    await store.saveNote('68:4', 'a line');
+    expect((await store.getLatestNote())?.text).toBe('a line');
+    await store.deleteNote('68:4');
+    expect(await store.getLatestNote()).toBeNull();
+  });
+});
