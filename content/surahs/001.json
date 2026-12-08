@@ -1,0 +1,28 @@
+{
+  "number": 1,
+  "status": "draft",
+  "line": "The opening prayer, recited in every unit of prayer.",
+  "short": "the opening prayer",
+  "chapter": 2,
+  "image": "scene.desert-night",
+  "behind": [
+    {
+      "text": "No single occasion is reliably reported. Most scholars hold it is Makkan; some say it was revealed in Madinah, or twice.",
+      "source": "Ibn Kathir, Tafsir (introduction to Al-Fatihah)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~611",
+    "stage": "The early years",
+    "happening": "The Muslims were a small group, many praying quietly at home.",
+    "known": false,
+    "highlight": "1:5",
+    "listen": [
+      "Praise before asking",
+      "Worship and help belong to Allah alone",
+      "A request for the straight path"
+    ],
+    "prompt": "Which line of Al-Fatihah do you want to mean more in your prayers?"
+  }
+}

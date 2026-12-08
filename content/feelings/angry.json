@@ -1,0 +1,38 @@
+{
+  "slug": "angry",
+  "status": "draft",
+  "label": "Angry",
+  "arabic": "غضب",
+  "line": "Hurt, frustrated",
+  "steps": [
+    {
+      "verses": "3:134",
+      "occasion": {
+        "kind": "about",
+        "text": "Aal-Imran came in Madinah. This passage comes among the lessons after the Battle of Uhud.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "42:37",
+      "occasion": {
+        "kind": "about",
+        "text": "Ash-Shura, Consultation, is a Makkan surah that describes the believers and how they treat one another.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "41:34",
+      "occasion": {
+        "kind": "about",
+        "text": "Fussilat came in Makkah, when the Quraysh answered the message with hostility. It tells the believers to answer harm with what is better.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    }
+  ],
+  "dua": {
+    "verses": "7:151",
+    "who": "The dua of Musa, Al-A'raf 7:151",
+    "context": "Musa said this after his anger, when he found his people worshipping the calf."
+  }
+}

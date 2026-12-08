@@ -1,0 +1,24 @@
+{
+  "number": 55,
+  "status": "draft",
+  "line": "Its date is debated; a refrain on Allah's favours, reported recited to the jinn.",
+  "short": "which of the favours",
+  "chapter": 8,
+  "image": "scene.madinah-golden",
+  "behind": [
+    {
+      "text": "No occasion of revelation is reliably reported. Jabir reports the Prophet ﷺ recited it to his companions and said the jinn had answered each 'Which of the favours' with praise.",
+      "source": "Jami' at-Tirmidhi (Jabir ibn Abdullah)"
+    }
+  ],
+  "moment": {
+    "place": "Disputed",
+    "year": "~",
+    "stage": "Classed Madani in this order; many hold it is Makkan",
+    "happening": "Its date is debated. Reports place its recitation in Makkah.",
+    "known": false,
+    "highlight": "55:13",
+    "listen": ["A refrain asking which favours you deny", "Balance in all creation", "Two gardens"],
+    "prompt": "Name three favours from today you almost didn't notice."
+  }
+}

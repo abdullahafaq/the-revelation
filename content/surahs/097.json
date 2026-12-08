@@ -1,0 +1,28 @@
+{
+  "number": 97,
+  "status": "draft",
+  "line": "The night the Quran was first sent down.",
+  "short": "the night it came down",
+  "chapter": 3,
+  "image": "scene.makkah-predawn",
+  "behind": [
+    {
+      "text": "No reliable report names an occasion; reports about one are weak. It describes the night the Quran was first sent down, in Ramadan.",
+      "source": "Ibn Kathir, Tafsir"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~613",
+    "stage": "Early Makkah",
+    "happening": "The early years in Makkah. Some scholars class it as Madani.",
+    "known": false,
+    "highlight": "97:3",
+    "listen": [
+      "One night better than a thousand months",
+      "Angels and the Spirit descend",
+      "Peace until dawn"
+    ],
+    "prompt": "If tonight were Laylat al-Qadr, what would you ask for?"
+  }
+}

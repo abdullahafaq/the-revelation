@@ -1,0 +1,39 @@
+{
+  "slug": "afraid",
+  "status": "draft",
+  "label": "Afraid",
+  "arabic": "خوف",
+  "line": "Fear of what's next",
+  "steps": [
+    {
+      "verses": "9:40",
+      "occasion": {
+        "kind": "story",
+        "text": "During the Hijrah, the Prophet ﷺ and Abu Bakr hid in the cave of Thawr while the Quraysh searched for them. When the trackers came so close that Abu Bakr feared they would be seen, the Prophet ﷺ reassured him that Allah was with them.",
+        "source": "Sahih al-Bukhari 3653"
+      }
+    },
+    {
+      "verses": "20:46",
+      "occasion": {
+        "kind": "about",
+        "text": "Musa and Harun are sent to Pharaoh and are afraid of what he will do. This is Allah's answer to them.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "3:173",
+      "occasion": {
+        "kind": "story",
+        "text": "After the Battle of Uhud, the Muslims were wounded and tired when word came that the enemy was gathering against them again. They answered: Sufficient for us is Allah. Ibn Abbas said Ibrahim ﷺ said the same words when he was thrown into the fire.",
+        "source": "Sahih al-Bukhari 4563"
+      }
+    }
+  ],
+  "dua": {
+    "verses": "3:173",
+    "who": "The words of the believers after Uhud, Aal-Imran 3:173",
+    "context": "Ibn Abbas said Ibrahim ﷺ said it when he was thrown into the fire.",
+    "link": "hasbuna"
+  }
+}

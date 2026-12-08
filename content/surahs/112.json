@@ -1,0 +1,29 @@
+{
+  "number": 112,
+  "status": "draft",
+  "line": "Revealed when people asked the Prophet ﷺ to describe his Lord.",
+  "short": "describe your Lord",
+  "chapter": 3,
+  "image": "scene.makkah-predawn",
+  "behind": [
+    {
+      "text": "Ubayy ibn Ka'b reports that the idolaters asked the Prophet ﷺ to describe the lineage of his Lord, and this surah was revealed.",
+      "source": "Jami' at-Tirmidhi (Ubayy ibn Ka'b)"
+    },
+    {
+      "text": "Revealed when the idolaters asked about his Lord's lineage.",
+      "source": "Jami' at-Tirmidhi (Ubayy ibn Ka'b)",
+      "verses": "112:1-4"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~611",
+    "stage": "Early Makkah",
+    "happening": "People in Makkah worshipped many gods, each imagined with a family line.",
+    "known": true,
+    "highlight": "112:1",
+    "listen": ["Allah is One", "He needs no one; everyone needs Him", "Nothing is like Him"],
+    "prompt": "How would you explain Al-Ikhlas to a child, in your own words?"
+  }
+}

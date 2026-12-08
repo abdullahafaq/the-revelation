@@ -1,0 +1,25 @@
+/** Hero sizes from the boards: [hero height, extra painting below it] at 1440 and at 390. */
+const SIZES = {
+  short: { desktop: [340, 240], mobile: [300, 200] },
+  page: { desktop: [420, 300], mobile: [330, 220] },
+  tall: { desktop: [600, 300], mobile: [520, 240] },
+} as const;
+
+export type HeroSize = keyof typeof SIZES;
+
+export interface HeroGeometry {
+  heroHeight: number;
+  paintHeight: number;
+  /** Where the painting starts to fade, as a % of its height (pS in the boards). */
+  fadeStart: number;
+  /** The fade's midpoint, halfway from fadeStart to the bottom (pM). */
+  fadeMid: number;
+}
+
+/** The painted hero's mask maths (QuranIndex board): the fade starts at 42% of the hero's height. */
+export function heroGeometry(size: HeroSize, viewport: 'desktop' | 'mobile'): HeroGeometry {
+  const [heroHeight, extra] = SIZES[size][viewport];
+  const paintHeight = heroHeight + extra;
+  const fadeStart = Math.round(((heroHeight * 0.42) / paintHeight) * 1000) / 10;
+  return { heroHeight, paintHeight, fadeStart, fadeMid: Math.round(((fadeStart + 100) / 2) * 10) / 10 };
+}

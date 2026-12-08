@@ -1,0 +1,265 @@
+/*
+ * The design system. Values are copied from the locked boards in design/reference/
+ * (Main.dc.html's stylesheet and its RV_THEMES.light palette first, then Footer, Landing, Surah).
+ * Components use these variables only, never raw values. See docs/DESIGN.md §2.
+ */
+
+:root {
+  /* Colour: navy (paintings, footer, glass, reader Night) */
+  --navy-900: #0b0d1e;
+  --navy-800: #0e1024;
+  --navy-700: #12142b;
+  --navy-600: #1a1c38;
+  --navy-500: #2a2744;
+
+  /* Colour: ivory (page, cards, raised surfaces) */
+  --ivory-50: #fffdf8;
+  --ivory-100: #fbf7ef;
+  --ivory-200: #f5efe4;
+  --ivory-300: #e9dcc4;
+
+  /* Colour: gold, the only accent */
+  --gold-300: #f0c97a;
+  --gold-400: #e8be6a;
+  --gold-500: #d9a441;
+  --gold-600: #b8862e;
+  --gold-700: #7a520c;
+  --gold-soft: rgb(217 164 65 / 0.22);
+  --gold-tint: rgb(217 164 65 / 0.1);
+  --on-gold: #241604;
+
+  --teal-500: #2f6f69;
+  --teal-on-dark: #9ad3c9;
+  --amber-400: #cfa27a;
+
+  /* Colour: text and lines */
+  --ink: #1b1a2e;
+  --ink-2: rgb(27 26 46 / 0.8);
+  --ink-muted: rgb(27 26 46 / 0.7);
+  --hairline: rgb(27 26 46 / 0.1);
+  --chip: rgb(27 26 46 / 0.06);
+  --track: rgb(27 26 46 / 0.12);
+  --scrim: rgb(27 26 46 / 0.4);
+  --on-dark: #f5efe4;
+  --on-dark-2: rgb(245 239 228 / 0.7);
+  --on-dark-muted: rgb(245 239 228 / 0.55);
+  --hairline-on-dark: rgb(245 239 228 / 0.12);
+  --on-art: #fbf6ec;
+  --on-art-shadow: 0 2px 24px rgb(8 10 24 / 0.55);
+
+  /* Colour: the ivory pill (one primary action per area) and the glass pill */
+  --pill-bg: #f2ede2;
+  --pill-bg-hover: #ffffff;
+  --pill-ink: #0c1430;
+  --pill-busy-track: rgb(12 20 48 / 0.25);
+  --glass-pill-bg: rgb(27 26 46 / 0.05);
+  --glass-pill-edge: rgb(27 26 46 / 0.14);
+  --glass-pill-hover: rgb(27 26 46 / 0.09);
+  --glass-pill-bg-on-art: rgb(255 255 255 / 0.06);
+  --glass-pill-edge-on-art: rgb(242 237 226 / 0.11);
+  --glass-pill-hover-on-art: rgb(255 255 255 / 0.11);
+
+  /* Heatmap: none + four golds (Profile board) */
+  --heat-0: rgb(27 26 46 / 0.06);
+  --heat-1: rgb(217 164 65 / 0.3);
+  --heat-2: rgb(217 164 65 / 0.55);
+  --heat-3: rgb(208 152 52 / 0.85);
+  --heat-4: #a8781f;
+
+  /* Type: families come from next/font variables set on <html> in app/layout.tsx */
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-inter), -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --font-arabic: var(--font-noto-naskh), serif;
+  --font-surah-name: var(--font-aref-ruqaa), var(--font-noto-naskh), serif;
+  /* M3 swaps in QF's Uthmani Hafs; until then Quran Arabic falls back to Naskh. */
+  --font-quran: var(--font-noto-naskh), serif;
+
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 28px;
+  --text-4xl: 36px;
+  --text-5xl: 52px;
+  --text-display: clamp(60px, 4vw + 44px, 104px);
+  --text-quran: 34px;
+
+  --leading-hero: 0.98;
+  --leading-tight: 1.05;
+  --leading-heading: 1.15;
+  --leading-snug: 1.3;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+  --leading-quran: 2;
+
+  --tracking-hero: -0.04em;
+  --tracking-display: -0.03em;
+  --tracking-tight: -0.02em;
+  --tracking-snug: -0.01em;
+  --tracking-normal: 0;
+  --tracking-caps: 0.04em;
+  --tracking-eyebrow: 0.18em;
+
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Space: 4px base, with the 2px half-steps the boards use often */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-3-5: 14px;
+  --space-4: 16px;
+  --space-4-5: 18px;
+  --space-5: 20px;
+  --space-5-5: 22px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 48px;
+  --space-11: 64px;
+  --space-12: 96px;
+
+  /* Shape */
+  --radius-xs: 6px;
+  --radius-sm: 12px;
+  --radius-md: 24px;
+  --radius-lg: 28px;
+  --radius-nav: 32px;
+  --radius-pill: 999px;
+
+  /* Depth */
+  --shadow-card: inset 0 0 0 1px rgb(27 26 46 / 0.06), 0 20px 40px -30px rgb(60 40 10 / 0.32);
+  --shadow-card-hover: inset 0 0 0 1px rgb(200 146 46 / 0.45), 0 26px 44px -30px rgb(60 40 10 / 0.45);
+  --shadow-float: 0 24px 60px -16px rgb(27 26 46 / 0.32);
+  --shadow-sm: 0 10px 30px -12px rgb(27 26 46 / 0.22);
+  --shadow-pill: inset 0 0 0 1px rgb(12 20 48 / 0.1), 0 10px 26px -14px rgb(5 8 20 / 0.55);
+  --shadow-tip: 0 0 0 1px rgb(27 26 46 / 0.08), 0 12px 26px -14px rgb(27 26 46 / 0.45);
+
+  --glass-navy: rgb(18 20 43 / 0.72);
+  --glass-navy-hi: rgb(18 20 43 / 0.86);
+  --glass-ivory: rgb(251 247 239 / 0.8);
+  --glass-ivory-hi: rgb(251 247 239 / 0.9);
+  --glass-nav: rgb(251 247 239 / 0.66);
+  --glass-nav-hi: rgb(251 247 239 / 0.86);
+  --glass-edge: rgb(255 255 255 / 0.8);
+  --glass-edge-on-dark: rgb(255 255 255 / 0.16);
+  --blur-glass: blur(24px) saturate(150%);
+  --blur-nav: blur(24px) saturate(160%);
+  --blur-pill: blur(16px) saturate(150%);
+
+  /* Gradients */
+  --sunset-app: linear-gradient(
+    180deg,
+    var(--ivory-200) 0%,
+    #efddbe 22%,
+    var(--amber-400) 44%,
+    #6c4f60 68%,
+    var(--navy-500) 86%,
+    var(--navy-800) 100%
+  );
+  --sunset-landing: linear-gradient(
+    180deg,
+    var(--ivory-200) 0%,
+    #efddbe 18%,
+    #ddb284 36%,
+    #b98363 50%,
+    #6c4f60 66%,
+    var(--navy-500) 83%,
+    var(--navy-900) 100%
+  );
+  --hero-scrim: linear-gradient(180deg, rgb(8 10 24 / 0.45) 0%, rgb(8 10 24 / 0.1) 30%, rgb(8 10 24 / 0) 50%);
+  --hero-mist-rgb: 236 220 196;
+  --divider-gold: linear-gradient(
+    90deg,
+    rgb(217 164 65 / 0),
+    rgb(217 164 65 / 0.55) 30%,
+    rgb(217 164 65 / 0.55) 70%,
+    rgb(217 164 65 / 0)
+  );
+  --skeleton-base: rgb(27 26 46 / 0.07);
+  --skeleton-shine: rgb(255 255 255 / 0.18);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.2, 1);
+  --ease-overshoot: cubic-bezier(0.32, 1.2, 0.5, 1);
+  --dur-instant: 120ms;
+  --dur-fast: 160ms;
+  --dur-base: 200ms;
+  --dur-medium: 320ms;
+  --dur-slow: 420ms;
+  --dur-enter: 700ms;
+  --dur-shimmer: 1.6s;
+  --delay-tooltip: 300ms;
+  --delay-skeleton: 150ms;
+  --press-scale: 0.97;
+  --press-scale-card: 0.99;
+  --lift: -2px;
+
+  /* Layout */
+  --content-max: 1200px;
+  --reading-max: 680px;
+  --gutter: 48px;
+  --nav-max: 1180px;
+  --nav-h: 64px;
+  --nav-h-scrolled: 54px;
+  --nav-top: 16px;
+  --nav-pad: var(--space-3-5);
+  --nav-top-scrolled: 10px;
+  --nav-reserve: 96px;
+  --tabbar-h: 64px;
+  --tabbar-reserve: 92px;
+  --reader-bar-h: 56px;
+  --dusk-h: 140px;
+  --tap: 44px;
+  --focus-ring: 2px solid var(--gold-500);
+  --focus-offset: 3px;
+}
+
+@media (max-width: 743px) {
+  :root {
+    --gutter: 20px;
+    --nav-h: 54px;
+    --nav-top: 10px;
+    --nav-pad: var(--space-2);
+    --nav-reserve: 76px;
+    --dusk-h: 110px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+    --press-scale-card: 1;
+    --lift: 0;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-navy: var(--navy-700);
+    --glass-navy-hi: var(--navy-700);
+    --glass-ivory: var(--ivory-100);
+    --glass-ivory-hi: var(--ivory-100);
+    --glass-nav: var(--ivory-200);
+    --glass-nav-hi: var(--ivory-200);
+    --glass-pill-bg: var(--ivory-100);
+    --glass-pill-hover: var(--ivory-50);
+    --glass-pill-bg-on-art: var(--navy-600);
+    --glass-pill-hover-on-art: var(--navy-500);
+    --blur-glass: none;
+    --blur-nav: none;
+    --blur-pill: none;
+  }
+}

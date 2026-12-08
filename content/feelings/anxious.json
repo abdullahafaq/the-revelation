@@ -1,0 +1,38 @@
+{
+  "slug": "anxious",
+  "status": "draft",
+  "label": "Anxious",
+  "arabic": "قلق",
+  "line": "Worry, restlessness",
+  "steps": [
+    {
+      "verses": "13:28",
+      "occasion": {
+        "kind": "about",
+        "text": "Ar-Ra'd, the Thunder, turns to the signs in the sky and the rain, and to the people whose hearts find rest in remembering Allah.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "2:286",
+      "occasion": {
+        "kind": "story",
+        "text": "When the verse before it came down, the companions found it heavy and came to the Prophet ﷺ on their knees. He told them to say, 'We hear and we obey.' When they did, the closing verses of Al-Baqarah came down, this one among them.",
+        "source": "Sahih Muslim 125"
+      }
+    },
+    {
+      "verses": "65:3",
+      "occasion": {
+        "kind": "about",
+        "text": "At-Talaq came in Madinah, about families in hard situations. In the middle of its rules comes this promise of a way out.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    }
+  ],
+  "dua": {
+    "verses": "20:25-26",
+    "who": "The dua of Musa, Ta-Ha 20:25–26",
+    "context": "Musa asked for this when he was sent to face Pharaoh."
+  }
+}

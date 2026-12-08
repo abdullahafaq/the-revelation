@@ -1,0 +1,28 @@
+{
+  "number": 80,
+  "status": "draft",
+  "line": "Makkah; a gentle correction about a blind man who came to learn.",
+  "short": "the man who came to learn",
+  "chapter": 3,
+  "image": "scene.makkah-predawn",
+  "behind": [
+    {
+      "text": "Abdullah ibn Umm Maktum, a blind man, came asking to be taught. The Prophet ﷺ frowned and turned back to the leaders, and these verses came down. Afterwards he honoured Ibn Umm Maktum.",
+      "source": "Jami' at-Tirmidhi 3331 (Aisha); Muwatta Malik"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~613",
+    "stage": "The early public years",
+    "happening": "The Prophet ﷺ was speaking with leaders of Quraysh, hoping they would accept the message.",
+    "known": true,
+    "highlight": "80:1",
+    "listen": [
+      "Every sincere seeker deserves attention",
+      "The Quran as a reminder for whoever wills",
+      "The Day a person flees even from family"
+    ],
+    "prompt": "Who in your life is quietly asking to learn, and could use your attention?"
+  }
+}

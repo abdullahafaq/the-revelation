@@ -1,0 +1,33 @@
+{
+  "number": 18,
+  "status": "draft",
+  "line": "Makkah; answers questions Quraysh asked to test the Prophet ﷺ.",
+  "short": "three questions",
+  "chapter": 6,
+  "image": "scene.makkah-predawn",
+  "behind": [
+    {
+      "text": "Quraysh sent two men to the rabbis of Yathrib, who suggested three questions: young men who disappeared, a great traveller, and the spirit. Al-Kahf answers the first two.",
+      "source": "Ibn Ishaq, Sirah; cited in Ibn Kathir, Tafsir"
+    },
+    {
+      "text": "Asked the three questions, the Prophet ﷺ said he would answer tomorrow without saying 'if Allah wills', and revelation was delayed.",
+      "source": "Ibn Ishaq, Sirah",
+      "verses": "18:23-24"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~617",
+    "stage": "Middle Makkah",
+    "happening": "Quraysh were looking for ways to show the Prophet ﷺ was not a true messenger.",
+    "known": true,
+    "highlight": "18:10",
+    "listen": [
+      "Young people holding to faith in a hostile town",
+      "Wealth that does not last",
+      "Knowledge beyond what we can see"
+    ],
+    "prompt": "The young men left everything for their faith. What would be hard for you to let go of?"
+  }
+}

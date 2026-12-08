@@ -23,11 +23,11 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 
 ## M1 · Foundations → part of `v0.1.0` (Wed 9)
 
-- [ ] `styles/tokens.css` + fonts from the boards
-- [ ] `components/ui` primitives (Button, Card, GlassPanel, Sheet, Skeleton, Tooltip …)
-- [ ] Content layer: schemas, loaders, `pnpm content:check`, `images.json`, `copy/en.json`
-- [ ] Images copied into `public/images/` (WebP, sized)
-- [ ] Nav, the gradient footer, PaintedHero, security headers
+- [x] `styles/tokens.css` + fonts from the boards (Fraunces, Inter, Noto Naskh Arabic, Aref Ruqaa; Reem Kufi unused)
+- [x] `components/ui` primitives (Button, Card, GlassPanel, Sheet, Skeleton, Tooltip …) and a noindex `/styleguide`
+- [x] Content layer: schemas, loaders, `pnpm content:check` (+ `--complete`, `--report`), `images.json`, `copy/en.json`, drafts imported from the boards
+- [x] Images copied into `public/images/` (WebP, sized)
+- [x] Nav, the gradient footer, PaintedHero, loading/error/not-found states, security headers
 
 ## M2 · Quran Foundation client (Wed 9)
 
@@ -71,3 +71,10 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Reader: the goal ring is full when "Today's surah ✓"; "months left" counts from the goal's creation; the real Uthmani Hafs font + word timings
 - [ ] Profile: heatmap from QF `activity_day`; reminders become `.ics` files or are hidden
 - [ ] Main: the command palette still offers "Turn on Kids mode"; don't port it (Kids mode was removed)
+- [ ] Reader (M3): try QF's ornamental surah-name font for surah names (decided earlier for the Quran index) and keep whichever looks better than Aref Ruqaa (only its 700 weight, for the logo, ships today; surah names need 400)
+- [ ] Assets the boards use but `Assets/` doesn't have: Story's navy أكملت (the ending screen), the reader's night-tint bismillah, Journey's road grain texture
+- [ ] Landing (M2): copy `Assets/video/hero-intro` + `hero-loop` (and add `media-src` if they move off-site)
+- [ ] Footer links need pages: "How we source stories" (`/sources`) and "Privacy" (`/privacy`)
+- [ ] Nav: the search button links to `/search` for now; it opens the ⌘K palette once Search lands (M5)
+- [ ] PaintedHero: light paintings (Madinah, the morning plain) need the board's dark-ink hero text (`heroInk`) when a page uses them
+- [ ] Toast sits under an open Sheet (the dialog is in the top layer); move toasts into the top layer if a sheet flow needs one

@@ -1,0 +1,39 @@
+{
+  "slug": "overwhelmed",
+  "status": "draft",
+  "label": "Overwhelmed",
+  "arabic": "ضيق",
+  "line": "Too much at once",
+  "steps": [
+    {
+      "verses": "94:5-6",
+      "occasion": {
+        "kind": "about",
+        "text": "Ash-Sharh came early in Makkah, when the message felt heavy. It is often read with Ad-Duha, which came just before it.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    },
+    {
+      "verses": "2:286",
+      "occasion": {
+        "kind": "story",
+        "text": "When the verse before it came down, the companions found it heavy and came to the Prophet ﷺ on their knees. He told them to say, 'We hear and we obey.' When they did, the closing verses of Al-Baqarah came down, this one among them.",
+        "source": "Sahih Muslim 125"
+      }
+    },
+    {
+      "verses": "15:97-98",
+      "occasion": {
+        "kind": "about",
+        "text": "Al-Hijr came in Makkah, while the Prophet ﷺ was being mocked. Allah tells him He knows how heavy it feels, and where to turn.",
+        "source": "No specific occasion is reliably reported for this ayah."
+      }
+    }
+  ],
+  "dua": {
+    "verses": "20:25-28",
+    "who": "The dua of Musa, Ta-Ha 20:25–28",
+    "context": "Musa asked for this when he was sent to face Pharaoh.",
+    "link": "musa"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "number": 8,
+  "status": "draft",
+  "line": "Revealed after the Battle of Badr, 624.",
+  "short": "after Badr",
+  "chapter": 7,
+  "image": "scene.hijrah-dusk",
+  "behind": [
+    {
+      "text": "Reports say it was revealed after Badr, when companions differed over the spoils; it opens by assigning them to Allah and the Messenger.",
+      "source": "Musnad Ahmad; Sunan Abi Dawud (Ubadah ibn as-Samit; Sa'd ibn Abi Waqqas)"
+    },
+    {
+      "text": "Revealed when the companions differed over the spoils of Badr.",
+      "source": "Musnad Ahmad (Ubadah ibn as-Samit)",
+      "verses": "8:1"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "624",
+    "stage": "After the Battle of Badr",
+    "happening": "A small Muslim force had just won at Badr against a larger army from Makkah, and they disagreed about the spoils.",
+    "known": true,
+    "highlight": "8:46",
+    "listen": ["Victory comes from Allah", "Setting things right between you", "Patience and steadfastness"],
+    "prompt": "Is there a disagreement you could help set right this week?"
+  }
+}

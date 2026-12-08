@@ -1,0 +1,185 @@
+'use client';
+
+import { motion, type PanInfo, useDragControls, type Variants } from 'motion/react';
+import {
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  type SyntheticEvent,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { shouldDismissSheet } from '@/lib/ui/sheet-gesture';
+import { Icon } from './Icon';
+import styles from './Sheet.module.css';
+
+interface SheetProps {
+  open: boolean;
+  onClose(): void;
+  title: string;
+  description?: string;
+  closeLabel: string;
+  children: ReactNode;
+}
+
+type Phase = 'closed' | 'open' | 'closing';
+type Mode = 'side' | 'bottom' | 'fade';
+
+const SIDE_QUERY = '(min-width: 744px)';
+const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
+
+// Media queries read through useSyncExternalStore with fixed server snapshots, so the first client
+// render matches the server HTML and only then switches.
+function subscribeTo(query: string) {
+  return (onChange: () => void) => {
+    const list = window.matchMedia(query);
+    list.addEventListener('change', onChange);
+    return () => list.removeEventListener('change', onChange);
+  };
+}
+const subscribeToSide = subscribeTo(SIDE_QUERY);
+const subscribeToReduced = subscribeTo(REDUCED_QUERY);
+const readSide = () => window.matchMedia(SIDE_QUERY).matches;
+const readReduced = () => window.matchMedia(REDUCED_QUERY).matches;
+const serverSide = () => true;
+const serverReduced = () => false;
+
+const variants: Variants = {
+  closed: (mode: Mode) => ({
+    x: mode === 'side' ? '100%' : 0,
+    y: mode === 'bottom' ? '100%' : 0,
+    opacity: mode === 'fade' ? 0 : 1,
+  }),
+  open: { x: 0, y: 0, opacity: 1 },
+};
+
+// No bounce (DESIGN.md §4); the fade is the reduced-motion path and matches --dur-base.
+const SPRING = { type: 'spring', duration: 0.35, bounce: 0 } as const;
+const FADE = { duration: 0.2, ease: 'easeOut' } as const;
+
+export function Sheet({ open, onClose, title, description, closeLabel, children }: SheetProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [phase, setPhase] = useState<Phase>('closed');
+  const isSide = useSyncExternalStore(subscribeToSide, readSide, serverSide);
+  const reduced = useSyncExternalStore(subscribeToReduced, readReduced, serverReduced);
+  const dragControls = useDragControls();
+  const titleId = useId();
+  const descriptionId = useId();
+  const pressedBackdrop = useRef(false);
+  // Layout follows the viewport; reduced motion only swaps the slide for a fade.
+  const mode: Mode = reduced ? 'fade' : isSide ? 'side' : 'bottom';
+  const locked = phase !== 'closed';
+
+  // Escape, the backdrop and the close button can race while the exit runs; close once.
+  function requestClose() {
+    if (phase === 'open') onClose();
+  }
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+      setPhase('open');
+    } else {
+      setPhase((current) => (current === 'open' ? 'closing' : current));
+    }
+  }, [open]);
+
+  // showModal makes the page inert but does not stop it scrolling behind the sheet.
+  useEffect(() => {
+    if (!locked) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = previous;
+    };
+  }, [locked]);
+
+  function handleCancel(event: SyntheticEvent) {
+    // Keep the dialog open so the exit animation can run; the parent flips `open`.
+    event.preventDefault();
+    requestClose();
+  }
+
+  // A text selection that starts in the panel and ends over the backdrop still fires a click on
+  // the dialog, so only a press that both starts and ends on the backdrop closes it.
+  function handleBackdropPointerDown(event: PointerEvent<HTMLDialogElement>) {
+    pressedBackdrop.current = event.target === event.currentTarget;
+  }
+
+  function handleBackdropClick(event: MouseEvent<HTMLDialogElement>) {
+    if (pressedBackdrop.current && event.target === event.currentTarget) requestClose();
+    pressedBackdrop.current = false;
+  }
+
+  function handleAnimationComplete(definition: unknown) {
+    if (definition !== 'closed') return;
+    dialogRef.current?.close();
+    setPhase('closed');
+  }
+
+  function handleDragEnd(_event: unknown, info: PanInfo) {
+    const height = panelRef.current?.offsetHeight ?? 0;
+    if (shouldDismissSheet({ offset: info.offset.y, velocity: info.velocity.y, height })) requestClose();
+  }
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape is handled by the native cancel event; the click only dismisses on the backdrop.
+    <dialog
+      ref={dialogRef}
+      className={styles.dialog}
+      data-phase={phase}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
+      onCancel={handleCancel}
+      onPointerDown={handleBackdropPointerDown}
+      onClick={handleBackdropClick}
+    >
+      <motion.div
+        ref={panelRef}
+        className={`${styles.panel} ${isSide ? styles.side : styles.bottom}`}
+        custom={mode}
+        variants={variants}
+        initial="closed"
+        animate={phase === 'open' ? 'open' : 'closed'}
+        transition={mode === 'fade' ? FADE : SPRING}
+        onAnimationComplete={handleAnimationComplete}
+        drag={!isSide && !reduced ? 'y' : false}
+        dragControls={dragControls}
+        dragListener={false}
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: 0, bottom: 0.6 }}
+        onDragEnd={handleDragEnd}
+      >
+        {!isSide ? (
+          <div className={styles.handleZone} onPointerDown={(event) => dragControls.start(event)}>
+            <span className={styles.handle} aria-hidden="true" />
+          </div>
+        ) : null}
+        <header className={styles.header}>
+          <div className={styles.heading}>
+            <h2 id={titleId} className={styles.title}>
+              {title}
+            </h2>
+            {description ? (
+              <p id={descriptionId} className={styles.description}>
+                {description}
+              </p>
+            ) : null}
+          </div>
+          <button type="button" className={styles.close} aria-label={closeLabel} onClick={requestClose}>
+            <Icon name="close" size={16} />
+          </button>
+        </header>
+        <div className={styles.body}>{children}</div>
+      </motion.div>
+    </dialog>
+  );
+}

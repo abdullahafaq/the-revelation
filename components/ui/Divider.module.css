@@ -1,0 +1,38 @@
+.divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 14px;
+}
+
+/* The rule is masked open in the middle so the star sits in a clear gap. */
+.divider::before {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--divider-gold);
+  mask-image: linear-gradient(
+    90deg,
+    black calc(50% - 16px),
+    transparent calc(50% - 16px),
+    transparent calc(50% + 16px),
+    black calc(50% + 16px)
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    black calc(50% - 16px),
+    transparent calc(50% - 16px),
+    transparent calc(50% + 16px),
+    black calc(50% + 16px)
+  );
+}
+
+.star {
+  position: absolute;
+  left: 50%;
+  top: 1px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  fill: var(--gold-500);
+}

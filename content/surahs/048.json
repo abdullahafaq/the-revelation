@@ -1,0 +1,33 @@
+{
+  "number": 48,
+  "status": "draft",
+  "line": "Revealed on the way back from Hudaybiyyah, 628, calling it a clear victory.",
+  "short": "a clear victory",
+  "chapter": 9,
+  "image": "scene.morning-plain",
+  "behind": [
+    {
+      "text": "Revealed on the way back from Hudaybiyyah, calling the treaty a clear victory.",
+      "source": "Sahih al-Bukhari, Book of Tafsir (Umar; Anas)"
+    },
+    {
+      "text": "Revealed on the return from Hudaybiyyah; Umar asked if it was truly a victory and was told yes.",
+      "source": "Sahih al-Bukhari (Umar)",
+      "verses": "48:1"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "628",
+    "stage": "The Treaty of Hudaybiyyah",
+    "happening": "The Muslims set out for Makkah on pilgrimage but were stopped, and signed a treaty at Hudaybiyyah that seemed unfavourable. Many were disappointed.",
+    "known": true,
+    "highlight": "48:1",
+    "listen": [
+      "A setback that was really an opening",
+      "Calm sent down into hearts",
+      "The pledge under the tree"
+    ],
+    "prompt": "Think of a setback that later turned out well. What did it teach you?"
+  }
+}

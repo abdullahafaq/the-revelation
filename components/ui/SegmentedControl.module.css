@@ -1,0 +1,65 @@
+.group {
+  --bg: var(--chip);
+  --ink-on: var(--ink-2);
+  --ink-sel: var(--pill-ink);
+  --pill: var(--ivory-50);
+  --pill-shadow: var(--shadow-card);
+  display: inline-flex;
+  gap: var(--space-0-5);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+}
+
+.art {
+  --bg: var(--glass-pill-bg-on-art);
+  --ink-on: var(--on-dark-2);
+  --ink-sel: var(--pill-ink);
+  --pill: var(--pill-bg);
+  --pill-shadow: var(--shadow-pill);
+}
+
+.option {
+  position: relative;
+  min-height: 36px;
+  /* Extends the hit area to 44px without growing the pill. */
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-on);
+  font-family: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.option::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.option:active {
+  transform: scale(var(--press-scale));
+}
+
+.selected {
+  color: var(--ink-sel);
+}
+
+.pill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  background: var(--pill);
+  box-shadow: var(--pill-shadow);
+}
+
+.text {
+  position: relative;
+}

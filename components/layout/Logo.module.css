@@ -1,0 +1,63 @@
+.logo {
+  --logo-ink: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--logo-gap);
+  color: var(--logo-ink);
+  line-height: 1;
+}
+
+.light {
+  --logo-ink: var(--on-dark);
+}
+
+.mark {
+  flex: none;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  overflow: visible;
+}
+
+.star {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.mark[data-thin] .star {
+  stroke-width: 1.5;
+}
+
+.inner {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.6;
+  stroke-opacity: 0.45;
+  stroke-linejoin: round;
+}
+
+.word {
+  fill: currentColor;
+  font-family: var(--font-surah-name);
+  font-size: 15.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.dot {
+  fill: var(--gold-500);
+}
+
+.halo {
+  fill: var(--gold-500);
+  opacity: 0.22;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: var(--logo-word);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-tight);
+  white-space: nowrap;
+}

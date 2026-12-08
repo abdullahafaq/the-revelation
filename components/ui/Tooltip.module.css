@@ -1,0 +1,48 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+/* The padding bridges the gap to the trigger so the pointer can travel onto the tip (WCAG 1.4.13). */
+.tip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 4;
+  padding-bottom: var(--space-2);
+  direction: ltr;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, var(--space-1));
+  transition:
+    opacity var(--dur-instant) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    visibility 0s linear var(--dur-instant);
+}
+
+.tip[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+
+/* Hover waits for the tooltip delay; focus (keyboard) shows it at once. */
+.tip[data-open="hover"] {
+  transition-delay: var(--delay-tooltip);
+}
+
+.bubble {
+  display: block;
+  width: max-content;
+  max-width: 240px;
+  padding: var(--space-1-5) var(--space-2-5);
+  border-radius: var(--radius-sm);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-tip);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+}

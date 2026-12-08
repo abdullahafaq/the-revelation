@@ -1,0 +1,214 @@
+[
+  {
+    "part": 1,
+    "status": "draft",
+    "title": "The first words",
+    "years": "610",
+    "place": "Cave Hira",
+    "stop": "Hira",
+    "calligraphy": "calligraphy.part-1",
+    "scene": "scene.hira-night",
+    "surahs": [96, 68, 73],
+    "intro": "The Prophet ﷺ was about forty. He often went alone to a small cave on Mount Hira, outside Makkah, to reflect and worship for nights at a time.",
+    "link": "https://sunnah.com/bukhari:3",
+    "keyAyah": "96:1-5",
+    "steps": [
+      {
+        "kind": "step",
+        "heading": "A night in the cave",
+        "text": "During Ramadan in the year 610, the angel Jibril came to him in the cave with one command: Read. He answered, 'I am not one who reads.' Three times the angel held him tightly and repeated it.",
+        "source": "Sahih al-Bukhari 3 (narrated by Aisha)"
+      },
+      {
+        "kind": "ayah",
+        "verses": "96:1-5"
+      },
+      {
+        "kind": "step",
+        "heading": "Home to Khadijah",
+        "text": "He came home trembling: 'Cover me, cover me.' His wife Khadijah comforted him: Allah would never disgrace him, because he kept family ties, helped the weak and honoured guests. She took him to her cousin Waraqah, who recognised it as the same revelation that came to Musa.",
+        "source": "Sahih al-Bukhari 3"
+      }
+    ]
+  },
+  {
+    "part": 2,
+    "status": "draft",
+    "title": "Calling the people of Makkah",
+    "years": "611–613",
+    "place": "Makkah",
+    "stop": "The call",
+    "calligraphy": "calligraphy.part-2",
+    "scene": "scene.makkah-predawn",
+    "surahs": [74, 1, 111, 81],
+    "intro": "After a pause, revelation returned with a new command. For about three years the message was shared quietly, with family and close friends.",
+    "link": "https://sunnah.com/bukhari:4925",
+    "keyAyah": "74:1-2",
+    "steps": [
+      {
+        "kind": "ayah",
+        "verses": "74:1-2",
+        "context": "He saw the angel again, went home and asked to be wrapped up. Then these ayahs came down.",
+        "source": "Sahih al-Bukhari 4925 (Jabir)"
+      },
+      {
+        "kind": "step",
+        "heading": "The first believers",
+        "text": "Khadijah was the first to believe, then his young cousin Ali, Zayd ibn Harithah, and his close friend Abu Bakr. Small groups met quietly in the house of al-Arqam to learn the Quran.",
+        "source": "Ibn Hisham, al-Sirah al-Nabawiyyah"
+      },
+      {
+        "kind": "step",
+        "heading": "On Mount Safa",
+        "text": "When he was told to warn his closest relatives (26:214), he climbed Mount Safa and called out to the clans of Quraysh. His uncle Abu Lahab cursed him, and Surah Al-Masad was revealed.",
+        "source": "Sahih al-Bukhari 4770, 4971 (Ibn Abbas)"
+      }
+    ]
+  },
+  {
+    "part": 3,
+    "status": "draft",
+    "title": "The hard years",
+    "years": "613–621",
+    "place": "Makkah",
+    "stop": "Hard years",
+    "calligraphy": "calligraphy.part-3",
+    "scene": "scene.desert-night",
+    "surahs": [12, 17, 19, 36],
+    "intro": "As the message spread, so did the opposition. These were years of mockery, hardship and patience.",
+    "link": "https://sunnah.com/bukhari:3231",
+    "keyAyah": "70:5",
+    "steps": [
+      {
+        "kind": "step",
+        "heading": "Pressure and persecution",
+        "text": "The weakest Muslims suffered most. Bilal was tortured under the desert sun and kept repeating, 'One, One.' Some Muslims migrated to Abyssinia, where a just Christian king protected them.",
+        "source": "Ibn Hisham, al-Sirah al-Nabawiyyah"
+      },
+      {
+        "kind": "step",
+        "heading": "The boycott",
+        "text": "Quraysh boycotted the Prophet's ﷺ clan, Banu Hashim, for about three years: no trade, no marriage. Confined to a valley outside Makkah, they sometimes ate leaves to survive.",
+        "source": "Ibn Hisham; Ibn Sa'd, al-Tabaqat"
+      },
+      {
+        "kind": "step",
+        "heading": "The Year of Sorrow",
+        "text": "Around 619 he lost his wife Khadijah and his uncle Abu Talib, his protector. In Ta'if he was driven out with stones. Yet these years also brought the Night Journey, and surahs like Yusuf: a story of patience rewarded.",
+        "source": "Sahih al-Bukhari 3231 (Ta'if)"
+      },
+      {
+        "kind": "ayah",
+        "verses": "70:5"
+      }
+    ]
+  },
+  {
+    "part": 4,
+    "status": "draft",
+    "title": "The Hijrah",
+    "years": "622",
+    "place": "Makkah to Madinah",
+    "stop": "Hijrah",
+    "calligraphy": "calligraphy.part-4",
+    "scene": "scene.hijrah-dusk",
+    "surahs": [2, 47, 8],
+    "intro": "In 622 the Muslims of Makkah left for Madinah, whose people had pledged to protect the Prophet ﷺ. He was among the last to leave.",
+    "link": "https://sunnah.com/bukhari:3905",
+    "keyAyah": "9:40",
+    "steps": [
+      {
+        "kind": "map",
+        "stop": 0,
+        "heading": "Leaving at night",
+        "text": "Quraysh plotted to kill him. That night he slipped away with Abu Bakr, while Ali lay in his bed.",
+        "source": "Ibn Hisham; Sahih al-Bukhari 3905"
+      },
+      {
+        "kind": "map",
+        "stop": 1,
+        "heading": "Three nights in Cave Thawr",
+        "text": "They hid in a cave south of Makkah, the opposite direction to Madinah. When the searchers came close, he told Abu Bakr: do not grieve, Allah is with us.",
+        "source": "Sahih al-Bukhari 3653",
+        "verses": "9:40"
+      },
+      {
+        "kind": "map",
+        "stop": 2,
+        "heading": "A little-used road",
+        "text": "With a hired guide, they took a route west toward the coast and then north, away from the main caravan road.",
+        "source": "Sahih al-Bukhari 3905"
+      },
+      {
+        "kind": "map",
+        "stop": 3,
+        "heading": "Arrival at Quba",
+        "text": "After about a week they reached Quba, just outside Madinah, and built the first mosque. Days later he entered Madinah to a joyful welcome. The Islamic calendar counts its years from this journey.",
+        "source": "Sahih al-Bukhari 3906"
+      }
+    ]
+  },
+  {
+    "part": 5,
+    "status": "draft",
+    "title": "Building Madinah",
+    "years": "623–630",
+    "place": "Madinah",
+    "stop": "Madinah",
+    "calligraphy": "calligraphy.part-5",
+    "scene": "scene.madinah-golden",
+    "surahs": [2, 3, 8, 48],
+    "intro": "In Madinah the Muslims became a community, with a mosque at its heart, and the Quran began to shape its laws and daily life.",
+    "link": "https://sunnah.com/bukhari:3780",
+    "keyAyah": "2:183",
+    "steps": [
+      {
+        "kind": "step",
+        "heading": "Brothers",
+        "text": "The Prophet ﷺ paired each emigrant from Makkah with a helper from Madinah as brothers, sharing homes and wealth. The mosque, built of palm trunks and mud brick, was school, shelter and meeting place.",
+        "source": "Sahih al-Bukhari 3780"
+      },
+      {
+        "kind": "step",
+        "heading": "A new qiblah, and Ramadan",
+        "text": "In the second year the direction of prayer turned from Jerusalem to the Kaaba, and fasting in Ramadan was prescribed.",
+        "source": "Sahih al-Bukhari 40",
+        "verses": "2:183"
+      },
+      {
+        "kind": "step",
+        "heading": "Years of testing",
+        "text": "Badr, Uhud and the Trench tested the young community. In 628 the Treaty of Hudaybiyyah looked like a setback, yet Surah Al-Fath called it a clear victory.",
+        "source": "Sahih al-Bukhari 4177"
+      }
+    ]
+  },
+  {
+    "part": 6,
+    "status": "draft",
+    "title": "The last revelation",
+    "years": "630–632",
+    "place": "Makkah and Arafat",
+    "stop": "Arafat",
+    "calligraphy": "calligraphy.part-6",
+    "scene": "scene.morning-plain",
+    "surahs": [110, 9, 5],
+    "intro": "In 630 the Prophet ﷺ returned to Makkah with ten thousand people, and the city opened almost without a fight. He forgave those who had opposed him for twenty years.",
+    "link": "https://sunnah.com/bukhari:45",
+    "keyAyah": "5:3",
+    "steps": [
+      {
+        "kind": "step",
+        "heading": "Makkah opened",
+        "text": "He cleared the idols from around the Kaaba, reciting: 'Truth has come, and falsehood has departed' (17:81).",
+        "source": "Sahih al-Bukhari 4287"
+      },
+      {
+        "kind": "step",
+        "heading": "The final months",
+        "text": "A few months later, in Madinah, the Prophet ﷺ passed away. The Quran he had received over 23 years was complete: memorised by many companions and written down.",
+        "source": "Sahih al-Bukhari, Book of Military Expeditions (al-Maghazi)"
+      }
+    ]
+  }
+]

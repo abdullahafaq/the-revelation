@@ -1,0 +1,33 @@
+{
+  "number": 96,
+  "status": "draft",
+  "line": "The first revelation, in Cave Hira, ~610.",
+  "short": "the first word",
+  "chapter": 1,
+  "image": "scene.hira-night",
+  "behind": [
+    {
+      "text": "The first five verses came in the cave with the command: Read. He returned home shaken, and his wife Khadijah comforted him. Verses 6–19 are reported to concern Abu Jahl, who tried to stop him praying at the Kaaba.",
+      "source": "Sahih al-Bukhari, Book of Revelation (Aisha); Sahih Muslim (Abu Hurayrah, on Abu Jahl)"
+    },
+    {
+      "text": "Abu Jahl threatened to stop the Prophet ﷺ from praying at the Kaaba.",
+      "source": "Sahih Muslim (Abu Hurayrah)",
+      "verses": "96:6-19"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~610",
+    "stage": "The very first revelation",
+    "happening": "Muhammad ﷺ, about forty, often withdrew to a cave on Mount Hira to reflect. Makkah was a busy trading town that worshipped many idols.",
+    "known": true,
+    "highlight": "96:1",
+    "listen": [
+      "Reading and learning as a gift",
+      "People created from something tiny",
+      "Do not obey arrogance: bow down and draw near"
+    ],
+    "prompt": "The first word was Read. What would you like to learn more about this Ramadan?"
+  }
+}

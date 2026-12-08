@@ -1,0 +1,24 @@
+{
+  "number": 19,
+  "status": "draft",
+  "line": "Makkah; its opening was recited before the king of Abyssinia.",
+  "short": "recited before a king",
+  "chapter": 4,
+  "image": "scene.makkah-predawn",
+  "behind": [
+    {
+      "text": "No occasion of revelation is reliably reported. Reports say Ja'far ibn Abi Talib recited its opening before the king of Abyssinia, who wept.",
+      "source": "Ibn Ishaq, Sirah; Musnad Ahmad (Umm Salamah)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~615",
+    "stage": "Before the migration to Abyssinia",
+    "happening": "Persecution was severe. Some Muslims fled to Abyssinia, ruled by a Christian king.",
+    "known": false,
+    "highlight": "19:2",
+    "listen": ["Mercy, mentioned again and again", "Zakariyya's quiet prayer", "Maryam's courage"],
+    "prompt": "Zakariyya prayed quietly for something that seemed impossible. What would you ask for?"
+  }
+}

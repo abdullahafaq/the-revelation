@@ -1,0 +1,87 @@
+.hero {
+  --hero-h: var(--d-hero);
+  --paint-h: var(--d-paint);
+  --fade: var(--d-fade);
+  --fade-a: var(--d-fade-a);
+  --fade-b: var(--d-fade-b);
+  --hero-pad: var(--space-11);
+  position: relative;
+  isolation: isolate;
+  min-height: var(--hero-h);
+  color: var(--on-art);
+}
+
+@media (max-width: 743px) {
+  .hero {
+    --hero-h: var(--m-hero);
+    --paint-h: var(--m-paint);
+    --fade: var(--m-fade);
+    --fade-a: var(--m-fade-a);
+    --fade-b: var(--m-fade-b);
+    --hero-pad: var(--space-8);
+  }
+}
+
+.paint {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--paint-h);
+  overflow: hidden;
+  /* The painting's own top colour until the image arrives, so the title never sits on ivory. */
+  background: var(--hero-base, var(--navy-700));
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 var(--fade),
+    rgb(0 0 0 / 0.7) var(--fade-a),
+    rgb(0 0 0 / 0.3) var(--fade-b),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 var(--fade),
+    rgb(0 0 0 / 0.7) var(--fade-a),
+    rgb(0 0 0 / 0.3) var(--fade-b),
+    transparent 100%
+  );
+}
+
+.picture {
+  display: block;
+  height: 100%;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-scrim);
+}
+
+.mist {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--hero-mist-rgb) / 0) var(--fade),
+    rgb(var(--hero-mist-rgb) / 0.45) 72%,
+    rgb(var(--hero-mist-rgb) / 0.85) 100%
+  );
+}
+
+.content {
+  position: relative;
+  box-sizing: border-box;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: calc(var(--nav-reserve) + var(--hero-pad)) var(--gutter) var(--space-10);
+  text-shadow: var(--on-art-shadow);
+}

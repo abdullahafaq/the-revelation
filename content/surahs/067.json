@@ -1,0 +1,24 @@
+{
+  "number": 67,
+  "status": "draft",
+  "line": "Makkah; Allah's dominion over all things. Many read it each night.",
+  "short": "the dominion",
+  "chapter": 6,
+  "image": "scene.makkah-predawn",
+  "behind": [
+    {
+      "text": "No specific occasion is reliably reported. A hadith says this surah of thirty verses intercedes for whoever reads it.",
+      "source": "Jami' at-Tirmidhi; Sunan Abi Dawud (Abu Hurayrah)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah",
+    "happening": "The Muslims were few and under pressure in Makkah.",
+    "known": false,
+    "highlight": "67:2",
+    "listen": ["Life and death as a test", "Look again at the sky: no flaw", "Who could bring you water?"],
+    "prompt": "Look up at the sky tonight. What do you notice?"
+  }
+}
