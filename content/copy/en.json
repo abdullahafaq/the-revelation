@@ -97,7 +97,8 @@
     "draftCount": "{count} drafts",
     "verseKeyLabel": "Verse key",
     "ringLabel": "Goal progress",
-    "barLabel": "Surah progress"
+    "barLabel": "Surah progress",
+    "firstRevealed": "First revealed:"
   },
   "landing": {
     "logoAria": "The Revelation, back to the top",
