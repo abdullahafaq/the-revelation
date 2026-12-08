@@ -28,6 +28,11 @@ const PATHS = {
   pause: 'M7 5h3.5v14H7z M13.5 5H17v14h-3.5z',
   plus: 'M12 5v14 M5 12h14',
   more: 'M5 12h.01 M12 12h.01 M19 12h.01',
+  // The reader (Surah board): write a note, report an error, reading settings, repeat.
+  pen: 'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',
+  flag: 'M5 21V4 M5 4h11l-2 4 2 4H5',
+  aa: 'M3 19l5-13 5 13 M4.8 14.5h6.4 M15 19v-6.5a3 3 0 0 1 6 0V19 M21 15.5h-5',
+  repeat: 'M17 2l3 3-3 3 M4 11V9a4 4 0 0 1 4-4h12 M7 22l-3-3 3-3 M20 13v2a4 4 0 0 1-4 4H4',
   story: 'M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z',
   context: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   // The landing page (Landing board): the hero's scroll cue, the menu, and the four promises.

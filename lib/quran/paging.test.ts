@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Verse } from '../qf/types.ts';
-import { groupByMushafPage, pageOfAyah, pagesFor } from './paging.ts';
+import { groupByMushafPage, pageOfAyah, pagesFor, pagesToLoad } from './paging.ts';
 
 const verse = (number: number, page: number): Verse => ({
   key: `2:${number}`,
@@ -37,5 +37,17 @@ describe('groupByMushafPage', () => {
 
   it('returns nothing for no verses', () => {
     expect(groupByMushafPage([])).toEqual([]);
+  });
+});
+
+describe('pagesToLoad', () => {
+  it('lists every missing page up to the one the ayah is on', () => {
+    expect(pagesToLoad(50, 120)).toEqual([2, 3]);
+    expect(pagesToLoad(50, 51)).toEqual([2]);
+  });
+
+  it('is empty when the ayah is already loaded', () => {
+    expect(pagesToLoad(100, 7)).toEqual([]);
+    expect(pagesToLoad(100, 100)).toEqual([]);
   });
 });

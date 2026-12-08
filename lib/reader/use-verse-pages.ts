@@ -1,0 +1,64 @@
+'use client';
+
+import { useCallback, useRef, useState } from 'react';
+import type { Verse, VersePage } from '../qf/types.ts';
+import { pagesToLoad } from '../quran/paging.ts';
+
+export type PagesStatus = 'idle' | 'loading' | 'error' | 'done';
+
+function isVersePage(value: unknown): value is VersePage {
+  return typeof value === 'object' && value !== null && Array.isArray((value as VersePage).verses);
+}
+
+/**
+ * The surah's verses: the server-rendered first page, then the rest 50 at a time from our cached
+ * route (/api/verses), in order. One request at a time; a failure stops loading until retried.
+ */
+export function useVersePages(surah: number, firstPage: VersePage) {
+  const [verses, setVerses] = useState<Verse[]>(firstPage.verses);
+  const [status, setStatus] = useState<PagesStatus>(firstPage.nextPage === null ? 'done' : 'idle');
+  const next = useRef<number | null>(firstPage.nextPage);
+  const loadedThrough = useRef(firstPage.verses.at(-1)?.number ?? 0);
+  const inflight = useRef<Promise<boolean> | null>(null);
+
+  /** Loads the next page; resolves false when nothing more could be loaded. */
+  const loadNext = useCallback((): Promise<boolean> => {
+    if (inflight.current) return inflight.current;
+    const page = next.current;
+    if (page === null) return Promise.resolve(false);
+    setStatus('loading');
+    const request = fetch(`/api/verses/${surah}/${page}`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`verses ${response.status}`);
+        const data: unknown = await response.json();
+        if (!isVersePage(data)) throw new Error('verses: unexpected response');
+        next.current = data.nextPage;
+        loadedThrough.current = data.verses.at(-1)?.number ?? loadedThrough.current;
+        setVerses((current) => [...current, ...data.verses]);
+        setStatus(data.nextPage === null ? 'done' : 'idle');
+        return true;
+      })
+      .catch(() => {
+        setStatus('error');
+        return false;
+      })
+      .finally(() => {
+        inflight.current = null;
+      });
+    inflight.current = request;
+    return request;
+  }, [surah]);
+
+  /** Loads pages in order until `ayah` is in; resolves false if it couldn't be reached. */
+  const ensureLoaded = useCallback(
+    async (ayah: number): Promise<boolean> => {
+      for (const _page of pagesToLoad(loadedThrough.current, ayah)) {
+        if (!(await loadNext())) return false;
+      }
+      return loadedThrough.current >= ayah;
+    },
+    [loadNext],
+  );
+
+  return { verses, status, loadNext, ensureLoaded };
+}

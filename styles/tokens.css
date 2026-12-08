@@ -22,6 +22,7 @@
   --gold-300: #f0c97a;
   --gold-400: #e8be6a;
   --gold-500: #d9a441;
+  --gold-550: #c8922e;
   --gold-600: #b8862e;
   --gold-700: #7a520c;
   --gold-soft: rgb(217 164 65 / 0.22);
@@ -348,6 +349,58 @@
   --z-landing-nav: 10;
   --z-skip: 30;
 
+  /* The reader (Surah board, SU_THEME.ivory). Night overrides these below. */
+  /* Text sizes the reader's Aa panel changes (DEFAULT_PREFS: 34 and 18). */
+  --reader-ar-size: 34px;
+  --reader-tr-size: 18px;
+  --reader-bg: var(--ivory-200);
+  --reader-hero-scrim: linear-gradient(
+    180deg,
+    rgb(8 10 24 / 0.5) 0%,
+    rgb(8 10 24 / 0.22) 34%,
+    rgb(8 10 24 / 0.12) 52%,
+    rgb(8 10 24 / 0) 70%
+  );
+  --reader-ink: var(--ink);
+  --reader-ar: #14183a;
+  --reader-tr: rgb(20 24 58 / 0.85);
+  --reader-muted: rgb(27 26 46 / 0.64);
+  --reader-faint: rgb(27 26 46 / 0.54);
+  --reader-key: rgb(20 24 58 / 0.62);
+  --reader-icon: rgb(20 24 58 / 0.52);
+  --reader-hair: rgb(27 26 46 / 0.09);
+  --reader-card: var(--ivory-50);
+  --reader-card-shadow: var(--shadow-card);
+  --reader-menu-shadow: 0 22px 44px -24px rgb(27 26 46 / 0.45);
+  --reader-note: rgb(27 26 46 / 0.045);
+  --reader-seg: rgb(27 26 46 / 0.05);
+  --reader-seg-on: var(--ivory-50);
+  --reader-seg-on-shadow: 0 1px 3px rgb(27 26 46 / 0.12);
+  --reader-band: rgb(245 239 228 / 0.86);
+  --reader-player: rgb(251 247 239 / 0.93);
+  --reader-disc: var(--ink);
+  --reader-disc-ink: var(--ivory-200);
+  --reader-gold-ink: var(--gold-700);
+  --reader-gold-line: rgb(200 146 46 / 0.45);
+  --reader-mark-fill: rgb(217 164 65 / 0.08);
+  --reader-mark-stroke: var(--gold-550);
+  --reader-mark-ink: #14183a;
+  --reader-word-glow: rgb(217 164 65 / 0.18);
+  --reader-tip-bg: var(--ivory-50);
+  --reader-tip-ink: var(--ink);
+  --reader-dot: rgb(27 26 46 / 0.26);
+  --reader-scrim: rgb(27 26 46 / 0.18);
+  --reader-track: rgb(27 26 46 / 0.1);
+  --reader-tag-ring: rgb(133 95 18 / 0.35);
+  --reader-skel: rgb(27 26 46 / 0.07);
+  --reader-wash-play: rgb(217 164 65 / 0.12);
+  --reader-wash-sel: rgb(217 164 65 / 0.07);
+  --reader-road-shadow: rgb(70 48 20 / 0.1);
+  --reader-road-edge: #a9875c;
+  --reader-road-sand: #e4cea4;
+  --reader-road-track: rgb(92 64 30 / 0.45);
+  --reader-post: #5c4630;
+
   /* Layout */
   --content-max: 1200px;
   --reading-max: 680px;
@@ -366,6 +419,49 @@
   --tap: 44px;
   --focus-ring: 2px solid var(--gold-500);
   --focus-offset: 3px;
+}
+
+/* The reader's Night theme (SU_THEME.night). Set on <html> by the reader's pre-paint script, so
+   the page behind the footer and the scrollbars follow it too. */
+:root[data-reader-theme="night"] {
+  color-scheme: dark;
+  --reader-bg: var(--navy-700);
+  --reader-ink: var(--ivory-200);
+  --reader-ar: var(--ivory-200);
+  --reader-tr: rgb(245 239 228 / 0.8);
+  --reader-muted: rgb(245 239 228 / 0.64);
+  --reader-faint: rgb(245 239 228 / 0.54);
+  --reader-key: rgb(245 239 228 / 0.6);
+  --reader-icon: rgb(245 239 228 / 0.56);
+  --reader-hair: rgb(245 239 228 / 0.09);
+  --reader-card: var(--navy-600);
+  --reader-card-shadow: inset 0 0 0 1px rgb(245 239 228 / 0.08), 0 20px 40px -30px rgb(0 0 0 / 0.7);
+  --reader-note: rgb(245 239 228 / 0.06);
+  --reader-seg: rgb(245 239 228 / 0.06);
+  --reader-seg-on: rgb(245 239 228 / 0.14);
+  --reader-seg-on-shadow: none;
+  --reader-band: rgb(18 20 43 / 0.86);
+  --reader-player: rgb(26 28 56 / 0.93);
+  --reader-disc: var(--ivory-200);
+  --reader-disc-ink: var(--navy-700);
+  --reader-gold-ink: var(--gold-400);
+  --reader-gold-line: rgb(232 190 106 / 0.5);
+  --reader-mark-fill: rgb(217 164 65 / 0.1);
+  --reader-mark-stroke: var(--gold-500);
+  --reader-mark-ink: var(--ivory-200);
+  --reader-word-glow: rgb(217 164 65 / 0.22);
+  --reader-tip-bg: #262852;
+  --reader-tip-ink: var(--ivory-200);
+  --reader-dot: rgb(245 239 228 / 0.26);
+  --reader-scrim: rgb(4 5 14 / 0.42);
+  --reader-track: rgb(245 239 228 / 0.12);
+  --reader-tag-ring: rgb(226 178 87 / 0.5);
+  --reader-skel: rgb(245 239 228 / 0.08);
+  --reader-road-shadow: rgb(0 0 0 / 0.25);
+  --reader-road-edge: #5c4630;
+  --reader-road-sand: #b09268;
+  --reader-road-track: rgb(40 26 12 / 0.55);
+  --reader-post: #8a6a44;
 }
 
 @media (max-width: 743px) {

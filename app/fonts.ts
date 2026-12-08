@@ -42,12 +42,3 @@ export const quranHafs = localFont({
   preload: false,
   variable: '--font-uthmanic',
 });
-
-// Draws a surah name from its zero-padded number ("068") through ligatures. `block` because
-// with `swap` the digits would flash before the name.
-export const surahNames = localFont({
-  src: './fonts/sura_names.woff2',
-  display: 'block',
-  preload: false,
-  variable: '--font-surah-names',
-});

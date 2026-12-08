@@ -337,6 +337,7 @@
     "chipReflections": "Reflections",
     "chipStory": "Its story",
     "restLoadingAria": "The rest of {surah} is loading",
+    "restError": "The next ayahs couldn't load from Quran Foundation.",
     "readTabsAria": "Show",
     "readTabArabic": "Arabic",
     "readTabTranslation": "Translation",

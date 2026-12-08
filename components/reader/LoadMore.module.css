@@ -1,0 +1,46 @@
+.rest {
+  --skeleton-base: var(--reader-skel);
+  border-top: 1px solid var(--reader-hair);
+}
+
+/* A quiet failure: navy text with a gold rule, never red (DESIGN.md §1). */
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: 28px 8px;
+  border-top: 1px solid var(--reader-hair);
+}
+
+.rule {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--gold-500);
+}
+
+.text {
+  flex: 1;
+  margin: 0;
+  color: var(--reader-ink);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+}
+
+.retry {
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--reader-seg);
+  color: var(--reader-ink);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.retry:hover {
+  background: var(--gold-tint);
+}

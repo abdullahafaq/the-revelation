@@ -1,6 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["open-next.config.ts", "scripts/*.ts"],
-  // useProgress has no consumer until the reader (M3 Task 6) uses it; this ignore is removed then.
-  "ignoreIssues": { "lib/progress/ProgressProvider.tsx": ["exports"] }
+  "entry": ["open-next.config.ts", "scripts/*.ts"]
 }
