@@ -41,6 +41,9 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
   const [progress, setProgress] = useState(0);
   const [speed, setSpeedState] = useState<(typeof SPEEDS)[number]>(1);
   const [repeat, setRepeat] = useState<Repeat>('off');
+  // False when QF's timings belong to another cut of the recording (D-033): the audio still plays,
+  // but nothing on the page claims to follow it.
+  const [synced, setSynced] = useState(true);
 
   const element = useRef<HTMLAudioElement | null>(null);
   const timings = useRef<{ reciterId: number; audio: ChapterAudio } | null>(null);
@@ -121,6 +124,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
         errorRef.current();
         return;
       }
+      setSynced(audio.timingsMatchFile);
       const el = audioElement();
       if (el.src !== audio.url) el.src = audio.url;
       el.playbackRate = speed;
@@ -251,6 +255,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
       progress,
       speed,
       repeat,
+      synced,
       playFrom,
       toggle,
       pause,
@@ -259,6 +264,20 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
       cycleSpeed,
       toggleRepeat,
     }),
-    [state, current, progress, speed, repeat, playFrom, toggle, pause, step, stop, cycleSpeed, toggleRepeat],
+    [
+      state,
+      current,
+      progress,
+      speed,
+      repeat,
+      synced,
+      playFrom,
+      toggle,
+      pause,
+      step,
+      stop,
+      cycleSpeed,
+      toggleRepeat,
+    ],
   );
 }

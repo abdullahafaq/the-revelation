@@ -28,6 +28,7 @@ if (!clientId || !clientSecret) throw new Error('QF_CLIENT_ID and QF_CLIENT_SECR
 setQfCredentials({ clientId, clientSecret });
 
 const SURAH = 68;
+const FIXTURE_RECITER = 174;
 const { translationId, tafsirId, defaultReciterId } = site.quran;
 let failed = false;
 
@@ -189,7 +190,8 @@ async function record(): Promise<void> {
   const translations = await raw(`${v4}/resources/translations`, { language: 'en' });
   save('translations', { translations: (translations.translations as unknown[]).slice(0, 5) });
   save('chapter-reciters', await raw(`${v4}/resources/chapter_reciters`, { language: 'en' }));
-  const audio = await raw(`${v4}/chapter_recitations/${defaultReciterId}/${SURAH}`, { segments: true });
+  // The fixture stays Ad-Dussary's: its trimmed file is the timing-mismatch case the tests use (D-033).
+  const audio = await raw(`${v4}/chapter_recitations/${FIXTURE_RECITER}/${SURAH}`, { segments: true });
   const file = audio.audio_file as Record<string, unknown>;
   save('audio-174-68', { audio_file: { ...file, timestamps: (file.timestamps as unknown[]).slice(0, 3) } });
   const found = await raw('/search/api/v1/search', {

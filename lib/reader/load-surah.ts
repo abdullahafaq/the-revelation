@@ -4,7 +4,7 @@ import { copy } from '../content/copy.ts';
 import { getImage } from '../content/images.ts';
 import { getChapters as getJourneyChapters } from '../content/journey.ts';
 import { getRevelationOrder, neighbours } from '../content/revelation-order.ts';
-import { getSite } from '../content/site.ts';
+import { getSite, isReciterShown } from '../content/site.ts';
 import { getSurahStories, getSurahStory } from '../content/surahs.ts';
 import { getChapterInfo, getChapterReciters, getChapters, getVerse, getVersesPage } from '../qf/content.ts';
 import type { Chapter } from '../qf/types.ts';
@@ -83,7 +83,7 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
       pages: chapter.pages,
     },
     firstPage,
-    reciters,
+    reciters: reciters.filter((r) => isReciterShown(r.id)),
     defaultReciterId: site.quran.defaultReciterId,
     translationName: copy('footer.defaultTranslation'),
     info,

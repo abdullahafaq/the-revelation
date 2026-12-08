@@ -94,6 +94,21 @@ test.describe('surah reader', () => {
     await expect(page.locator('#ayah-1 [data-active]')).toHaveCount(0);
   });
 
+  test('a recitation whose timings do not fit its file plays with no highlight', async ({ page }) => {
+    await silenceAudio(page);
+    await page.route('**/api/audio/**', async (route) => {
+      const response = await route.fetch();
+      const audio = await response.json();
+      audio.timingsMatchFile = false;
+      await route.fulfill({ response, json: audio });
+    });
+    await page.goto('/quran/68');
+    await page.getByRole('button', { name: 'Play 68:1', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Audio player' })).toBeVisible();
+    await expect(page.locator('[data-audio="playing"]')).toHaveCount(0);
+    await expect(page.locator('[data-active]')).toHaveCount(0);
+  });
+
   test('The Moment opens on the first visit only', async ({ page }) => {
     await page.goto('/quran/96');
     const moment = page.getByRole('dialog', { name: /The story behind/ });

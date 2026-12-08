@@ -20,6 +20,9 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Changed
 
+- The default reciter is Mishary al-Afasy (his timings fit 113 of 114 surahs). A recitation whose QF timings don't fit its audio file plays with no highlight (D-033), and Abdullah Ali Jabir is hidden (`quran.hiddenReciters`).
+- No surah page is pre-rendered at build; `pnpm warm` renders all 114 after a deploy (D-034). `prerenderSurahs` is gone from `content/site.json`.
+- Made-up reader URLs (`/quran/115`, `/api/verses/2/7`) get the 404 page from `proxy.ts` before rendering, so they are never cached.
 - Verse words come from QF's `text_qpc_hafs` (the field the Hafs font is made for); the verse-end marker is no longer part of a verse's words or text.
 - `pnpm warm` also visits the later verse pages of long surahs.
 

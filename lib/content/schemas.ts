@@ -34,17 +34,22 @@ export const siteSchema = z.strictObject({
     .min(1),
   /** Shows the Sign in links (landing nav and the Quran ID note). Off until Quran ID sign-in lands (M5). */
   signIn: z.boolean(),
-  /** Surah pages built at deploy (D-015); every other surah renders on its first visit. */
-  prerenderSurahs: z.array(surahNumber).min(1),
   /** Quran Foundation resource ids, checked against the live API by `pnpm qf:smoke`. */
-  quran: z.strictObject({
-    /** An id from QF /resources/translations (docs/ARCHITECTURE.md lists the ones we use). */
-    translationId: z.int().positive(),
-    /** An id from QF /resources/tafsirs. */
-    tafsirId: z.int().positive(),
-    /** A chapter-reciter id (QF /resources/chapter_reciters, not /resources/recitations). */
-    defaultReciterId: z.int().positive(),
-  }),
+  quran: z
+    .strictObject({
+      /** An id from QF /resources/translations (docs/ARCHITECTURE.md lists the ones we use). */
+      translationId: z.int().positive(),
+      /** An id from QF /resources/tafsirs. */
+      tafsirId: z.int().positive(),
+      /** A chapter-reciter id (QF /resources/chapter_reciters, not /resources/recitations). */
+      defaultReciterId: z.int().positive(),
+      /** Chapter-reciter ids left out of the reader, e.g. timings that belong to another reciter (D-033). */
+      hiddenReciters: z.array(z.int().positive()),
+    })
+    .refine((quran) => !quran.hiddenReciters.includes(quran.defaultReciterId), {
+      message: 'the default reciter cannot be hidden',
+      path: ['defaultReciterId'],
+    }),
 });
 
 export const surahSchema = z.strictObject({

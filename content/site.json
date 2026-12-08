@@ -74,10 +74,10 @@
     }
   ],
   "signIn": false,
-  "prerenderSurahs": [1, 68, 96],
   "quran": {
     "translationId": 20,
     "tafsirId": 169,
-    "defaultReciterId": 174
+    "defaultReciterId": 7,
+    "hiddenReciters": [158]
   }
 }

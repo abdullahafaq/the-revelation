@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { isReciterShown } from '@/lib/content/site';
 import { getChapterAudio, getChapterReciters } from '@/lib/qf/content';
 import { QfError } from '@/lib/qf/errors';
 import { parseRouteInt } from '@/lib/quran/route-params';
@@ -24,7 +25,7 @@ export async function GET(
   const reciter = parseRouteInt(raw.reciter, 1, Number.MAX_SAFE_INTEGER);
   if (surah === null || reciter === null) notFound();
   try {
-    if (!(await isChapterReciter(reciter))) notFound();
+    if (!isReciterShown(reciter) || !(await isChapterReciter(reciter))) notFound();
     const audio = await getChapterAudio(reciter, surah);
     return Response.json(audio, { headers: { 'Cache-Control': BROWSER_CACHE } });
   } catch (error) {

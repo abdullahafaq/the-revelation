@@ -113,6 +113,8 @@ export function Reader({ data, t }: ReaderProps) {
     onError: () => toast({ message: t.surah.playerError }),
   });
   const playingKey = recitation.state === 'off' ? null : (recitation.current?.verseKey ?? null);
+  // The verse the page may mark as playing: none when the timings don't fit the file (D-033).
+  const litKey = recitation.synced ? playingKey : null;
   const firstKey = `${surah.number}:1`;
 
   useEffect(() => {
@@ -168,14 +170,14 @@ export function Reader({ data, t }: ReaderProps) {
     };
   }, []);
   useEffect(() => {
-    if (!playingKey || recitation.state !== 'playing') return;
+    if (!litKey || recitation.state !== 'playing') return;
     if (performance.now() - userScrolledAt.current < FOLLOW_PAUSE_MS) return;
-    const row = document.getElementById(`ayah-${playingKey.split(':')[1]}`);
+    const row = document.getElementById(`ayah-${litKey.split(':')[1]}`);
     if (!row) return;
     const { top, bottom } = row.getBoundingClientRect();
     if (top >= 140 && bottom <= window.innerHeight - 96) return;
     row.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-  }, [playingKey, recitation.state]);
+  }, [litKey, recitation.state]);
 
   const scrollToAyah = useCallback(
     async (ayah: number) => {
@@ -364,7 +366,7 @@ export function Reader({ data, t }: ReaderProps) {
   };
 
   const lineVerse = pages.verses.find(
-    (v) => v.number === (playingKey ? Number(playingKey.split(':')[1]) : (current ?? 1)),
+    (v) => v.number === (litKey ? Number(litKey.split(':')[1]) : (current ?? 1)),
   );
   const pageLine = lineVerse
     ? fill(t.surah.pageLine, { page: lineVerse.page, juz: lineVerse.juz, hizb: lineVerse.hizb })
@@ -374,7 +376,7 @@ export function Reader({ data, t }: ReaderProps) {
     updatePrefs({ mode });
     if (at !== null) void scrollToAyah(at);
   };
-  const playingAyah = playingKey ? Number(playingKey.split(':')[1]) : null;
+  const litAyah = litKey ? Number(litKey.split(':')[1]) : null;
 
   const resumeAyah =
     lastSession &&
@@ -455,10 +457,10 @@ export function Reader({ data, t }: ReaderProps) {
               tab={prefs.readingTab}
               onTab={(readingTab) => updatePrefs({ readingTab })}
               playing={
-                playingAyah === null
+                litAyah === null
                   ? null
                   : {
-                      ayah: playingAyah,
+                      ayah: litAyah,
                       word: recitation.current?.word ?? null,
                       on: recitation.state === 'playing',
                     }
@@ -477,7 +479,7 @@ export function Reader({ data, t }: ReaderProps) {
                 reportHref={data.reportHref}
                 bookmarked={bookmarks.has(verse.key)}
                 audio={
-                  playingKey === verse.key
+                  litKey === verse.key
                     ? recitation.state === 'playing'
                       ? 'playing'
                       : 'paused'
@@ -488,7 +490,7 @@ export function Reader({ data, t }: ReaderProps) {
                 activeWord={
                   flash?.key === verse.key
                     ? flash.position
-                    : playingKey === verse.key
+                    : litKey === verse.key
                       ? (recitation.current?.word ?? null)
                       : null
                 }
