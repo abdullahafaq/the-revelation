@@ -27,6 +27,10 @@
     --reader-player-bottom: calc(var(--tabbar-h) + var(--space-3-5) + var(--space-2));
   }
 
+  :global(:root[data-reader-away]) .reader {
+    --reader-player-bottom: 0px;
+  }
+
   .page {
     padding: 0 20px 80px;
   }

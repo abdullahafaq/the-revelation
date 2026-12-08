@@ -141,7 +141,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
 
   const resume = useCallback(async () => {
     const el = element.current;
-    if (!el || !el.src) return;
+    if (!el?.src) return;
     try {
       await el.play();
       setState('playing');

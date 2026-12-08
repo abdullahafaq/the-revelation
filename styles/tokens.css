@@ -145,6 +145,7 @@
   --shadow-float: 0 24px 60px -16px rgb(27 26 46 / 0.32);
   --shadow-sm: 0 10px 30px -12px rgb(27 26 46 / 0.22);
   --shadow-pill: inset 0 0 0 1px rgb(12 20 48 / 0.1), 0 10px 26px -14px rgb(5 8 20 / 0.55);
+  --shadow-knob: 0 1px 3px rgb(0 0 0 / 0.25);
   --shadow-tip: 0 0 0 1px rgb(27 26 46 / 0.08), 0 12px 26px -14px rgb(27 26 46 / 0.45);
 
   --glass-navy: rgb(18 20 43 / 0.72);
@@ -375,6 +376,7 @@
   --reader-menu-shadow: 0 22px 44px -24px rgb(27 26 46 / 0.45);
   --reader-player-shadow: 0 -14px 34px -24px rgb(27 26 46 / 0.4);
   --reader-mini-shadow: 0 16px 32px -18px rgb(27 26 46 / 0.55);
+  --reader-panel-shadow: 0 30px 60px -30px rgb(27 26 46 / 0.5);
   --reader-note: rgb(27 26 46 / 0.045);
   --reader-seg: rgb(27 26 46 / 0.05);
   --reader-seg-on: var(--ivory-50);
@@ -418,6 +420,8 @@
   --tabbar-h: 64px;
   --tabbar-reserve: 92px;
   --reader-bar-h: 56px;
+  /* The band the reader bar leaves for the site nav above it (board navBand). */
+  --reader-nav-band: 76px;
   --dusk-h: 140px;
   --tap: 44px;
   --focus-ring: 2px solid var(--gold-500);
@@ -475,6 +479,7 @@
     --nav-top: 10px;
     --nav-pad: var(--space-2);
     --nav-reserve: 76px;
+    --reader-nav-band: 70px;
     --dusk-h: 110px;
   }
 }

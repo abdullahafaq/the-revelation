@@ -1,0 +1,162 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { Icon } from '@/components/ui/Icon';
+import type { ReaderPrefs } from '@/lib/progress/types';
+import type { Reciter } from '@/lib/qf/types';
+import type { ReaderCopy } from '@/lib/reader/types';
+import { fill } from '@/lib/text/template';
+import styles from './AaPanel.module.css';
+import { ReaderSegmented } from './ReaderSegmented';
+
+interface AaPanelProps {
+  t: ReaderCopy['surah'];
+  prefs: ReaderPrefs;
+  /** A word from the surah's first ayah, to preview the Arabic size. */
+  previewWord: string;
+  translationName: string;
+  reciters: Reciter[];
+  reciterId: number;
+  closeLabel: string;
+  onChange(patch: Partial<ReaderPrefs>): void;
+  onClose(): void;
+}
+
+/** Board §7: Arabic and translation size, reciter, word by word and the Ivory | Night theme. */
+export function AaPanel({
+  t,
+  prefs,
+  previewWord,
+  translationName,
+  reciters,
+  reciterId,
+  closeLabel,
+  onChange,
+  onClose,
+}: AaPanelProps) {
+  const panel = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    panel.current?.querySelector<HTMLElement>('input, select, button')?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      opener?.focus();
+    };
+  }, [onClose]);
+
+  return (
+    <>
+      {/* The scrim only catches clicks outside; Escape and the close button are the keyboard ways out. */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: pointer-only dismiss, see above. */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: pointer-only dismiss, see above. */}
+      <div className={styles.scrim} onClick={onClose} />
+      <section ref={panel} role="dialog" aria-label={t.aaTitle} className={styles.panel}>
+        <div className={styles.head}>
+          <h2 className={styles.title}>{t.aaTitle}</h2>
+          <button type="button" className={styles.close} onClick={onClose} aria-label={closeLabel}>
+            <Icon name="close" size={13} />
+          </button>
+        </div>
+        <div className={`${styles.field} ${styles.narrow}`}>
+          <span className={styles.label}>{t.aaMode}</span>
+          <ReaderSegmented
+            stretch
+            label={t.readingModeAria}
+            value={prefs.mode}
+            onChange={(mode) => onChange({ mode })}
+            options={[
+              { value: 'verse', label: t.modeVerseByVerse },
+              { value: 'reading', label: t.modeReading },
+            ]}
+          />
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="aa-ar" className={styles.label}>
+            {t.aaArabicSize}
+            <span className={styles.value}>{fill(t.aaSizeValue, { n: prefs.arabicSize })}</span>
+          </label>
+          <p lang="ar" dir="rtl" aria-hidden="true" className={styles.preview}>
+            {previewWord}
+          </p>
+          <input
+            id="aa-ar"
+            type="range"
+            min={26}
+            max={48}
+            step={2}
+            value={prefs.arabicSize}
+            onChange={(e) => onChange({ arabicSize: Number(e.target.value) })}
+            className={styles.range}
+          />
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="aa-tr" className={styles.label}>
+            {t.aaTranslationSize}
+            <span className={styles.value}>{fill(t.aaSizeValue, { n: prefs.translationSize })}</span>
+          </label>
+          <input
+            id="aa-tr"
+            type="range"
+            min={15}
+            max={26}
+            step={1}
+            value={prefs.translationSize}
+            onChange={(e) => onChange({ translationSize: Number(e.target.value) })}
+            className={styles.range}
+          />
+        </div>
+        <div className={styles.field}>
+          <span className={styles.label}>{t.aaTranslation}</span>
+          <span className={styles.fixed}>{translationName}</span>
+        </div>
+        <label className={styles.field}>
+          <span className={styles.label}>{t.aaReciter}</span>
+          <select
+            className={styles.select}
+            value={reciterId}
+            onChange={(e) => onChange({ reciterId: Number(e.target.value) })}
+          >
+            {reciters.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={prefs.wordByWord}
+          className={styles.switch}
+          onClick={() => onChange({ wordByWord: !prefs.wordByWord })}
+        >
+          <span className={styles.switchText}>
+            {t.aaWordByWord}
+            <span className={styles.note}>{t.aaWordByWordNote}</span>
+          </span>
+          <span className={styles.track} aria-hidden="true">
+            <span className={styles.knob} />
+          </span>
+        </button>
+        <div className={styles.field}>
+          <span className={styles.label}>{t.aaTheme}</span>
+          <ReaderSegmented
+            stretch
+            label={t.aaTheme}
+            value={prefs.theme}
+            onChange={(theme) => onChange({ theme })}
+            options={[
+              { value: 'ivory', label: t.aaThemeIvory },
+              { value: 'night', label: t.aaThemeNight },
+            ]}
+          />
+        </div>
+      </section>
+    </>
+  );
+}

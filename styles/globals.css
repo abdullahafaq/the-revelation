@@ -25,6 +25,12 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* The reader's Night theme colours the whole page, so no ivory shows around the reader. */
+:root[data-reader-theme="night"] body {
+  background: var(--reader-bg);
+  color: var(--reader-ink);
+}
+
 h1,
 h2,
 h3,

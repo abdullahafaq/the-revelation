@@ -8,6 +8,7 @@ type Copy = typeof en;
 /** The copy groups the reader uses, as raw templates; the client fills `{placeholders}` itself. */
 export interface ReaderCopy {
   surah: Copy['surah'];
+  nav: Copy['nav'];
   toasts: Copy['toasts'];
   common: Copy['common'];
 }

@@ -21,7 +21,9 @@
   transition:
     height var(--dur-medium) var(--ease-out),
     top var(--dur-medium) var(--ease-out),
-    background-color var(--dur-medium) ease;
+    background-color var(--dur-medium) ease,
+    transform var(--dur-medium) var(--ease-out),
+    opacity var(--dur-base) ease;
 }
 
 .bar[data-scrolled] {
@@ -152,6 +154,13 @@
   display: none;
 }
 
+/* The surah reader sends the nav away while its reader is scrolled down (Surah board, "away"). */
+:global(:root[data-reader-away]) .bar {
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - var(--nav-top)));
+  pointer-events: none;
+}
+
 @media (max-width: 743px) {
   .bar {
     width: calc(100vw - var(--space-5));
@@ -179,6 +188,15 @@
     box-shadow:
       inset 0 1px 0 var(--glass-edge),
       var(--shadow-sm);
+    transition:
+      transform var(--dur-medium) var(--ease-out),
+      opacity var(--dur-base) ease;
+  }
+
+  :global(:root[data-reader-away]) .tabbar {
+    opacity: 0;
+    transform: translateY(calc(100% + var(--space-3-5)));
+    pointer-events: none;
   }
 }
 

@@ -1,0 +1,100 @@
+.reading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.pages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 28px;
+}
+
+/* One justified block per mushaf page, the last line centred. */
+.page {
+  margin: 0;
+  color: var(--reader-ar);
+  font-family: var(--font-quran);
+  font-size: calc(var(--reader-ar-size) + 2px);
+  line-height: 2.3;
+  text-align: justify;
+  text-align-last: center;
+}
+
+.ayah {
+  scroll-margin-top: calc(var(--nav-reserve) + var(--reader-bar-h) + var(--space-6));
+  transition: background-color 300ms ease;
+}
+
+.ayah[data-audio="playing"] {
+  border-radius: 8px;
+  background: var(--reader-wash-play);
+  box-shadow: 0 0 0 3px var(--reader-wash-play);
+}
+
+.ayah[data-audio="paused"] {
+  border-radius: 8px;
+  background: var(--reader-wash-sel);
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 18px 0 14px;
+  color: var(--reader-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+}
+
+.line {
+  flex: 1;
+  height: 1px;
+  background: var(--reader-hair);
+}
+
+.translations {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 680px;
+  margin: 28px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: baseline;
+  margin: 0;
+  color: var(--reader-tr);
+  font-family: var(--font-display);
+  font-size: var(--reader-tr-size);
+  font-weight: var(--weight-light);
+  line-height: 1.6;
+  scroll-margin-top: calc(var(--nav-reserve) + var(--reader-bar-h) + var(--space-6));
+  transition: color 300ms ease;
+}
+
+.item[data-audio] {
+  color: var(--reader-ink);
+}
+
+.number {
+  color: var(--reader-key);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+
+.item[data-audio] .number {
+  color: var(--reader-gold-ink);
+}

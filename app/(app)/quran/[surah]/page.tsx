@@ -33,6 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // The reader's strings travel to the client once, as templates; the client never imports lib/content.
 const readerCopy: ReaderCopy = {
   surah: copyGroup('surah'),
+  nav: copyGroup('nav'),
   toasts: copyGroup('toasts'),
   common: copyGroup('common'),
 };

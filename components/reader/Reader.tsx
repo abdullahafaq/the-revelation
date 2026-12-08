@@ -14,11 +14,14 @@ import { useRecitation } from '@/lib/reader/use-recitation';
 import { useVersePages } from '@/lib/reader/use-verse-pages';
 import { ordinal } from '@/lib/text/ordinal';
 import { fill } from '@/lib/text/template';
+import { AaPanel } from './AaPanel';
 import { Bismillah } from './Bismillah';
 import { LoadMore } from './LoadMore';
 import { Player } from './Player';
 import styles from './Reader.module.css';
+import { ReaderBar } from './ReaderBar';
 import { ReaderHero } from './ReaderHero';
+import { ReadingView } from './ReadingView';
 import { type VerseActions, VerseRow } from './VerseRow';
 
 interface ReaderProps {
@@ -52,6 +55,34 @@ export function Reader({ data, t }: ReaderProps) {
   const [read, setRead] = useState(false);
   const [flash, setFlash] = useState<{ key: string; position: number } | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  const [aaOpen, setAaOpen] = useState(false);
+
+  const updatePrefs = useCallback(
+    (patch: Partial<ReaderPrefs>) => {
+      setPrefs((was) => ({ ...was, ...patch }));
+      void store.setPrefs(patch).then(setPrefs);
+    },
+    [store],
+  );
+
+  // The theme and text sizes live on <html> (the pre-paint script set them first), so the page
+  // behind the footer follows Night too; they leave with the reader.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (prefs.theme === 'night') root.setAttribute('data-reader-theme', 'night');
+    else root.removeAttribute('data-reader-theme');
+    root.style.setProperty('--reader-ar-size', `${prefs.arabicSize}px`);
+    root.style.setProperty('--reader-tr-size', `${prefs.translationSize}px`);
+  }, [prefs.theme, prefs.arabicSize, prefs.translationSize]);
+  useEffect(
+    () => () => {
+      const root = document.documentElement;
+      root.removeAttribute('data-reader-theme');
+      root.style.removeProperty('--reader-ar-size');
+      root.style.removeProperty('--reader-tr-size');
+    },
+    [],
+  );
 
   const reciterId = data.reciters.some((r) => r.id === prefs.reciterId)
     ? (prefs.reciterId ?? data.defaultReciterId)
@@ -233,6 +264,19 @@ export function Reader({ data, t }: ReaderProps) {
     id: data.era.id,
     title: data.era.title,
   });
+  const lineVerse = pages.verses.find(
+    (v) => v.number === (playingKey ? Number(playingKey.split(':')[1]) : (current ?? 1)),
+  );
+  const pageLine = lineVerse
+    ? fill(t.surah.pageLine, { page: lineVerse.page, juz: lineVerse.juz, hizb: lineVerse.hizb })
+    : null;
+  const switchMode = (mode: ReaderPrefs['mode']) => {
+    const at = current;
+    updatePrefs({ mode });
+    if (at !== null) void scrollToAyah(at);
+  };
+  const playingAyah = playingKey ? Number(playingKey.split(':')[1]) : null;
+
   const resumeAyah =
     lastSession &&
     lastSession.surah === surah.number &&
@@ -266,38 +310,89 @@ export function Reader({ data, t }: ReaderProps) {
               }
         }
       />
+      <ReaderBar
+        t={t.surah}
+        backHref="/quran"
+        backLabel={t.nav.quran}
+        name={surah.name}
+        pageLine={pageLine}
+        mode={prefs.mode}
+        onMode={switchMode}
+        aaOpen={aaOpen}
+        onAa={() => setAaOpen((open) => !open)}
+        pinned={aaOpen}
+      />
+      {aaOpen ? (
+        <AaPanel
+          t={t.surah}
+          prefs={prefs}
+          previewWord={
+            data.firstPage.verses[0]?.words
+              .slice(0, 2)
+              .map((w) => w.text)
+              .join(' ') ?? ''
+          }
+          translationName={data.translationName}
+          reciters={data.reciters}
+          reciterId={reciterId}
+          closeLabel={t.common.close}
+          onChange={(patch) => (patch.mode ? switchMode(patch.mode) : updatePrefs(patch))}
+          onClose={() => setAaOpen(false)}
+        />
+      ) : null}
       <div className={styles.page}>
         {surah.bismillah ? <Bismillah {...data.bismillah} /> : null}
         <div ref={list} className={styles.list}>
-          {pages.verses.map((verse) => (
-            <VerseRow
-              key={verse.key}
-              verse={verse}
-              surahName={surah.name}
+          {prefs.mode === 'reading' ? (
+            <ReadingView
               t={t.surah}
-              reportHref={data.reportHref}
-              bookmarked={bookmarks.has(verse.key)}
-              audio={
-                playingKey === verse.key
-                  ? recitation.state === 'playing'
-                    ? 'playing'
-                    : 'paused'
-                  : selected === verse.number
-                    ? 'paused'
-                    : null
+              verses={pages.verses}
+              tab={prefs.readingTab}
+              onTab={(readingTab) => updatePrefs({ readingTab })}
+              playing={
+                playingAyah === null
+                  ? null
+                  : {
+                      ayah: playingAyah,
+                      word: recitation.current?.word ?? null,
+                      on: recitation.state === 'playing',
+                    }
               }
-              activeWord={
-                flash?.key === verse.key
-                  ? flash.position
-                  : playingKey === verse.key
-                    ? (recitation.current?.word ?? null)
-                    : null
-              }
-              wordByWord={prefs.wordByWord}
-              storyIndex={storyAt.get(verse.number) ?? null}
-              actions={actions}
+              selected={selected}
+              onWord={actions.word}
+              partial={pages.status !== 'done'}
             />
-          ))}
+          ) : (
+            pages.verses.map((verse) => (
+              <VerseRow
+                key={verse.key}
+                verse={verse}
+                surahName={surah.name}
+                t={t.surah}
+                reportHref={data.reportHref}
+                bookmarked={bookmarks.has(verse.key)}
+                audio={
+                  playingKey === verse.key
+                    ? recitation.state === 'playing'
+                      ? 'playing'
+                      : 'paused'
+                    : selected === verse.number
+                      ? 'paused'
+                      : null
+                }
+                activeWord={
+                  flash?.key === verse.key
+                    ? flash.position
+                    : playingKey === verse.key
+                      ? (recitation.current?.word ?? null)
+                      : null
+                }
+                wordByWord={prefs.wordByWord}
+                storyIndex={storyAt.get(verse.number) ?? null}
+                actions={actions}
+              />
+            ))
+          )}
           <LoadMore
             status={pages.status}
             loadingLabel={fill(t.surah.restLoadingAria, { surah: surah.name })}
@@ -322,9 +417,7 @@ export function Reader({ data, t }: ReaderProps) {
         onSpeed={recitation.cycleSpeed}
         onRepeat={recitation.toggleRepeat}
         onStop={recitation.stop}
-        onReciter={(id) => {
-          void store.setPrefs({ reciterId: id }).then(setPrefs);
-        }}
+        onReciter={(id) => updatePrefs({ reciterId: id })}
       />
     </div>
   );
