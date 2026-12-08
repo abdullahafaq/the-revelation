@@ -55,14 +55,11 @@ const prefsSchema = z.object({
 
 const verseKey = z.string().refine((key) => parseVerseKey(key) !== null);
 const surahNumber = z.number().int().min(1).max(SURAH_COUNT);
-const isoTime = z.string().min(1);
+// Strict, so `new Date(value)` is always valid wherever the UI reads these times.
+const isoTime = z.iso.datetime();
 
-const bookmarksSchema = z.array(verseKey);
 const sessionSchema = z.object({ surah: surahNumber, ayah: z.number().int().min(1), at: isoTime });
-const noteSchema = z.object({ key: verseKey, text: z.string(), updatedAt: isoTime });
-const notesSchema = z.record(z.string(), noteSchema);
-const readSchema = z.record(z.string(), isoTime);
-const momentsSchema = z.array(surahNumber);
+const noteSchema = z.object({ key: verseKey, text: z.string().min(1), updatedAt: isoTime });
 const goalSchema = z.intersection(
   z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('surah') }),
@@ -77,7 +74,15 @@ function unique<T>(items: readonly T[]): T[] {
   return [...new Set(items)];
 }
 
-export function createLocalStore(storage: Storage | null): ProgressStore {
+type StorageSource = Storage | null | (() => Storage | null);
+
+/**
+ * A getter is looked up on every call, so a store created before `window` exists (server render,
+ * before children's effects) still reaches localStorage as soon as it is there.
+ */
+export function createLocalStore(source: StorageSource): ProgressStore {
+  const getStorage = typeof source === 'function' ? source : () => source;
+
   // Holds a value only when storage couldn't take it (private mode, quota), so the session still works.
   const fallback = new Map<string, string>();
 
@@ -85,7 +90,7 @@ export function createLocalStore(storage: Storage | null): ProgressStore {
     const held = fallback.get(key);
     if (held !== undefined) return held;
     try {
-      return storage?.getItem(key) ?? null;
+      return getStorage()?.getItem(key) ?? null;
     } catch {
       return null;
     }
@@ -93,6 +98,7 @@ export function createLocalStore(storage: Storage | null): ProgressStore {
 
   function writeRaw(key: string, value: string): void {
     try {
+      const storage = getStorage();
       if (!storage) throw new Error('no storage');
       storage.setItem(key, value);
       fallback.delete(key);
@@ -101,24 +107,54 @@ export function createLocalStore(storage: Storage | null): ProgressStore {
     }
   }
 
-  function load<S extends z.ZodType>(name: KeyName, schema: S, empty: z.output<S>): z.output<S> {
+  function parseRaw(name: KeyName): unknown {
     const raw = readRaw(PROGRESS_KEYS[name]);
-    if (raw === null) return empty;
+    if (raw === null) return undefined;
     try {
-      const parsed = schema.safeParse(JSON.parse(raw));
-      return parsed.success ? parsed.data : empty;
+      return JSON.parse(raw);
     } catch {
-      return empty;
+      return undefined;
     }
+  }
+
+  function load<S extends z.ZodType>(name: KeyName, schema: S, empty: z.output<S>): z.output<S> {
+    const parsed = schema.safeParse(parseRaw(name));
+    return parsed.success ? parsed.data : empty;
+  }
+
+  // Collections are read entry by entry so one bad entry never costs the reader the rest.
+  function loadItems<S extends z.ZodType>(name: KeyName, item: S): z.output<S>[] {
+    const raw = parseRaw(name);
+    if (!Array.isArray(raw)) return [];
+    return unique(
+      raw.flatMap((entry) => {
+        const parsed = item.safeParse(entry);
+        return parsed.success ? [parsed.data] : [];
+      }),
+    );
+  }
+
+  function loadEntries<S extends z.ZodType>(name: KeyName, value: S): [string, z.output<S>][] {
+    const raw = parseRaw(name);
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return [];
+    return Object.entries(raw).flatMap(([key, entry]) => {
+      const parsed = value.safeParse(entry);
+      return parsed.success ? [[key, parsed.data] as [string, z.output<S>]] : [];
+    });
   }
 
   function save(name: KeyName, value: unknown): void {
     writeRaw(PROGRESS_KEYS[name], JSON.stringify(value));
   }
 
-  const loadBookmarks = () => unique(load('bookmarks', bookmarksSchema, []));
-  const loadNotes = () => load('notes', notesSchema, {});
-  const loadRead = () => load('read', readSchema, {});
+  const loadBookmarks = () => loadItems('bookmarks', verseKey);
+  const loadNotes = () =>
+    Object.fromEntries(loadEntries('notes', noteSchema).filter(([key, note]) => key === note.key));
+  const loadRead = () =>
+    Object.fromEntries(
+      loadEntries('read', isoTime).filter(([key]) => surahNumber.safeParse(Number(key)).success),
+    );
+  const loadMoments = () => loadItems('moments', surahNumber);
   const loadPrefs = (): ReaderPrefs => load('prefs', prefsSchema, DEFAULT_PREFS);
 
   return {
@@ -126,6 +162,7 @@ export function createLocalStore(storage: Storage | null): ProgressStore {
       return loadBookmarks();
     },
     async toggleBookmark(key) {
+      if (!verseKey.safeParse(key).success) return false;
       const current = loadBookmarks();
       const bookmarked = !current.includes(key);
       save('bookmarks', bookmarked ? [...current, key] : current.filter((k) => k !== key));
@@ -135,13 +172,16 @@ export function createLocalStore(storage: Storage | null): ProgressStore {
       return load<z.ZodType<ReadingSession | null>>('session', sessionSchema, null);
     },
     async saveSession(session) {
-      save('session', session);
+      const parsed = sessionSchema.safeParse(session);
+      if (parsed.success) save('session', parsed.data);
     },
     async getNote(key) {
       return loadNotes()[key] ?? null;
     },
     async saveNote(key, text) {
       const note: Note = { key, text, updatedAt: new Date().toISOString() };
+      // Invalid input saves nothing and hands back what is stored (or the unsaved note if nothing is).
+      if (!noteSchema.safeParse(note).success) return loadNotes()[key] ?? note;
       save('notes', { ...loadNotes(), [key]: note });
       return note;
     },
@@ -150,14 +190,10 @@ export function createLocalStore(storage: Storage | null): ProgressStore {
       save('notes', rest);
     },
     async getReadSurahs() {
-      const out: Record<number, string> = {};
-      for (const [key, at] of Object.entries(loadRead())) {
-        const surah = Number(key);
-        if (surahNumber.safeParse(surah).success) out[surah] = at;
-      }
-      return out;
+      return Object.fromEntries(Object.entries(loadRead()).map(([key, at]) => [Number(key), at]));
     },
     async markSurahRead(surah) {
+      if (!surahNumber.safeParse(surah).success) return;
       save('read', { ...loadRead(), [surah]: new Date().toISOString() });
     },
     async unmarkSurahRead(surah) {
@@ -177,10 +213,11 @@ export function createLocalStore(storage: Storage | null): ProgressStore {
       return next;
     },
     async getSeenMoments() {
-      return unique(load('moments', momentsSchema, []));
+      return loadMoments();
     },
     async markMomentSeen(surah) {
-      save('moments', unique([...load('moments', momentsSchema, []), surah]));
+      if (!surahNumber.safeParse(surah).success) return;
+      save('moments', unique([...loadMoments(), surah]));
     },
   };
 }

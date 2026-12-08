@@ -173,3 +173,67 @@ describe('storage failures', () => {
     expect(await store.getPrefs()).toEqual(DEFAULT_PREFS);
   });
 });
+
+describe('one bad entry', () => {
+  it('keeps the valid entries around a bad stored one', async () => {
+    const storage = new FakeStorage();
+    storage.setItem(PROGRESS_KEYS.bookmarks, JSON.stringify(['1:1', '68:0', 7, '2:2']));
+    storage.setItem(PROGRESS_KEYS.moments, JSON.stringify([96, 115, 'x', 68]));
+    const at = '2026-12-08T10:00:00.000Z';
+    storage.setItem(PROGRESS_KEYS.read, JSON.stringify({ '1': at, '200': at, '2': 'nope' }));
+    storage.setItem(
+      PROGRESS_KEYS.notes,
+      JSON.stringify({ '1:1': { key: '1:1', text: 'ok', updatedAt: at }, '2:2': { key: '2:2', text: '' } }),
+    );
+    const store = createLocalStore(storage);
+    expect(await store.getBookmarks()).toEqual(['1:1', '2:2']);
+    expect(await store.getSeenMoments()).toEqual([96, 68]);
+    expect(await store.getReadSurahs()).toEqual({ 1: at });
+    expect(await store.getNote('1:1')).not.toBeNull();
+    expect(await store.getNote('2:2')).toBeNull();
+    await store.toggleBookmark('3:3');
+    expect(await store.getBookmarks()).toEqual(['1:1', '2:2', '3:3']);
+  });
+
+  it('treats invalid mutator input as a no-op', async () => {
+    const store = createLocalStore(new FakeStorage());
+    await store.toggleBookmark('1:1');
+    expect(await store.toggleBookmark('68:0')).toBe(false);
+    await store.markMomentSeen(96);
+    await store.markMomentSeen(115);
+    await store.markSurahRead(1);
+    await store.markSurahRead(0);
+    await store.saveSession({ surah: 68, ayah: 4, at: '2026-12-08T10:00:00.000Z' });
+    await store.saveSession({ surah: 0, ayah: 4, at: 'x' });
+    const empty = await store.saveNote('1:1', '');
+    expect(empty.text).toBe('');
+    expect(await store.getNote('1:1')).toBeNull();
+    expect(await store.getBookmarks()).toEqual(['1:1']);
+    expect(await store.getSeenMoments()).toEqual([96]);
+    expect(Object.keys(await store.getReadSurahs())).toEqual(['1']);
+    expect((await store.getLastSession())?.surah).toBe(68);
+  });
+});
+
+describe('times and late storage', () => {
+  it('rejects a goal whose createdAt is not an ISO time, and accepts toISOString output', async () => {
+    const storage = new FakeStorage();
+    const store = createLocalStore(storage);
+    storage.setItem(PROGRESS_KEYS.goal, JSON.stringify({ kind: 'own', createdAt: 'x' }));
+    expect(await store.getGoal()).toBeNull();
+    storage.setItem(PROGRESS_KEYS.goal, JSON.stringify({ kind: 'own', createdAt: new Date().toISOString() }));
+    expect(await store.getGoal()).toMatchObject({ kind: 'own' });
+  });
+
+  it('reaches storage that only appears after the store was created', async () => {
+    let storage: Storage | null = null;
+    const store = createLocalStore(() => storage);
+    await store.toggleBookmark('1:1');
+    const late = new FakeStorage();
+    late.setItem(PROGRESS_KEYS.bookmarks, JSON.stringify(['5:5']));
+    storage = late;
+    expect(await store.getBookmarks()).toEqual(['1:1']);
+    await store.toggleBookmark('6:6');
+    expect(await store.getBookmarks()).toEqual(['1:1', '6:6']);
+  });
+});

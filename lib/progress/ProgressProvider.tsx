@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
+import { createContext, type ReactNode, useContext, useState } from 'react';
 import { createLocalStore } from './local-store.ts';
 import type { ProgressStore } from './types.ts';
 
@@ -12,20 +12,18 @@ export function useProgress(): ProgressStore {
   return store;
 }
 
+// Looked up on every call, never during render: children's mount effects run before any effect of
+// the provider's, so they must already reach localStorage, and hydration must not touch it.
+function browserStorage(): Storage | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  // Server render and hydration get an in-memory store; the real one swaps in after mount so
-  // nothing touches `window` before the client takes over.
-  const [store, setStore] = useState<ProgressStore>(() => createLocalStore(null));
-
-  useEffect(() => {
-    let storage: Storage | null = null;
-    try {
-      storage = window.localStorage;
-    } catch {
-      // Blocked storage (private mode, cookies off) leaves the in-memory store in place.
-    }
-    if (storage) setStore(createLocalStore(storage));
-  }, []);
-
+  const [store] = useState<ProgressStore>(() => createLocalStore(browserStorage));
   return <ProgressContext.Provider value={store}>{children}</ProgressContext.Provider>;
 }
