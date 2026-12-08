@@ -1,0 +1,59 @@
+{
+  "translations": [
+    {
+      "id": 85,
+      "name": "M.A.S. Abdel Haleem",
+      "author_name": "Abdul Haleem",
+      "slug": "en-haleem",
+      "language_name": "english",
+      "translated_name": {
+        "name": "M.A.S. Abdel Haleem",
+        "language_name": "english"
+      }
+    },
+    {
+      "id": 84,
+      "name": "T. Usmani",
+      "author_name": "Mufti Taqi Usmani",
+      "slug": "en-taqi-usmani",
+      "language_name": "english",
+      "translated_name": {
+        "name": "T. Usmani",
+        "language_name": "english"
+      }
+    },
+    {
+      "id": 95,
+      "name": "A. Maududi (Tafhim commentary)",
+      "author_name": "Sayyid Abul Ala Maududi",
+      "slug": "en-al-maududi",
+      "language_name": "english",
+      "translated_name": {
+        "name": "A. Maududi (Tafhim commentary)",
+        "language_name": "english"
+      }
+    },
+    {
+      "id": 79,
+      "name": "Abu Adel",
+      "author_name": "Abu Adel",
+      "slug": "ru-abu-adel",
+      "language_name": "russian",
+      "translated_name": {
+        "name": "Abu Adel",
+        "language_name": "english"
+      }
+    },
+    {
+      "id": 83,
+      "name": "Sheikh Isa Garcia",
+      "author_name": "Sheikh Isa Garcia",
+      "slug": "es-isa-garcia",
+      "language_name": "spanish",
+      "translated_name": {
+        "name": "Sheikh Isa Garcia",
+        "language_name": "english"
+      }
+    }
+  ]
+}

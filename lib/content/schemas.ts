@@ -30,6 +30,19 @@ export const siteSchema = z.strictObject({
       z.strictObject({ id, href: z.string().regex(/^(\/|https:\/\/)/, 'use a /path or an https:// URL') }),
     )
     .min(1),
+  /** Shows the Sign in links (landing nav and the Quran ID note). Off until Quran ID sign-in lands (M5). */
+  signIn: z.boolean(),
+  /** Surah pages built at deploy (D-015); every other surah renders on its first visit. */
+  prerenderSurahs: z.array(surahNumber).min(1),
+  /** Quran Foundation resource ids, checked against the live API by `pnpm qf:smoke`. */
+  quran: z.strictObject({
+    /** An id from QF /resources/translations (docs/ARCHITECTURE.md lists the ones we use). */
+    translationId: z.int().positive(),
+    /** An id from QF /resources/tafsirs. */
+    tafsirId: z.int().positive(),
+    /** A chapter-reciter id (QF /resources/chapter_reciters, not /resources/recitations). */
+    defaultReciterId: z.int().positive(),
+  }),
 });
 
 export const surahSchema = z.strictObject({

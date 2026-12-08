@@ -1,6 +1,7 @@
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import type { NextConfig } from 'next';
 import { securityHeaders } from './lib/security/headers.ts';
+import { QF_AUDIO_HOSTS } from './lib/security/qf-hosts.ts';
 
 const dev = process.env.NODE_ENV === 'development';
 
@@ -11,7 +12,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   async headers() {
     return [
-      { source: '/:path*', headers: securityHeaders({ dev }) },
+      {
+        source: '/:path*',
+        headers: securityHeaders({
+          dev,
+          // Recitations stream straight from QF's audio hosts; every other QF call is server-side.
+          allow: { 'media-src': [...QF_AUDIO_HOSTS] },
+        }),
+      },
       // The styleguide is for us, not for search engines.
       { source: '/styleguide', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];

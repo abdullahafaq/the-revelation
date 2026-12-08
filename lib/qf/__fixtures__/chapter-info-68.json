@@ -1,0 +1,11 @@
+{
+  "chapter_info": {
+    "id": 2001,
+    "chapter_id": 68,
+    "language_name": null,
+    "short_text": "[short_text]",
+    "source": "Adapted from Tafsir Ibn Ashur",
+    "text": "<h2 class=\"title\">Heading</h2><p>First &amp; second<sup foot_note=\"1\">1</sup> line.</p><p>Last.</p>",
+    "resource_id": 1030
+  }
+}

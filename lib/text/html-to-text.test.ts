@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { htmlToParagraphs, htmlToText } from './html-to-text.ts';
+
+describe('htmlToParagraphs', () => {
+  it('splits block elements and line breaks into paragraphs', () => {
+    expect(htmlToParagraphs('<h2>Title</h2><p>One</p><p>Two<br>Three</p>')).toEqual([
+      'Title',
+      'One',
+      'Two',
+      'Three',
+    ]);
+  });
+
+  it('drops footnote markers with their numbers', () => {
+    expect(htmlToText('Read<sup foot_note="77">1</sup> in the name')).toBe('Read in the name');
+  });
+
+  it('decodes named and numeric entities after stripping tags', () => {
+    expect(htmlToText('<p>A &amp; B &#8212; C&#x2019;s &quot;d&quot;&nbsp;e</p>')).toBe('A & B — C’s "d" e');
+  });
+
+  it('drops scripts, styles, comments and attributes', () => {
+    const out = htmlToParagraphs(
+      '<p onclick="x()">Hi</p><script>alert(1)</script><style>p{}</style><!-- a > b --><img src=x onerror=y>',
+    );
+    expect(out).toEqual(['Hi']);
+    expect(htmlToText(`<a title="x>y" href='/z'>text</a>`)).toBe('text');
+  });
+
+  it('keeps a lone "<" and escaped markup as text, never as tags', () => {
+    expect(htmlToText('if x < 5 the verse continues')).toBe('if x < 5 the verse continues');
+    expect(htmlToText('a < b and <p>c</p> d')).toBe('a < b and c d');
+    expect(htmlToText('&lt;b&gt;bold&lt;/b&gt;')).toBe('<b>bold</b>');
+  });
+
+  it('leaves out-of-range entities alone instead of throwing', () => {
+    expect(htmlToText('a &#x110000; &#0; b')).toBe('a &#x110000; &#0; b');
+  });
+
+  it('collapses whitespace and skips empty paragraphs', () => {
+    expect(htmlToParagraphs('<p>  a \n b  </p><p> </p>')).toEqual(['a b']);
+  });
+});

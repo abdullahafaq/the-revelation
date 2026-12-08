@@ -1,0 +1,109 @@
+// Our own shapes for Quran Foundation data. The rest of the app sees only these, never raw QF
+// responses. Text fields are plain text: any HTML QF sends is stripped in lib/qf.
+
+export interface Chapter {
+  number: number;
+  nameSimple: string;
+  nameArabic: string;
+  nameTranslated: string;
+  versesCount: number;
+  revelationPlace: 'makkah' | 'madinah';
+  revelationOrder: number;
+  bismillahPre: boolean;
+  /** First and last mushaf page. */
+  pages: [number, number];
+}
+
+export interface ChapterInfo {
+  chapter: number;
+  short: string | null;
+  source: string | null;
+  paragraphs: string[];
+}
+
+interface Word {
+  position: number;
+  /** Uthmani script (QF `text_uthmani`). */
+  text: string;
+  translation: string | null;
+  transliteration: string | null;
+  /** Absolute URL of the word's recitation, when QF has one. */
+  audioUrl: string | null;
+}
+
+export interface Verse {
+  key: string;
+  number: number;
+  text: string;
+  /** Words only; the ayah-end marker is left out (the reader draws its own). */
+  words: Word[];
+  /** Plain text, footnote markers removed. Empty when no translation was asked for. */
+  translation: string;
+  page: number;
+  juz: number;
+  hizb: number;
+  sajdah: boolean;
+}
+
+export interface VersePage {
+  verses: Verse[];
+  /** The next page to ask for, or null on the last one. */
+  nextPage: number | null;
+  totalVerses: number;
+}
+
+export interface Tafsir {
+  resourceName: string;
+  /** Every verse this passage covers: Ibn Kathir often explains a few ayahs together. */
+  verseKeys: string[];
+  paragraphs: string[];
+}
+
+export interface Translation {
+  id: number;
+  name: string;
+  author: string | null;
+  language: string;
+}
+
+export interface Reciter {
+  /** A chapter-reciter id, for getChapterAudio. */
+  id: number;
+  name: string;
+  style: string | null;
+}
+
+interface WordTiming {
+  position: number;
+  fromMs: number;
+  toMs: number;
+}
+
+interface VerseTiming {
+  key: string;
+  fromMs: number;
+  toMs: number;
+  words: WordTiming[];
+}
+
+export interface ChapterAudio {
+  url: string;
+  durationMs: number;
+  verses: VerseTiming[];
+  /** True when every verse has word timings, so the reader can highlight word by word. */
+  hasWordTimings: boolean;
+}
+
+export interface SearchResult {
+  /** A verse key (`68:4`) or a surah number (`36`), depending on `type`. */
+  key: string;
+  type: string;
+  /** Plain text of the match (translation or name), highlight markup removed. */
+  text: string | null;
+  arabic: string | null;
+}
+
+export interface Juz {
+  number: number;
+  ranges: { surah: number; from: number; to: number }[];
+}

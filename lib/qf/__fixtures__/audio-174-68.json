@@ -1,0 +1,45 @@
+{
+  "audio_file": {
+    "id": 26054,
+    "chapter_id": 68,
+    "file_size": null,
+    "format": "mp3,opus",
+    "audio_url": "https://download.quranicaudio.com/qdc/yasser_ad-dussary/mp3/68.mp3",
+    "duration": 337000,
+    "timestamps": [
+      {
+        "verse_key": "68:1",
+        "timestamp_from": 3060,
+        "timestamp_to": 10430,
+        "duration": 7370,
+        "segments": [[1, 3060, 6840], [2, 6840, 7740], [3, 7740, 8260], [4, 8260, 10430]]
+      },
+      {
+        "verse_key": "68:2",
+        "timestamp_from": 10590,
+        "timestamp_to": 17190,
+        "duration": 6600,
+        "segments": [
+          [1, 10590, 12830],
+          [2, 12830, 13830],
+          [3, 13830, 14740],
+          [4, 14740, 15380],
+          [5, 15460, 17190]
+        ]
+      },
+      {
+        "verse_key": "68:3",
+        "timestamp_from": 17280,
+        "timestamp_to": 21490,
+        "duration": 4210,
+        "segments": [
+          [1, 17280, 18190],
+          [2, 18190, 18500],
+          [3, 18540, 19480],
+          [4, 19480, 19960],
+          [5, 19960, 21490]
+        ]
+      }
+    ]
+  }
+}

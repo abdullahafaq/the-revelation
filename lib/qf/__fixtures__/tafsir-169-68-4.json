@@ -1,0 +1,36 @@
+{
+  "tafsir": {
+    "verses": {
+      "68:1": {
+        "id": 5272
+      },
+      "68:2": {
+        "id": 5273
+      },
+      "68:3": {
+        "id": 5274
+      },
+      "68:4": {
+        "id": 5275
+      },
+      "68:5": {
+        "id": 5276
+      },
+      "68:6": {
+        "id": 5277
+      },
+      "68:7": {
+        "id": 5278
+      }
+    },
+    "resource_id": 169,
+    "resource_name": "Ibn Kathir (Abridged)",
+    "language_id": 38,
+    "slug": "en-tafisr-ibn-kathir",
+    "translated_name": {
+      "name": "Ibn Kathir (Abridged)",
+      "language_name": "english"
+    },
+    "text": "<h2 class=\"title\">Heading</h2><p>First &amp; second<sup foot_note=\"1\">1</sup> line.</p><p>Last.</p>"
+  }
+}
