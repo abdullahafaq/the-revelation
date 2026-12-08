@@ -1,0 +1,7 @@
+.page {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--space-10) var(--gutter);
+}

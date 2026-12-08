@@ -4,7 +4,7 @@ import styles from './CalligraphyTitle.module.css';
 interface CalligraphyTitleProps {
   imageKey: string;
   as?: 'h1' | 'h2' | 'h3';
-  className?: string;
+  className?: string | undefined;
   /** Above-the-fold titles load eagerly and first. */
   priority?: boolean;
 }

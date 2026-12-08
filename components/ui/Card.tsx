@@ -6,7 +6,7 @@ export interface CardProps {
   interactive?: boolean;
   padding?: 'md' | 'lg';
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function Card({

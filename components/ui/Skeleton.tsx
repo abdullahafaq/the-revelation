@@ -5,7 +5,7 @@ export interface SkeletonProps {
   width?: string | number;
   height?: string | number;
   shape?: 'text' | 'block' | 'pill' | 'circle';
-  className?: string;
+  className?: string | undefined;
 }
 
 export function Skeleton({ width, height, shape = 'block', className }: SkeletonProps) {

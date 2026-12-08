@@ -1,0 +1,6 @@
+.page {
+  box-sizing: border-box;
+  max-width: calc(var(--reading-max) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: calc(var(--nav-reserve) + var(--space-11)) var(--gutter) 0;
+}

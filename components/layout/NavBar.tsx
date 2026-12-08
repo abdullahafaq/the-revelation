@@ -1,0 +1,98 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { type ReactNode, useEffect, useState } from 'react';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import styles from './NavBar.module.css';
+
+export interface NavItem {
+  id: string;
+  href: string;
+  label: string;
+  icon: IconName;
+}
+
+interface NavBarProps {
+  items: NavItem[];
+  homeLabel: string;
+  mainLabel: string;
+  tabsLabel: string;
+  logoFull: ReactNode;
+  logoMark: ReactNode;
+}
+
+const PROFILE_ID = 'profile';
+
+function isCurrent(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function NavBar({ items, homeLabel, mainLabel, tabsLabel, logoFull, logoMark }: NavBarProps) {
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  const tabs = items.filter((item) => item.id !== PROFILE_ID);
+  const profile = items.find((item) => item.id === PROFILE_ID);
+
+  return (
+    <>
+      <header className={styles.bar} data-scrolled={scrolled || undefined}>
+        <Link href="/" className={styles.home} aria-label={homeLabel}>
+          <span className={styles.full}>{logoFull}</span>
+          <span className={styles.mark}>{logoMark}</span>
+        </Link>
+        <nav aria-label={mainLabel} className={styles.tabs}>
+          {tabs.map((item) => {
+            const current = isCurrent(pathname, item.href);
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={styles.tab}
+                aria-current={current ? 'page' : undefined}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+        {profile ? (
+          <Link
+            href={profile.href}
+            className={styles.avatar}
+            aria-label={profile.label}
+            aria-current={isCurrent(pathname, profile.href) ? 'page' : undefined}
+          >
+            <Icon name={profile.icon} size={18} />
+          </Link>
+        ) : null}
+      </header>
+      <nav aria-label={tabsLabel} className={styles.tabbar}>
+        {items.map((item) => {
+          const current = isCurrent(pathname, item.href);
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              className={styles.tabbarItem}
+              aria-current={current ? 'page' : undefined}
+            >
+              <span className={styles.tabbarIcon}>
+                <Icon name={item.icon} size={23} />
+              </span>
+              <span className={styles.tabbarLabel}>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </>
+  );
+}

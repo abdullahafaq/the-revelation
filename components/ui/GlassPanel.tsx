@@ -6,7 +6,7 @@ export interface GlassPanelProps {
   as?: 'div' | 'section' | 'aside' | 'article' | 'nav';
   radius?: 'md' | 'lg';
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function GlassPanel({ tone, as: Tag = 'div', radius = 'md', children, className }: GlassPanelProps) {
