@@ -7,3 +7,9 @@ const order = revelationOrderSchema.parse(data);
 export function getRevelationOrder(): readonly number[] {
   return order;
 }
+
+/** The surahs either side of `surah` in revelation order; null at either end. */
+export function neighbours(surah: number): { prev: number | null; next: number | null; index: number } {
+  const index = order.indexOf(surah);
+  return { prev: order[index - 1] ?? null, next: order[index + 1] ?? null, index };
+}
