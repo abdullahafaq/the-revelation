@@ -1,0 +1,175 @@
+.header {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .header {
+    position: absolute;
+    z-index: 4;
+    top: calc(var(--nav-reserve) + var(--journey-head-top));
+    left: calc(var(--road-l) + var(--journey-head-x));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: min(var(--journey-head-w), calc(100% - var(--road-l) - 2 * var(--space-9)));
+    color: var(--journey-ink);
+    text-shadow: var(--journey-head-shadow);
+    pointer-events: none;
+    transition: opacity var(--dur-journey-head-dim) ease;
+  }
+}
+
+.dim {
+  opacity: var(--journey-head-dim);
+}
+
+/* Two names for one rise, so switching between them replays it when the chapter changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .film {
+    animation: film var(--dur-enter) var(--ease-out) backwards;
+  }
+
+  .filmAlt {
+    animation: film-alt var(--dur-enter) var(--ease-out) backwards;
+  }
+}
+
+@keyframes film {
+  from {
+    opacity: 0;
+    transform: translateY(var(--journey-film-rise));
+  }
+}
+
+@keyframes film-alt {
+  from {
+    opacity: 0;
+    transform: translateY(var(--journey-film-rise));
+  }
+}
+
+.calligraphy {
+  display: block;
+  width: auto;
+  max-width: 70%;
+  height: var(--journey-cal-h);
+  object-fit: contain;
+  object-position: left center;
+  filter: var(--journey-cal-glow);
+}
+
+/* The stretch's numerals on the juz road: plain Arabic digits (QF's Hafs font draws them as ayah
+   markers, so they're set in the Naskh face, as the board's Amiri Quran draws them). */
+.numerals {
+  align-self: flex-start;
+  margin: 0;
+  color: var(--gold-glow);
+  font-family: var(--font-arabic);
+  font-size: var(--text-journey-numerals);
+  line-height: 1.15;
+}
+
+.kicker {
+  margin: var(--space-1) 0 0;
+  color: var(--journey-kicker);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.title {
+  margin: 0;
+  color: var(--on-art);
+  font-family: var(--font-display);
+  font-size: var(--text-journey-title);
+  font-weight: var(--weight-light);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+}
+
+.sub {
+  margin: 0;
+  color: var(--journey-sub);
+  font-family: var(--font-display);
+  font-size: var(--text-journey-sub);
+}
+
+.line {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--journey-line);
+  font-size: var(--text-journey-line);
+  line-height: var(--leading-normal);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-0-5);
+}
+
+.count {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+
+/* Holds the count's place until the reader's progress is known, so nothing shifts (ruling R2). */
+.pending {
+  visibility: hidden;
+}
+
+.bar {
+  width: var(--journey-bar-w);
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--journey-bar-track);
+}
+
+.fill {
+  display: block;
+  height: 3px;
+  background: var(--gold-500);
+  box-shadow: var(--gold-progress-glow);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5) var(--space-4-5);
+  min-height: var(--tap);
+  margin-top: var(--space-1-5);
+  text-shadow: none;
+  pointer-events: auto;
+}
+
+.continue {
+  font-size: var(--text-journey-continue);
+}
+
+.read {
+  font-size: var(--text-md);
+}
+
+/* The board's small pill is 40 px tall; this keeps a 44 px target around it. */
+.read::before {
+  position: absolute;
+  inset: min(0px, calc((100% - var(--tap)) / 2)) 0;
+  content: "";
+}
+
+@media (max-height: 819px) {
+  .calligraphy {
+    height: var(--journey-cal-h-short);
+  }
+
+  .title {
+    font-size: var(--text-journey-title-short);
+  }
+
+  .numerals {
+    font-size: var(--text-journey-numerals-short);
+  }
+}

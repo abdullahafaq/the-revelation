@@ -1,6 +1,7 @@
-// Visits the landing page, /quran and /today (D-037) and all 114 surah pages so none is cold when
-// someone opens it, and so entries past their 6-day revalidate (D-023) re-render. The API routes
-// (verse pages, audio, tafsir, reflections) are never warmed: none of them is in KV (D-039).
+// Visits the landing page, the hidden-route pages (/quran, /today, /journey: D-037, D-041) and all
+// 114 surah pages so none is cold when someone opens it, and so entries past their 6-day revalidate
+// (D-023) re-render. The API routes (verse pages, audio, tafsir, reflections) are never warmed:
+// none of them is in KV (D-039).
 // `pnpm warm` after a deploy; a daily GitHub Actions job (.github/workflows/warm.yml) runs it too.
 // Pass another origin to warm a preview:
 //   pnpm warm http://localhost:8787

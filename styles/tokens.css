@@ -495,6 +495,253 @@
   --today-section-gap: 64px;
   --today-hero-gap: 64px;
   --today-road-h: 92px;
+  /* Journey (Journey board): the painted night behind the road, and the road's CSS-sized box (D-041). */
+  --journey-base: #0b0d1e;
+  --journey-ink: #f5efe4;
+  --journey-skeleton: rgb(245 239 228 / 0.1);
+  --journey-skeleton-shine: rgb(245 239 228 / 0.18);
+  --journey-road-half: 16px;
+  --journey-road-half-mobile: 14px;
+  --journey-road-box-h-mobile: 100svh;
+  /* The paintings' dim, per scene (JR_DIM), named after the scene's key in content/images.json. */
+  --journey-dim-bg: #070814;
+  --journey-dim: 0.1;
+  --journey-dim-scene-hira-night: 0.06;
+  --journey-dim-scene-makkah-predawn: 0.1;
+  --journey-dim-scene-hijrah-dusk: 0.14;
+  --journey-dim-scene-madinah-golden: 0.3;
+  --journey-dim-scene-morning-plain: 0.32;
+  --journey-dim-scene-desert-night: 0.04;
+  --dur-journey-scene: 800ms;
+  --dur-journey-scene-zoom: 1600ms;
+  --journey-scene-zoom: 1.02;
+  --journey-shade-top: linear-gradient(180deg, rgb(7 8 20 / 0.55) 0%, rgb(7 8 20 / 0) 100%);
+  --journey-shade-top-h: 60px;
+  --journey-shade-head: radial-gradient(
+    110% 100% at 16% 14%,
+    rgb(7 8 20 / 0.74) 0%,
+    rgb(7 8 20 / 0.44) 46%,
+    rgb(7 8 20 / 0) 78%
+  );
+  --journey-shade-head-w: 820px;
+  --journey-shade-bottom: linear-gradient(
+    0deg,
+    rgb(7 8 20 / 0.66) 0%,
+    rgb(7 8 20 / 0.3) 45%,
+    rgb(7 8 20 / 0) 100%
+  );
+  /* Desktop frame: panel at the left, the road to its right, the strip along the bottom. */
+  --journey-panel-x: 20px;
+  --journey-panel-w: 248px;
+  --journey-rail-w: 48px;
+  --journey-road-gap: 16px;
+  --journey-strip-h: 64px;
+  /* The road's centre line sits this far above the strip (rev mode), where the skeleton bar waits. */
+  --journey-road-mid: 158px;
+  --journey-road-mask: linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 10px,
+    rgb(0 0 0 / 0.35) 38px,
+    #000 76px,
+    #000 calc(100% - 84px),
+    transparent 100%
+  );
+  /* The road (jRoad): shadows, edge, sand, the lit fill, grain, the track and stones. */
+  --journey-road-shadow-far: rgb(6 5 3 / 0.16);
+  --journey-road-shadow-near: rgb(6 5 3 / 0.24);
+  --journey-road-edge: #5c4630;
+  --journey-road-sand: #b09268;
+  --journey-lit-start: #b48d5a;
+  --journey-lit-mid: #c59654;
+  --journey-lit-end: #d3a15a;
+  --journey-lit-opacity: 0.94;
+  --journey-grain-opacity: 0.85;
+  /* Drawn, not shipped (D-041): a 128 px fractal-noise tile of dark sand flecks, stitched to tile. */
+  --journey-road-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23 0 0 0 0 0.16 0 0 0 0 0.08 1.6 0 0 0 -0.75'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23g)'/%3E%3C/svg%3E");
+  --journey-track: rgb(58 40 20 / 0.5);
+  --journey-stone: #6a5a49;
+  --journey-stone-edge: rgb(20 14 8 / 0.45);
+  --journey-lantern: #ffc877;
+  --journey-lantern-opacity: 0.42;
+  --journey-lantern-warm: #f0b060;
+  --journey-lantern-warm-opacity: 0.16;
+  /* Signposts */
+  --journey-sign-top: #9a7044;
+  --journey-sign-bottom: #7a5430;
+  --journey-sign-edge: #3b2615;
+  --journey-sign-post: #4a3220;
+  --journey-sign-post-edge: rgb(20 12 6 / 0.6);
+  --journey-sign-grain: rgb(60 38 18 / 0.4);
+  --journey-sign-nail: #2a1a0d;
+  --journey-sign-shadow: rgb(6 5 3 / 0.35);
+  --journey-sign-ink: #fbefd9;
+  --journey-sign-ink-2: rgb(251 239 217 / 0.8);
+  --journey-sign-ink-shadow: 0 1px 0 rgb(40 24 10 / 0.6);
+  --text-journey-sign: 13px;
+  --text-journey-sign-ar: 17px;
+  --text-journey-sign-year: 10px;
+  /* Stops: 30 px (44 current) dots in a 44 px target. */
+  --journey-stop-size: 30px;
+  --dur-journey-stop: 300ms;
+  --journey-stop-size-current: 44px;
+  --journey-stop: rgb(14 16 34 / 0.88);
+  --journey-stop-ring: rgb(245 239 228 / 0.78);
+  --journey-stop-read: var(--gold-500);
+  --journey-stop-read-ink: #2a1c05;
+  --journey-stop-read-halo: rgb(255 236 190 / 0.28);
+  --journey-stop-current: var(--navy-700);
+  --journey-stop-current-ink: var(--gold-ring);
+  --journey-stop-current-ring: var(--gold-glow);
+  --journey-stop-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.7);
+  --journey-stop-glow: radial-gradient(
+    circle,
+    rgb(240 196 106 / 0.6) 0%,
+    rgb(240 196 106 / 0.2) 42%,
+    rgb(240 196 106 / 0) 70%
+  );
+  --journey-stop-glow-size: 76px;
+  --text-journey-stop: 12px;
+  --text-journey-stop-current: 14px;
+  --journey-label-bg: rgb(9 10 24 / 0.4);
+  --journey-label-shadow: 0 1px 8px rgb(5 6 15 / 0.9);
+  --journey-label-ar: rgb(245 239 228 / 0.86);
+  --journey-label-max: 420px;
+  --text-journey-label: 13.5px;
+  --text-journey-label-ar: 16px;
+  --text-journey-tag: 10.5px;
+  /* The chapter header */
+  --journey-head-x: 28px;
+  --journey-head-top: 14px;
+  --journey-head-w: 480px;
+  --journey-head-shadow: 0 2px 22px rgb(5 6 15 / 0.7);
+  --journey-cal-glow: drop-shadow(0 0 16px rgb(226 178 87 / 0.35));
+  --journey-cal-h: 64px;
+  --journey-cal-h-short: 52px;
+  --text-journey-title: 44px;
+  --text-journey-title-short: 36px;
+  --text-journey-line: 15.5px;
+  --text-journey-continue: 14.5px;
+  --journey-kicker: rgb(245 239 228 / 0.78);
+  --journey-line: rgb(245 239 228 / 0.9);
+  --journey-bar-w: 150px;
+  --journey-bar-track: rgb(245 239 228 / 0.22);
+  /* The chapter panel (glass) and its rows */
+  --journey-panel-top: 8px;
+  --journey-panel-bg: linear-gradient(180deg, rgb(26 28 54 / 0.72) 0%, rgb(18 20 43 / 0.74) 100%);
+  --journey-panel-blur: blur(32px) saturate(150%);
+  --dur-journey-panel: 260ms;
+  --journey-panel-shadow:
+    inset 0 1px 0 rgb(245 239 228 / 0.14), inset 0 0 0 1px rgb(245 239 228 / 0.1),
+    0 24px 48px -28px rgb(0 0 0 / 0.6);
+  --journey-row-on: rgb(245 239 228 / 0.08);
+  --journey-row-hover: rgb(245 239 228 / 0.05);
+  --journey-row-ink: rgb(245 239 228 / 0.8);
+  --journey-row-n: rgb(245 239 228 / 0.4);
+  --journey-row-count: rgb(245 239 228 / 0.45);
+  --journey-row-track: rgb(245 239 228 / 0.12);
+  --text-journey-count: 12.5px;
+  /* The overview strip */
+  --journey-strip-line: rgb(245 239 228 / 0.32);
+  --journey-strip-glow: 0 0 10px rgb(217 164 65 / 0.75);
+  --journey-tick: rgb(14 16 34 / 0.9);
+  --journey-tick-ring: rgb(245 239 228 / 0.6);
+  --journey-win: rgb(245 239 228 / 0.06);
+  --journey-win-ring: rgb(245 239 228 / 0.5);
+  --journey-win-hover: rgb(245 239 228 / 0.12);
+  --journey-win-ring-hover: rgb(245 239 228 / 0.78);
+  --journey-strip-label: rgb(245 239 228 / 0.7);
+
+  /* Journey: the stop card, the hint, and the road's motion (board 128–142, 167–178, 1774–1816) */
+  --journey-card-w: 300px;
+  --journey-card-bg: #fcf8f0;
+  --journey-card-ink: var(--navy-700);
+  --journey-card-kicker: var(--gold-700);
+  --journey-card-ar: rgb(18 20 43 / 0.82);
+  --journey-card-meta: rgb(18 20 43 / 0.7);
+  --journey-card-line: rgb(18 20 43 / 0.86);
+  --journey-card-shadow: 0 26px 54px -22px rgb(0 0 0 / 0.75), inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  --journey-card-radius: 20px;
+  --journey-card-kicker-tracking: 0.12em;
+  --journey-card-leader: rgb(240 196 106 / 0.85);
+  --text-journey-card-title: 21px;
+  --text-journey-card-ar: 20px;
+  --text-journey-card-line: 14px;
+  --dur-journey-pop: 240ms;
+  --journey-pop-scale: 0.94;
+  --journey-hint-h: 38px;
+  --journey-hint-bg: rgb(12 14 32 / 0.5);
+  --journey-hint-ring: rgb(245 239 228 / 0.14);
+  --journey-hint-blur: blur(16px);
+  --journey-head-dim: 0.1;
+  --dur-journey-head-dim: 250ms;
+  --journey-film-rise: 18px;
+  --dur-journey-flow: 1200ms;
+  --ease-journey-flow: cubic-bezier(0.45, 0, 0.25, 1);
+  --dur-journey-lantern: 700ms;
+  --journey-lantern-delay: 900ms;
+  --dur-journey-breathe: 3.6s;
+  --journey-breathe-from: 0.82;
+  --journey-breathe-to: 1.2;
+  --journey-breathe-dim: 0.7;
+  --dur-journey-fade-in: 520ms;
+
+  /* Journey below 768 px: the road down the page, its chapter heads, chip, card and sheet (board 68–86, 242–300, 1638–1664, 1727–1728) */
+  --journey-stop-size-mobile: 28px;
+  --journey-stop-size-current-mobile: 40px;
+  --journey-label-gap-mobile: 10px;
+  --journey-label-min-mobile: 80px;
+  --journey-label-ar-line: rgb(245 239 228 / 0.84);
+  --text-journey-label-mobile: 13px;
+  --text-journey-label-ar-mobile: 15px;
+  /* Where the road starts (the board's navH + 78 − 10) and runs beside the first header (x 26). */
+  --journey-road-top-mobile: 68px;
+  --journey-road-head-x-mobile: 26px;
+  --journey-mhead-x: 60px;
+  --journey-mhead-right: 16px;
+  /* The first chapter's header sits navH + 78 + 44 down the page. */
+  --journey-mhead-top: 122px;
+  --journey-mhead-shadow: 0 2px 18px rgb(5 6 15 / 0.75);
+  --journey-mcal-h: 48px;
+  --journey-mcal-glow: drop-shadow(0 0 14px rgb(226 178 87 / 0.35));
+  --text-journey-mkicker: 12.5px;
+  --text-journey-mtitle: 30px;
+  --journey-mbar-w: 120px;
+  --journey-chip-top: 10px;
+  --journey-chip-h: 40px;
+  --journey-chip-bg: rgb(12 14 32 / 0.6);
+  --journey-chip-ring: rgb(245 239 228 / 0.15);
+  --journey-chip-blur: blur(16px);
+  --journey-mcard-inset: 12px;
+  --journey-mcard-radius: 22px;
+  --journey-mcard-close: 34px;
+  --journey-mcard-close-bg: rgb(18 20 43 / 0.06);
+  --journey-sheet-bg: rgb(14 16 36 / 0.94);
+  --journey-sheet-edge: inset 0 1px 0 rgb(245 239 228 / 0.14);
+  --journey-sheet-handle: rgb(245 239 228 / 0.3);
+  --journey-sheet-close: rgb(255 255 255 / 0.08);
+  --journey-sheet-hair: rgb(245 239 228 / 0.1);
+  --journey-sheet-scrim: rgb(5 6 15 / 0.55);
+  --journey-sheet-row-h: 48px;
+  /* The juz road (D-Journey-30 / M-Journey-30) and its Revelation | Mushaf switch */
+  --journey-switch-wrap-w: 232px;
+  --journey-switch-pad: 3px;
+  --journey-switch-option-h: 24px;
+  --journey-switch-option-h-sheet: 36px;
+  --journey-switch-ring: rgb(245 239 228 / 0.1);
+  --journey-switch-on: rgb(245 239 228 / 0.14);
+  --journey-switch-ink: rgb(245 239 228 / 0.55);
+  --journey-switch-bg-sheet: rgb(255 255 255 / 0.06);
+  --text-journey-numerals: 50px;
+  --text-journey-numerals-short: 40px;
+  --text-journey-mnumerals: 40px;
+  --text-journey-sub: 19px;
+  --text-journey-msub: 17px;
+  --journey-sub: rgb(245 239 228 / 0.88);
+  --journey-msub: rgb(245 239 228 / 0.86);
+  --text-journey-label-quran: 15px;
+  --text-journey-label-sub: 11.5px;
+  --journey-label-sub: rgb(245 239 228 / 0.74);
   --text-today-body: 16px;
   --text-today-name: 18px;
   --text-today-lead: 19px;

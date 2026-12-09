@@ -4,23 +4,14 @@ import { getFeelings } from '../content/feelings.ts';
 import { getImage } from '../content/images.ts';
 import { getChapters as getJourneyChapters } from '../content/journey.ts';
 import { getRevelationOrder } from '../content/revelation-order.ts';
-import type { ImageEntry } from '../content/schemas.ts';
 import { getSite } from '../content/site.ts';
 import { getSurahStories } from '../content/surahs.ts';
 import { getToday } from '../content/today.ts';
 import { getChapters } from '../qf/content.ts';
 import { getChapterMeta, getJuzMeta } from '../quran/chapters.ts';
 import { fill } from '../text/template.ts';
-import type { TodayData, TodayImage } from './types.ts';
-
-export function toTodayImage(entry: ImageEntry): TodayImage {
-  return {
-    src: entry.src,
-    portrait: entry.portrait ?? null,
-    focal: entry.focal ?? null,
-    base: entry.base ?? null,
-  };
-}
+import { toTodayImage } from './to-today-image.ts';
+import type { TodayData } from './types.ts';
 
 /**
  * The page's data: one QF call for the surah names, the rest from our content and meta.json. A

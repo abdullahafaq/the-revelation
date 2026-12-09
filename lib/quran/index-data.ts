@@ -49,7 +49,7 @@ export function mergeSurahs({ qf, meta, revelationOrder, chapterOf, withStory }:
 export function mergeJuzs(
   juzs: readonly JuzMeta[],
   names: readonly JuzName[],
-  resolved: ReadonlyMap<number, string | null>,
+  resolved: ReadonlyMap<number, string>,
 ): IndexJuz[] {
   const byJuz = new Map(names.map((n) => [n.juz, n]));
   return juzs.map((juz) => ({

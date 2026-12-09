@@ -93,6 +93,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         line: 'l',
       },
     ],
+    stretches: [{ id: 1, j0: 1, j1: 30, fromSurah: 1, toSurah: 114, scene: 'scene.a' }],
     storyParts: [
       {
         part: 1,
@@ -207,6 +208,50 @@ describe('checkReferences', () => {
     expect(messages(content, { ...options, ayahCounts: new Map([[112, 4]]) })).toEqual([
       '"112:5" goes past the end of surah 112 (4 ayahs)',
     ]);
+  });
+
+  it('needs the stretches to cover juz 1–30 once, in order', () => {
+    const at = (j0: number, j1: number, id = j0) => ({
+      id,
+      j0,
+      j1,
+      fromSurah: 1,
+      toSurah: 2,
+      scene: 'scene.a',
+    });
+    expect(messages(bundle({ stretches: [at(1, 15), at(16, 30)] }))).toEqual([]);
+    expect(messages(bundle({ stretches: [at(1, 15), at(17, 30)] }))).toEqual([
+      'stretches must cover juz 1 to 30 once, in order: juz 16 is missing',
+    ]);
+    expect(messages(bundle({ stretches: [at(1, 16), at(16, 30)] }))).toEqual([
+      'stretches must cover juz 1 to 30 once, in order: juz 16 is repeated',
+    ]);
+    expect(messages(bundle({ stretches: [at(1, 29)] }))).toEqual([
+      'stretches must cover juz 1 to 30 once, in order: juz 30 is missing',
+    ]);
+    expect(messages(bundle({ stretches: [at(5, 1)] }))).toContain('stretch 5: "j0" must not be after "j1"');
+    expect(messages(bundle({ stretches: [at(1, 15), at(16, 30, 1)] }))).toContain(
+      'stretch 1 is listed twice',
+    );
+    expect(messages(bundle({ stretches: [{ ...at(1, 30), scene: 'scene.none' }] }))).toContain(
+      'image "scene.none" is not in images.json',
+    );
+  });
+
+  it("needs a stretch's first and last surahs in its first and last juz, in order", () => {
+    const juzSurahs = new Map([
+      [1, [1, 2]],
+      [2, [2, 3]],
+    ]);
+    const at = (fromSurah: number, toSurah: number) =>
+      bundle({ stretches: [{ id: 1, j0: 1, j1: 30, fromSurah, toSurah, scene: 'scene.a' }] });
+    const withJuz = { ...options, juzSurahs };
+    expect(messages(at(1, 114), withJuz)).not.toContain(expect.stringMatching(/surah/));
+    expect(messages(at(3, 114), withJuz)).toContain('stretch 1: surah 3 is not in juz 1, where it starts');
+    expect(messages(at(1, 2), { ...options, juzSurahs: new Map([...juzSurahs, [30, [114]]]) })).toContain(
+      'stretch 1: surah 2 is not in juz 30, where it ends',
+    );
+    expect(messages(at(9, 4))).toContain('stretch 1: "fromSurah" must not be after "toSurah"');
   });
 
   it('requires image files on disk and a full revelation order', () => {

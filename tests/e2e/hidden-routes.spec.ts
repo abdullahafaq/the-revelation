@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// /quran and /today are served by rewrites to hidden routes; those must not be second public URLs (D-036, D-037).
+// /quran, /today and /journey are served by rewrites to hidden routes; those must not be second public URLs (D-036, D-037).
 test('the hidden routes are not public URLs', async ({ request }) => {
   for (const path of [
     '/cached',
@@ -8,6 +8,7 @@ test('the hidden routes are not public URLs', async ({ request }) => {
     '/cached/quran/all/',
     '/cached/quran/x',
     '/cached/today/all',
+    '/cached/journey/all',
   ]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
@@ -15,8 +16,8 @@ test('the hidden routes are not public URLs', async ({ request }) => {
   }
 });
 
-test('/quran and /today are served through their rewrites', async ({ request }) => {
-  for (const path of ['/quran', '/today']) {
+test('/quran, /today and /journey are served through their rewrites', async ({ request }) => {
+  for (const path of ['/quran', '/today', '/journey']) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
   }

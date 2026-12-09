@@ -52,7 +52,7 @@ Next.js 16 has breaking changes from older versions: check `node_modules/next/di
 
 - Branch per roadmap item: `feat/reader`, `fix/journey-hairline`, `content/surah-stories`, `docs/readme`.
 - Conventional Commits, imperative, one concern each: `feat(reader): play a word on click`, `content(surahs): add Al-Qalam story`.
-- PR into `main` using the template, squash-merge. `main` is always deployable.
+- PR into `main` using the template, merge with a merge commit (`gh pr merge --merge`), never squash or rebase. `main` is always deployable.
 - Never push, deploy, add a dependency or edit `.github/`, `.claude/` or `package.json` scripts without asking the owner.
 
 ## Done means

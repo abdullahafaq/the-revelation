@@ -46,6 +46,11 @@ export function ayahCounts(meta: QuranMeta): ReadonlyMap<number, number> {
   return new Map(meta.chapters.map((chapter) => [chapter.number, chapter.versesCount]));
 }
 
+/** Juz → the surahs it touches, in order (its ranges' surahs). */
+export function juzSurahs(meta: QuranMeta): ReadonlyMap<number, readonly number[]> {
+  return new Map(meta.juzs.map((juz) => [juz.number, juz.ranges.map((r) => r.surah)]));
+}
+
 /** Surah numbers in QF's order of revelation. */
 export function qfRevelationOrder(meta: QuranMeta): number[] {
   return [...meta.chapters].sort((a, b) => a.revelationOrder - b.revelationOrder).map((c) => c.number);

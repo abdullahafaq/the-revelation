@@ -1,0 +1,246 @@
+/* `--edge` is the fade at the view's edges, set per frame by the page; `data-fade` is the fade-in. */
+.stop {
+  --size: var(--journey-stop-size);
+  position: absolute;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  opacity: var(--edge, 1);
+}
+
+.stop[data-fade="pre"] {
+  opacity: 0;
+}
+
+.current,
+.open {
+  z-index: 4;
+}
+
+.current {
+  --size: var(--journey-stop-size-current);
+}
+
+@media (max-width: 767px) {
+  .stop {
+    --size: var(--journey-stop-size-mobile);
+  }
+
+  .current {
+    --size: var(--journey-stop-size-current-mobile);
+  }
+
+  .name {
+    font-size: var(--text-journey-label-mobile);
+  }
+}
+
+.glow {
+  position: absolute;
+  top: calc(var(--journey-stop-glow-size) / -2);
+  left: calc(var(--journey-stop-glow-size) / -2);
+  width: var(--journey-stop-glow-size);
+  height: var(--journey-stop-glow-size);
+  border-radius: 50%;
+  background: var(--journey-stop-glow);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stop[data-fade="in"] {
+    animation: fade-in var(--dur-journey-fade-in) ease backwards;
+  }
+
+  .breathe {
+    animation: breathe var(--dur-journey-breathe) ease-in-out infinite;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: var(--journey-breathe-dim);
+    transform: scale(var(--journey-breathe-from));
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(var(--journey-breathe-to));
+  }
+}
+
+/* A 44 px target around the 30 px dot; the focus ring follows the target. */
+.button {
+  position: absolute;
+  top: calc(max(var(--tap), var(--size)) / -2);
+  left: calc(max(var(--tap), var(--size)) / -2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(var(--tap), var(--size));
+  height: max(var(--tap), var(--size));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--journey-ink);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* A stop focused from the keyboard scrolls clear of the nav and chip above and the tab bar below. */
+@media (max-width: 767px) {
+  .button {
+    scroll-margin: calc(var(--nav-reserve) + var(--journey-chip-top) + var(--journey-chip-h) + var(--space-4))
+      0 calc(max(var(--tabbar-reserve), var(--journey-card-reserve, 0px)) + var(--space-4));
+  }
+}
+
+.dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--size);
+  height: var(--size);
+  border: 1.5px solid var(--journey-stop-ring);
+  border-radius: 50%;
+  background: var(--journey-stop);
+  box-shadow: var(--journey-stop-shadow);
+  font-size: var(--text-journey-stop);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+  transition: box-shadow var(--dur-journey-stop) ease;
+}
+
+.read .dot {
+  border: 0;
+  background: var(--journey-stop-read);
+  box-shadow:
+    0 0 0 2px var(--journey-stop-read-halo),
+    var(--journey-stop-shadow);
+  color: var(--journey-stop-read-ink);
+}
+
+.current .dot {
+  border: 2px solid var(--journey-stop-current-ring);
+  background: var(--journey-stop-current);
+  color: var(--journey-stop-current-ink);
+  font-size: var(--text-journey-stop-current);
+}
+
+.check {
+  stroke-width: 3;
+}
+
+.label {
+  position: absolute;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  max-width: var(--journey-label-max);
+  padding: 3px 9px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--journey-label-bg);
+  text-shadow: var(--journey-label-shadow);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+}
+
+.above {
+  transform: translate(-50%, -100%);
+}
+
+/* Mobile: beside the stop, on whichever side the layout chose (board line 1728). */
+.left,
+.right {
+  top: 0;
+}
+
+.right {
+  left: calc(var(--size) / 2 + var(--journey-label-gap-mobile));
+  align-items: flex-start;
+  transform: translate(0, -50%);
+}
+
+.left {
+  left: calc(var(--size) / -2 - var(--journey-label-gap-mobile));
+  align-items: flex-end;
+  transform: translate(-100%, -50%);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  max-width: 100%;
+}
+
+.book {
+  /* globals.css caps every svg at max-width: 100%, which WebKit counts as 0 wide when the box sizes
+     to its content, so the text beside it came out an icon short and was cut. */
+  max-width: none;
+  color: var(--gold-glow);
+  stroke-width: 2;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--journey-ink);
+  font-size: var(--text-journey-label);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+}
+
+.arabic {
+  flex: none;
+  color: var(--journey-label-ar);
+  font-family: var(--font-surah-name);
+  font-size: var(--text-journey-label-ar);
+  line-height: 1.1;
+}
+
+.arLine {
+  color: var(--journey-label-ar-line);
+  font-family: var(--font-surah-name);
+  font-size: var(--text-journey-label-ar-mobile);
+  line-height: 1.2;
+}
+
+/* A juz's name is QF's words (D-036), in QF's font. */
+.arabic.quran {
+  font-family: var(--font-quran);
+  font-size: var(--text-journey-label-quran);
+}
+
+.arLine.quran {
+  font-family: var(--font-quran);
+}
+
+/* A juz's verse range under its name. */
+.sub {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--journey-label-sub);
+  font-size: var(--text-journey-label-sub);
+  text-overflow: ellipsis;
+}
+
+.tag {
+  flex: none;
+  color: var(--gold-ring);
+  font-size: var(--text-journey-tag);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-badge);
+  text-transform: uppercase;
+}

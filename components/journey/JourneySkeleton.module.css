@@ -1,0 +1,49 @@
+/* Placeholders the size of the header's calligraphy, kicker and title, so its lines start where the page's do. */
+.calligraphy {
+  height: var(--journey-cal-h);
+}
+
+.kicker {
+  margin-top: var(--space-1);
+}
+
+.progress {
+  margin-top: var(--space-0-5);
+}
+
+.title {
+  height: var(--text-journey-title);
+}
+
+@media (max-height: 819px) {
+  .calligraphy {
+    height: var(--journey-cal-h-short);
+  }
+
+  .progress {
+    margin-top: var(--space-0-5);
+  }
+
+  .title {
+    height: var(--text-journey-title-short);
+  }
+}
+
+/* Below 768 px: the first chapter's header beside the road, where MobileChapterHead renders it. */
+.mobileCalligraphy {
+  height: var(--journey-mcal-h);
+}
+
+.mobileTitle {
+  height: var(--text-journey-mtitle);
+}
+
+.mobileOnly {
+  display: contents;
+}
+
+@media (min-width: 768px) {
+  .mobileOnly {
+    display: none;
+  }
+}

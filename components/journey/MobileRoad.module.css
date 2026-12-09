@@ -1,0 +1,38 @@
+/* The road's box in the page's flow: y = 0 of the layout is the top of the stage (behind the nav). */
+.road {
+  position: relative;
+  z-index: 1;
+  height: var(--journey-road-box-h-mobile);
+}
+
+@media (min-width: 768px) {
+  .road {
+    display: none;
+  }
+}
+
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Once the road's end has risen past the middle of the screen, the chip and the bottom card make
+   way for the footer. */
+.road[data-past] [data-fixed] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .road [data-fixed] {
+    transition:
+      opacity var(--dur-base) ease,
+      visibility 0s linear var(--dur-base);
+  }
+
+  .road:not([data-past]) [data-fixed] {
+    transition-delay: 0s;
+  }
+}
