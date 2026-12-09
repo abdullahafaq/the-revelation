@@ -1,12 +1,25 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const AUTH_SPEC = /auth\.spec\.ts/;
+
 export default defineConfig({
   testDir: 'tests/e2e',
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: 'http://localhost:3000' },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
+    {
+      name: 'desktop',
+      testIgnore: AUTH_SPEC,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: 'mobile',
+      testIgnore: AUTH_SPEC,
+      use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } },
+    },
+    // The mock holds one signed-in reader, so the auth spec runs once, serially, and covers both
+    // widths itself.
+    { name: 'auth', testMatch: AUTH_SPEC, use: { ...devices['Desktop Chrome'] } },
   ],
   webServer: [
     {

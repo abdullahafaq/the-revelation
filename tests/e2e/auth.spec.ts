@@ -1,0 +1,251 @@
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { type APIRequestContext, expect, type Locator, type Page, test } from '@playwright/test';
+
+// Signs in against the mocked Quran ID (tests/e2e/mock-qf, D-045), which `playwright.config.ts`
+// starts and points `pnpm dev` at. The mock holds one reader, so this file runs serially and resets
+// it before every test. Copy is read from content/ so no wording is typed here.
+const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', import.meta.url), 'utf8')) as {
+  account: Record<
+    | 'signInButton'
+    | 'signOutButton'
+    | 'syncTitle'
+    | 'syncBringButton'
+    | 'syncCloseButton'
+    | 'syncBookmarkOne'
+    | 'syncResultDone'
+    | 'toastSignedIn'
+    | 'toastExpired'
+    | 'toastSignedOut',
+    string
+  >;
+  nav: { profile: string };
+  surah: { bookmarkAyahAria: string; removeBookmarkAyahAria: string };
+};
+
+const MOCK = 'http://localhost:4010';
+const APP = 'http://localhost:3000';
+const MOCK_HOST = new URL(MOCK).host;
+const VERSE = '68:4';
+const OTHER_VERSE = '68:1';
+const SURAH = VERSE.split(':')[0];
+const FIRST_NAME = 'Sara';
+
+interface MockState {
+  bookmarks: string[];
+  revoked: number;
+}
+
+async function control(request: APIRequestContext, body: Record<string, unknown>): Promise<MockState> {
+  const response = await request.post(`${MOCK}/__control`, { data: body });
+  expect(response.ok()).toBe(true);
+  return (await response.json()) as MockState;
+}
+
+const mockState = (request: APIRequestContext) => control(request, {});
+
+const fill = (template: string, key: string) => template.replace('{key}', key);
+
+async function axe(page: Page) {
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+}
+
+function toast(page: Page, message: string): Locator {
+  return page.getByRole('status').filter({ hasText: message });
+}
+
+/** The Profile link the nav shows at this width: the bar's avatar, or the phone tab bar's tab. */
+function profileLink(page: Page): Locator {
+  return page.getByRole('link', { name: copy.nav.profile, exact: true }).filter({ visible: true });
+}
+
+/** The box the icon and the initials share, so a swap between them never moves the nav. */
+function badge(page: Page): Locator {
+  return profileLink(page).locator('[style*="--badge-size"]');
+}
+
+/** Bookmarks a verse on the reader. The click needs the page hydrated, so it is retried until it takes. */
+async function bookmark(page: Page, key: string) {
+  const add = page.getByRole('button', { name: fill(copy.surah.bookmarkAyahAria, key), exact: true });
+  const saved = page.getByRole('button', { name: fill(copy.surah.removeBookmarkAyahAria, key), exact: true });
+  await expect(async () => {
+    if (await add.isVisible()) await add.click();
+    await expect(saved).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 });
+  }).toPass();
+  return saved;
+}
+
+/** Signs in from `/profile`, which is where `/callback` lands again. */
+async function signIn(page: Page) {
+  await page.goto('/profile');
+  const back = page.waitForResponse((response) => new URL(response.url()).pathname === '/callback');
+  await page.getByRole('link', { name: copy.account.signInButton }).click();
+  await back;
+  await page.waitForURL(/\/profile$/);
+}
+
+const signOutButton = (page: Page) => page.getByRole('button', { name: copy.account.signOutButton });
+
+/** Adds a bookmark through our own API with the browser's session, as a page from `origin` would. */
+function postBookmark(page: Page, key: string, origin: string) {
+  return page.context().request.post('/api/user/bookmarks', {
+    headers: { origin, 'content-type': 'application/json' },
+    data: { key },
+  });
+}
+
+test.describe.configure({ mode: 'serial' });
+
+test.beforeEach(async ({ page, request }) => {
+  await control(request, { reset: true });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
+test('sign-in goes to the mocked Quran ID', async ({ request }) => {
+  const response = await request.get('/api/auth/login', { maxRedirects: 0 });
+  expect(response.status()).toBe(302);
+  const host = new URL(response.headers().location ?? '', 'http://invalid').host;
+  expect(
+    host,
+    'Stop your own `pnpm dev` and rerun: the e2e dev server must run against the mocked Quran ID.',
+  ).toBe(MOCK_HOST);
+});
+
+const VIEWPORTS = [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+];
+
+for (const viewport of VIEWPORTS) {
+  test.describe(`at ${viewport.width}`, () => {
+    test.use({ viewport });
+
+    test('signed out, the profile offers sign-in and the nav shows the Profile icon', async ({ page }) => {
+      await page.goto('/profile');
+      await expect(page.getByRole('link', { name: copy.account.signInButton })).toBeVisible();
+      await expect(badge(page).locator('svg')).toBeVisible();
+      await expect(badge(page)).toHaveText('');
+      await axe(page);
+    });
+
+    test('a bookmark made signed out is offered after sign-in and brought across', async ({
+      page,
+      request,
+    }) => {
+      await page.goto(`/quran/${SURAH}`);
+      await bookmark(page, VERSE);
+
+      await signIn(page);
+      const sheet = page.getByRole('dialog', { name: copy.account.syncTitle });
+      // It waits for `/me` and then three Quran ID reads in a row, slow on a busy dev server.
+      await expect(sheet).toBeVisible({ timeout: 15_000 });
+      await expect(sheet).toContainText(copy.account.syncBookmarkOne);
+      await expect(toast(page, copy.account.toastSignedIn)).toHaveCount(0);
+      await axe(page);
+
+      await sheet.getByRole('button', { name: copy.account.syncBringButton }).click();
+      const [donePrefix = ''] = copy.account.syncResultDone.split('{items}');
+      await expect(sheet).toContainText(donePrefix);
+      await expect(sheet).toContainText(copy.account.syncBookmarkOne);
+      await expect(toast(page, copy.account.toastSignedIn)).toHaveCount(0);
+
+      await sheet.getByRole('button', { name: copy.account.syncCloseButton }).last().click();
+      await expect(sheet).toBeHidden();
+      expect((await mockState(request)).bookmarks).toEqual([VERSE]);
+    });
+
+    test('signed in, the nav shows the initial in the icon box', async ({ page }) => {
+      await page.goto('/profile');
+      await expect(badge(page).locator('svg')).toBeVisible();
+      const iconBox = await badge(page).boundingBox();
+
+      await signIn(page);
+      await expect(signOutButton(page)).toBeVisible();
+      await expect(badge(page)).toHaveText(FIRST_NAME.charAt(0));
+      expect(await badge(page).boundingBox()).toEqual(iconBox);
+      await axe(page);
+    });
+
+    test('a bookmark on the reader goes to Quran ID and stays after a reload', async ({ page, request }) => {
+      await signIn(page);
+      await expect(signOutButton(page)).toBeVisible();
+      expect((await postBookmark(page, OTHER_VERSE, APP)).ok()).toBe(true);
+      await page.goto(`/quran/${SURAH}`);
+      // The account's bookmark showing means the reader has loaded from Quran ID, so the click
+      // below can't race that first load.
+      await expect(
+        page.getByRole('button', { name: fill(copy.surah.removeBookmarkAyahAria, OTHER_VERSE), exact: true }),
+      ).toHaveAttribute('aria-pressed', 'true');
+      const saved = await bookmark(page, VERSE);
+      await expect.poll(async () => (await mockState(request)).bookmarks).toEqual([OTHER_VERSE, VERSE]);
+
+      await page.reload();
+      await expect(saved).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    test('cached pages never carry the signed-in reader', async ({ page }) => {
+      await signIn(page);
+      await expect(signOutButton(page)).toBeVisible();
+      const cookies = await page.context().cookies();
+      expect(cookies.map((cookie) => cookie.name)).toContain('rv_session');
+
+      for (const path of ['/today', '/quran']) {
+        const response = await page.context().request.get(path);
+        expect(response.ok()).toBe(true);
+        expect(await response.text()).not.toContain(FIRST_NAME);
+        expect(response.headers()['set-cookie']).toBeUndefined();
+      }
+    });
+
+    test('a session that cannot be refreshed signs out, and the reader keeps bookmarking here', async ({
+      page,
+      request,
+    }) => {
+      // A one-second token is already inside the app's refresh margins, so `/me` refreshes at once
+      // and the mock refuses it twice.
+      await control(request, { expiresIn: 1, failRefresh: true });
+      await signIn(page);
+      await expect(toast(page, copy.account.toastExpired)).toBeVisible();
+      await expect(page.getByRole('link', { name: copy.account.signInButton })).toBeVisible();
+      await expect(badge(page).locator('svg')).toBeVisible();
+      await expect(badge(page)).toHaveText('');
+
+      await page.goto(`/quran/${SURAH}`);
+      const saved = await bookmark(page, VERSE);
+      await page.reload();
+      await expect(saved).toHaveAttribute('aria-pressed', 'true');
+      expect((await mockState(request)).bookmarks).toEqual([]);
+    });
+
+    test('a write from another origin is refused', async ({ page, request }) => {
+      await signIn(page);
+      await expect(signOutButton(page)).toBeVisible();
+      const response = await postBookmark(page, VERSE, 'https://example.com');
+      expect(response.status()).toBe(403);
+      expect((await mockState(request)).bookmarks).toEqual([]);
+    });
+
+    test('sign out says so and ends the session', async ({ page, request }) => {
+      await signIn(page);
+      // The sign-in toast waits for the first sync check; signing out once it has shown keeps the
+      // two from crossing.
+      await expect(toast(page, copy.account.toastSignedIn)).toBeVisible();
+      await signOutButton(page).click();
+      await expect(toast(page, copy.account.toastSignedOut)).toBeVisible();
+      await expect(page.getByRole('link', { name: copy.account.signInButton })).toBeVisible();
+
+      const me = await page.context().request.get('/api/auth/me');
+      expect(await me.json()).toEqual({ signedIn: false });
+      expect((await mockState(request)).revoked).toBe(1);
+    });
+
+    test('with no first name the nav keeps the Profile icon', async ({ page, request }) => {
+      await control(request, { firstName: null });
+      await signIn(page);
+      await expect(signOutButton(page)).toBeVisible();
+      await expect(badge(page).locator('svg')).toBeVisible();
+      await expect(badge(page)).toHaveText('');
+    });
+  });
+}

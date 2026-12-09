@@ -4,7 +4,10 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 // A stand-in for Quran ID and the QF User API, so the e2e suite signs in without the real thing.
 // Everything is in memory; `/__control` lets a test change its behaviour and read what it stored.
 
-const PORT = Number(process.env.MOCK_QF_PORT ?? 4010);
+const PORT = 4010;
+// IPv4 only: the browser and Node's fetch both fall back to 127.0.0.1 for `localhost`, and the ID
+// token's issuer stays the `localhost` origin the dev server is given.
+const HOST = '127.0.0.1';
 const ORIGIN = `http://localhost:${PORT}`;
 const KID = 'mock-key-1';
 const PAGE_SIZE_DEFAULT = 20;
@@ -367,6 +370,6 @@ createServer((req, res) => {
     send(res, 404, { error: 'not_found' });
   };
   run().catch(() => send(res, 500, { error: 'mock_error' }));
-}).listen(PORT, () => {
+}).listen(PORT, HOST, () => {
   console.log(`mock QF on :${PORT}`);
 });
