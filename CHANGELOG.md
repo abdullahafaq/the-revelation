@@ -4,6 +4,20 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Added
+
+- Sign in with Quran ID (D-043): Sign in on the landing page and in Profile takes you to Quran ID and back to the page you were on. Sign-in lasts up to 30 days. Signing out here ends this site's access to your account; it doesn't sign you out of Quran ID itself. If sign-in doesn't finish, you're told and nothing changes.
+- When you're signed in, your bookmarks, Continue and notes are kept in your Quran ID account (D-044), so they follow you across browsers and show up on quran.com. Read surahs, reader settings and your goal stay on the device.
+- A one-time sheet offers to bring this device's bookmarks, notes and Continue across to your account. It only adds; nothing in your account is changed or removed. The result shows inside the sheet, and if you choose Not now, Profile keeps a "Bring this device's progress across" row.
+- Profile has an account row: who you're signed in as, Sign in or Sign out, and the Quran Foundation credit.
+- The Profile tab and the landing page's Sign in link show your first initial in a gold badge once you're signed in.
+- If your session can't be renewed, you're told you've been signed out and your progress stays on the device.
+
+### Fixed
+
+- The reader keeps a bookmark you tap while your account is still loading, instead of flipping it back.
+- A note that fails to save, or is too short (Quran ID needs at least 6 characters), now says so inside the sheet.
+
 ## [0.3.1] - 2026-12-10 · Journey polish
 
 ### Fixed

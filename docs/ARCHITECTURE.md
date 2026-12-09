@@ -32,12 +32,13 @@ app/                      routes only: thin, compose components, no logic
   (story)/                Story, full screen: no nav, tab bar or footer, the same providers, its own layout, loading.tsx and error.tsx (D-042)
     cached/story/[view]/  Story, served as /story by a next.config rewrite (D-042)
   callback/route.ts       Quran ID OAuth redirect (the exact URI registered with QF)
-  api/auth/{login,logout}/route.ts
-  api/user/*/route.ts     proxies to QF User APIs (validated with zod)
+  api/auth/{login,logout,me}/route.ts   sign in, sign out (revokes), who is signed in (refreshes early)
+  api/user/{bookmarks,reading-session,notes,notes/all,goal,activity-days,preferences}/route.ts   proxies to the QF User API through withUser (validated with zod, D-044)
   api/search/route.ts
   api/verses/[surah]/[page]/route.ts   verse pages for the reader and Today's Continue line, never in KV (D-039)
   api/audio/[reciter]/[surah]/route.ts chapter audio + timings, force-dynamic, browser-cached only (D-031)
 components/
+  account/                the nav badge, the /profile account row, the sync sheet and the account toasts
   ui/                     primitives: Button, GlassPanel, Card, Sheet, Skeleton, Tooltip, Pill …
   layout/                 Logo, Nav, Footer, PaintedHero, PageSkeleton, PageError
   styleguide/             demos for /styleguide only
@@ -50,8 +51,9 @@ components/
 lib/
   qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers); user.ts in M5; __fixtures__/ (redacted, D-025)
   content/                loads + validates content/*.json: schemas.ts, one loader per file, references.ts + gaps.ts (used by content:check)
-  auth/                   PKCE, state, encrypted session cookie (server-only)
-  progress/               one interface, two stores: quranIdStore + localStore
+  auth/                   Quran ID sign-in (server-only): PKCE and sealed cookies (crypto, login, session), token exchange and refresh (tokens, refresh), ID token and JWKS checks, the write rule and safe `next` (request), `withUser` for the user routes, input schemas and body cap
+  account/                the client's view of the account: AccountProvider (/me, the flash toast, expiry), SyncProvider, the offer-once rule and sync copy
+  progress/               one interface, two stores: quranIdStore + localStore; sync.ts plans and applies the one-time bring-across
   quran/                  pure helpers: verse keys, revelation order, juz/page maths; meta.json (QF chapter + juz metadata snapshot) + meta.ts; the index's loader (load-index.ts, server-only), the juz-name fetch it shares with Journey (load-juz-names.ts) and view logic (index-view.ts)
   season/                 the Hijri date, Ramadan night and the next 1 Ramadan from Intl's islamic-umalqura calendar (no dependency)
   routes/                 hidden-pages.ts: the pages served through hidden cached routes (quran, today, journey, story), shared by next.config, proxy and warm (D-037, D-041, D-042)
@@ -72,7 +74,7 @@ public/images/            scenes, calligraphy, surah paintings (WebP)
 styles/                   tokens.css (the design system), globals.css (reset, fonts, base)
 design/reference/         the locked Claude Design boards (*.dc.html): the visual spec, not production code
 scripts/                  content-check.ts, qf-smoke.ts, qf-meta-snapshot.ts, warm.ts (run by Node 26 directly, no build step)
-tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit beside their code
+tests/                    e2e/ (Playwright + axe smoke per page; mock-qf/ is the stand-in Quran ID for auth.spec.ts, D-045); unit tests sit beside their code
 ```
 
 ## Data flow
@@ -105,6 +107,11 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 | Juz                  | `GET /content/api/v4/juzs`                                                                                                            | snapshotted into meta.json (D-036); `verse_mapping` per juz (QF repeats some entries; deduplicated)                                                                                                                                                                                |
 | Search               | `GET /search/api/v1/search?mode=quick&query=&get_text=1&highlight=1&translation_ids=20`                                               | a separate API; `search` scope; matches arrive in `navigation` and `verses`, merged by key                                                                                                                                                                                         |
 | Reflections          | `GET /quran-reflect/v1/posts/feed?filter[references][0][chapterId]=&…[from]=&…[to]=&filter[postTypeIds]=1`                            | `content.reflections.read` works with our client credentials (`postTypeIds` 1 reflections, 2 lessons); `languages=2` is English; we show only `reviewStatus` 1 (reviewed) or `verified` posts, and build links from the id (D-035); `posts/by-verse` needs a user token            |
+| Authorize (user)     | `GET https://oauth2.quran.com/oauth2/auth`                                                                                            | the `.com` host, as discovery names it; `response_type=code`, PKCE `S256`, `state`, `nonce`, scopes `openid offline_access bookmark reading_session goal note activity_day preference`                                                                                             |
+| Token (user)         | `POST https://oauth2.quran.foundation/oauth2/token`                                                                                   | `authorization_code` and `refresh_token` grants, HTTP Basic, form body. Refresh tokens rotate, and a reused one fails with `invalid_grant` (D-043)                                                                                                                                 |
+| Revoke               | `POST https://oauth2.quran.foundation/oauth2/revoke`                                                                                  | the refresh token, on sign-out; best effort, 3 s                                                                                                                                                                                                                                   |
+| JWKS                 | `GET https://oauth2.quran.foundation/.well-known/jwks.json`                                                                           | the ID token's RS256 key by `kid`, fetched per sign-in                                                                                                                                                                                                                             |
+| User API             | base `https://apis.quran.foundation/auth/v1`                                                                                          | headers `x-auth-token: <user's access token>`, `x-client-id`. We call `/bookmarks`, `/bookmarks/bookmark`, `/reading-sessions`, `/notes` (and `/notes/by-verse/{key}`, `/notes/{id}`), `/goals/get-todays-plan`, `/activity-days`, `/preferences` (D-044)                          |
 | Word audio (browser) | `https://audio.qurancdn.com/{audio_url}`                                                                                              | public files, no token                                                                                                                                                                                                                                                             |
 | Fonts (M3)           | `https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2` (QF's `sura_names.woff2` was tried, D-030)  | bundled in `app/fonts/` (D-029) with credit "Quran fonts provided by Quran Foundation" while our developer account is active                                                                                                                                                       |
 
@@ -120,16 +127,17 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 
 - **Shipped (M3), signed out:** `createLocalStore(storage)`. Versioned keys (`rv:v1:<name>`, listed in `PROGRESS_KEYS`), each parsed with a zod schema. Invalid or corrupt data falls back to the default and never throws. Prefs are clamped (Arabic 26–48 in steps of 2, translation 15–26) and stored as a plain JSON object so the pre-paint theme script can read them raw. If `localStorage` is missing or a write fails (quota, private mode), values live in memory for the session. Prefs and progress only, never tokens.
 - **Server render:** the provider hands out an in-memory store until it mounts, then swaps in the `localStorage` one, so nothing touches `window` during SSR or hydration.
-- **Planned (M5), signed in:** `quranIdStore` implements the same interface through our `/api/user/*` routes, which call the QF User APIs with the user's token. On sign-in, local progress is offered for sync once.
+- **Shipped (M5), signed in:** `createQuranIdStore` implements the same interface through our `/api/user/*` routes, which call the QF User APIs with the user's token (D-044). Bookmarks, the reading session (Continue) and notes live in Quran ID; read surahs, seen moments, reader prefs and the goal stay in `localStorage` on both stores. Requests go one at a time, so a tab never races its own token refresh. `AccountProvider` (in the root layout) asks `/api/auth/me` once and swaps the store; a failed refresh swaps back to the local one and shows a toast. On first sign-in on a device, `SyncProvider` offers to bring local bookmarks, notes and Continue across, adding only, never editing or deleting what the account holds.
 
 ### Quran ID sign-in (OAuth 2.0 + OIDC, confidential client)
 
-1. `/api/auth/login` creates `state`, a `nonce` and a PKCE verifier, stores them in a short-lived httpOnly cookie, and redirects to QF.
-2. `/callback` checks `state`, exchanges the code (with the client secret, server-side), checks the ID token's nonce, and stores the tokens in an **encrypted, httpOnly, Secure, SameSite=Lax** session cookie (AES-GCM with `SESSION_SECRET`).
-3. `/api/user/*` decrypts the cookie, refreshes the access token when needed, calls QF, and returns only the fields the UI needs.
-4. `/api/auth/logout` clears the cookie.
+1. `/api/auth/login?next=` creates `state`, a `nonce` and a PKCE verifier, seals them with `next` into `rv_login` (10 minutes, `Path=/callback`), and redirects to QF's authorize URL.
+2. `/callback` checks `state`, exchanges the code (with the client secret, server-side), checks the ID token in full (signature, `iss`, `aud`, `exp`, `nonce`), and stores the tokens and first name in `rv_session`: sealed (AES-GCM, key derived from `SESSION_SECRET`), `HttpOnly`, `Secure` on https, `SameSite=Lax`, 30 days. It clears `rv_login`, sets `rv_flash` (`signed-in` or `failed`) and redirects to `next`.
+3. The browser asks `GET /api/auth/me` once per page load: who is signed in (first name, an opaque account key), refreshing the access token when under 5 minutes are left. `AccountProvider` then swaps in the Quran ID store, clears `rv_flash` and shows its toast.
+4. `/api/user/*` unseals the cookie, refreshes when under 60 s are left, calls QF, and returns only the fields the UI needs. A refresh that QF refuses answers `401 refresh_failed` and leaves the cookie alone; QF being down keeps the session until its access token expires (D-043).
+5. `POST /api/auth/logout` (JSON, same origin) revokes the refresh token at QF and clears the cookie.
 
-Scopes granted: `openid offline_access profile bookmark reading_session goal note activity_day preference app_state search sync` (`offline_access` is what returns a refresh token; confirmed in the QF console, 10 Dec).
+Scopes requested: `openid offline_access bookmark reading_session goal note activity_day preference` (`offline_access` is what returns a refresh token; confirmed granted in the QF console, 10 Dec).
 
 ## Environments and config
 
@@ -140,7 +148,7 @@ Scopes granted: `openid offline_access profile bookmark reading_session goal not
 | `QF_ENV`                           | `wrangler.jsonc` vars                                | `production` (QF access granted 8 Dec) |
 | `APP_URL`                          | `wrangler.jsonc` vars                                | `https://quranrevelation.org`          |
 
-QF endpoints: see "Quran Foundation endpoints" above. User APIs (M5) are at `https://apis.quran.foundation/auth/v1`. In the app, `lib/qf/env.ts` reads the credentials from `getCloudflareContext()` (`.dev.vars` under `pnpm dev`, secrets on Workers); scripts load `.dev.vars` themselves (D-024). `bindings.d.ts` types our secrets on `CloudflareEnv`.
+QF endpoints: see "Quran Foundation endpoints" above. User APIs are at `https://apis.quran.foundation/auth/v1`. In the app, `lib/qf/env.ts` reads the credentials from `getCloudflareContext()` (`.dev.vars` under `pnpm dev`, secrets on Workers); scripts load `.dev.vars` themselves (D-024). `bindings.d.ts` types our secrets on `CloudflareEnv`.
 
 Scripts: `pnpm qf:smoke` (live check of the client, prints counts only; `--record` refreshes the redacted fixtures), `pnpm qf:snapshot` (rewrites `lib/quran/meta.json`), `pnpm warm [origin]`.
 

@@ -54,7 +54,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 
 - [ ] Feelings
 - [ ] Duas
-- [ ] Quran ID sign-in + `lib/progress` (bookmarks, sessions, goals, notes, activity)
+- [x] Quran ID sign-in + `lib/progress` (PR 1, D-043 to D-045): sign in and out, the nav initials, bookmarks, Continue and notes in Quran ID, the one-time bring-across sheet, an interim `/profile` account row; goal, activity-days and preferences are read-only routes with no UI yet (Profile PR)
 - [ ] Profile (✂ the heatmap calendar last)
 - [ ] Search
 
@@ -82,7 +82,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Story: the "Two orders, one Quran" explainer is not built
 - [ ] Story: on a stacked tablet map (768 px, classic scrollbars) the map card overshoots the stage by about 7 px; parked as a minor
 - [x] Landing (M2): copy `Assets/video/hero-intro` + `hero-loop` (re-encoded without sound, served from `public/video/`, so no `media-src` change)
-- [ ] Landing: the Sign in links are hidden until Quran ID sign-in lands; set `"signIn": true` in `content/site.json` in M5
+- [x] Landing: the Sign in links are hidden until Quran ID sign-in lands; set `"signIn": true` in `content/site.json` in M5 (on; signed in, the nav link is the initials badge)
 - [ ] Footer links need pages: "How we source stories" (`/sources`) and "Privacy" (`/privacy`)
 - [ ] Nav: the search button links to `/search` for now; it opens the ⌘K palette once Search lands (M5)
 - [ ] PaintedHero: light paintings (Madinah, the morning plain) need the board's dark-ink hero text (`heroInk`) when a page uses them
