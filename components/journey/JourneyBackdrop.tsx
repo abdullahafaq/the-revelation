@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useState } from 'react';
 import type { TodayImage } from '@/lib/today/types';
 import styles from './JourneyBackdrop.module.css';
 
@@ -30,6 +30,10 @@ export function JourneyBackdrop({ scenes, wanted, active }: JourneyBackdropProps
   const [requested, setRequested] = useState<readonly string[]>([]);
   const [loaded, setLoaded] = useState<readonly string[]>([]);
 
+  const markLoaded = useCallback((key: string) => {
+    setLoaded((before) => (before.includes(key) ? before : [...before, key]));
+  }, []);
+
   useEffect(() => {
     setRequested((before) => {
       const more = wanted.filter((key) => !before.includes(key));
@@ -51,7 +55,11 @@ export function JourneyBackdrop({ scenes, wanted, active }: JourneyBackdropProps
               className={
                 key === active && loaded.includes(key) ? `${styles.scene} ${styles.on}` : styles.scene
               }
-              onLoad={() => setLoaded((before) => (before.includes(key) ? before : [...before, key]))}
+              onLoad={() => markLoaded(key)}
+              // A painting already in the memory cache can finish before onLoad is attached.
+              ref={(img) => {
+                if (img?.complete && img.naturalWidth > 0) markLoaded(key);
+              }}
             />
           </picture>
         ) : null,
