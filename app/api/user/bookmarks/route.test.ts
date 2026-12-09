@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionCookie, sessionFromTokens } from '@/lib/auth/session';
+import { QfError } from '@/lib/qf/errors';
 
 const SECRET = 'a-session-secret-of-reasonable-length';
 const ORIGIN = 'https://quranrevelation.org';
@@ -69,6 +70,32 @@ describe('/api/user/bookmarks', () => {
     expect(response.headers.get('Cache-Control')).toBe('private, no-store');
     expect(qf.addBookmark).toHaveBeenCalledWith('at-1', '68:4');
     expect(await response.json()).toEqual({ keys: ['68:4', '2:255'] });
+  });
+
+  it('sends QF the canonical key', async () => {
+    await POST(await write('POST', '', { key: '068:004' }));
+    expect(qf.addBookmark).toHaveBeenCalledWith('at-1', '68:4');
+  });
+
+  it('counts adding a verse that is already bookmarked as done', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    for (const status of [400, 409, 422]) {
+      qf.addBookmark.mockRejectedValueOnce(new QfError('bad_request', '/bookmarks', status));
+      const response = await POST(await write('POST', '', { key: '68:4' }));
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ keys: ['68:4', '2:255'] });
+    }
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it('answers a refused add of a verse that is still not bookmarked with 502', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    qf.addBookmark.mockRejectedValue(new QfError('bad_request', '/bookmarks', 422));
+    const response = await POST(await write('POST', '', { key: '1:1' }));
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: 'upstream' });
+    log.mockRestore();
   });
 
   it('removes a bookmark and answers the keys after it', async () => {

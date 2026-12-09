@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { readJsonBody } from './json-body.ts';
+import { noteBody } from './user-input.ts';
 
 const schema = z.object({ key: z.string() });
+const CAP = 48 * 1024;
 
 function post(body: BodyInit | null, headers: Record<string, string> = {}): Request {
   return new Request('https://quranrevelation.org/api/user/bookmarks', {
@@ -46,29 +48,33 @@ describe('readJsonBody', () => {
     }
   });
 
-  it('answers 413 for a body over 12 KB', async () => {
-    const big = JSON.stringify({ key: 'x'.repeat(12 * 1024) });
-    expect(await failure(await readJsonBody(post(big), schema))).toEqual({
+  it('answers 413 for a body of 48 KB and one byte', async () => {
+    const wrapper = JSON.stringify({ key: '' }).length;
+    const exact = JSON.stringify({ key: 'x'.repeat(CAP - wrapper) });
+    const over = JSON.stringify({ key: 'x'.repeat(CAP - wrapper + 1) });
+    expect((await readJsonBody(post(exact), schema)).ok).toBe(true);
+    expect(await failure(await readJsonBody(post(over), schema))).toEqual({
       status: 413,
       body: { error: 'too_large' },
     });
   });
 
-  it('answers 413 for a streamed body over 12 KB with no Content-Length', async () => {
-    const big = JSON.stringify({ key: 'x'.repeat(13 * 1024) });
+  it('answers 413 for a streamed body over 48 KB with no Content-Length', async () => {
+    const big = JSON.stringify({ key: 'x'.repeat(CAP + 1) });
     expect((await failure(await readJsonBody(post(streamed(big)), schema))).status).toBe(413);
   });
 
-  it('answers 413 from a Content-Length over 12 KB without reading the body', async () => {
-    const request = post(JSON.stringify({ key: '68:4' }), { 'content-length': String(64 * 1024) });
+  it('answers 413 from a Content-Length over 48 KB without reading the body', async () => {
+    const request = post(JSON.stringify({ key: '68:4' }), { 'content-length': String(CAP + 1) });
     expect((await failure(await readJsonBody(request, schema))).status).toBe(413);
   });
 
-  it('counts bytes, not characters', async () => {
-    // 5,000 Arabic letters are 10,000 bytes: under the cap. 7,000 are 14,000: over it.
-    expect((await readJsonBody(post(JSON.stringify({ key: 'ب'.repeat(5000) })), schema)).ok).toBe(true);
-    expect(
-      (await failure(await readJsonBody(post(JSON.stringify({ key: 'ب'.repeat(7000) })), schema))).status,
-    ).toBe(413);
+  it('takes a note of 10,000 characters however many bytes each one needs', async () => {
+    // Arabic letters are 2 bytes in UTF-8 and emoji 4, so 10,000 of them run to 20 KB and 40 KB.
+    for (const letter of ['ب', '😀']) {
+      const body = JSON.stringify({ key: '68:4', text: letter.repeat(10_000) });
+      const result = await readJsonBody(post(body), noteBody);
+      expect(result.ok && [...result.data.text].length).toBe(10_000);
+    }
   });
 });

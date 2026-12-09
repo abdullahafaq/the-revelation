@@ -13,6 +13,13 @@ describe('verse keys from the browser', () => {
     }
   });
 
+  it('answers the canonical spelling', () => {
+    expect(verseKey.parse('068:004')).toBe('68:4');
+    expect(verseKey.parse('68:4-4')).toBe('68:4');
+    expect(verseKey.parse('002:255-257')).toBe('2:255-257');
+    expect(singleVerseKey.parse('068:04-004')).toBe('68:4');
+  });
+
   it('takes only a single verse where one is needed', () => {
     expect(singleVerseKey.safeParse('68:4').success).toBe(true);
     expect(singleVerseKey.safeParse('68:4-4').success).toBe(true);
@@ -30,6 +37,12 @@ describe('noteBody', () => {
     expect(noteBody.safeParse({ key: '68:4', text: '   12345     ' }).success).toBe(false);
     expect(noteBody.safeParse({ key: '68:4', text: 'x'.repeat(10_000) }).success).toBe(true);
     expect(noteBody.safeParse({ key: '68:4', text: 'x'.repeat(10_001) }).success).toBe(false);
+  });
+
+  it('counts characters, not UTF-16 units, so an emoji is one', () => {
+    expect(noteBody.safeParse({ key: '68:4', text: '😀'.repeat(10_000) }).success).toBe(true);
+    expect(noteBody.safeParse({ key: '68:4', text: '😀'.repeat(10_001) }).success).toBe(false);
+    expect(noteBody.safeParse({ key: '68:4', text: '😀'.repeat(5) }).success).toBe(false);
   });
 });
 

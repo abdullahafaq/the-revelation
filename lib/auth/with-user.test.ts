@@ -220,11 +220,36 @@ describe('withUser', () => {
     expect(session).toMatchObject({ rt: 'rt-2' });
   });
 
-  it('rethrows anything that is not a QF failure', async () => {
-    handler.mockRejectedValue(new TypeError('bug'));
-    await expect(
-      withUser(request({ headers: { cookie: await cookieWith(3600) } }), handler),
-    ).rejects.toBeInstanceOf(TypeError);
+  it('answers a failure that is not QF’s with an uncached 500, logging its name only', async () => {
+    handler.mockRejectedValue(new TypeError('bug with at-1 in it'));
+    const response = await withUser(request({ headers: { cookie: await cookieWith(3600) } }), handler);
+    expect(response.status).toBe(500);
+    expectNoStore(response);
+    expect(await response.json()).toEqual({ error: 'internal' });
+    expect(response.headers.getSetCookie()).toEqual([]);
+    expect(console.error).toHaveBeenCalledWith('[auth] user request failed', 'TypeError');
+  });
+
+  it('keeps a rotated session when the handler fails after the refresh', async () => {
+    handler.mockRejectedValue(new Error('QF_CLIENT_ID is not set'));
+    const response = await withUser(request({ headers: { cookie: await cookieWith(30) } }), handler);
+    expect(response.status).toBe(500);
+    expectNoStore(response);
+    const [setCookie = ''] = response.headers.getSetCookie();
+    const session = await readSession(
+      new Request(ORIGIN, { headers: { cookie: setCookie.split(';')[0] ?? '' } }),
+    );
+    expect(session).toMatchObject({ at: 'at-2', rt: 'rt-2' });
+  });
+
+  it('answers a refresh that fails for a reason other than QF with an uncached 500', async () => {
+    refreshTokens.mockRejectedValue(new TypeError('bug'));
+    const response = await withUser(request({ headers: { cookie: await cookieWith(30) } }), handler);
+    expect(response.status).toBe(500);
+    expectNoStore(response);
+    expect(await response.json()).toEqual({ error: 'internal' });
+    expect(response.headers.getSetCookie()).toEqual([]);
+    expect(handler).not.toHaveBeenCalled();
   });
 
   it('hands the handler the reader’s time zone from x-timezone', async () => {

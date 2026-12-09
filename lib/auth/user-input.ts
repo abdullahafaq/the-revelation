@@ -13,14 +13,22 @@ const ayahCounts: ReadonlyMap<number, number> = new Map(
   getChapterMeta().map((chapter) => [chapter.number, chapter.versesCount]),
 );
 
-/** `68:4` or `2:255-257`, inside the surah. */
-export const verseKey = z.string().refine((key) => verseKeyProblem(key, ayahCounts) === null);
+/**
+ * `68:4` or `2:255-257`, inside the surah, in its one canonical spelling (`068:004` and `68:4-4` are
+ * `68:4`), so QF and the store see the same key for the same verse.
+ */
+export const verseKey = z.string().transform((key, ctx) => {
+  const range = verseKeyProblem(key, ayahCounts) === null ? parseVerseKey(key) : null;
+  if (!range) {
+    ctx.addIssue({ code: 'custom', message: 'not a verse key' });
+    return z.NEVER;
+  }
+  const start = `${range.surah}:${range.from}`;
+  return range.to === range.from ? start : `${start}-${range.to}`;
+});
 
 /** Bookmarks are of one ayah. */
-export const singleVerseKey = verseKey.refine((key) => {
-  const range = parseVerseKey(key);
-  return range !== null && range.from === range.to;
-});
+export const singleVerseKey = verseKey.refine((key) => !key.includes('-'));
 
 export const bookmarkBody = z.object({ key: singleVerseKey });
 

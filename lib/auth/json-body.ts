@@ -2,8 +2,11 @@ import 'server-only';
 import type { z } from 'zod';
 import { NO_STORE } from './request.ts';
 
-/** Room for a 10,000-character note and its key; anything bigger isn't from our client. */
-const MAX_BYTES = 12 * 1024;
+/**
+ * Room for a 10,000-character note at 4 bytes a character (emoji; Arabic is 2) and its key. Anything
+ * bigger isn't from our client.
+ */
+const MAX_BYTES = 48 * 1024;
 
 function refusal(status: 400 | 413, error: string): Response {
   return Response.json({ error }, { status, headers: { 'Cache-Control': NO_STORE } });
@@ -44,7 +47,7 @@ async function boundedText(request: Request): Promise<string | null> {
   return new TextDecoder().decode(bytes);
 }
 
-/** The request's JSON body checked against `schema`; a 413 past 12 KB, a 400 for anything else wrong. */
+/** The request's JSON body checked against `schema`; a 413 past 48 KB, a 400 for anything else wrong. */
 export async function readJsonBody<S extends z.ZodType>(
   request: Request,
   schema: S,

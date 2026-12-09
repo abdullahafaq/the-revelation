@@ -134,8 +134,14 @@ describe('GET /api/auth/me', () => {
     expect(response.headers.getSetCookie()).toEqual([]);
   });
 
-  it('rethrows anything that is not an auth failure', async () => {
-    refreshTokens.mockRejectedValue(new TypeError('bug'));
-    await expect(me(await cookieWith(4))).rejects.toBeInstanceOf(TypeError);
+  it('answers anything that is not an auth failure with an uncached 500, logging its name only', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    refreshTokens.mockRejectedValue(new TypeError('bug with rt-1 in it'));
+    const response = await me(await cookieWith(4));
+    expect(response.status).toBe(500);
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(await response.json()).toEqual({ error: 'internal' });
+    expect(log).toHaveBeenCalledWith('[auth] session refresh failed', 'TypeError');
+    log.mockRestore();
   });
 });
