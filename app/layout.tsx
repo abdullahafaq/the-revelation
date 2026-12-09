@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { AccountProvider } from '@/lib/account/AccountProvider';
 import { getSite } from '@/lib/content/site';
 import { PREPAINT_SCRIPT } from '@/lib/prepaint/script';
 import { arefRuqaa, fraunces, inter, notoNaskh, quranHafs } from './fonts';
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant string we wrote, with no request data (D-032, D-037) */}
         <script dangerouslySetInnerHTML={{ __html: PREPAINT_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <AccountProvider>{children}</AccountProvider>
+      </body>
     </html>
   );
 }

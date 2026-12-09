@@ -1,7 +1,9 @@
 'use client';
 
-import { createContext, type ReactNode, useContext, useState } from 'react';
+import { createContext, type ReactNode, useContext, useMemo, useState } from 'react';
+import { useAccount } from '@/lib/account/AccountProvider';
 import { createLocalStore } from './local-store.ts';
+import { createQuranIdStore } from './quran-id-store.ts';
 import type { ProgressStore } from './types.ts';
 
 const ProgressContext = createContext<ProgressStore | null>(null);
@@ -23,7 +25,17 @@ function browserStorage(): Storage | null {
   }
 }
 
+/**
+ * This device's store until `/api/auth/me` says who is signed in, then the Quran ID one; back to
+ * this device's when the session ends. A new store is a new value, so readers reload from it.
+ */
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  const [store] = useState<ProgressStore>(() => createLocalStore(browserStorage));
+  const { status, account, expire } = useAccount();
+  const [local] = useState<ProgressStore>(() => createLocalStore(browserStorage));
+  const store = useMemo(
+    () =>
+      status === 'signed-in' && account !== null ? createQuranIdStore({ local, onExpired: expire }) : local,
+    [status, account, local, expire],
+  );
   return <ProgressContext.Provider value={store}>{children}</ProgressContext.Provider>;
 }
