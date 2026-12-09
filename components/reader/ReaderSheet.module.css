@@ -148,7 +148,7 @@
 /* Read-only after a failed load: flat, outlined and muted, so it doesn't look like a box to type in. */
 .locked {
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--reader-hair);
+  box-shadow: inset 0 0 0 1px var(--reader-locked-edge);
   color: var(--reader-muted);
   cursor: default;
   resize: none;

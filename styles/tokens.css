@@ -428,6 +428,8 @@
   --reader-stop-shadow: 0 6px 12px -6px rgb(27 26 46 / 0.5);
   --reader-panel-shadow: 0 30px 60px -30px rgb(27 26 46 / 0.5);
   --reader-note: rgb(27 26 46 / 0.045);
+  /* The outline of a note box that can't be written in: faint text's strength, about 3:1 on the page. */
+  --reader-locked-edge: var(--reader-faint);
   --reader-seg: rgb(27 26 46 / 0.05);
   --reader-seg-on: var(--ivory-50);
   --reader-seg-on-shadow: 0 1px 3px rgb(27 26 46 / 0.12);
