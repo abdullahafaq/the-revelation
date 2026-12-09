@@ -96,20 +96,30 @@ export function Button(props: ButtonProps) {
       native,
       ...anchor
     } = props;
+    const rel = isExternalHref(href) ? { rel: 'noopener noreferrer' } : {};
     if (native) {
+      // The router's own props mean nothing on a plain <a>, so they stay behind.
+      const {
+        as: _as,
+        replace: _replace,
+        scroll: _scroll,
+        shallow: _shallow,
+        passHref: _passHref,
+        prefetch: _prefetch,
+        locale: _locale,
+        legacyBehavior: _legacyBehavior,
+        onNavigate: _onNavigate,
+        transitionTypes: _transitionTypes,
+        ...plain
+      } = anchor;
       return (
-        <a href={href} className={classes}>
+        <a href={href} {...rel} {...plain} className={classes}>
           {content}
         </a>
       );
     }
     return (
-      <Link
-        href={href}
-        {...(isExternalHref(href) ? { rel: 'noopener noreferrer' } : {})}
-        {...anchor}
-        className={classes}
-      >
+      <Link href={href} {...rel} {...anchor} className={classes}>
         {content}
       </Link>
     );
