@@ -5,7 +5,7 @@ import { expect, type Page, test } from '@playwright/test';
 // /journey reads live QF names through `pnpm dev` (.dev.vars). Progress lives in localStorage, so a
 // test seeds it before the page loads. Copy is read from content/ so no wording is typed here.
 const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', import.meta.url), 'utf8')) as {
-  journey: { tagUpNext: string; tagTonight: string };
+  journey: { tagUpNext: string; tagTonight: string; watchStory: string };
 };
 
 const READ_KEY = 'rv:v1:read';
@@ -162,6 +162,14 @@ test.describe('Journey', () => {
       expect(box).not.toBeNull();
       expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
       expect(box?.x ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+    });
+
+    test('Watch the story on the first chapter opens part 1 of the story', async ({ page }) => {
+      await openRoad(page);
+      const watch = page.getByRole('link', { name: copy.journey.watchStory }).first();
+      await expect(watch).toHaveAttribute('href', '/story?part=1');
+      await watch.click();
+      await expect(page).toHaveURL(/\/story\?part=1/);
     });
 
     test('Enter opens a stop card, Escape closes it with focus back, and Read opens the surah', async ({
