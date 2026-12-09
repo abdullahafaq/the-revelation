@@ -1,0 +1,9 @@
+/* The dark glass every story text panel shares (Story board rv-stglass); each screen composes it
+   and sets its own width and layout. */
+.glass {
+  border-radius: var(--story-glass-radius);
+  background: var(--story-glass-bg);
+  backdrop-filter: var(--story-glass-blur);
+  -webkit-backdrop-filter: var(--story-glass-blur);
+  box-shadow: var(--story-glass-shadow);
+}

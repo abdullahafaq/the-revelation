@@ -9,6 +9,7 @@
 }
 
 .panel {
+  composes: glass from "./StoryGlass.module.css";
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -16,11 +17,6 @@
   width: var(--story-panel-w-step);
   max-width: 100%;
   padding: var(--story-panel-pad);
-  border-radius: var(--story-glass-radius);
-  background: var(--story-glass-bg);
-  backdrop-filter: var(--story-glass-blur);
-  -webkit-backdrop-filter: var(--story-glass-blur);
-  box-shadow: var(--story-glass-shadow);
 }
 
 .heading {
