@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { HIJRAH_MAP, mapBox, mapView } from './hijrah-map';
+
+function distanceToRoute([x, y]: readonly [number, number]): number {
+  let best = Number.POSITIVE_INFINITY;
+  for (let i = 1; i < HIJRAH_MAP.route.length; i++) {
+    const [ax, ay] = HIJRAH_MAP.route[i - 1] ?? [0, 0];
+    const [bx, by] = HIJRAH_MAP.route[i] ?? [0, 0];
+    const vx = bx - ax;
+    const vy = by - ay;
+    const u = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1)));
+    best = Math.min(best, Math.hypot(x - ax - u * vx, y - ay - u * vy));
+  }
+  return best;
+}
+
+describe('HIJRAH_MAP', () => {
+  it('has the board coast, route and places', () => {
+    expect(HIJRAH_MAP.coast).toHaveLength(19);
+    expect(HIJRAH_MAP.route).toHaveLength(14);
+    expect(HIJRAH_MAP.places.mk).toEqual(HIJRAH_MAP.route[0]);
+    expect(HIJRAH_MAP.places.md).toEqual(HIJRAH_MAP.route[13]);
+    expect(HIJRAH_MAP.len).toBeCloseTo(HIJRAH_MAP.cum.at(-1) ?? 0);
+  });
+
+  it('keeps hatch marks at least 22 from the route', () => {
+    expect(HIJRAH_MAP.marks.length).toBeGreaterThan(0);
+    for (const m of HIJRAH_MAP.marks) expect(distanceToRoute([m[0], m[1]])).toBeGreaterThanOrEqual(22);
+  });
+});
+
+describe('mapBox', () => {
+  it('sizes the card from the stage height on desktop', () => {
+    const box = mapBox(1440, 700, false);
+    expect(box.cardW).toBe(Math.round(box.svgH * 0.64));
+    expect(box.svgH).toBeGreaterThanOrEqual(300);
+    expect(box.dir).toBe('row');
+    expect(box.scroll).toBe(false);
+  });
+
+  it('fills the width on a narrow screen', () => {
+    const box = mapBox(390, 600, true);
+    expect(box.cardW).toBe(390 - 32);
+    expect(box.svgH).toBeGreaterThanOrEqual(220);
+    expect(box.dir).toBe('column');
+    expect(box.panelW).toBe(390 - 32);
+  });
+});
+
+describe('mapView', () => {
+  const box = mapBox(1440, 700, false);
+
+  it('hides the route before the draw starts and completes it at the last stop', () => {
+    expect(mapView(box, 0, -1).dashOffset).toBeCloseTo(HIJRAH_MAP.len);
+    expect(mapView(box, 3, 3).dashOffset).toBeCloseTo(0);
+  });
+
+  it('puts the glow on the stop', () => {
+    expect(mapView(box, 2, 2).glow).toEqual(HIJRAH_MAP.route[11]);
+  });
+
+  it('fits the viewBox to the card', () => {
+    const [, , w, h] = mapView(box, 0, 0).viewBox.split(' ').map(Number);
+    expect((w ?? 0) / (h ?? 1)).toBeCloseTo(box.cardW / box.svgH, 1);
+  });
+});
