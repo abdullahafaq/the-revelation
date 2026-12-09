@@ -205,6 +205,8 @@ test.describe('Reader deep links', () => {
     await expect(sheet).toBeVisible();
     await expect(sheet.getByRole('tab', { name: 'Reflections' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('button', { name: 'Skip to reading' })).toHaveCount(0);
+    // "Write about this ayah" lands on the note box, even where the ayah fills a phone's sheet.
+    await expect(sheet.getByRole('textbox')).toBeInViewport();
   });
 
   test('#story on a surah with no story just opens the reader', async ({ page }) => {

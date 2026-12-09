@@ -26,7 +26,8 @@ export type SheetView =
   | { kind: 'story' }
   | { kind: 'verse-story'; index: number }
   | { kind: 'info' }
-  | { kind: 'verse'; ayah: number; tab: SheetTab };
+  /** `toNote`: arrived from a #note-N link ("Write about this ayah"), so bring the note box into view. */
+  | { kind: 'verse'; ayah: number; tab: SheetTab; toNote?: boolean };
 
 interface ReaderSheetProps {
   view: SheetView | null;
@@ -81,7 +82,7 @@ export function ReaderSheet({
     title = fill(s.sheetTitleInfo, { surah: surah.name });
     body = <SurahInfo data={data} t={s} onStory={() => onView({ kind: 'story' })} />;
   } else if (view?.kind === 'verse') {
-    const { ayah, tab } = view;
+    const { ayah, tab, toNote = false } = view;
     const key = `${surah.number}:${ayah}`;
     const tabs: { value: SheetTab; label: string }[] = [
       { value: 'tafsir', label: s.sheetTabTafsir },
@@ -152,7 +153,7 @@ export function ReaderSheet({
             <ReflectPanel key={key} surah={surah.number} ayah={ayah} kind="lessons" verseKey={key} t={t} />
           ) : (
             <>
-              <Note key={key} verseKey={key} t={t} />
+              <Note key={key} verseKey={key} t={t} reveal={toNote} />
               <ReflectPanel
                 key={`${key}-r`}
                 surah={surah.number}
@@ -441,7 +442,10 @@ function FeedBody({
   );
 }
 
-function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
+/** About a second of frames for the sheet to open before the note box gives up on scrolling into view. */
+const REVEAL_FRAMES = 60;
+
+function Note({ verseKey, t, reveal }: { verseKey: string; t: ReaderCopy; reveal: boolean }) {
   const store = useProgress();
   const toast = useToast();
   const [text, setText] = useState('');
@@ -505,10 +509,29 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
 
   const box = noteBox(load, settledOnce);
   const failed = box === 'locked';
+  // Once, when the box first settles: the ayah above it can fill a phone's sheet.
+  const prompt = useRef<HTMLLabelElement>(null);
+  const revealed = useRef(false);
+  useEffect(() => {
+    if (!reveal || revealed.current || box === 'skeleton') return;
+    revealed.current = true;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The sheet may still be opening (no layout yet), when scrolling does nothing: wait for it.
+    let frame = 0;
+    let tries = 0;
+    const tryScroll = () => {
+      const el = prompt.current;
+      if (el && el.getClientRects().length > 0) {
+        el.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+      } else if (tries++ < REVEAL_FRAMES) frame = requestAnimationFrame(tryScroll);
+    };
+    frame = requestAnimationFrame(tryScroll);
+    return () => cancelAnimationFrame(frame);
+  }, [reveal, box]);
   const message = failed ? t.common.errorTitle : problem;
   return (
     <>
-      <label htmlFor="reader-note" className={styles.prompt}>
+      <label ref={prompt} htmlFor="reader-note" className={styles.prompt}>
         {fill(s.reflectionPrompt, { key: verseKey })}
       </label>
       {box === 'skeleton' ? (
