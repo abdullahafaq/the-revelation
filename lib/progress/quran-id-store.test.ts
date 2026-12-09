@@ -144,6 +144,58 @@ describe('writes', () => {
   });
 });
 
+describe('sync writes', () => {
+  it('adds a bookmark with a POST even when the list already has it, never a DELETE', async () => {
+    const { fetch, sent } = fakeFetch(
+      json({ keys: ['68:4'] }),
+      json({ keys: ['68:4'] }),
+      json({ keys: ['68:4'] }),
+    );
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    await store.getBookmarks();
+    await store.addBookmark('68:4');
+    expect(sent[1]?.method).toBe('POST');
+    expect(sent[1]?.url).toBe('/api/user/bookmarks');
+    expect(sent[1]?.body).toEqual({ key: '68:4' });
+    expect(sent[1]?.headers.get('content-type')).toBe('application/json');
+    // The answered list is kept: a toggle now removes it rather than adding it twice.
+    expect(await store.toggleBookmark('68:4')).toBe(true);
+    expect(sent[2]?.method).toBe('DELETE');
+  });
+
+  it('appends a note with a POST, trimmed, never a PUT', async () => {
+    const { fetch, sent } = fakeFetch(
+      json({ note: { key: '68:4', text: 'A reflection', updatedAt: '2026-12-01T10:00:00.000Z' } }),
+    );
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    expect((await store.appendNote('68:4', ' A reflection ')).text).toBe('A reflection');
+    expect(sent.map((s) => `${s.method} ${s.url}`)).toEqual(['POST /api/user/notes']);
+    expect(sent[0]?.body).toEqual({ key: '68:4', text: 'A reflection' });
+    expect(sent[0]?.headers.get('content-type')).toBe('application/json');
+  });
+
+  it('refuses to append a note under 6 characters without a request', async () => {
+    const { fetch } = fakeFetch();
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    await expect(store.appendNote('1:1', ' tiny ')).rejects.toThrow();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('queues sync writes behind other requests', async () => {
+    const first = deferred();
+    const { fetch, sent } = fakeFetch(() => first.promise, json({ keys: ['1:1'] }));
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    const read = store.getLastSession();
+    const add = store.addBookmark('1:1');
+    await new Promise((r) => setTimeout(r, 10));
+    expect(sent).toHaveLength(1);
+    first.resolve(json({ session: null }));
+    await read;
+    await add;
+    expect(sent.map((s) => s.method)).toEqual(['GET', 'POST']);
+  });
+});
+
 describe('reads', () => {
   it('reads the session, a note and the latest note from the account', async () => {
     const at = '2026-12-01T10:00:00.000Z';

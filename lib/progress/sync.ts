@@ -1,5 +1,5 @@
-import { NOTE_MIN_LENGTH } from './quran-id-store.ts';
-import type { Note, ProgressStore, ReadingSession } from './types.ts';
+import { NOTE_MIN_LENGTH, type QuranIdStore } from './quran-id-store.ts';
+import type { Note, ReadingSession } from './types.ts';
 
 /** `rv:v1:sync:<account>` = `'offered'`: the sync sheet is offered once per account on this device. */
 export const SYNC_OFFERED_PREFIX = 'rv:v1:sync:';
@@ -19,14 +19,17 @@ interface Counts {
   session: 0 | 1;
 }
 
+/** The writes sync may make: each one adds, none removes or edits. */
+type SyncTarget = Pick<QuranIdStore, 'addBookmark' | 'appendNote' | 'saveSession'>;
+
 /**
- * Bookmarks are a union. The session goes across only if it is newer. A note goes across only to
- * a verse the account has no note on (so the same note is never sent twice): the account keeps one
- * note per verse, and saving onto a verse that has one would write over it.
+ * Bookmarks are a union. The session goes across only if it is newer. A note is appended beside
+ * whatever the verse has, unless the account already holds the same text there. A note too short
+ * for Quran ID stays on this device, or it would be offered again forever.
  */
 export function planSync(local: SyncSide, remote: SyncSide): SyncPlan {
   const remoteBookmarks = new Set(remote.bookmarks);
-  const remoteNotes = new Set(remote.notes.map((note) => note.key));
+  const held = new Set(remote.notes.map((note) => `${note.key}\n${note.text.trim()}`));
   const newer =
     local.session !== null &&
     (remote.session === null || Date.parse(local.session.at) > Date.parse(remote.session.at));
@@ -34,7 +37,7 @@ export function planSync(local: SyncSide, remote: SyncSide): SyncPlan {
     bookmarks: [...new Set(local.bookmarks)].filter((key) => !remoteBookmarks.has(key)),
     session: newer ? local.session : null,
     notes: local.notes.filter(
-      (note) => note.text.trim().length >= NOTE_MIN_LENGTH && !remoteNotes.has(note.key),
+      (note) => note.text.trim().length >= NOTE_MIN_LENGTH && !held.has(`${note.key}\n${note.text.trim()}`),
     ),
   };
 }
@@ -43,60 +46,32 @@ export function isEmptyPlan(plan: SyncPlan): boolean {
   return plan.bookmarks.length === 0 && plan.session === null && plan.notes.length === 0;
 }
 
-async function settle(tasks: (() => Promise<boolean>)[]): Promise<{ done: number; failed: number }> {
+/** Tries each write on its own, in order, so one failure never stops the rest. */
+async function settle(writes: (() => Promise<unknown>)[]): Promise<{ done: number; failed: number }> {
   let done = 0;
-  for (const task of tasks) {
-    if (await task().catch(() => false)) done += 1;
+  for (const write of writes) {
+    try {
+      await write();
+      done += 1;
+    } catch {
+      // Counted as failed below; the sheet names what didn't go across.
+    }
   }
-  return { done, failed: tasks.length - done };
+  return { done, failed: writes.length - done };
 }
 
 /**
- * Re-reads the account's bookmarks first, so a toggle can only ever add. A toggle that removes one
- * after all (another tab added it in between) is put back at once.
- */
-async function addBookmarks(keys: string[], store: ProgressStore): Promise<{ done: number; failed: number }> {
-  if (keys.length === 0) return { done: 0, failed: 0 };
-  let present: Set<string>;
-  try {
-    present = new Set(await store.getBookmarks());
-  } catch {
-    return { done: 0, failed: keys.length };
-  }
-  return settle(
-    keys.map((key) => async () => {
-      if (present.has(key)) return true;
-      return (await store.toggleBookmark(key)) || store.toggleBookmark(key);
-    }),
-  );
-}
-
-/**
- * Writes the plan through `store` (the Quran ID store, so it is queued like any other write). Each
- * item is tried on its own: one failure never stops the rest.
+ * Writes the plan through the Quran ID store, so it is queued like any other request. It only adds:
+ * never a toggle, an edit or a delete on the account.
  */
 export async function applySync(
   plan: SyncPlan,
-  store: ProgressStore,
+  store: SyncTarget,
 ): Promise<{ done: Counts; failed: Counts }> {
-  const bookmarks = await addBookmarks(plan.bookmarks, store);
-  const notes = await settle(
-    plan.notes.map((note) => async () => {
-      await store.saveNote(note.key, note.text);
-      return true;
-    }),
-  );
+  const bookmarks = await settle(plan.bookmarks.map((key) => () => store.addBookmark(key)));
+  const notes = await settle(plan.notes.map((note) => () => store.appendNote(note.key, note.text)));
   const { session } = plan;
-  const sessions = await settle(
-    session
-      ? [
-          async () => {
-            await store.saveSession(session);
-            return true;
-          },
-        ]
-      : [],
-  );
+  const sessions = await settle(session ? [() => store.saveSession(session)] : []);
   return {
     done: { bookmarks: bookmarks.done, notes: notes.done, session: sessions.done ? 1 : 0 },
     failed: { bookmarks: bookmarks.failed, notes: notes.failed, session: sessions.failed ? 1 : 0 },

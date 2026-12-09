@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ProgressStore } from './types.ts';
+import type { Note, ProgressStore } from './types.ts';
 
 /** Quran ID refuses a note shorter than this (after trimming), so it is never sent. */
 export const NOTE_MIN_LENGTH = 6;
@@ -17,6 +17,14 @@ const savedNoteAnswer = z.object({ note: noteSchema });
 const errorAnswer = z.object({ error: z.string() });
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
+
+/** The sync's writes: they only ever add, so nothing on the account is removed or written over. */
+export interface QuranIdStore extends ProgressStore {
+  /** A POST whatever the account holds: never a remove, even if the verse appeared there meanwhile. */
+  addBookmark(key: string): Promise<void>;
+  /** A new note beside any the verse has, never an edit of one. */
+  appendNote(key: string, text: string): Promise<Note>;
+}
 
 interface Options {
   /** Where everything Quran ID has no model for stays: read surahs, moments, prefs and goal. */
@@ -48,7 +56,7 @@ export function createQuranIdStore({
   local,
   fetch: send = (input, init) => fetch(input, init),
   onExpired,
-}: Options): ProgressStore {
+}: Options): QuranIdStore {
   let tail: Promise<unknown> = Promise.resolve();
   let expired = false;
   // The list as the account last answered it, so a toggle knows whether to add or remove.
@@ -102,6 +110,19 @@ export function createQuranIdStore({
 
   const byKey = (key: string) => `?key=${encodeURIComponent(key)}`;
 
+  function noteText(text: string): string {
+    const trimmed = text.trim();
+    if (trimmed.length < NOTE_MIN_LENGTH) throw new Error('Note too short for Quran ID');
+    return trimmed;
+  }
+
+  async function postBookmark(key: string): Promise<string[]> {
+    const response = await request('/api/user/bookmarks', { method: 'POST', ...body({ key }) });
+    const { keys } = keysAnswer.parse(await response.json());
+    bookmarks = keys;
+    return keys;
+  }
+
   async function fetchBookmarks(): Promise<string[]> {
     const { keys } = keysAnswer.parse(await (await request('/api/user/bookmarks')).json());
     bookmarks = keys;
@@ -115,12 +136,16 @@ export function createQuranIdStore({
     toggleBookmark(key) {
       return enqueue(async () => {
         const known = bookmarks ?? (await fetchBookmarks());
-        const response = known.includes(key)
-          ? await request(`/api/user/bookmarks${byKey(key)}`, { method: 'DELETE' })
-          : await request('/api/user/bookmarks', { method: 'POST', ...body({ key }) });
+        if (!known.includes(key)) return (await postBookmark(key)).includes(key);
+        const response = await request(`/api/user/bookmarks${byKey(key)}`, { method: 'DELETE' });
         const { keys } = keysAnswer.parse(await response.json());
         bookmarks = keys;
         return keys.includes(key);
+      });
+    },
+    addBookmark(key) {
+      return enqueue(async () => {
+        await postBookmark(key);
       });
     },
     async getLastSession() {
@@ -136,13 +161,12 @@ export function createQuranIdStore({
       return (await call('/api/user/notes?latest=1', noteAnswer)).note;
     },
     async saveNote(key, text) {
-      const trimmed = text.trim();
-      if (trimmed.length < NOTE_MIN_LENGTH) throw new Error('Note too short for Quran ID');
-      const answer = await call('/api/user/notes', savedNoteAnswer, {
-        method: 'PUT',
-        ...body({ key, text: trimmed }),
-      });
-      return answer.note;
+      const init = { method: 'PUT', ...body({ key, text: noteText(text) }) };
+      return (await call('/api/user/notes', savedNoteAnswer, init)).note;
+    },
+    async appendNote(key, text) {
+      const init = { method: 'POST', ...body({ key, text: noteText(text) }) };
+      return (await call('/api/user/notes', savedNoteAnswer, init)).note;
     },
     deleteNote(key) {
       return callEmpty(`/api/user/notes${byKey(key)}`, { method: 'DELETE' });

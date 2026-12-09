@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { QuranIdStore } from './quran-id-store.ts';
 import { applySync, isEmptyPlan, planSync, SYNC_OFFERED_PREFIX, type SyncSide } from './sync.ts';
-import type { Note, ProgressStore, ReadingSession } from './types.ts';
+import type { Note, ReadingSession } from './types.ts';
 
 const EMPTY: SyncSide = { bookmarks: [], session: null, notes: [] };
 
@@ -51,10 +52,10 @@ describe('planSync', () => {
     expect(planSync({ ...EMPTY, notes: [local] }, { ...EMPTY, notes: [remote] }).notes).toEqual([]);
   });
 
-  it('never plans over a different note the account has on that verse', () => {
+  it('plans a local note beside a different note the account has on that verse', () => {
     const local = note('68:4', 'Written on this device');
     const remote = note('68:4', 'Written on quran.com');
-    expect(planSync({ ...EMPTY, notes: [local] }, { ...EMPTY, notes: [remote] }).notes).toEqual([]);
+    expect(planSync({ ...EMPTY, notes: [local] }, { ...EMPTY, notes: [remote] }).notes).toEqual([local]);
   });
 
   it('skips a local note too short for Quran ID to keep', () => {
@@ -80,28 +81,22 @@ describe('planSync', () => {
   });
 });
 
-/** Only what `applySync` writes through; the rest throws so a stray call fails the test. */
-function fakeStore(overrides: Partial<ProgressStore>): ProgressStore {
-  const unexpected = () => Promise.reject(new Error('unexpected call'));
-  return {
-    getBookmarks: async () => [],
-    toggleBookmark: async () => true,
-    getLastSession: unexpected,
-    saveSession: async () => undefined,
-    getNote: unexpected,
-    getLatestNote: unexpected,
-    saveNote: async (key, text) => note(key, text),
-    deleteNote: unexpected,
-    getReadSurahs: unexpected,
-    markSurahRead: unexpected,
-    unmarkSurahRead: unexpected,
-    getGoal: unexpected,
-    getPrefs: unexpected,
-    setPrefs: unexpected,
-    getSeenMoments: unexpected,
-    markMomentSeen: unexpected,
+/**
+ * The Quran ID store as `applySync` sees it. Every method that could remove or write over something
+ * on the account rejects, so the test fails if sync ever reaches for one.
+ */
+function fakeStore(overrides: Partial<QuranIdStore> = {}) {
+  const forbidden = vi.fn(() => Promise.reject(new Error('sync must only add')));
+  const store = {
+    addBookmark: vi.fn(async (_key: string) => undefined),
+    appendNote: vi.fn(async (key: string, text: string) => note(key, text)),
+    saveSession: vi.fn(async (_session: ReadingSession) => undefined),
+    toggleBookmark: forbidden,
+    saveNote: forbidden,
+    deleteNote: forbidden,
     ...overrides,
   };
+  return { store: store as unknown as QuranIdStore, forbidden };
 }
 
 describe('applySync', () => {
@@ -111,87 +106,51 @@ describe('applySync', () => {
     notes: [note('68:4', 'A reflection on character'), note('2:255', 'The Throne verse')],
   };
 
-  it('writes everything and counts it', async () => {
-    const store = fakeStore({});
+  it('adds everything, and only ever adds', async () => {
+    const { store, forbidden } = fakeStore();
     const result = await applySync(plan, store);
     expect(result).toEqual({
       done: { bookmarks: 3, notes: 2, session: 1 },
       failed: { bookmarks: 0, notes: 0, session: 0 },
     });
+    expect(vi.mocked(store.addBookmark).mock.calls.map(([key]) => key)).toEqual(['1:1', '2:255', '68:4']);
+    expect(vi.mocked(store.appendNote).mock.calls).toEqual([
+      ['68:4', 'A reflection on character'],
+      ['2:255', 'The Throne verse'],
+    ]);
+    expect(store.saveSession).toHaveBeenCalledWith(plan.session);
+    expect(forbidden).not.toHaveBeenCalled();
   });
 
   it('counts a failing bookmark and still does the rest', async () => {
-    const toggleBookmark = vi.fn(async (key: string) => {
-      if (key === '2:255') throw new Error('upstream');
-      return true;
+    const { store } = fakeStore({
+      addBookmark: vi.fn(async (key: string) => {
+        if (key === '2:255') throw new Error('upstream');
+      }),
     });
-    const saveNote = vi.fn(async (key: string, text: string) => note(key, text));
-    const saveSession = vi.fn(async () => undefined);
-    const result = await applySync(plan, fakeStore({ toggleBookmark, saveNote, saveSession }));
+    const result = await applySync(plan, store);
     expect(result.failed).toEqual({ bookmarks: 1, notes: 0, session: 0 });
     expect(result.done).toEqual({ bookmarks: 2, notes: 2, session: 1 });
-    expect(toggleBookmark).toHaveBeenCalledTimes(3);
-    expect(saveNote).toHaveBeenCalledTimes(2);
-    expect(saveSession).toHaveBeenCalledWith(plan.session);
+    expect(store.addBookmark).toHaveBeenCalledTimes(3);
+    expect(store.appendNote).toHaveBeenCalledTimes(2);
   });
 
   it('counts a failing note and session', async () => {
-    const result = await applySync(
-      plan,
-      fakeStore({
-        saveNote: async () => {
-          throw new Error('upstream');
-        },
-        saveSession: async () => {
-          throw new Error('upstream');
-        },
-      }),
-    );
+    const failing = async () => {
+      throw new Error('upstream');
+    };
+    const { store } = fakeStore({ appendNote: vi.fn(failing), saveSession: vi.fn(failing) });
+    const result = await applySync(plan, store);
     expect(result.failed).toEqual({ bookmarks: 0, notes: 2, session: 1 });
     expect(result.done).toEqual({ bookmarks: 3, notes: 0, session: 0 });
   });
 
-  it('never removes a bookmark the account gained since the plan was made', async () => {
-    const toggleBookmark = vi.fn(async (_key: string) => true);
-    const result = await applySync(
-      { ...plan, notes: [], session: null },
-      fakeStore({ getBookmarks: async () => ['2:255'], toggleBookmark }),
-    );
-    expect(toggleBookmark.mock.calls.map(([key]) => key)).toEqual(['1:1', '68:4']);
-    expect(result.done.bookmarks).toBe(3);
-  });
-
-  it('puts back a bookmark a toggle removed after all', async () => {
-    const toggleBookmark = vi.fn<(key: string) => Promise<boolean>>();
-    toggleBookmark.mockResolvedValueOnce(false).mockResolvedValue(true);
-    const result = await applySync(
-      { bookmarks: ['1:1'], notes: [], session: null },
-      fakeStore({ toggleBookmark }),
-    );
-    expect(toggleBookmark).toHaveBeenCalledTimes(2);
-    expect(result.done.bookmarks).toBe(1);
-  });
-
-  it('counts every bookmark as failed when the list cannot be read', async () => {
-    const toggleBookmark = vi.fn(async () => true);
-    const result = await applySync(
-      { ...plan, notes: [], session: null },
-      fakeStore({
-        getBookmarks: async () => {
-          throw new Error('upstream');
-        },
-        toggleBookmark,
-      }),
-    );
-    expect(result.failed.bookmarks).toBe(3);
-    expect(toggleBookmark).not.toHaveBeenCalled();
-  });
-
   it('does nothing for an empty plan', async () => {
-    const toggleBookmark = vi.fn(async () => true);
-    const getBookmarks = vi.fn(async () => []);
-    const result = await applySync(EMPTY, fakeStore({ toggleBookmark, getBookmarks }));
+    const { store } = fakeStore();
+    const result = await applySync(EMPTY, store);
     expect(result.done).toEqual({ bookmarks: 0, notes: 0, session: 0 });
-    expect(getBookmarks).not.toHaveBeenCalled();
+    expect(store.addBookmark).not.toHaveBeenCalled();
+    expect(store.appendNote).not.toHaveBeenCalled();
+    expect(store.saveSession).not.toHaveBeenCalled();
   });
 });
