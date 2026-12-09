@@ -28,7 +28,8 @@ interface Sync {
   openSheet(): void;
   /** Closing it by any route counts as offered: it isn't offered again on this device. */
   closeSheet(): void;
-  bringAcross(): Promise<SyncResult | null>;
+  /** `onProgress` hears how many writes have been tried, out of the whole plan, after each one. */
+  bringAcross(onProgress?: (tried: number, total: number) => void): Promise<SyncResult | null>;
 }
 
 const SyncContext = createContext<Sync | null>(null);
@@ -121,12 +122,15 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     setSheetPlan(null);
   }, [account]);
 
-  const bringAcross = useCallback(async () => {
-    if (!sheetPlan || !quranId) return null;
-    const result = await applySync(sheetPlan, quranId);
-    setRound((n) => n + 1);
-    return result;
-  }, [sheetPlan, quranId]);
+  const bringAcross = useCallback(
+    async (onProgress?: (tried: number, total: number) => void) => {
+      if (!sheetPlan || !quranId) return null;
+      const result = await applySync(sheetPlan, quranId, onProgress);
+      setRound((n) => n + 1);
+      return result;
+    },
+    [sheetPlan, quranId],
+  );
 
   const wantPlan = useCallback(() => setWanted(true), []);
 

@@ -5,10 +5,14 @@ import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { useSync } from '@/lib/account/SyncProvider';
 import { type AccountCopy, offerLine, resultLine } from '@/lib/account/sync-text';
-import type { SyncPlan } from '@/lib/progress/sync';
+import { planSize, type SyncPlan } from '@/lib/progress/sync';
+import { fill } from '@/lib/text/template';
 import styles from './SyncSheet.module.css';
 
 type Phase = 'offer' | 'working' | 'result';
+
+/** A screen reader hears the count at most this often (and always the last), not on every write. */
+const SPEAK_EVERY_MS = 1000;
 
 /**
  * Offers this device's progress to the account, once: offer → working → the result, shown here
@@ -21,6 +25,9 @@ export function SyncSheet({ copy }: { copy: AccountCopy }) {
   // Kept after the sheet closes, so its text doesn't vanish while it slides away.
   const [shown, setShown] = useState<SyncPlan | null>(null);
   const footer = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState({ n: 0, total: 0 });
+  const [spoken, setSpoken] = useState('');
+  const spokenAt = useRef(0);
   // Back to the offer as the sheet opens, in the same render, so it never shows an old result. Not
   // on close: the result stays while the sheet slides away instead of swapping under the reader.
   const [wasOpen, setWasOpen] = useState(sheetOpen);
@@ -40,7 +47,17 @@ export function SyncSheet({ copy }: { copy: AccountCopy }) {
 
   const bring = async () => {
     setPhase('working');
-    const outcome = await bringAcross().catch(() => null);
+    setProgress({ n: 0, total: shown ? planSize(shown) : 0 });
+    setSpoken('');
+    spokenAt.current = 0;
+    const outcome = await bringAcross((n, total) => {
+      setProgress({ n, total });
+      const now = Date.now();
+      if (n === total || now - spokenAt.current >= SPEAK_EVERY_MS) {
+        spokenAt.current = now;
+        setSpoken(fill(copy.syncProgress, { n, total }));
+      }
+    }).catch(() => null);
     setResult(outcome ? resultLine(outcome, copy) : copy.syncResultNothing);
     setPhase('result');
   };
@@ -73,8 +90,20 @@ export function SyncSheet({ copy }: { copy: AccountCopy }) {
         </div>
       }
     >
-      <p className={styles.line} aria-live="polite" aria-busy={working}>
-        {phase === 'result' ? result : shown ? offerLine(shown, copy) : null}
+      {/* The count shown moves with every write; the one read out moves at most once a second. */}
+      <p className={styles.line} aria-live="polite">
+        {working ? (
+          <>
+            <span aria-hidden="true" className={styles.count}>
+              {fill(copy.syncProgress, progress)}
+            </span>
+            <span className="visually-hidden">{spoken}</span>
+          </>
+        ) : phase === 'result' ? (
+          result
+        ) : shown ? (
+          offerLine(shown, copy)
+        ) : null}
       </p>
     </Sheet>
   );

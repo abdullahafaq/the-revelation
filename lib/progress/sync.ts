@@ -76,6 +76,11 @@ export async function readSyncSide(store: SyncSource): Promise<SyncSide> {
   return { bookmarks, session, notes };
 }
 
+/** How many writes the plan makes: one per bookmark and note, one for the session. */
+export function planSize(plan: SyncPlan): number {
+  return plan.bookmarks.length + plan.notes.length + (plan.session ? 1 : 0);
+}
+
 export function isEmptyPlan(plan: SyncPlan): boolean {
   return plan.bookmarks.length === 0 && plan.session === null && plan.notes.length === 0;
 }
@@ -136,6 +141,13 @@ export async function checkSync(
   return { plan: planSync(mine, await readSyncSide(remote)), fingerprint };
 }
 
+interface Run {
+  stopped: boolean;
+  tried: number;
+  total: number;
+  onProgress: ((tried: number, total: number) => void) | undefined;
+}
+
 /**
  * Sends each write in order. One Quran ID refuses is counted and the next still goes; anything else
  * (an outage, no network, a lost session) stops the run, since every request after it would fail
@@ -143,7 +155,7 @@ export async function checkSync(
  */
 async function settle(
   writes: (() => Promise<unknown>)[],
-  run: { stopped: boolean },
+  run: Run,
 ): Promise<{ done: number; failed: number }> {
   let done = 0;
   for (const write of writes) {
@@ -154,6 +166,8 @@ async function settle(
     } catch (error) {
       if (!(error instanceof QuranIdRefusal)) run.stopped = true;
     }
+    run.tried += 1;
+    run.onProgress?.(run.tried, run.total);
   }
   return { done, failed: writes.length - done };
 }
@@ -162,8 +176,12 @@ async function settle(
  * Writes the plan through the Quran ID store, so it is queued like any other request. It only adds:
  * never a toggle, an edit or a delete on the account.
  */
-export async function applySync(plan: SyncPlan, store: SyncTarget): Promise<SyncResult> {
-  const run = { stopped: false };
+export async function applySync(
+  plan: SyncPlan,
+  store: SyncTarget,
+  onProgress?: (tried: number, total: number) => void,
+): Promise<SyncResult> {
+  const run: Run = { stopped: false, tried: 0, total: planSize(plan), onProgress };
   const bookmarks = await settle(
     plan.bookmarks.map((key) => () => store.addBookmark(key)),
     run,

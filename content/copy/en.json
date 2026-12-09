@@ -819,6 +819,7 @@
     "syncBringButton": "Bring it across",
     "syncNotNowButton": "Not now",
     "syncCloseButton": "Close",
+    "syncProgress": "{n} of {total}",
     "syncBookmarkOne": "1 bookmark",
     "syncBookmarkMany": "{n} bookmarks",
     "syncNoteOne": "1 note",

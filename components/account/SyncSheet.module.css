@@ -5,6 +5,11 @@
   line-height: var(--leading-normal);
 }
 
+/* Digits of one width, so the count doesn't shuffle as it climbs. */
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

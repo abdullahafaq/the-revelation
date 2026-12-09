@@ -6,6 +6,7 @@ import {
   checkSync,
   isEmptyPlan,
   nothingToBring,
+  planSize,
   planSync,
   readSyncSide,
   SYNC_OFFERED_PREFIX,
@@ -206,6 +207,24 @@ describe('applySync', () => {
     });
   });
 
+  it('reports how many have gone so far, out of the whole plan', async () => {
+    const { store } = fakeStore({
+      addBookmark: vi.fn(async (key: string) => {
+        if (key === '2:255') throw new QuranIdRefusal('bad request');
+      }),
+    });
+    const progress = vi.fn();
+    await applySync(plan, store, progress);
+    expect(progress.mock.calls).toEqual([
+      [1, 6],
+      [2, 6],
+      [3, 6],
+      [4, 6],
+      [5, 6],
+      [6, 6],
+    ]);
+  });
+
   it('does nothing for an empty plan', async () => {
     const { store } = fakeStore();
     const result = await applySync(EMPTY, store);
@@ -213,6 +232,19 @@ describe('applySync', () => {
     expect(store.addBookmark).not.toHaveBeenCalled();
     expect(store.appendNote).not.toHaveBeenCalled();
     expect(store.saveSession).not.toHaveBeenCalled();
+  });
+});
+
+describe('planSize', () => {
+  it('counts one write per bookmark and note, and one for the session', () => {
+    expect(planSize(EMPTY)).toBe(0);
+    expect(
+      planSize({
+        bookmarks: ['1:1', '2:255'],
+        notes: [note('68:4', 'A reflection on character')],
+        session: session('2026-12-02T10:00:00.000Z'),
+      }),
+    ).toBe(4);
   });
 });
 
