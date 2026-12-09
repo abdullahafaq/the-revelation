@@ -175,23 +175,18 @@
     align-items: center;
   }
 
+  /* A 44 px tall target; the negative margins keep the row at the board's 26 px. */
   .dotButton {
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     width: var(--story-dot-w);
-    height: var(--story-dot-h);
+    height: var(--tap);
+    margin: calc((var(--story-dot-h) - var(--tap)) / 2) 0;
     padding: 0;
     border: 0;
     background: transparent;
     cursor: pointer;
-  }
-
-  .dotButton::before {
-    content: "";
-    position: absolute;
-    inset: calc((var(--story-dot-h) - var(--tap)) / 2) 0;
   }
 
   .dotButton > .markDot {
