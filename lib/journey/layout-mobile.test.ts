@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import { endSign, nineGroups } from './__fixtures__/groups.ts';
+import { mobileLayout } from './layout-mobile.ts';
+import type { MobileLayoutInput } from './layout-types.ts';
+
+const groups = nineGroups().map((g) => ({ ...g, headerHeight: 300 }));
+const input: MobileLayoutInput = {
+  width: 390,
+  navH: 64,
+  groups,
+  stopLabelWidth: (id) => 90 + (id % 9) * 14,
+  mode: 'rev',
+  current: 7,
+  endSign,
+};
+const lay = mobileLayout(input);
+
+/** Room beside a stop for its label, as the board measures it. */
+const room = (x: number, size: number, width: number) => ({
+  left: x - size / 2 - 22,
+  right: width - 10 - (x + size / 2 + 12),
+});
+
+describe('mobileLayout', () => {
+  it('runs one stop per id down the page', () => {
+    expect(lay.stops).toHaveLength(114);
+    for (let i = 1; i < lay.stops.length; i++) {
+      expect(lay.stops[i]?.y).toBeGreaterThan(lay.stops[i - 1]?.y ?? 0);
+    }
+    expect(lay.trackW).toBe(390);
+    expect(lay.maxX).toBe(0);
+    expect(lay.trackH).toBeGreaterThan(lay.stops.at(-1)?.y ?? 0);
+  });
+
+  it('draws the current stop larger', () => {
+    for (const s of lay.stops) expect(s.size).toBe(s.id === 7 ? 40 : 28);
+  });
+
+  it('fits every label in the room on its side', () => {
+    lay.labels.forEach((label, i) => {
+      const s = lay.stops[i];
+      if (!s) throw new Error('a label without a stop');
+      const r = room(s.x, s.size, 390);
+      expect(label.width).toBeLessThanOrEqual(label.side === 'left' ? r.left : r.right);
+    });
+  });
+
+  it('moves a long name to the side with more room', () => {
+    const long = mobileLayout({ ...input, stopLabelWidth: () => 1000 });
+    long.labels.forEach((label, i) => {
+      const s = long.stops[i];
+      if (!s) throw new Error('a label without a stop');
+      const r = room(s.x, s.size, 390);
+      expect(label.side).toBe(r.right > r.left ? 'right' : 'left');
+    });
+  });
+
+  it('keeps short names on alternating sides', () => {
+    const short = mobileLayout({ ...input, stopLabelWidth: () => 40 });
+    expect(short.labels.slice(0, 4).map((l) => l.side)).toEqual(['left', 'right', 'left', 'right']);
+  });
+
+  it('places each chapter header above its stops, after the measured header height', () => {
+    lay.groups.forEach((g, gi) => {
+      const first = lay.stops.find((s) => s.group === gi);
+      expect(first?.y).toBe((g.headerTop ?? 0) - 44 + 300 + 70);
+    });
+    expect(lay.groups[0]?.signAt).toBeNull();
+    expect(lay.signs).toHaveLength(groups.length);
+  });
+
+  it('lights the road to the current stop', () => {
+    const at = lay.road.points[lay.litIndex] ?? [0, 0];
+    const stop = lay.stops[lay.currentIndex];
+    expect(Math.hypot(at[0] - (stop?.x ?? 0), at[1] - (stop?.y ?? 0))).toBeLessThanOrEqual(8);
+  });
+});
