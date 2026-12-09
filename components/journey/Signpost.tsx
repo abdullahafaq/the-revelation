@@ -28,7 +28,7 @@ export function Signpost({ sign }: { sign: Sign }) {
       </svg>
       <span className={styles.text} style={{ left: mid + 0.4 }}>
         {sign.arabic ? (
-          <span lang="ar" className={`${styles.name} ${styles.arabic}`}>
+          <span lang="ar" dir="rtl" className={`${styles.name} ${styles.arabic}`}>
             {sign.name}
           </span>
         ) : (

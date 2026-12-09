@@ -66,13 +66,13 @@ export function MeasureProbes({ latin, arabic: arabicText, onMeasure }: MeasureP
       <span ref={name} className={stopStyles.name}>
         {latin}
       </span>
-      <span ref={arabic} lang="ar" className={stopStyles.arabic}>
+      <span ref={arabic} lang="ar" dir="rtl" className={stopStyles.arabic}>
         {arabicText}
       </span>
       <span ref={sign} className={signStyles.name}>
         {latin}
       </span>
-      <span ref={signArabic} lang="ar" className={`${signStyles.name} ${signStyles.arabic}`}>
+      <span ref={signArabic} lang="ar" dir="rtl" className={`${signStyles.name} ${signStyles.arabic}`}>
         {arabicText}
       </span>
     </span>

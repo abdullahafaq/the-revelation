@@ -61,7 +61,7 @@ export function RoadStops({ layout, surahs, progress, t }: RoadStopsProps) {
           <span className={styles.row}>
             {s.hasStory ? <Icon name="verbatim" size={12} className={styles.book} /> : null}
             <span className={styles.name}>{s.name}</span>
-            <span lang="ar" className={styles.arabic}>
+            <span lang="ar" dir="rtl" className={styles.arabic}>
               {s.nameArabic}
             </span>
             {isCurrent && progress?.tag ? <span className={styles.tag}>{tag}</span> : null}
