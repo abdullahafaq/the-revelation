@@ -4,6 +4,13 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Fixed
+
+- Journey on desktop: picking a chapter from the panel shows that chapter's header and painting, and stays on it until you move the road. On wide screens a short chapter (The first words, The Hijrah) could show the next chapter's header, because the middle of the screen was already past it. At the road's start the first chapter is named, and at its end the last.
+- Journey on phones: the road no longer starts with a flat cut under the chapter chip. It fades in below the chip at a small 610 signpost, and at the end it fades out softly just past the أكملت · 632 signpost instead of narrowing to a point.
+- Journey runs straight into the footer: the painting fades into the footer's navy, with no white strip or sunset band between them, on desktop and phones.
+- Phones (under 744 px): the top bar shows the site's name, centred between the logo and search. A long name ends in an ellipsis rather than running under them.
+
 ## [0.3.0] - 2026-12-10 · Journey and Story (M4)
 
 ### Added
