@@ -52,6 +52,7 @@
 .top {
   display: flex;
   align-items: flex-start;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-2);
 }
@@ -63,7 +64,9 @@
   font-weight: var(--weight-light);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-snug);
-  white-space: nowrap;
+  /* The board keeps a name on one line beside its Arabic word. When the two don't fit (Overwhelmed
+     on a phone), the Arabic word wraps under it; only a name wider than the whole tile breaks. */
+  overflow-wrap: anywhere;
 }
 
 .label[data-long] {
@@ -72,6 +75,8 @@
 
 .arabic {
   flex: none;
+  /* Physical, not inline-start: the word is dir="rtl", so its start is the right. */
+  margin-left: auto;
   color: var(--gold-ink);
   font-family: var(--font-surah-name);
   font-size: var(--feel-tile-arabic);
