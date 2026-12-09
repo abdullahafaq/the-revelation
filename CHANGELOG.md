@@ -4,6 +4,8 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09 · Read: the surah reader, the Quran index and Today (M3)
+
 ### Added
 
 - The surah reader at `/quran/[surah]`, ported from the Surah board:
