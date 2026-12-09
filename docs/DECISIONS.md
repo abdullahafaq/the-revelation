@@ -241,7 +241,7 @@ Also: the surah-name font (Aref Ruqaa 400, D-030) moved to `components/ui/surah-
 
 **The ending is a clause of 5:3, not the whole verse** (the owner's call). The Arabic is QF's words 40 to 50 of the verse, the English is sentence 3 of 5 of QF's Saheeh International text with the footnote markup stripped, shown as an excerpt with ellipses from copy. The reference is "Al-Ma'idah 5:3", and the clause carries no ayah-end mark. It never throws at runtime: if the match fails, the ending shows the whole verse, smaller, with the clause in gold. The match is checked by a unit test on a recorded QF 5:3 fixture (`lib/story/__fixtures__/`), so a change in QF's words fails the build instead of the page. Recitation plays only the clause, by word timings; with no timings it plays the whole verse.
 
-**The masked أكملت.** The navy أكملت on the ending is the existing gold artwork, `calligraphy.part-6`, used as a CSS mask over `--story-ink` (the reader's night bismillah does the same, M3). No new image. It is `role="img"` with its `aria-label` from `images.json`, and forced-colors mode gets a fallback.
+**The masked أكملت.** The navy أكملت on the ending is the existing gold artwork, `calligraphy.part-6`, used as a CSS mask over `--story-ink` (the navy token; the reader's night bismillah does the same, M3). No new image. It is `role="img"` with its `aria-label` from `images.json`, and forced-colors mode gets a fallback.
 
 **Recitation streams** (the owner's check). Al-Baqarah's file is 116 MB. It loads by two 206 range requests, and under 1 MB had arrived when 2:183 started. WebKit (Playwright) plays and seeks correctly. A real iPhone check is still the owner's.
 
@@ -250,7 +250,7 @@ Also: the surah-name font (Aref Ruqaa 400, D-030) moved to `components/ui/surah-
 - **R1:** the clip (play from a word to a word) is a pure controller, tested in Node. No jsdom, since that is a new dependency.
 - **R3:** `touch-action: pan-y pinch-zoom` on the stage: swipes move through the story, and zoom stays available.
 - **R4:** the phone timeline's dots are 24 × 44 px targets. Six 44-wide dots don't fit beside Back and Next; 24 px meets WCAG 2.5.8.
-- **R6:** the Hijrah map stacks (card above the panel) unless the panel beside it gets at least 360 px, which only wide enough portrait tablets do.
+- **R6:** the map sits beside its panel only when the panel gets at least 360 px; otherwise, as on portrait tablets and phones, the card stacks above the panel.
 - **R7:** Close and Escape go back after an in-app arrival (a soft navigation, or a same-origin referrer), and otherwise open `/journey`.
 - **R8:** the play button's name is constant, and its state is `aria-pressed`.
 - **R9:** the source line's opacity is 0.8, not the board's 0.6, so it reaches 4.5:1 over bright paintings.
