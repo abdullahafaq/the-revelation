@@ -102,6 +102,26 @@ describe('refreshTokens', () => {
     await expect(refreshTokens('rt')).rejects.toMatchObject({ name: 'AuthError', kind: 'upstream' });
   });
 
+  it("turns a timeout while reading the body into AuthError('upstream'), not 'parse'", async () => {
+    const body = new ReadableStream({
+      start(controller) {
+        controller.error(Object.assign(new Error('timed out'), { name: 'TimeoutError' }));
+      },
+    });
+    fetchMock.mockResolvedValue(new Response(body, { status: 200 }));
+    await expect(refreshTokens('rt')).rejects.toMatchObject({ name: 'AuthError', kind: 'upstream' });
+  });
+
+  it("turns a timeout while reading a 400 body into AuthError('upstream')", async () => {
+    const body = new ReadableStream({
+      start(controller) {
+        controller.error(Object.assign(new Error('timed out'), { name: 'TimeoutError' }));
+      },
+    });
+    fetchMock.mockResolvedValue(new Response(body, { status: 400 }));
+    await expect(refreshTokens('rt')).rejects.toMatchObject({ kind: 'upstream', status: 400 });
+  });
+
   it("turns a response without access_token into AuthError('parse')", async () => {
     fetchMock.mockResolvedValue(json({ ...tokenBody, access_token: undefined }));
     await expect(refreshTokens('rt')).rejects.toMatchObject({ kind: 'parse' });

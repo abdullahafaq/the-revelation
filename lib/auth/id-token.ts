@@ -3,9 +3,16 @@ import { z } from 'zod';
 import { fromBase64url, safeEqual } from './crypto.ts';
 
 const SKEW_MS = 60_000;
+/** A name is shown in a small badge and kept in the cookie, so a long one can't bloat either. */
+const FIRST_NAME_MAX = 64;
 const ALGORITHM = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' } as const;
 
-const headerSchema = z.object({ alg: z.literal('RS256'), kid: z.string().min(1) });
+// A `crit` header names extensions we'd have to understand, so it is refused (RFC 7515 §4.1.11).
+const headerSchema = z.object({
+  alg: z.literal('RS256'),
+  kid: z.string().min(1),
+  crit: z.never().optional(),
+});
 
 const claimsSchema = z.object({
   sub: z.string().min(1),
@@ -13,6 +20,7 @@ const claimsSchema = z.object({
   aud: z.union([z.string(), z.array(z.string())]),
   azp: z.string().optional(),
   exp: z.number(),
+  nbf: z.number().optional(),
   nonce: z.string(),
   first_name: z.string().nullish(),
 });
@@ -54,7 +62,8 @@ async function signatureValid(jwk: JsonWebKey, input: string, signature: string)
 
 /**
  * Checks a Quran ID ID token by hand with Web Crypto: an RS256 signature by the JWKS key its `kid`
- * names, then `iss`, `aud`, `exp` (60 s skew) and `nonce`. Keeps only `sub` and the first name.
+ * names, then `iss`, `aud`, `exp` and `nbf` (60 s skew each) and `nonce`. Keeps only `sub` and the
+ * first name, trimmed and capped at 64 characters.
  * An invalid token reads as null; a failing `jwks` loader rejects, so callers can tell QF being
  * down from a bad token.
  */
@@ -88,9 +97,11 @@ export async function verifyIdToken(jwt: string, options: VerifyOptions): Promis
   const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
   if (!audiences.includes(options.clientId)) return null;
   if (claims.azp !== undefined && claims.azp !== options.clientId) return null;
-  if (claims.exp * 1000 + SKEW_MS <= (options.now ?? Date.now())) return null;
+  const now = options.now ?? Date.now();
+  if (claims.exp * 1000 + SKEW_MS <= now) return null;
+  if (claims.nbf !== undefined && claims.nbf * 1000 - SKEW_MS > now) return null;
   if (!safeEqual(claims.nonce, options.nonce)) return null;
 
-  const firstName = claims.first_name?.trim() || null;
+  const firstName = claims.first_name?.trim().slice(0, FIRST_NAME_MAX) || null;
   return { sub: claims.sub, firstName };
 }

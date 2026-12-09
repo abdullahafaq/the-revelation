@@ -53,7 +53,10 @@ function cookieFrom(request: Request, name: string): string | undefined {
   return undefined;
 }
 
-/** A missing, tampered, foreign or expired cookie reads as no session; it never throws. */
+/**
+ * A missing, tampered, foreign or expired cookie reads as no session. Only a missing
+ * `SESSION_SECRET` throws, and only when there is a cookie to read.
+ */
 export async function readSession(request: Request): Promise<Session | null> {
   const value = cookieFrom(request, COOKIE);
   if (!value) return null;
@@ -65,9 +68,9 @@ function attributes(maxAge: number, secure: boolean): string {
 }
 
 /** The full `Set-Cookie` value. The cookie, and the sealed payload's `exp`, end with the refresh token. */
-export async function sessionCookie(s: Session, secure: boolean): Promise<string> {
+export async function sessionCookie(s: Session, secure: boolean, now: number = Date.now()): Promise<string> {
   const sealed = await seal({ ...s, exp: s.rtExp }, await sessionSecret(), 'session');
-  const maxAge = Math.max(0, Math.floor((s.rtExp - Date.now()) / 1000));
+  const maxAge = Math.max(0, Math.floor((s.rtExp - now) / 1000));
   return `${COOKIE}=${sealed}; ${attributes(maxAge, secure)}`;
 }
 

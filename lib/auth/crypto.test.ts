@@ -48,8 +48,11 @@ describe('seal / unseal', () => {
 
   it('rejects a tampered ciphertext', async () => {
     const sealed = await seal(payload, SECRET, 'login');
-    const last = sealed.at(-1);
-    const flipped = sealed.slice(0, -1) + (last === 'A' ? 'B' : 'A');
+    // Flip a character mid-ciphertext: the last base64url character may carry only padding bits.
+    const [format, iv, ciphertext = ''] = sealed.split('.');
+    const mid = Math.floor(ciphertext.length / 2);
+    const swapped = ciphertext[mid] === 'A' ? 'B' : 'A';
+    const flipped = `${format}.${iv}.${ciphertext.slice(0, mid)}${swapped}${ciphertext.slice(mid + 1)}`;
     expect(await unseal(flipped, SECRET, 'login', schema, NOW)).toBeNull();
   });
 

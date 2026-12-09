@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setQfCredentials } from '../qf/env';
+import { USER_SCOPES } from './config';
 import { seal } from './crypto';
 import {
   clearSessionCookie,
@@ -52,7 +53,6 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
 });
 afterEach(() => {
-  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -135,27 +135,33 @@ describe('freshSession', () => {
 });
 
 describe('the session cookie', () => {
+  // readSession checks expiry against the real clock, so these cookies are built to be live now.
+  const live: Session = { ...session, rtExp: Date.now() + 30 * DAY };
+
   it('round-trips through readSession', async () => {
-    vi.useFakeTimers({ now: NOW });
-    const header = await sessionCookie(session, true);
-    expect(await readSession(requestWith(`other=1; ${cookieValue(header)}; more=2`))).toEqual(session);
+    const header = await sessionCookie(live, true);
+    expect(await readSession(requestWith(`other=1; ${cookieValue(header)}; more=2`))).toEqual(live);
   });
 
-  it('stays under 3,800 bytes with a 1,800-character access token', async () => {
-    vi.useFakeTimers({ now: NOW });
-    const big: Session = { ...session, at: 'a'.repeat(1800), rt: 'r'.repeat(87) };
-    const header = await sessionCookie(big, true);
+  it('stays under 3,800 bytes with a 1,800-character access token and the longest first name', async () => {
+    const big: Session = {
+      ...session,
+      firstName: 'n'.repeat(64),
+      at: 'a'.repeat(1800),
+      rt: 'r'.repeat(87),
+      scope: USER_SCOPES,
+    };
+    const header = await sessionCookie(big, true, NOW);
     expect(new TextEncoder().encode(header).length).toBeLessThan(3800);
   });
 
   it('is HttpOnly, SameSite=Lax, Path=/, lives as long as the refresh token, and is Secure only when asked', async () => {
-    vi.useFakeTimers({ now: NOW });
-    const secure = await sessionCookie(session, true);
+    const secure = await sessionCookie(session, true, NOW);
     const parts = secure.split('; ');
     expect(parts[0]).toMatch(/^rv_session=v1\./);
     expect(parts).toEqual(expect.arrayContaining(['HttpOnly', 'SameSite=Lax', 'Path=/', 'Secure']));
     expect(parts).toContain(`Max-Age=${(30 * DAY) / 1000}`);
-    expect((await sessionCookie(session, false)).split('; ')).not.toContain('Secure');
+    expect((await sessionCookie(session, false, NOW)).split('; ')).not.toContain('Secure');
   });
 
   it('clears with the same attributes and Max-Age=0', () => {
@@ -177,14 +183,14 @@ describe('the session cookie', () => {
   });
 
   it('reads a login cookie replayed as the session as no session', async () => {
-    const foreign = await seal({ ...session, exp: session.rtExp }, SECRET, 'login');
+    const foreign = await seal({ ...live, exp: live.rtExp }, SECRET, 'login');
     expect(await readSession(requestWith(`rv_session=${foreign}`))).toBeNull();
   });
 
   it('reads an expired session as no session', async () => {
-    vi.useFakeTimers({ now: NOW });
-    const header = await sessionCookie(session, true);
-    vi.setSystemTime(session.rtExp + 1);
+    const now = Date.now();
+    const expired: Session = { ...session, rtExp: now - 1000 };
+    const header = await sessionCookie(expired, true, now - 60_000);
     expect(await readSession(requestWith(cookieValue(header)))).toBeNull();
   });
 });

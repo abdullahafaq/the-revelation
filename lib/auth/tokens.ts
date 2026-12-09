@@ -63,10 +63,30 @@ async function post(url: string, form: Record<string, string>, timeoutMs: number
   }
 }
 
+/**
+ * The body as JSON, or undefined if it isn't JSON. The 8 s timeout also covers reading the body, so
+ * a timeout or dropped connection mid-body is QF's failure, not a malformed answer.
+ */
+async function bodyJson(response: Response, path: string): Promise<unknown> {
+  let text: string;
+  try {
+    text = await response.text();
+  } catch {
+    throw new AuthError('upstream', path, response.status);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
 /** An OAuth error body is read only for its `error` code, which is safe to branch on. */
 async function failure(response: Response, path: string): Promise<AuthError> {
   if (response.status === 400 || response.status === 401) {
-    const parsed = errorResponse.safeParse(await response.json().catch(() => undefined));
+    const body = await bodyJson(response, path).catch((error: unknown) => error);
+    if (body instanceof AuthError) return body;
+    const parsed = errorResponse.safeParse(body);
     if (parsed.success && parsed.data.error === 'invalid_grant') {
       return new AuthError('invalid_grant', path, response.status);
     }
@@ -82,7 +102,7 @@ async function tokenRequest(form: Record<string, string>): Promise<TokenSet> {
   const path = new URL(url).pathname;
   const response = await post(url, form, TOKEN_TIMEOUT_MS);
   if (!response.ok) throw await failure(response, path);
-  const parsed = tokenResponse.safeParse(await response.json().catch(() => undefined));
+  const parsed = tokenResponse.safeParse(await bodyJson(response, path));
   if (!parsed.success) throw new AuthError('parse', path, response.status);
   return {
     accessToken: parsed.data.access_token,

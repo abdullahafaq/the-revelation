@@ -63,6 +63,15 @@ describe('verifyIdToken', () => {
     expect(await verify(await sign(nameless))).toEqual({ sub: 'user-123', firstName: null });
   });
 
+  it('caps the first name at 64 characters', async () => {
+    const result = await verify(await sign({ ...claims, first_name: ` ${'n'.repeat(100)} ` }));
+    expect(result?.firstName).toBe('n'.repeat(64));
+  });
+
+  it('allows 60 s of clock skew on nbf', async () => {
+    expect(await verify(await sign({ ...claims, nbf: NOW / 1000 + 59 }))).not.toBeNull();
+  });
+
   it('accepts aud as an array holding our client id', async () => {
     expect(await verify(await sign({ ...claims, aud: ['other', CLIENT_ID] }))).not.toBeNull();
   });
@@ -82,6 +91,11 @@ describe('verifyIdToken', () => {
     ['a wrong aud array', async () => verify(await sign({ ...claims, aud: ['a', 'b'] }))],
     ['a wrong iss', async () => verify(await sign({ ...claims, iss: 'https://evil.example' }))],
     ['an expired token (beyond 60 s)', async () => verify(await sign({ ...claims, exp: NOW / 1000 - 61 }))],
+    [
+      'a token not valid yet (nbf beyond 60 s)',
+      async () => verify(await sign({ ...claims, nbf: NOW / 1000 + 61 })),
+    ],
+    ['a crit header', async () => verify(await sign(claims, { ...header, crit: ['exp'] }))],
     ['an unknown kid', async () => verify(await sign(claims, { ...header, kid: 'not-in-jwks' }))],
     ['alg none', async () => verify(`${encode({ alg: 'none', kid: header.kid })}.${encode(claims)}.`)],
     ['alg HS256', async () => verify(await sign(claims, { ...header, alg: 'HS256' }))],
