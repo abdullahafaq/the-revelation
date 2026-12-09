@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { AyahText } from '@/components/story/AyahText';
 import { PlayAyah } from '@/components/story/PlayAyah';
 import { Divider } from '@/components/ui/Divider';
@@ -24,20 +25,35 @@ function occasionCopy(
 export function FeelingStepCard({ draft }: { draft: boolean }) {
   const { cards, index, clip, t } = useFeelingSession();
   const card = cards[index];
+  const ref = useRef<HTMLElement>(null);
+  const arrived = useRef(false);
+
+  // A new card that starts above the viewport (the old one was long) is brought back into view.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once for each new card.
+  useEffect(() => {
+    if (!arrived.current) {
+      arrived.current = true;
+      return;
+    }
+    const el = ref.current;
+    if (!el || el.getBoundingClientRect().top >= 0) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  }, [index]);
+
   if (!card) return null;
   const { occasion, who } = card;
   const isDua = occasion.kind === 'dua';
   const story = occasionCopy(occasion.kind, occasion.source, t.feelings);
+  const label = isDua
+    ? fill(t.feelings.duaAria, { who: who ?? '' })
+    : fill(t.feelings.ayahAria, { surah: card.surahName, ref: card.key });
   return (
-    <article
-      className={styles.card}
-      aria-live="polite"
-      aria-label={
-        isDua
-          ? fill(t.feelings.duaAria, { who: who ?? '' })
-          : fill(t.feelings.ayahAria, { surah: card.surahName, ref: card.key })
-      }
-    >
+    <article ref={ref} className={styles.card} aria-label={label}>
+      {/* Announces which card this is, not its whole text. */}
+      <p className="visually-hidden" role="status">
+        {label}
+      </p>
       {/* Keyed by step, so each new card fades in rather than swapping. */}
       <div className={styles.step} key={index}>
         <span className={styles.eyebrow}>

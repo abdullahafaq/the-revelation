@@ -20,7 +20,8 @@ const slugs = JSON.parse(
   readFileSync(new URL('../../content/feelings/index.json', import.meta.url), 'utf8'),
 ) as string[];
 const [first = ''] = slugs;
-const stepText = (n: number) => t.stepCount.replace('{n}', String(n));
+const CARDS = 4; // three ayahs and the dua
+const stepText = (n: number) => t.stepCount.replace('{n}', String(n)).replace('{total}', String(CARDS));
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();

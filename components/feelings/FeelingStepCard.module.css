@@ -1,5 +1,6 @@
 /* Comfort board, one feeling: an ivory card that rises out of the painting. */
 .card {
+  scroll-margin-top: var(--nav-reserve);
   box-sizing: border-box;
   padding: var(--feel-read-pad);
   border-radius: var(--radius-md);
@@ -47,10 +48,10 @@
 }
 
 .translation {
-  max-width: 600px;
+  max-width: var(--feel-en-max);
   font-size: var(--feel-en);
   font-weight: var(--weight-light);
-  line-height: 1.45;
+  line-height: var(--feel-leading-en);
 }
 
 .who {
@@ -70,7 +71,7 @@
   flex-direction: column;
   gap: var(--space-2-5);
   width: 100%;
-  max-width: 60ch;
+  max-width: var(--feel-story-max);
   text-align: left;
 }
 
@@ -85,7 +86,7 @@
 .storyText {
   color: var(--ink-2);
   font-size: var(--feel-story);
-  line-height: 1.65;
+  line-height: var(--feel-leading-story);
 }
 
 .source {

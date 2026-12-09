@@ -40,7 +40,15 @@ export function buildFeeling({ feeling, qf, ayahs }: FeelingInput): FeelingView 
       translation: verses.map((v) => v.translation).join(' '),
       clause: null,
     };
-    return { ayah, surah: range.surah, surahName, key, firstAyah: range.from, occasion, who };
+    return {
+      ayah,
+      surah: range.surah,
+      surahName,
+      key: key.replace('-', EN_DASH),
+      firstAyah: range.from,
+      occasion,
+      who,
+    };
   };
 
   return {

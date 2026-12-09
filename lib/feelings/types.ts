@@ -8,7 +8,7 @@ export interface FeelingCard {
   ayah: StoryAyah;
   surah: number;
   surahName: string;
-  /** The verse key as written in the content, e.g. "9:40". */
+  /** The verse key as shown, with an en dash in a range: "9:40", "20:46–47". */
   key: string;
   /** The ayah the note box opens on: the first of the range. */
   firstAyah: number;

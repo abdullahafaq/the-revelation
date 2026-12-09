@@ -12,12 +12,13 @@ export function FeelingProgress() {
     <div
       className={styles.progress}
       role="progressbar"
-      aria-label={fill(t.feelings.stepAria, { n })}
+      aria-label={t.feelings.progressAria}
+      aria-valuetext={fill(t.feelings.stepAria, { n, total: cards.length })}
       aria-valuemin={1}
       aria-valuemax={cards.length}
       aria-valuenow={n}
     >
-      <span className={styles.count}>{fill(t.feelings.stepCount, { n })}</span>
+      <span className={styles.count}>{fill(t.feelings.stepCount, { n, total: cards.length })}</span>
       <span className={styles.track} aria-hidden="true">
         <span className={styles.fill} style={{ transform: `scaleX(${n / cards.length})` }} />
       </span>

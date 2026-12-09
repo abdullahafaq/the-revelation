@@ -63,6 +63,7 @@ describe('buildFeeling', () => {
     expect(view.steps.map((s) => s.surahName)).toEqual(['At-Tawbah', 'Ta-Ha', 'Aal-Imran']);
     expect(view.steps[1]?.ayah.translation).toBe('b c');
     expect(view.steps[1]?.ayah.ref).toBe('Ta-Ha 20:46–47');
+    expect(view.steps[1]?.key).toBe('20:46–47');
     expect(view.steps[1]?.firstAyah).toBe(46);
     expect(view.dua.surah).toBe(3);
   });
