@@ -14,10 +14,18 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
   - the juz road (Revelation | Mushaf, kept in the URL as `?order=mushaf`): the 30 juz in six stretches, each juz with its traditional name in QF's words and its verse range; in Ramadan (or with `?preview=ramadan`) tonight's juz is marked Tonight
   - read ticks, Up next and the counts come from your progress in the browser; the page itself is cached as one entry, and a full load fetches at most two paintings
 - `content/journey/stretches.json`: the juz road's six stretches, checked by `content:check`.
+- Story at `/story`, ported from the Story board (M4, D-042): the six parts of the revelation, full screen, with no nav, tab bar or footer:
+  - each part opens on its painting and title, then steps through its moments with Back and Next (or ←/→); the timeline marks the part's year, and where you are is kept in the URL (`?part=&step=`)
+  - the key ayah of a part is quoted from Quran Foundation with a play button for the recitation, which streams and seeks (the long surahs aren't downloaded whole); word timings pick out just the clause when one is shown
+  - part 4 is the Hijrah on a drawn map, one route stage per step; on narrow screens the map sits above the panel
+  - part 6 ends on the أكملت calligraphy in navy, with the clause of Al-Ma'idah 5:3 beneath it (Arabic words 40–50, English sentence 3 of 5, both from Quran Foundation) and Walk the Journey; if the clause can't be matched it shows the whole verse with the clause in gold
+  - Close and Escape go back to where you came from, or to `/journey` if you arrived on the page directly
+- Journey's "Watch the story" on each chapter of the revelation road, on desktop and phones, opens `/story` at that chapter's part (D-041, D-042).
+- `content/story/stage.json`: each part's painting framing and the year on the timeline, checked by `content:check`.
 
 ### Changed
 
-- `pnpm warm` also visits `/journey` (D-039, D-041).
+- `pnpm warm` also visits `/journey` (D-039, D-041) and `/story` (D-039, D-042).
 - Journey's chapter years: chapter 7 (The Hijrah) is now 622–624 and chapter 8 (Building Madinah) 624–630, the owner's dating of Al-Anfal; no surah changed chapter.
 - PRs are merged with a merge commit, not squashed (`CLAUDE.md`).
 
