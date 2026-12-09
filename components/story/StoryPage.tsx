@@ -12,16 +12,28 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useToast } from '@/components/ui/Toast';
+import { useProgress } from '@/lib/progress/ProgressProvider';
 import { HIDDEN_PAGES } from '@/lib/routes/hidden-pages';
 import { closeBy, nextPos, prevPos, type StoryPos, swipeDir, timelinePct } from '@/lib/story/navigate';
 import { parseStoryParams, storyParams } from '@/lib/story/params';
-import type { StoryCopy, StoryData, StoryPartView, StoryScreen, StoryScreenProps } from '@/lib/story/types';
+import type {
+  StoryClipControls,
+  StoryCopy,
+  StoryData,
+  StoryPartView,
+  StoryScreen,
+  StoryScreenProps,
+} from '@/lib/story/types';
+import { useAyahClip } from '@/lib/story/use-ayah-clip';
 import { fill } from '@/lib/text/template';
 import { useNarrow } from '@/lib/ui/use-narrow';
+import { StoryAyah } from './StoryAyah';
 import { StoryBackdrop } from './StoryBackdrop';
 import { StoryFooter } from './StoryFooter';
 import { StoryOpener } from './StoryOpener';
 import styles from './StoryPage.module.css';
+import { StoryPassage } from './StoryPassage';
 import { StoryStep } from './StoryStep';
 import { StoryTopBar } from './StoryTopBar';
 
@@ -29,16 +41,21 @@ const START: StoryPos = { part: 1, idx: 0 };
 
 type StepScreen = Extract<StoryScreen, { kind: 'step' }>;
 
-// Until their own screens land, the key ayah, the map, the end of a part and the ending show their
-// words on a step panel, so every screen can be reached.
+// Until their own screens land, the map, the end of a part and the ending show their words on a
+// step panel, so every screen can be reached.
 function pendingStep(
   part: StoryPartView,
-  screen: Exclude<StoryScreen, { kind: 'open' | 'step' }>,
+  screen: Exclude<StoryScreen, { kind: 'open' | 'step' | 'ayah' }>,
 ): StepScreen {
   switch (screen.kind) {
     case 'map':
-      return { kind: 'step', heading: screen.heading, text: screen.text, source: screen.source, ayah: null };
-    case 'ayah':
+      return {
+        kind: 'step',
+        heading: screen.heading,
+        text: screen.text,
+        source: screen.source,
+        ayah: screen.ayah,
+      };
     case 'final':
       return {
         kind: 'step',
@@ -52,16 +69,23 @@ function pendingStep(
   }
 }
 
+interface ScreenViewProps extends StoryScreenProps<StoryScreen['kind']> {
+  clip: StoryClipControls;
+}
+
 /** One screen of the story, drawn by the component for its kind. */
-function ScreenView(props: StoryScreenProps<StoryScreen['kind']>) {
-  const { screen } = props;
+function ScreenView({ clip, ...props }: ScreenViewProps) {
+  const { screen, t } = props;
   switch (screen.kind) {
     case 'open':
       return <StoryOpener {...props} screen={screen} />;
-    case 'step':
-      return <StoryStep {...props} screen={screen} />;
-    default:
-      return <StoryStep {...props} screen={pendingStep(props.part, screen)} />;
+    case 'ayah':
+      return <StoryAyah {...props} screen={screen} clip={clip} />;
+    default: {
+      const step = screen.kind === 'step' ? screen : pendingStep(props.part, screen);
+      const passage = step.ayah ? <StoryPassage ayah={step.ayah} clip={clip} t={t} /> : null;
+      return <StoryStep {...props} screen={step} ayah={passage} />;
+    }
   }
 }
 
@@ -79,6 +103,14 @@ interface StoryPageProps {
 export function StoryPage({ data, t }: StoryPageProps) {
   const router = useRouter();
   const narrow = useNarrow();
+  const toast = useToast();
+  const store = useProgress();
+  const [savedReciter, setSavedReciter] = useState<number | null>(null);
+  const { reciters } = data;
+  const reciterId =
+    savedReciter !== null && reciters.shownIds.includes(savedReciter) ? savedReciter : reciters.defaultId;
+  const clip = useAyahClip({ reciterId, onError: () => toast({ message: t.surah.playerError }) });
+  const stopClip = clip.stop;
   const rootRef = useRef<HTMLElement>(null);
   const swipeFrom = useRef<{ x: number; y: number } | null>(null);
   const [pos, setPos] = useState<StoryPos>(START);
@@ -92,6 +124,16 @@ export function StoryPage({ data, t }: StoryPageProps) {
     setPlaced(true);
   }, [counts]);
 
+  useEffect(() => {
+    let live = true;
+    void store.getPrefs().then((prefs) => {
+      if (live) setSavedReciter(prefs.reciterId);
+    });
+    return () => {
+      live = false;
+    };
+  }, [store]);
+
   // The stage takes focus on arrival and after each move, so the keys keep working, unless the
   // reader's focus is already inside it (on Next, say).
   // biome-ignore lint/correctness/useExhaustiveDependencies: pos is the trigger (each move), not a value read here.
@@ -101,11 +143,16 @@ export function StoryPage({ data, t }: StoryPageProps) {
     if (root && !root.contains(document.activeElement)) root.focus({ preventScroll: true });
   }, [placed, pos]);
 
-  const go = useCallback((to: StoryPos | null) => {
-    if (!to) return;
-    setPos(to);
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}${storyParams(to)}`);
-  }, []);
+  // Every move stops the recitation, as leaving the story does (the hook's unmount).
+  const go = useCallback(
+    (to: StoryPos | null) => {
+      if (!to) return;
+      stopClip();
+      setPos(to);
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${storyParams(to)}`);
+    },
+    [stopClip],
+  );
   const next = () => go(nextPos(pos, counts));
   const back = () => go(prevPos(pos, counts));
 
@@ -176,6 +223,7 @@ export function StoryPage({ data, t }: StoryPageProps) {
           total={total}
           t={t}
           narrow={narrow}
+          clip={clip}
         />
       </div>
       <StoryFooter

@@ -55,6 +55,15 @@ type Copy = typeof en;
 export interface StoryCopy {
   story: Copy['story'];
   common: Copy['common'];
+  /** The reader's line for a recitation that wouldn't load, shared rather than copied. */
+  surah: Pick<Copy['surah'], 'playerError'>;
+}
+
+/** The recitation as the screens see it: which passage is on, and the play/pause toggle. */
+export interface StoryClipControls {
+  playing: string | null;
+  loading: boolean;
+  toggle(ayah: StoryAyah): void;
 }
 
 /** What every story screen takes; `K` narrows the screen to the kind it draws. */

@@ -26,7 +26,11 @@ export const metadata: Metadata = {
 };
 
 // Strings travel to the client once, as templates; the client never imports lib/content.
-const storyCopy: StoryCopy = { story: copyGroup('story'), common: copyGroup('common') };
+const storyCopy: StoryCopy = {
+  story: copyGroup('story'),
+  common: copyGroup('common'),
+  surah: { playerError: copyGroup('surah').playerError },
+};
 
 export default async function Story({ params }: Props) {
   if ((await params).view !== HIDDEN_PARAM) notFound();

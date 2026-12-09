@@ -1,0 +1,15 @@
+.arabic {
+  margin: 0;
+  font-family: var(--font-quran);
+}
+
+.arabic[data-tone="art"] {
+  --reader-mark-fill: var(--story-ayah-mark-fill);
+  --reader-mark-stroke: var(--story-ayah-mark-stroke);
+  --reader-mark-ink: var(--story-ayah-mark-ink);
+}
+
+.translation {
+  margin: 0;
+  font-family: var(--font-display);
+}

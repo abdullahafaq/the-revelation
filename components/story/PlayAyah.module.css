@@ -1,0 +1,75 @@
+.play {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+/* The smaller discs keep a 44 px target around them. */
+.play::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--size) - var(--tap)) / 2);
+  border-radius: 50%;
+}
+
+.play[data-size="passage"] {
+  --size: var(--story-play-passage);
+  --glyph: var(--story-play-icon-passage);
+  --shadow: var(--story-play-shadow-passage);
+}
+
+.play[data-size="key"] {
+  --size: var(--story-play-key);
+  --glyph: var(--story-play-icon-key);
+  --shadow: var(--story-play-shadow-key);
+}
+
+.play[data-size="end"] {
+  --size: var(--story-play-end);
+  --glyph: var(--story-play-icon-end);
+  --shadow: var(--story-play-shadow-end);
+}
+
+.play[data-tone="light"] {
+  --bg: var(--story-play-bg);
+  --ink: var(--story-play-ink);
+}
+
+.play[data-tone="ink"] {
+  --bg: var(--story-play-bg-ink);
+  --ink: var(--story-play-ink-ink);
+}
+
+/* The board's play and pause glyphs are solid shapes, with no outline. */
+.play .icon {
+  width: var(--glyph);
+  height: var(--glyph);
+  stroke: none;
+}
+
+/* The play triangle sits a little right of centre, so it looks centred. */
+.icon[data-nudge] {
+  margin-left: var(--story-play-nudge);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play {
+    transition: transform var(--dur-story-press) var(--ease-out);
+  }
+
+  .play:active {
+    transform: scale(var(--press-scale));
+    transition-duration: var(--dur-fast);
+  }
+}

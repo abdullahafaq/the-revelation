@@ -597,6 +597,40 @@
   --story-pill-h-narrow: 40px;
   --story-seg-off: rgb(245 239 228 / 0.28);
   --story-sub: 12px;
+  /* Story ayahs (Story board: the key ayah screen, a step's passage, the play buttons). */
+  --story-ayah-shadow: 0 2px 24px rgb(5 6 15 / 0.7);
+  --story-ayah-gap: 18px;
+  --story-ayah-pad-t: 20px;
+  --story-ayah-pad-b: 24px;
+  --story-ayah-max: 980px;
+  --story-ayah-context: 19px;
+  --story-ayah-context-ink: rgb(245 239 228 / 0.82);
+  --story-ayah-en: 24px;
+  --story-ayah-rule: 220px;
+  --story-ayah-source: rgb(245 239 228 / 0.66);
+  --story-ayah-mark-fill: rgb(217 164 65 / 0.1);
+  --story-ayah-mark-stroke: var(--gold-500);
+  --story-ayah-mark-ink: var(--ivory-200);
+  --story-passage-edge: rgb(245 239 228 / 0.14);
+  --story-passage-ar: 28px;
+  --story-passage-en: 18px;
+  --story-passage-en-ink: rgb(245 239 228 / 0.92);
+  --story-ref-tracking: 0.08em;
+  --story-ref-shadow: 0 1px 12px rgb(5 6 15 / 0.7);
+  --story-play-bg: var(--pill-bg);
+  --story-play-ink: var(--pill-ink);
+  --story-play-bg-ink: var(--story-ink);
+  --story-play-ink-ink: var(--story-text);
+  --story-play-passage: 36px;
+  --story-play-key: 44px;
+  --story-play-end: 40px;
+  --story-play-icon-passage: 13px;
+  --story-play-icon-key: 15px;
+  --story-play-icon-end: 14px;
+  --story-play-nudge: 2px;
+  --story-play-shadow-passage: 0 8px 20px -10px rgb(0 0 0 / 0.6);
+  --story-play-shadow-key: 0 10px 24px -12px rgb(0 0 0 / 0.7);
+  --story-play-shadow-end: 0 10px 22px -12px rgb(18 20 43 / 0.7);
   /* Story motion (Main board rv-film2, rv-stcal, rv-stfade; Story board transitions). */
   --dur-story-scene: 800ms;
   --dur-story-frame: 900ms;
@@ -611,6 +645,7 @@
   --dur-story-fade: 450ms;
   --dur-story-fill: 600ms;
   --dur-story-mark: 300ms;
+  --dur-story-press: 260ms;
   /* Journey (Journey board): the painted night behind the road, and the road's CSS-sized box (D-041). */
   --journey-base: #0b0d1e;
   --journey-ink: #f5efe4;
@@ -973,6 +1008,11 @@
     --story-body: 18px;
     --story-scrim-top-h: 120px;
     --story-scrim-bottom-h: 220px;
+    --story-ayah-pad-b: 16px;
+    --story-ayah-context: 17px;
+    --story-ayah-en: 20px;
+    --story-passage-ar: 24px;
+    --story-passage-en: 17px;
   }
 }
 
