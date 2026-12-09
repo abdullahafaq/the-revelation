@@ -28,15 +28,23 @@ export interface SyncResult {
 type SyncTarget = Pick<QuranIdStore, 'addBookmark' | 'appendNote' | 'saveSession'>;
 
 /**
- * Bookmarks are a union. The session goes across only if it is newer. A note is appended beside
- * whatever the verse has, unless the account already holds the same text there. A note too short
- * for Quran ID stays on this device, or it would be offered again forever.
+ * Bookmarks are a union. The session goes across only if it is newer and at another verse. A note
+ * is appended beside whatever the verse has, unless the account already holds the same text there.
+ * A note too short for Quran ID stays on this device, or it would be offered again forever.
  */
 export function planSync(local: SyncSide, remote: SyncSide): SyncPlan {
   const remoteBookmarks = new Set(remote.bookmarks);
   const held = new Set(remote.notes.map((note) => `${note.key}\n${note.text.trim()}`));
+  // The same verse is never planned, whatever the times say: a device clock running fast would
+  // otherwise keep offering a place the account already has.
+  const samePlace =
+    local.session !== null &&
+    remote.session !== null &&
+    local.session.surah === remote.session.surah &&
+    local.session.ayah === remote.session.ayah;
   const newer =
     local.session !== null &&
+    !samePlace &&
     (remote.session === null || Date.parse(local.session.at) > Date.parse(remote.session.at));
   return {
     bookmarks: [...new Set(local.bookmarks)].filter((key) => !remoteBookmarks.has(key)),

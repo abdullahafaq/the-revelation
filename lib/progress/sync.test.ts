@@ -40,6 +40,13 @@ describe('planSync', () => {
     expect(planSync({ ...EMPTY, session: local }, EMPTY).session).toEqual(local);
   });
 
+  it('never plans the session when the account is already at the same verse', () => {
+    // A device clock running fast makes the local time later; the place is still the same.
+    const ahead = session('2027-01-01T10:00:00.000Z', 68, 4);
+    const remote = session('2026-12-01T10:00:00.000Z', 68, 4);
+    expect(planSync({ ...EMPTY, session: ahead }, { ...EMPTY, session: remote }).session).toBeNull();
+  });
+
   it('plans the local session only when it is newer than the remote one', () => {
     const older = session('2026-12-01T10:00:00.000Z', 1, 1);
     const newer = session('2026-12-02T10:00:00.000Z', 2, 5);
