@@ -90,20 +90,19 @@ export function SyncSheet({ copy }: { copy: AccountCopy }) {
         </div>
       }
     >
-      {/* The count shown moves with every write; the one read out moves at most once a second. */}
-      <p className={styles.line} aria-live="polite">
-        {working ? (
-          <>
-            <span aria-hidden="true" className={styles.count}>
-              {fill(copy.syncProgress, progress)}
-            </span>
-            <span className="visually-hidden">{spoken}</span>
-          </>
-        ) : phase === 'result' ? (
-          result
-        ) : shown ? (
-          offerLine(shown, copy)
-        ) : null}
+      {/* What is shown and what is read out are apart: the count shown moves with every write, the
+          one read out at most once a second, and the result is read out from the live region alone. */}
+      <p className={working ? `${styles.line} ${styles.count}` : styles.line} aria-hidden={phase !== 'offer'}>
+        {working
+          ? fill(copy.syncProgress, progress)
+          : phase === 'result'
+            ? result
+            : shown
+              ? offerLine(shown, copy)
+              : null}
+      </p>
+      <p className="visually-hidden" aria-live="polite">
+        {working ? spoken : phase === 'result' ? result : ''}
       </p>
     </Sheet>
   );
