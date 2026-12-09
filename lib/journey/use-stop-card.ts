@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { CARD_CLOSED, openCard, stopCardReducer } from './stop-card.ts';
 
 // A hover card lingers this long after the pointer leaves, so it can be reached (the board's 200 ms).
 const HOVER_LINGER_MS = 200;
@@ -24,53 +25,45 @@ export interface StopCardState {
 /**
  * Which stop's card shows (owner answer 4): click, Enter or Space opens one, Escape closes it,
  * hover only previews and never moves focus, and the current stop's card shows by itself while
- * it's in the middle of the view (the board's `upVis`) until it's closed.
+ * it's in the middle of the view (the board's `upVis`) until it's closed. The rule itself is the
+ * pure `stopCardReducer`; this hook adds the hover linger and the event plumbing.
  */
 export function useStopCard({ current, upNext }: { current: number | null; upNext: boolean }): StopCardState {
-  const [pinned, setPinned] = useState<number | null>(null);
-  const [hovered, setHovered] = useState<number | null>(null);
-  const [upClosed, setUpClosed] = useState(false);
+  const [state, dispatch] = useReducer(stopCardReducer, CARD_CLOSED);
   const linger = useRef(0);
+  const where = useRef({ current, upNext });
+  useEffect(() => {
+    where.current = { current, upNext };
+  });
 
   // Closing the up-next card lasts until the current stop next leaves the middle of the view.
   useEffect(() => {
-    if (!upNext) setUpClosed(false);
+    if (!upNext) dispatch({ type: 'upLeft' });
   }, [upNext]);
   useEffect(() => () => window.clearTimeout(linger.current), []);
-
-  const open = pinned ?? hovered ?? (upNext && !upClosed ? current : null);
 
   const keep = useCallback(() => window.clearTimeout(linger.current), []);
   const hover = useCallback((id: number | null) => {
     window.clearTimeout(linger.current);
     if (id !== null) {
-      setHovered(id);
+      dispatch({ type: 'hover', id });
       return;
     }
     linger.current = window.setTimeout(() => {
       // A card holding keyboard focus stays until focus leaves it.
       if (document.activeElement?.closest('[data-card]')) return;
-      setHovered(null);
+      dispatch({ type: 'hover', id: null });
     }, HOVER_LINGER_MS);
   }, []);
   const close = useCallback(() => {
     window.clearTimeout(linger.current);
-    setPinned(null);
-    setHovered(null);
-    setUpClosed(true);
+    dispatch({ type: 'close', ...where.current });
   }, []);
-  const toggle = useCallback(
-    (id: number) => {
-      if (pinned === id) return close();
-      setPinned(id);
-      setHovered(null);
-    },
-    [pinned, close],
-  );
-  const follow = useCallback((id: number) => {
-    setPinned((p) => (p === null ? p : id));
-  }, []);
+  const toggle = useCallback((id: number) => dispatch({ type: 'toggle', id, ...where.current }), []);
+  const follow = useCallback((id: number) => dispatch({ type: 'follow', id }), []);
 
+  const open = openCard(state, { current, upNext });
+  const { pinned } = state;
   return useMemo(
     () => ({ open, pinned, toggle, hover, keep, follow, close }),
     [open, pinned, toggle, hover, keep, follow, close],
