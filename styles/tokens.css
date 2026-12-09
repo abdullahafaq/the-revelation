@@ -506,7 +506,7 @@
   --story-text-sub: rgb(245 239 228 / 0.78);
   --story-text-sub-narrow: rgb(245 239 228 / 0.85);
   --story-text-mark: rgb(245 239 228 / 0.7);
-  --story-text-source: rgb(245 239 228 / 0.6);
+  --story-text-source: rgb(245 239 228 / 0.8);
   --story-gold: var(--gold-glow);
   --story-gold-fill: var(--gold-500);
   --story-gold-ring: var(--gold-ring);
