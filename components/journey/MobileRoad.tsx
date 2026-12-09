@@ -35,6 +35,7 @@ import styles from './MobileRoad.module.css';
 import { RoadStops } from './RoadStops';
 import { RoadSvg } from './RoadSvg';
 import { Signpost } from './Signpost';
+import { StartMark } from './StartMark';
 import { StopCard } from './StopCard';
 
 const CARD_ID = 'journey-card-mobile';
@@ -305,6 +306,7 @@ export function MobileRoad({
             <RoadSvg layout={layout} lit={flow} />
           </div>
           <div className={styles.layer} style={{ width: layout.trackW, height: layout.trackH }} {...track}>
+            {layout.startMark ? <StartMark mark={layout.startMark} /> : null}
             {layout.signs.map((sign, i) => (
               <Signpost key={`${sign.name}-${sign.y}`} sign={sign} index={i} />
             ))}

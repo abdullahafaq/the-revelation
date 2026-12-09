@@ -1,6 +1,6 @@
 import type { RoadLayout, Sign } from './layout-types.ts';
 import { groupAt, type Hint, hintFor } from './progress.ts';
-import { paintingGroups } from './scenes.ts';
+import { paintingFrom, paintingGroups } from './scenes.ts';
 
 // The board's fades at the view's edges: over 54 px at the left, 70 px at the right.
 const FADE_LEFT_PAD = 6;
@@ -38,16 +38,51 @@ export interface RoadView {
   upNext: boolean;
 }
 
-/** The chrome for the road at `x` heading to `aim` (the same unless a glide is under way). */
-export function roadView(layout: RoadLayout, x: number, aim: number): RoadView {
-  const centre = layout.viewW / 2;
-  const group = groupAt(x + centre, layout);
+/** A chapter picked from the panel and the scroll its glide lands at (`groupStartX`). */
+export interface ChapterPick {
+  group: number;
+  at: number;
+}
+
+// The glide's last frame lands within a rounding error of its end, not always exactly on it.
+const PICK_SLACK = 0.5;
+
+/** Whether a pick still holds: the road is heading where the pick sent it. */
+export function pickHolds(pick: ChapterPick | null, aim: number): pick is ChapterPick {
+  return !!pick && Math.abs(aim - pick.at) <= PICK_SLACK;
+}
+
+/**
+ * The chapter for a desktop scroll position. Mostly the one at the middle of the view, but a short
+ * first or last chapter never reaches the middle when the road is pinned at its start or end, so
+ * there the first or the last chapter is named.
+ */
+export function deskGroupAt(layout: RoadLayout, x: number): number {
+  if (x <= 0) return 0;
+  if (x >= layout.maxX) return Math.max(0, layout.groups.length - 1);
+  return groupAt(x + layout.viewW / 2, layout);
+}
+
+/**
+ * The chrome for the road at `x` heading to `aim` (the same unless a glide is under way). A chapter
+ * picked from the panel stays the one shown, scene included, for as long as the road is heading to
+ * where that pick sent it: any move of the reader's sends it somewhere else and lets it go.
+ */
+export function roadView(
+  layout: RoadLayout,
+  x: number,
+  aim: number,
+  pick: ChapterPick | null = null,
+): RoadView {
+  const held = pickHolds(pick, aim) ? pick.group : null;
+  const group = held ?? deskGroupAt(layout, x);
+  const scene = held ?? deskGroupAt(layout, aim);
   const cur = layout.stops[layout.currentIndex];
   const vx = cur ? cur.x - x : -1;
   return {
     group,
-    scene: groupAt(aim + centre, layout),
-    paint: paintingGroups(layout, aim),
+    scene,
+    paint: paintingFrom(scene, layout.groups.length),
     hint: hintFor({ layout, x, groupIndex: group }),
     upNext: !!cur && vx > Math.min(layout.viewW * UP_MIN_SHARE, UP_MIN_MAX) && vx < layout.viewW - UP_RIGHT,
   };

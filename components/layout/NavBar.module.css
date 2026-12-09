@@ -62,6 +62,10 @@
   }
 }
 
+.title {
+  display: none;
+}
+
 .tabs {
   display: flex;
   flex: 1;
@@ -169,6 +173,26 @@
   .tabs,
   .avatar {
     display: none;
+  }
+
+  /* Centred on the bar, kept clear of the logo and the search button either side, so a long name
+     ends in an ellipsis rather than running under them. */
+  .title {
+    position: absolute;
+    left: 50%;
+    display: block;
+    max-width: calc(100% - 2 * (var(--nav-pad) + var(--tap) + var(--space-2)));
+    overflow: hidden;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--nav-title-size);
+    font-weight: var(--weight-regular);
+    line-height: 1.2;
+    letter-spacing: var(--tracking-tight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
   }
 
   .tabbar {

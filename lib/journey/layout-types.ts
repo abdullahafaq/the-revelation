@@ -98,6 +98,12 @@ export interface Pool {
   opacity: number;
 }
 
+export interface StartMark {
+  x: number;
+  y: number;
+  year: string;
+}
+
 export interface RoadLayout {
   desk: boolean;
   /** The road it lays out: a re-layout keeps the reader's place only on the same road. */
@@ -118,6 +124,10 @@ export interface RoadLayout {
   stopStep: number;
   endSign: Point;
   endFade: [Point, Point];
+  /** Mobile only: the road fades in along this line, clear of the chapter chip (desktop masks in CSS). */
+  startFade?: [Point, Point];
+  /** Mobile revelation road only: the small plate where the road starts, carrying 610. */
+  startMark?: StartMark;
   /** Index into `stops` of the current stop, or -1. */
   currentIndex: number;
   /** Index into `road.points` where the lit road ends: the current stop, else the road's end. */

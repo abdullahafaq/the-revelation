@@ -73,6 +73,7 @@ export function JourneyBackdrop({ scenes, wanted, active }: JourneyBackdropProps
       <div className={styles.top} />
       <div className={styles.head} />
       <div className={styles.bottom} />
+      <div className={styles.foot} />
     </div>
   );
 }

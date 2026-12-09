@@ -28,7 +28,22 @@ export function mobileHeaderSpan(height: number): number {
 export const ESTIMATED_HEADER = 280;
 /** Where the first stop's group starts below the nav, and what follows the last stop (end sign, tail). */
 const TOP_OFFSET = 78;
-const END_SPAN = 300;
+/** The road comes in this far above `top` (its curve overshoots a little higher), straight down beside the first header. */
+const START_LEAD = 12;
+/**
+ * Below the nav's band, the chip's top gap and height (--journey-chip-top, --journey-chip-h) and a
+ * little air: the road is fully faded above this, so at rest it never runs under the chip.
+ */
+const CHIP_CLEAR = 10 + 40 + 8;
+/** Over how far the road fades in below the chip, and how far below that its start plate's board sits. */
+const START_FADE = 84;
+const START_MARK = 26;
+/** The plate stands this far right of the road's edge, its post's foot on the road's verge. */
+const START_MARK_GAP = 12;
+/** The road's tail runs this far past the last stretch and fades out from just past the end sign. */
+const TAIL = 170;
+const TAIL_FADE_FROM = 76;
+const END_SPAN = TAIL + 70;
 /** The gap a group adds after its header, and after its last stop. */
 const AFTER_HEADER = 70;
 const AFTER_GROUP = 10;
@@ -59,7 +74,7 @@ export function mobileLayout(input: MobileLayoutInput): RoadLayout {
   const cx = W / 2 + 6;
   const ampX = Math.min(54, W * 0.13);
   const top = navH + TOP_OFFSET;
-  const controls: Point[] = [[cx, top - 10]];
+  const controls: Point[] = [[HEADER_X, top - START_LEAD]];
   const stops: LayoutStop[] = [];
   const groups: LayoutGroup[] = [];
   const signs: Sign[] = [];
@@ -80,9 +95,12 @@ export function mobileLayout(input: MobileLayoutInput): RoadLayout {
     }
     y += 10;
   });
-  controls.push([cx, y + 70], [cx, y + 230]);
-  const endY = y + 230;
-  const road = roadShape(resample(catmullRom(controls, 16), 8), hw, 130);
+  controls.push([cx, y + 70], [cx, y + TAIL]);
+  const endY = y + TAIL;
+  // No taper: the road keeps its width and fades out instead of narrowing to a point.
+  const road = roadShape(resample(catmullRom(controls, 16), 8), hw, 0);
+  const clear = navH + CHIP_CLEAR;
+  const first = inGroups[0];
   const endSign: Point = [cx + hw + 22, y + 66];
   signs.push(endSignAt(input.endSign, mode, endSign[0], endSign[1], false, signWidth));
 
@@ -114,9 +132,17 @@ export function mobileLayout(input: MobileLayoutInput): RoadLayout {
     stopStep: STOP_STEP,
     endSign,
     endFade: [
-      [0, endY - 130],
+      [0, y + TAIL_FADE_FROM],
       [0, endY],
     ],
+    startFade: [
+      [0, clear],
+      [0, clear + START_FADE],
+    ],
+    // The revelation road's start is a year (610); the juz road's is a surah, which its header names.
+    ...(first && mode === 'rev'
+      ? { startMark: { x: HEADER_X + hw + START_MARK_GAP, y: clear + START_MARK, year: first.signYear } }
+      : {}),
     ...litRoad(road, stops, current),
   };
 }

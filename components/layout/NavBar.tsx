@@ -20,6 +20,8 @@ interface NavBarProps {
   tabsLabel: string;
   logoFull: ReactNode;
   logoMark: ReactNode;
+  /** Shown centred in the bar on phones, where the tabs have moved to the bottom bar. */
+  siteName: string;
 }
 
 const PROFILE_ID = 'profile';
@@ -28,7 +30,7 @@ function isCurrent(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark }: NavBarProps) {
+export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark, siteName }: NavBarProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
@@ -50,6 +52,10 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
           <span className={styles.full}>{logoFull}</span>
           <span className={styles.mark}>{logoMark}</span>
         </Link>
+        {/* The home link already carries the name, so this is for the eye only. */}
+        <span className={styles.title} aria-hidden="true">
+          {siteName}
+        </span>
         <nav aria-label={mainLabel} className={styles.tabs}>
           {tabs.map((item) => {
             const current = isCurrent(pathname, item.href);
