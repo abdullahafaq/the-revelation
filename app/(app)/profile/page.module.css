@@ -21,8 +21,3 @@
 .headingSkeleton {
   height: var(--text-3xl);
 }
-
-.cardSkeleton {
-  height: var(--account-row-h);
-  border-radius: var(--radius-md);
-}

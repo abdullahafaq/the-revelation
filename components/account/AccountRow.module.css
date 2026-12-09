@@ -29,6 +29,21 @@
   font-weight: var(--weight-medium);
 }
 
+/* The loading row's stand-ins: the real line and button, laid out but unseen, under a shimmer. */
+.ghost {
+  position: relative;
+  display: flex;
+}
+
+.unseen {
+  visibility: hidden;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+}
+
 /* The board's switch rows: the whole row is the button, label and sub-line on the left. */
 .action {
   flex-wrap: nowrap;

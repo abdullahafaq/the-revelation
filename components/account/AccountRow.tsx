@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
-import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { useAccount } from '@/lib/account/AccountProvider';
 import { useSync } from '@/lib/account/SyncProvider';
 import { type AccountCopy, offerLine } from '@/lib/account/sync-text';
+import { AccountCardSkeleton } from './AccountCardSkeleton';
 import styles from './AccountRow.module.css';
 
 interface AccountRowProps {
@@ -47,14 +47,10 @@ export function AccountRow({ copy, loadingLabel, signInHref, credit }: AccountRo
   const signedIn = status === 'signed-in';
   return (
     <>
-      <div className={styles.card}>
-        {status === 'loading' ? (
-          <div className={styles.row} role="status" aria-busy="true">
-            <span className="visually-hidden">{loadingLabel}</span>
-            <Skeleton shape="text" width="22ch" />
-            <Skeleton shape="pill" width="12ch" />
-          </div>
-        ) : (
+      {status === 'loading' ? (
+        <AccountCardSkeleton copy={copy} loadingLabel={loadingLabel} />
+      ) : (
+        <div className={styles.card}>
           <div className={styles.row}>
             <span className={styles.label}>{signedIn ? copy.signedInLine : copy.signedOutLine}</span>
             {signedIn ? (
@@ -67,17 +63,17 @@ export function AccountRow({ copy, loadingLabel, signInHref, credit }: AccountRo
               </Button>
             )}
           </div>
-        )}
-        {signedIn && plan ? (
-          <button type="button" className={`${styles.row} ${styles.action}`} onClick={openSheet}>
-            <span className={styles.text}>
-              <span className={styles.label}>{copy.bringAcrossRow}</span>
-              <span className={styles.sub}>{offerLine(plan, copy)}</span>
-            </span>
-            <Icon name="right" size={18} />
-          </button>
-        ) : null}
-      </div>
+          {signedIn && plan ? (
+            <button type="button" className={`${styles.row} ${styles.action}`} onClick={openSheet}>
+              <span className={styles.text}>
+                <span className={styles.label}>{copy.bringAcrossRow}</span>
+                <span className={styles.sub}>{offerLine(plan, copy)}</span>
+              </span>
+              <Icon name="right" size={18} />
+            </button>
+          ) : null}
+        </div>
+      )}
       <p className={styles.credit}>
         <a href={credit.href} rel="noopener noreferrer" className={styles.creditLink}>
           {credit.label}
