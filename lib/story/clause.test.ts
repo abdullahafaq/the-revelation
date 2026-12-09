@@ -40,12 +40,18 @@ describe('the ending’s clause of 5:3, against the recorded QF verse', () => {
     expect(ayah.translation.length).toBeLessThan(recorded.translation.length / 2);
   });
 
-  it('still matches when footnote markup rides along in the translation', () => {
+  it('strips footnote markup from the sentence, even markup with its own full stop', () => {
     const marked = {
       ...recorded,
-      translation: recorded.translation.replace('Allāh,', 'Allāh<sup foot_note="1">1</sup>,'),
+      translation: recorded.translation.replace(
+        'as religion.',
+        'as religion<sup foot_note="1">1. See the note.</sup>.',
+      ),
     };
-    expect(endingAyah({}, marked).translation).toBe(endingAyah().translation);
+    const ayah = endingAyah({}, marked);
+    expect(ayah.clause?.cut).toBe(true);
+    expect(ayah.translation).toBe(endingAyah().translation);
+    expect(ayah.translation).not.toMatch(/[<>]|note/);
   });
 });
 
