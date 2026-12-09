@@ -28,3 +28,18 @@
     height: var(--text-journey-title-short);
   }
 }
+
+/* Below 768 px: the first chapter's header beside the road, where MobileChapterHead renders it. */
+.mobileCalligraphy {
+  height: var(--journey-mcal-h);
+}
+
+.mobileTitle {
+  height: var(--text-journey-mtitle);
+}
+
+@media (min-width: 768px) {
+  .mobileHead {
+    display: none;
+  }
+}

@@ -4,6 +4,7 @@ import { JourneyBackdrop } from './JourneyBackdrop';
 import header from './JourneyHeader.module.css';
 import page from './JourneyPage.module.css';
 import styles from './JourneySkeleton.module.css';
+import mobileHead from './MobileChapterHead.module.css';
 import strip from './OverviewStrip.module.css';
 
 interface JourneySkeletonProps {
@@ -14,7 +15,8 @@ interface JourneySkeletonProps {
 
 /**
  * The journey while its route loads, drawn in the page's own frame (the same classes for the stage,
- * the panel, the header, the road box and the strip), so the page arriving shifts nothing.
+ * the panel, the header, the first mobile chapter header, the road box and the strip), so the page
+ * arriving shifts nothing.
  */
 export function JourneySkeleton({ label, rows }: JourneySkeletonProps) {
   return (
@@ -26,6 +28,14 @@ export function JourneySkeleton({ label, rows }: JourneySkeletonProps) {
           <div className={page.waiting}>
             <Skeleton className={page.bar} />
           </div>
+        </div>
+        <div className={`${mobileHead.head} ${styles.mobileHead}`} aria-hidden="true">
+          <Skeleton width={72} className={styles.mobileCalligraphy} />
+          <Skeleton width={180} height={14} shape="text" />
+          <Skeleton width="80%" className={styles.mobileTitle} />
+          <Skeleton width="95%" height={18} shape="text" />
+          <Skeleton width="70%" height={18} shape="text" />
+          <Skeleton width={180} height={14} shape="text" />
         </div>
         <div className={header.header} aria-hidden="true">
           <Skeleton width={120} className={styles.calligraphy} />
