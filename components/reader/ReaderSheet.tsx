@@ -448,6 +448,9 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
   const toast = useToast();
   const [text, setText] = useState('');
   const [load, setLoad] = useState<NoteLoad>('loading');
+  // The skeleton is only for the first read. A later one (a retry, the store swapping at sign-in)
+  // keeps the box, and the reader's focus in it, with Save held until it lands.
+  const [settledOnce, setSettledOnce] = useState(false);
   // Once the reader has typed, a note that lands afterwards (a slow read, a new store after sign-in)
   // must not replace their words.
   const typed = useRef(false);
@@ -467,9 +470,12 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
         if (reads.current !== id) return;
         if (!typed.current) setText(note?.text ?? '');
         setLoad('ready');
+        setSettledOnce(true);
       },
       () => {
-        if (reads.current === id) setLoad('failed');
+        if (reads.current !== id) return;
+        setLoad('failed');
+        setSettledOnce(true);
       },
     );
   }, [store, verseKey]);
@@ -507,7 +513,7 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
       <label htmlFor="reader-note" className={styles.prompt}>
         {fill(s.reflectionPrompt, { key: verseKey })}
       </label>
-      {load === 'loading' && text === '' ? (
+      {load === 'loading' && !settledOnce ? (
         <div role="status">
           <span className="visually-hidden">{t.common.loading}</span>
           <Skeleton className={styles.noteSkeleton} />
