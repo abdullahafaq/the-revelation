@@ -312,19 +312,22 @@ Sealing is AES-GCM-256 with a key derived by HKDF-SHA-256 from `SESSION_SECRET`,
 
 **The store (`createQuranIdStore`).**
 
+- **Bookmark writes are intents:** `setBookmark(key, bookmarked)` POSTs to add or DELETEs to remove, as the reader asked, never a toggle worked out from a list that may be stale (another tab, quran.com). Both are safe to repeat. A bookmark tapped on the device's store while `/api/auth/me` is still answering is sent again to the Quran ID store when it takes over, so it doesn't flip back (`intentsToReplay`, device to account only; a sign-out never copies the account's taps onto the device).
 - **Bookmarks** are type `ayah` with `mushafId` 2 (`QF_MUSHAF_ID`, QCFV1). It is the mushaf quran.com web uses by default: its default font `MadaniV1` maps to `Mushaf.QCFV1 = 2` in `quran/quran.com-frontend-next` (read 10 Dec). Bookmarks are per mushaf, so this must match for them to show on quran.com.
-- **The reading session** is `reading-sessions`: GET the latest, POST `{ chapterNumber, verseNumber }`.
-- **Notes:** our "one note per verse" is the newest QF note whose range is exactly that verse (`2:255-2:255` is `2:255`). Save edits it or creates one; delete removes every exact-verse note. A range note `2:255-2:257` reads as `2:255-257`. QF entity-encodes bodies, so they are decoded once. QF needs 6 to 10,000 characters, so the editor asks for 6 on both stores.
+- **The reading session** is `reading-sessions`: GET the latest, POST `{ chapterNumber, verseNumber }`. Only the newest place still waiting in the store's queue is sent, so a reader moving quickly costs one POST, not one per verse.
+- **Notes:** our "one note per verse" is the newest QF note whose range is exactly that verse (`2:255-2:255` is `2:255`). Save edits it or creates one; delete removes every exact-verse note. A range note `2:255-2:257` reads as `2:255-257`. QF entity-encodes bodies, so they are decoded once (`lib/text/entities.ts`, shared with the HTML-to-text helper). QF needs 6 to 10,000 characters: `lib/progress/note-limits.ts` holds both numbers for the editor (it asks for 6 and stops at 10,000), both stores, the sync plan and the server's own check, and counts characters (code points) after trimming, as the server does. The editor saves nothing until the verse's saved note has loaded: a skeleton until then, and on a failed load an error with Try again, so it can't write over a note it never showed.
 - **Stay in `localStorage` on both stores:** read surahs, seen moments, reader prefs and the goal. QF has no read-surah or moment model, the pre-paint script reads prefs raw, QF's reciter ids are recitation ids and not our chapter-reciter ids, and QF's goals (pages, time, range) don't match ours.
 
 **The sync** (`lib/progress/sync.ts`) only ever adds:
 
 - bookmarks are the union;
 - the session goes across only if it is newer and at a different verse (a fast device clock would otherwise keep offering a place the account has);
-- notes are appended with POST beside whatever the verse has, unless the account holds the same text there; a note under 6 characters stays on the device;
+- notes are appended with POST beside whatever the verse has, unless the account holds the same text there; a note Quran ID would refuse (under 6 or over 10,000 characters) stays on the device, or it would be offered forever;
 - nothing remote is edited or deleted.
 
-It is offered once per account per device (`rv:v1:sync:<account key>`, the key a hash of `sub`, so the browser never holds the `sub`). Once offered, the check runs again only to keep the profile row honest. The sheet shows its result inside itself. Until synced, `/profile` keeps a "Bring this device's progress across" row.
+It is offered once per account per device (`rv:v1:sync:<account key>`, the key a hash of `sub`, so the browser never holds the `sub`). The sheet shows its result inside itself. Until synced, `/profile` keeps a "Bring this device's progress across" row.
+
+**The check stays off Quran ID on ordinary page loads** (`checkSync`). It reads this device's side first. With no bookmark, no session and no note within the limits there is nothing to bring, and Quran ID isn't asked at all; that is most signed-in readers. A plan that comes back empty never opens the sheet, so the account is never marked offered and would otherwise be checked on every load: instead a fingerprint of the device's side (a hash of its bookmarks, session and notes, order-free) is kept under `rv:v1:sync:<account key>:checked`, and later loads skip the account's three reads while the device's side still matches. Signed in, the pages write to the account, not the device, so the fingerprint changes only when something is added here while signed out; then the account is checked again. A check that finds something to bring forgets the fingerprint. Once the sheet has been offered, only the profile's row asks for a check, and the row always reads the account (it ignores the fingerprint), so it never shows a stale "nothing to bring". A failed check offers nothing and is tried again on the next load.
 
 **`/profile` is interim:** a static page with the account row (the ID line, Sign in or Sign out, the sync row) and the QF credit that QF requires in settings. The Profile PR replaces the page around it.
 

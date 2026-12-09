@@ -49,11 +49,11 @@ components/
   journey/                Journey: JourneyPage (the client island), the chrome that needs no geometry, in the first HTML (JourneyHeader, ChapterPanel, OverviewStrip, OrderSwitch), the sideways road (RoadSvg, RoadStops, Signpost, StopCard, RoadHint, JourneyBackdrop), the mobile road (MobileRoad, MobileChapterHead, ChapterChip), MeasureProbes, skeleton
   story/                  Story: StoryPage (the client island), the opener, steps, key ayah and ending screens, the Hijrah map (StoryMap, StoryMapSvg), the painted backdrop, top bar and footer, skeleton
 lib/
-  qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers); user.ts in M5; __fixtures__/ (redacted, D-025)
+  qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers), user (the User API: bookmarks, reading session, notes, goal, activity days, preferences), user-schemas (raw User API shapes); __fixtures__/ (redacted, D-025)
   content/                loads + validates content/*.json: schemas.ts, one loader per file, references.ts + gaps.ts (used by content:check)
   auth/                   Quran ID sign-in (server-only): PKCE and sealed cookies (crypto, login, session), token exchange and refresh (tokens, refresh), ID token and JWKS checks, the write rule and safe `next` (request), `withUser` for the user routes, input schemas and body cap
   account/                the client's view of the account: AccountProvider (/me, the flash toast, expiry), SyncProvider, the offer-once rule and sync copy
-  progress/               one interface, two stores: quranIdStore + localStore; sync.ts plans and applies the one-time bring-across
+  progress/               one interface, two stores: quranIdStore + localStore; sync.ts plans and applies the one-time bring-across; note-limits (Quran ID's 6–10,000 characters)
   quran/                  pure helpers: verse keys, revelation order, juz/page maths; meta.json (QF chapter + juz metadata snapshot) + meta.ts; the index's loader (load-index.ts, server-only), the juz-name fetch it shares with Journey (load-juz-names.ts) and view logic (index-view.ts)
   season/                 the Hijri date, Ramadan night and the next 1 Ramadan from Intl's islamic-umalqura calendar (no dependency)
   routes/                 hidden-pages.ts: the pages served through hidden cached routes (quran, today, journey, story), shared by next.config, proxy and warm (D-037, D-041, D-042)
@@ -63,7 +63,7 @@ lib/
   prepaint/               the one inline <head> script, joining the reader's and Today's pre-paint scripts
   async/                  mapLimit (bounded concurrency for QF calls)
   security/               response headers (CSP etc.) for next.config.ts; qf-hosts.ts (QF audio hosts: CSP + URL checks)
-  text/                   html-to-text (QF HTML → plain paragraphs)
+  text/                   html-to-text (QF HTML → plain paragraphs), entities (the one HTML entity decoder)
   ui/                     pure UI maths: star path, hero fade, progress, sheet gesture, toast queue, the end-of-surah road
   reader/                 the reader's server loader (load-surah.ts), its client hooks (verse pages, recitation, current verse), keyboard map and pre-paint script
   audio/                  recitation timing lookup (verse and word under the playhead)
@@ -127,7 +127,7 @@ tests/                    e2e/ (Playwright + axe smoke per page; mock-qf/ is the
 
 - **Shipped (M3), signed out:** `createLocalStore(storage)`. Versioned keys (`rv:v1:<name>`, listed in `PROGRESS_KEYS`), each parsed with a zod schema. Invalid or corrupt data falls back to the default and never throws. Prefs are clamped (Arabic 26–48 in steps of 2, translation 15–26) and stored as a plain JSON object so the pre-paint theme script can read them raw. If `localStorage` is missing or a write fails (quota, private mode), values live in memory for the session. Prefs and progress only, never tokens.
 - **Server render:** the provider hands out an in-memory store until it mounts, then swaps in the `localStorage` one, so nothing touches `window` during SSR or hydration.
-- **Shipped (M5), signed in:** `createQuranIdStore` implements the same interface through our `/api/user/*` routes, which call the QF User APIs with the user's token (D-044). Bookmarks, the reading session (Continue) and notes live in Quran ID; read surahs, seen moments, reader prefs and the goal stay in `localStorage` on both stores. Requests go one at a time, so a tab never races its own token refresh. `AccountProvider` (in the root layout) asks `/api/auth/me` once and swaps the store; a failed refresh swaps back to the local one and shows a toast. On first sign-in on a device, `SyncProvider` offers to bring local bookmarks, notes and Continue across, adding only, never editing or deleting what the account holds.
+- **Shipped (M5), signed in:** `createQuranIdStore` implements the same interface through our `/api/user/*` routes, which call the QF User APIs with the user's token (D-044). Bookmarks, the reading session (Continue) and notes live in Quran ID; read surahs, seen moments, reader prefs and the goal stay in `localStorage` on both stores. Requests go one at a time, so a tab never races its own token refresh. `AccountProvider` (in the root layout) asks `/api/auth/me` once and swaps the store; a failed refresh swaps back to the local one and shows a toast. On first sign-in on a device, `SyncProvider` offers to bring local bookmarks, notes and Continue across, adding only, never editing or deleting what the account holds. The check reads the device first and asks Quran ID only when the device has something it hasn't already found the account to hold (D-044).
 
 ### Quran ID sign-in (OAuth 2.0 + OIDC, confidential client)
 
