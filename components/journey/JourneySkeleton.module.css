@@ -38,8 +38,12 @@
   height: var(--text-journey-mtitle);
 }
 
+.mobileOnly {
+  display: contents;
+}
+
 @media (min-width: 768px) {
-  .mobileHead {
+  .mobileOnly {
     display: none;
   }
 }

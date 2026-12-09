@@ -29,13 +29,16 @@ export function JourneySkeleton({ label, rows }: JourneySkeletonProps) {
             <Skeleton className={page.bar} />
           </div>
         </div>
-        <div className={`${mobileHead.head} ${styles.mobileHead}`} aria-hidden="true">
-          <Skeleton width={72} className={styles.mobileCalligraphy} />
-          <Skeleton width={180} height={14} shape="text" />
-          <Skeleton width="80%" className={styles.mobileTitle} />
-          <Skeleton width="95%" height={18} shape="text" />
-          <Skeleton width="70%" height={18} shape="text" />
-          <Skeleton width={180} height={14} shape="text" />
+        {/* Hidden from 768 px by its own box, whatever order the two stylesheets load in. */}
+        <div className={styles.mobileOnly} aria-hidden="true">
+          <div className={mobileHead.head}>
+            <Skeleton width={72} className={styles.mobileCalligraphy} />
+            <Skeleton width={180} height={14} shape="text" />
+            <Skeleton width="80%" className={styles.mobileTitle} />
+            <Skeleton width="95%" height={18} shape="text" />
+            <Skeleton width="70%" height={18} shape="text" />
+            <Skeleton width={180} height={14} shape="text" />
+          </div>
         </div>
         <div className={header.header} aria-hidden="true">
           <Skeleton width={120} className={styles.calligraphy} />
