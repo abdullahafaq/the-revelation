@@ -44,6 +44,9 @@
 }
 
 .chevron {
+  /* globals.css caps every svg at max-width: 100%, which WebKit counts as 0 wide when the box sizes
+     to its content, so the text beside it came out an icon short and was cut. */
+  max-width: none;
   flex: none;
   color: var(--gold-glow);
   stroke-width: 2.4;
