@@ -37,6 +37,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 - On a full load, Today's hero shows the right painting and greeting from the first frame, and a saved Night theme no longer flashes Ivory on a surah page: the pre-paint scripts are now one inline `<script>` in `<head>`, run before the first paint (D-037, D-032).
 - QF-backed pages no longer fail at random on Workers after a burst of requests: the QF token is no longer shared between requests as a pending promise, which Workers can't settle across requests (D-038).
 - Later verse pages and recitations no longer fail on some Workers: `/api/verses` is no longer cached in KV (a failed render had been cached as an empty 405), the app is built with webpack instead of Turbopack, and the reader, player and Continue line retry a failed request once (D-039).
+- The site runs on Cloudflare Workers Paid: fresh renders take 30–230 ms of CPU, past the free plan's 10 ms limit, which stopped requests and left some Workers failing every request (D-040).
 
 ## [0.1.1] - 2026-12-08 · Foundations, the Quran Foundation client and the landing page (M1, M2)
 
