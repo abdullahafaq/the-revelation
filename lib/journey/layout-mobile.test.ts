@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { endSign, nineGroups } from './__fixtures__/groups.ts';
-import { mobileHeaderSpan, mobileLayout } from './layout-mobile.ts';
+import {
+  ESTIMATED_HEADER,
+  estimateMobileRoadHeight,
+  mobileHeaderSpan,
+  mobileLayout,
+} from './layout-mobile.ts';
 import type { MobileLayoutInput } from './layout-types.ts';
 
 const groups = nineGroups().map((g) => ({ ...g, headerHeight: 300 }));
@@ -87,5 +92,18 @@ describe('mobileHeaderSpan', () => {
       const bottom = (g.headerTop ?? 0) + 280;
       expect((first?.y ?? 0) - bottom).toBe(86);
     });
+  });
+});
+
+describe('estimateMobileRoadHeight', () => {
+  it('lands within 10% of the laid-out road for realistic header heights', () => {
+    for (const header of [250, 280, 310]) {
+      const laid = mobileLayout({
+        ...input,
+        groups: groups.map((g) => ({ ...g, headerHeight: mobileHeaderSpan(header) })),
+      });
+      const estimate = estimateMobileRoadHeight(114, groups.length, ESTIMATED_HEADER) + input.navH;
+      expect(Math.abs(estimate - laid.trackH) / laid.trackH).toBeLessThan(0.1);
+    }
   });
 });

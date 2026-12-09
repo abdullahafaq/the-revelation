@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -15,7 +16,7 @@ import {
 } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { type LabelMeasure, measuredLabelWidth, measuredSignWidth } from '@/lib/journey/label-width';
-import { mobileHeaderSpan, mobileLayout } from '@/lib/journey/layout-mobile';
+import { estimatedRoadBox, mobileHeaderSpan, mobileLayout } from '@/lib/journey/layout-mobile';
 import type { JourneyMode } from '@/lib/journey/layout-types';
 import type { JourneyProgress } from '@/lib/journey/progress';
 import { stopKey } from '@/lib/journey/road-input';
@@ -86,6 +87,10 @@ export function MobileRoad({
   const [roving, setRoving] = useState<{ id: number; mode: JourneyMode } | null>(null);
   const current = progress?.current ?? null;
   const { mode } = model;
+  const roadBox = estimatedRoadBox(
+    model.groups.reduce((n, g) => n + g.items.length, 0),
+    model.groups.length,
+  );
 
   // The headers' rendered heights, again whenever one changes (fonts, width, a line wrapping), one
   // frame after the last change so a resize lays the road out once (approval change C). The other
@@ -263,7 +268,9 @@ export function MobileRoad({
     <div
       ref={rootRef}
       className={styles.road}
-      style={layout ? { height: layout.trackH } : undefined}
+      style={
+        layout ? { height: layout.trackH } : ({ '--journey-road-box-h-mobile': roadBox } as CSSProperties)
+      }
       data-past={past ? '' : undefined}
     >
       <ChapterChip

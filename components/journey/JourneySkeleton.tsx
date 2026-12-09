@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import panel from './ChapterPanel.module.css';
 import { JourneyBackdrop } from './JourneyBackdrop';
@@ -11,6 +12,8 @@ interface JourneySkeletonProps {
   label: string;
   /** How many chapter rows the panel will hold. */
   rows: number;
+  /** The mobile road's box, as the page will size it (`estimatedRoadBox`), so the footer starts where it will stay. */
+  roadBox: string;
 }
 
 /**
@@ -18,13 +21,13 @@ interface JourneySkeletonProps {
  * the panel, the header, the first mobile chapter header, the road box and the strip), so the page
  * arriving shifts nothing.
  */
-export function JourneySkeleton({ label, rows }: JourneySkeletonProps) {
+export function JourneySkeleton({ label, rows, roadBox }: JourneySkeletonProps) {
   return (
     <div className={page.stage} role="status" aria-busy="true">
       <div className={page.frame}>
         <span className="visually-hidden">{label}</span>
         <JourneyBackdrop scenes={[]} wanted={[]} active={null} />
-        <div className={page.viewport}>
+        <div className={page.viewport} style={{ '--journey-road-box-h-mobile': roadBox } as CSSProperties}>
           <div className={page.waiting}>
             <Skeleton className={page.bar} />
           </div>

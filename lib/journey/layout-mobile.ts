@@ -24,13 +24,41 @@ export function mobileHeaderSpan(height: number): number {
   return height + HEADER_TOP + HEADER_BOTTOM;
 }
 
+/** A chapter header's usual rendered height, for sizing the road before it has been measured. */
+export const ESTIMATED_HEADER = 280;
+/** Where the first stop's group starts below the nav, and what follows the last stop (end sign, tail). */
+const TOP_OFFSET = 78;
+const END_SPAN = 300;
+/** The gap a group adds after its header, and after its last stop. */
+const AFTER_HEADER = 70;
+const AFTER_GROUP = 10;
+
+/**
+ * The road's height before it is laid out, as the layout will come to, minus the nav's reserved
+ * band (CSS adds that). The server renders it so the page below the road starts where it will end up.
+ */
+export function estimateMobileRoadHeight(
+  stopCount: number,
+  groupCount: number,
+  headerEstimate: number,
+): number {
+  const perGroup = mobileHeaderSpan(headerEstimate) + AFTER_HEADER + AFTER_GROUP;
+  return TOP_OFFSET + groupCount * perGroup + stopCount * STOP_STEP + END_SPAN;
+}
+
+/** The `--journey-road-box-h-mobile` value for a road of this size: the estimate plus the nav's band. */
+export function estimatedRoadBox(stopCount: number, groupCount: number): string {
+  const px = estimateMobileRoadHeight(stopCount, groupCount, ESTIMATED_HEADER);
+  return `calc(var(--nav-reserve) + ${px}px)`;
+}
+
 /** The road down the page (< 768 px): the board's `layout()` mobile branch, past each chapter's header. */
 export function mobileLayout(input: MobileLayoutInput): RoadLayout {
   const { width: W, navH, groups: inGroups, stopLabelWidth, mode, current, signWidth } = input;
   const hw = HALF_WIDTH;
   const cx = W / 2 + 6;
   const ampX = Math.min(54, W * 0.13);
-  const top = navH + 78;
+  const top = navH + TOP_OFFSET;
   const controls: Point[] = [[cx, top - 10]];
   const stops: LayoutStop[] = [];
   const groups: LayoutGroup[] = [];

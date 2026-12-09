@@ -54,17 +54,19 @@ async function watchShifts(page: Page) {
 const shiftTotal = (page: Page) =>
   page.evaluate(() => (window as unknown as { __shifts: { value: number } }).__shifts.value);
 
-async function seedAllRead(page: Page) {
+async function seedRead(page: Page, count: number) {
   await page.addInitScript(
-    ([key, count]) => {
+    ([key, upTo]) => {
       const now = new Date().toISOString();
       const read: Record<string, string> = {};
-      for (let n = 1; n <= Number(count); n++) read[String(n)] = now;
+      for (let n = 1; n <= Number(upTo); n++) read[String(n)] = now;
       localStorage.setItem(String(key), JSON.stringify(read));
     },
-    [READ_KEY, SURAH_COUNT],
+    [READ_KEY, count],
   );
 }
+
+const seedAllRead = (page: Page) => seedRead(page, SURAH_COUNT);
 
 async function openRoad(page: Page, query = '') {
   await page.goto(`/journey${query}`);
@@ -124,6 +126,14 @@ test.describe('Journey', () => {
     expect(await shiftTotal(page)).toBeLessThan(0.01);
   });
 
+  test('the road appearing causes no layout shift for a reader deep in the road', async ({ page }) => {
+    await seedRead(page, 113);
+    await watchShifts(page);
+    await openRoad(page);
+    await page.waitForLoadState('networkidle');
+    expect(await shiftTotal(page)).toBeLessThan(0.01);
+  });
+
   test.describe('on a wide screen', () => {
     test.skip(({ viewport }) => (viewport?.width ?? 0) < 768, 'keyboard road is the sideways one');
 
@@ -132,8 +142,15 @@ test.describe('Journey', () => {
       const first = page.locator(FIRST_STOP);
       await first.focus();
       await expect(first).toBeFocused();
+      const before = await first.boundingBox();
       await page.keyboard.press('ArrowRight');
       await expect(page.locator(NEXT_STOP)).toBeFocused();
+      // A stop already in view needs no glide, so walk on until the road has had to follow the focus.
+      for (let i = 2; i <= 6; i++) {
+        await page.keyboard.press('ArrowRight');
+        await expect(page.locator(`[data-stop="${i}"] button`)).toBeFocused();
+      }
+      await expect.poll(async () => (await first.boundingBox())?.x).not.toBe(before?.x);
       await page.keyboard.press('End');
       await expect(page.locator('[data-stop]').last().locator('button')).toBeFocused();
       const box = await page.locator('[data-stop]').last().locator('button').boundingBox();
