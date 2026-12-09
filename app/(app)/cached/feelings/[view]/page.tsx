@@ -42,7 +42,6 @@ export default async function FeelingsPage({ params }: Props) {
         feelings={feelings}
         copy={{
           gridAria: copy('feelings.feelingsAria'),
-          cardAria: copy('feelings.feelingCardAria'),
           note: copy('feelings.safetyNote'),
           reportLabel: copy('feelings.reportErrorLink'),
         }}

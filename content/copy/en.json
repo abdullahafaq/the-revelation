@@ -637,7 +637,6 @@
     "heroTitle": "How are you feeling?",
     "heroLead": "Ayahs for the moment you're in, and the story of when they came down.",
     "feelingsAria": "Feelings",
-    "feelingCardAria": "{feeling}, {line}",
     "allFeelingsLink": "All feelings",
     "stepCount": "{n} of 4",
     "stepAria": "Step {n} of 4",

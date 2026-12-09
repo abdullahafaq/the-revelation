@@ -199,6 +199,14 @@ test.describe('Reader deep links', () => {
     await expect(page.getByRole('button', { name: 'Skip to reading' })).toHaveCount(0);
   });
 
+  test('#note-N opens the Reflections sheet on that ayah instead of the Moment', async ({ page }) => {
+    await page.goto('/quran/96#note-3');
+    const sheet = page.getByRole('dialog', { name: /96:3/ });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole('tab', { name: 'Reflections' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('button', { name: 'Skip to reading' })).toHaveCount(0);
+  });
+
   test('#story on a surah with no story just opens the reader', async ({ page }) => {
     await page.goto('/quran/2#story');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
