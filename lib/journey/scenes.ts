@@ -2,20 +2,15 @@ import type { LayoutGroup } from './layout-types.ts';
 import { groupAt } from './progress.ts';
 
 /**
- * The groups whose paintings may be requested, the one in view first, then the next one, then any
- * other group within one view of the part of the road on screen (approval change A).
+ * The groups whose paintings may be requested: the one in view first, then the next one, ahead of
+ * time (approval change A). Any other group's painting waits until the road reaches it, as the
+ * group in view or the next one, so the page never asks for more than two at once, wherever the
+ * reader's place puts the road on load (a stop that opens a chapter shows the last one's tail too).
  */
 export function paintingGroups(
   layout: { groups: readonly LayoutGroup[]; viewW: number },
   x: number,
 ): number[] {
-  const { groups, viewW } = layout;
-  const inView = groupAt(x + viewW / 2, layout);
-  const out = [inView];
-  if (inView + 1 < groups.length) out.push(inView + 1);
-  groups.forEach((g, i) => {
-    const end = groups[i + 1]?.from ?? Number.POSITIVE_INFINITY;
-    if (!out.includes(i) && g.from < x + 2 * viewW && end > x - viewW) out.push(i);
-  });
-  return out;
+  const inView = groupAt(x + layout.viewW / 2, layout);
+  return inView + 1 < layout.groups.length ? [inView, inView + 1] : [inView];
 }

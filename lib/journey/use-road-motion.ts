@@ -86,9 +86,12 @@ export function useRoadMotion({ maxX, apply, reduced }: RoadMotionOptions): Road
       move = null;
       if (m?.kind === 'glide') m.done?.();
     };
+    // Drawn at once, so the chrome hears where the road is heading before it moves: the arrival
+    // jumps back and glides in within one commit, and only its end's paintings may be requested.
     const start = (m: Move) => {
       interrupt();
       move = m;
+      draw();
       if (!frame) frame = requestAnimationFrame(tick);
     };
     const stop = () => {

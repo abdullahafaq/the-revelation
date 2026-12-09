@@ -9,19 +9,14 @@ const layout = {
 };
 
 describe('paintingGroups', () => {
-  it('starts with the group in view, then the next one', () => {
-    expect(paintingGroups(layout, 0).slice(0, 2)).toEqual([0, 1]);
-    expect(paintingGroups(layout, 6500).slice(0, 2)).toEqual([3, 4]);
-  });
-
-  it('adds groups within one view of the part on screen', () => {
+  it('is the group in view, then the next one', () => {
     expect(paintingGroups(layout, 0)).toEqual([0, 1]);
-    expect(paintingGroups(layout, 500)).toEqual([0, 1, 2]);
+    expect(paintingGroups(layout, 6500)).toEqual([3, 4]);
   });
 
-  it('leaves far groups out', () => {
-    expect(paintingGroups(layout, 9000)).toEqual([3, 4]);
-    expect(paintingGroups(layout, 9000)).not.toContain(2);
+  it('leaves out a short group just ahead and the tail of the one passed, so a load asks for two', () => {
+    expect(paintingGroups(layout, 500)).toEqual([0, 1]);
+    expect(paintingGroups(layout, 2300)).toEqual([2, 3]);
   });
 
   it('has no next group at the end of the road', () => {
