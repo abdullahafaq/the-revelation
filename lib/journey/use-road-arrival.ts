@@ -78,6 +78,8 @@ export function useRoadArrival({
 
   useLayoutEffect(() => {
     if (!layout) {
+      // The road's nodes go with it, so whatever was arriving on them stops too.
+      stopArriving();
       placed.current = null;
       return;
     }
