@@ -9,6 +9,7 @@ import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
 import { ayahFromHash, isStoryHash } from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
+import { mergeLoaded, withBookmark } from '@/lib/reader/bookmarks';
 import { readerKeyAction } from '@/lib/reader/keys';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
@@ -76,6 +77,10 @@ export function Reader({ data, t }: ReaderProps) {
   const [prefsLoaded, setPrefsLoaded] = useState(false);
   const current = useCurrentVerse(list, `${pages.verses.length}:${prefs.mode}:${prefs.readingTab}`);
   const [bookmarks, setBookmarks] = useState<ReadonlySet<string>>(new Set());
+  // Verses toggled since the store's list started loading, as the reader left them, so a late load
+  // keeps them; and a count per verse, so only a verse's latest toggle may settle or undo it.
+  const touched = useRef(new Map<string, boolean>());
+  const toggles = useRef(new Map<string, number>());
   const [lastSession, setLastSession] = useState<ReadingSession | null>(null);
   const [readMap, setReadMap] = useState<Record<number, string>>({});
   const [goal, setGoal] = useState<Goal | null>(null);
@@ -134,6 +139,7 @@ export function Reader({ data, t }: ReaderProps) {
 
   useEffect(() => {
     let live = true;
+    touched.current = new Map();
     // Each account read falls back on its own, so one failing Quran ID call never costs the page the rest.
     void Promise.all([
       store.getPrefs(),
@@ -149,7 +155,7 @@ export function Reader({ data, t }: ReaderProps) {
       if (hasMoment && !askedForStory && !seenMoments.includes(surah.number)) setMomentOpen(true);
       setPrefs(savedPrefs);
       setPrefsLoaded(true);
-      setBookmarks(new Set(savedBookmarks));
+      setBookmarks(mergeLoaded(savedBookmarks, touched.current));
       setLastSession(session);
       setReadMap(readSurahs);
       setGoal(savedGoal);
@@ -261,14 +267,22 @@ export function Reader({ data, t }: ReaderProps) {
       else void recitation.playFrom(key);
     },
     bookmark: (key) => {
-      const was = bookmarks.has(key);
-      const optimistic = new Set(bookmarks);
-      if (was) optimistic.delete(key);
-      else optimistic.add(key);
-      setBookmarks(optimistic);
+      const on = !bookmarks.has(key);
+      const turn = (toggles.current.get(key) ?? 0) + 1;
+      toggles.current.set(key, turn);
+      // Only this verse changes, and only by its latest toggle: a failure never undoes another verse.
+      const settle = (value: boolean) => {
+        if (toggles.current.get(key) !== turn) return;
+        touched.current.set(key, value);
+        setBookmarks((current) => withBookmark(current, key, value));
+      };
+      settle(on);
       store.toggleBookmark(key).then(
-        (now) => toast({ message: now ? fill(t.toasts.bookmarked, { key }) : t.toasts.bookmarkRemoved }),
-        () => setBookmarks(bookmarks),
+        (now) => {
+          settle(now);
+          toast({ message: now ? fill(t.toasts.bookmarked, { key }) : t.toasts.bookmarkRemoved });
+        },
+        () => settle(!on),
       );
     },
     copy: (verse, translation) =>
