@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
+import { noteProblem } from '@/lib/progress/note-check';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { ReflectFeed, ReflectKind, Tafsir, Verse } from '@/lib/qf/types';
 import { coveredRange, isReflectFeed, isTafsir, type SheetTab, sheetUrl } from '@/lib/reader/sheet-data';
@@ -443,6 +444,8 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
   const toast = useToast();
   const [text, setText] = useState('');
   const [saving, setSaving] = useState(false);
+  // Said in the sheet, not as a toast: toasts sit under an open sheet, out of sight.
+  const [problem, setProblem] = useState<string | null>(null);
   const s = t.surah;
 
   useEffect(() => {
@@ -459,16 +462,19 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
   }, [store, verseKey]);
 
   const save = async () => {
-    if (!text.trim()) {
-      toast({ message: s.reflectionEmpty });
+    const issue = noteProblem(text);
+    if (issue) {
+      setProblem(issue === 'empty' ? s.reflectionEmpty : s.reflectionTooShort);
       return;
     }
+    setProblem(null);
     setSaving(true);
     try {
       await store.saveNote(verseKey, text.trim());
       toast({ message: t.toasts.savedToJournal });
     } catch {
       // Not saved: the text stays in the box, so the reader can try again.
+      setProblem(t.common.errorTitle);
     } finally {
       setSaving(false);
     }
@@ -483,12 +489,17 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
         id="reader-note"
         rows={5}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          setProblem(null);
+        }}
         placeholder={s.reflectionPlaceholder}
         className={styles.textarea}
       />
       <div className={styles.saveRow}>
-        <span className={styles.saveNote}>{s.reflectionSaveNote}</span>
+        <span className={problem ? styles.saveProblem : styles.saveNote} aria-live="polite">
+          {problem ?? s.reflectionSaveNote}
+        </span>
         <Button variant="primary" size="sm" onClick={() => void save()} loading={saving}>
           {s.reflectionSaveButton}
         </Button>

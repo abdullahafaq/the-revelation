@@ -45,6 +45,8 @@ export interface ProgressStore {
   getNote(key: string): Promise<Note | null>;
   /** The most recently updated note (Today's journal card); ties go to the later verse. */
   getLatestNote(): Promise<Note | null>;
+  /** Every note, for the sync check. */
+  getAllNotes(): Promise<Note[]>;
   saveNote(key: string, text: string): Promise<Note>;
   deleteNote(key: string): Promise<void>;
   /** Surah number to the ISO time it was marked read. */

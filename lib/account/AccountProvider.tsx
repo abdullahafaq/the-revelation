@@ -21,7 +21,7 @@ interface AccountState {
   account: string | null;
   /** The sign-in result `/callback` left, read once on the first load after it. */
   flash: 'signed-in' | 'failed' | null;
-  /** True once the session couldn't be refreshed and the reader was signed out for it. */
+  /** True once the session couldn't be refreshed and the reader was signed out for it, until told. */
   expired: boolean;
 }
 
@@ -31,6 +31,8 @@ interface Account extends AccountState {
   expire(): void;
   /** Marks the flash as shown. */
   clearFlash(): void;
+  /** Marks the expiry as told, so a remounted toast host doesn't tell it again. */
+  clearExpired(): void;
 }
 
 const AccountContext = createContext<Account | null>(null);
@@ -65,9 +67,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   // Whether a session is live, read synchronously: a store's late 401 after a chosen sign-out (or a
   // second expiry) must not sign out again or report the session as expired.
   const live = useRef(false);
+  // A store that found the session gone while a sign-out was in flight: its expiry was ignored, so
+  // a failed sign-out must not hand the reader back a "signed in" page over a store that is dead.
+  const signingOut = useRef(false);
+  const lostWhileSigningOut = useRef(false);
 
   const expire = useCallback(() => {
-    if (!live.current) return;
+    if (!live.current) {
+      if (signingOut.current) lostWhileSigningOut.current = true;
+      return;
+    }
     live.current = false;
     logout().catch(() => undefined);
     setState((current) => signedOut(current, true));
@@ -76,17 +85,29 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     // Closed before the request, so a store request answered after the cookie is cleared is ignored.
     live.current = false;
+    signingOut.current = true;
+    lostWhileSigningOut.current = false;
     try {
       await logout();
     } catch (error) {
-      live.current = true;
-      throw error;
+      if (!lostWhileSigningOut.current) {
+        live.current = true;
+        throw error;
+      }
+      // The session is gone either way: finish the sign-out the reader asked for.
+      logout().catch(() => undefined);
+    } finally {
+      signingOut.current = false;
     }
     setState((current) => signedOut(current, false));
   }, []);
 
   const clearFlash = useCallback(() => {
     setState((current) => (current.flash === null ? current : { ...current, flash: null }));
+  }, []);
+
+  const clearExpired = useCallback(() => {
+    setState((current) => (current.expired ? { ...current, expired: false } : current));
   }, []);
 
   useEffect(() => {
@@ -106,8 +127,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Account>(
-    () => ({ ...state, signOut, expire, clearFlash }),
-    [state, signOut, expire, clearFlash],
+    () => ({ ...state, signOut, expire, clearFlash, clearExpired }),
+    [state, signOut, expire, clearFlash, clearExpired],
   );
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }

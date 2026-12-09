@@ -157,6 +157,12 @@
   font-size: var(--text-xs);
 }
 
+.saveProblem {
+  color: var(--reader-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
 .steps {
   display: flex;
   justify-content: space-between;

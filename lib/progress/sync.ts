@@ -1,5 +1,5 @@
 import { NOTE_MIN_LENGTH, type QuranIdStore } from './quran-id-store.ts';
-import type { Note, ReadingSession } from './types.ts';
+import type { Note, ProgressStore, ReadingSession } from './types.ts';
 
 /** `rv:v1:sync:<account>` = `'offered'`: the sync sheet is offered once per account on this device. */
 export const SYNC_OFFERED_PREFIX = 'rv:v1:sync:';
@@ -11,12 +11,17 @@ export interface SyncSide {
 }
 
 /** What this device has that the account lacks: only ever added, never written over. */
-type SyncPlan = SyncSide;
+export type SyncPlan = SyncSide;
 
-interface Counts {
+export interface SyncCounts {
   bookmarks: number;
   notes: number;
   session: 0 | 1;
+}
+
+export interface SyncResult {
+  done: SyncCounts;
+  failed: SyncCounts;
 }
 
 /** The writes sync may make: each one adds, none removes or edits. */
@@ -42,6 +47,18 @@ export function planSync(local: SyncSide, remote: SyncSide): SyncPlan {
   };
 }
 
+/** One side of the check, read in full: a failed read rejects rather than look like "nothing". */
+export async function readSyncSide(
+  store: Pick<ProgressStore, 'getBookmarks' | 'getLastSession' | 'getAllNotes'>,
+): Promise<SyncSide> {
+  const [bookmarks, session, notes] = await Promise.all([
+    store.getBookmarks(),
+    store.getLastSession(),
+    store.getAllNotes(),
+  ]);
+  return { bookmarks, session, notes };
+}
+
 export function isEmptyPlan(plan: SyncPlan): boolean {
   return plan.bookmarks.length === 0 && plan.session === null && plan.notes.length === 0;
 }
@@ -64,10 +81,7 @@ async function settle(writes: (() => Promise<unknown>)[]): Promise<{ done: numbe
  * Writes the plan through the Quran ID store, so it is queued like any other request. It only adds:
  * never a toggle, an edit or a delete on the account.
  */
-export async function applySync(
-  plan: SyncPlan,
-  store: SyncTarget,
-): Promise<{ done: Counts; failed: Counts }> {
+export async function applySync(plan: SyncPlan, store: SyncTarget): Promise<SyncResult> {
   const bookmarks = await settle(plan.bookmarks.map((key) => () => store.addBookmark(key)));
   const notes = await settle(plan.notes.map((note) => () => store.appendNote(note.key, note.text)));
   const { session } = plan;

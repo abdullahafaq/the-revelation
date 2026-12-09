@@ -215,6 +215,15 @@ describe('reads', () => {
     ]);
   });
 
+  it('reads every note on the account, for the sync check', async () => {
+    const at = '2026-12-01T10:00:00.000Z';
+    const notes = [{ key: '68:4', text: 'a line of mine', updatedAt: at }];
+    const { fetch, sent } = fakeFetch(json({ notes }));
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    expect(await store.getAllNotes()).toEqual(notes);
+    expect(sent.map((s) => `${s.method} ${s.url}`)).toEqual(['GET /api/user/notes/all']);
+  });
+
   it('rejects an answer it cannot read', async () => {
     const { fetch } = fakeFetch(json({ keys: 'nope' }));
     const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });

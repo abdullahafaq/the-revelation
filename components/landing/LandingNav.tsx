@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { AccountBadge } from '@/components/account/AccountBadge';
 import { Icon } from '@/components/ui/Icon';
+import { useAccount } from '@/lib/account/AccountProvider';
 import { HERO_ID, NAV_PHASE, skipOpening, useOpeningPhase } from '@/lib/ui/opening';
 import styles from './LandingNav.module.css';
 
@@ -16,6 +18,8 @@ interface LandingNavProps {
     howItWorks: string;
     openApp: { label: string; href: string };
     signIn: { label: string; href: string } | null;
+    /** Where Sign in points once the reader is signed in: their profile, shown as their badge. */
+    profile: { label: string; href: string };
   };
 }
 
@@ -26,6 +30,7 @@ const DIRECTION_SLACK = 2;
 /** The landing nav: transparent on the hero, then solid; hides going down, returns going up. */
 export function LandingNav({ logo, logoLabel, navLabel, menuLabel, insideId, links }: LandingNavProps) {
   const phase = useOpeningPhase();
+  const { status } = useAccount();
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -87,7 +92,16 @@ export function LandingNav({ logo, logoLabel, navLabel, menuLabel, insideId, lin
       <a href={`#${insideId}`} className={styles.link} onClick={jump}>
         {links.howItWorks}
       </a>
-      {links.signIn ? (
+      {links.signIn && status === 'signed-in' ? (
+        <Link
+          href={links.profile.href}
+          className={styles.badge}
+          aria-label={links.profile.label}
+          onClick={() => setMenu(false)}
+        >
+          <AccountBadge icon="profile" size={18} />
+        </Link>
+      ) : links.signIn ? (
         // Sign-in is an API route that redirects to Quran ID, so a plain link, not client navigation.
         <a href={links.signIn.href} className={styles.link}>
           {links.signIn.label}

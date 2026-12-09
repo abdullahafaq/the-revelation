@@ -92,6 +92,24 @@
   }
 }
 
+/* Signed in, Sign in becomes the Profile badge, in the app nav's round Profile button. */
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--on-dark);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.badge:active {
+  transform: scale(var(--press-scale));
+}
+
 .menuButton {
   display: none;
   align-items: center;
@@ -126,6 +144,10 @@
   padding: 0 18px;
   font-size: var(--text-lg);
   text-decoration: none;
+}
+
+.menu .badge {
+  margin: var(--space-1) var(--space-4-5);
 }
 
 @keyframes menu-in {

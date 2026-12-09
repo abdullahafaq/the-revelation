@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
+import { AccountToasts } from '@/components/account/AccountToasts';
+import { SyncSheet } from '@/components/account/SyncSheet';
 import { ErrorCopyProvider } from '@/components/layout/ErrorCopy';
 import { ToastProvider } from '@/components/ui/Toast';
-import { copy } from '@/lib/content/copy';
+import { SyncProvider } from '@/lib/account/SyncProvider';
+import { copy, copyGroup } from '@/lib/content/copy';
 import { ProgressProvider } from '@/lib/progress/ProgressProvider';
 import styles from './layout.module.css';
 
@@ -18,7 +21,13 @@ export default function StoryLayout({ children }: { children: ReactNode }) {
           }}
         >
           <ToastProvider>
-            <ProgressProvider>{children}</ProgressProvider>
+            <ProgressProvider>
+              <SyncProvider>
+                {children}
+                <SyncSheet copy={copyGroup('account')} />
+                <AccountToasts copy={copyGroup('account')} />
+              </SyncProvider>
+            </ProgressProvider>
           </ToastProvider>
         </ErrorCopyProvider>
       </main>

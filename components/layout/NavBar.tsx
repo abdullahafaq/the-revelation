@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
+import { AccountBadge } from '@/components/account/AccountBadge';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import styles from './NavBar.module.css';
 
@@ -81,7 +82,7 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
             aria-label={profile.label}
             aria-current={isCurrent(pathname, profile.href) ? 'page' : undefined}
           >
-            <Icon name={profile.icon} size={18} />
+            <AccountBadge icon={profile.icon} size={18} />
           </Link>
         ) : null}
       </header>
@@ -96,7 +97,11 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
               aria-current={current ? 'page' : undefined}
             >
               <span className={styles.tabbarIcon}>
-                <Icon name={item.icon} size={23} />
+                {item.id === PROFILE_ID ? (
+                  <AccountBadge icon={item.icon} size={23} />
+                ) : (
+                  <Icon name={item.icon} size={23} />
+                )}
               </span>
               <span className={styles.tabbarLabel}>{item.label}</span>
             </Link>

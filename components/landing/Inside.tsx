@@ -7,6 +7,7 @@ import { OrdersCard } from './OrdersCard';
 import { ReaderCard } from './ReaderCard';
 import reveal from './Reveal.module.css';
 import { SectionIntro } from './SectionIntro';
+import { SignInNote } from './SignInNote';
 import { StoryCard } from './StoryCard';
 import { WrappedCard } from './WrappedCard';
 
@@ -21,6 +22,7 @@ export interface InsideProps {
     begin: string;
     seeHow: string;
     signInNote: string;
+    signedInNote: string;
   };
   beginHref: string;
   /** The Quran ID note links to sign-in only once sign-in exists (site.json → signIn). */
@@ -75,13 +77,12 @@ export function Inside({
         </div>
 
         <p className={[styles.note, reveal.reveal].join(' ')}>
-          {signInHref ? (
-            <a href={signInHref} className={styles.noteLink}>
-              {copy.signInNote} <span aria-hidden="true">→</span>
-            </a>
-          ) : (
-            copy.signInNote
-          )}
+          <SignInNote
+            signInHref={signInHref}
+            signInNote={copy.signInNote}
+            signedInNote={copy.signedInNote}
+            linkClassName={styles.noteLink}
+          />
         </p>
       </div>
     </section>

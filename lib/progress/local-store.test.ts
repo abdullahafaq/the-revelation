@@ -270,6 +270,20 @@ describe('latest note', () => {
     expect((await createLocalStore(storage).getLatestNote())?.key).toBe('2:10');
   });
 
+  it('lists every valid note, for the sync check', async () => {
+    const storage = new FakeStorage();
+    storage.setItem(
+      PROGRESS_KEYS.notes,
+      JSON.stringify({
+        '1:1': note('1:1', 'first', '2026-12-01T10:00:00.000Z'),
+        '68:4': note('68:4', 'second', '2026-12-08T10:00:00.000Z'),
+        '999:1': note('999:1', 'bad key', '2026-12-09T10:00:00.000Z'),
+      }),
+    );
+    const keys = (await createLocalStore(storage).getAllNotes()).map((n) => n.key);
+    expect(keys.sort()).toEqual(['1:1', '68:4']);
+  });
+
   it('is null again once the only note is deleted', async () => {
     const store = createLocalStore(new FakeStorage());
     await store.saveNote('68:4', 'a line');

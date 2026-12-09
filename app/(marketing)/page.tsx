@@ -80,6 +80,7 @@ export default async function LandingPage() {
   const reportHref = site.footerLinks.find((link) => link.id === 'report')?.href ?? site.url;
   const everyDayAyahs = chapters[landing.everyDay.surah - 1]?.versesCount ?? 0;
   const signInHref = site.signIn ? landing.links.signIn : null;
+  const profileHref = site.nav.find((item) => item.id === 'profile')?.href ?? landing.links.openApp;
 
   return (
     <>
@@ -93,6 +94,7 @@ export default async function LandingPage() {
           howItWorks: copy('landing.navHowItWorks'),
           openApp: { label: copy('landing.navOpenApp'), href: landing.links.openApp },
           signIn: signInHref ? { label: copy('landing.navSignIn'), href: signInHref } : null,
+          profile: { label: copy('account.profileLink'), href: profileHref },
         }}
       />
       <main id="main" tabIndex={-1} className={styles.main}>
@@ -108,6 +110,7 @@ export default async function LandingPage() {
             begin: copy('landing.beginReadingButton'),
             seeHow: copy('landing.seeHowItWorksButton'),
             signInNote: copy('landing.signInNote'),
+            signedInNote: copy('account.signedInLine'),
           }}
           beginHref={landing.links.beginReading}
           signInHref={signInHref}

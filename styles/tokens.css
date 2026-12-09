@@ -974,6 +974,21 @@
   --dur-breathe: 3.2s;
   --dur-hero-ink: 1200ms;
 
+  /* Quran ID (Profile board): the gold star badge, scaled from the hero's 88 px (initial 36 px) to
+     whatever box it fills, and the settings rows that hold the account. */
+  --account-badge-top: #f0cc7e;
+  --account-badge-bottom: var(--gold-600);
+  --account-badge-edge: #fbebc4;
+  --account-badge-inner: rgb(42 28 5 / 0.35);
+  --account-badge-ink: #2a1c05;
+  --account-badge-type: calc(36 / 88);
+  --account-badge-shadow: drop-shadow(0 calc(10 / 88 * 1em) calc(22 / 88 * 1em) rgb(0 0 0 / 0.45));
+  --account-page-max: 1120px;
+  --account-heading: 28px;
+  --account-row-h: 64px;
+  --account-row-pad: var(--space-5-5);
+  --account-gap: var(--space-5-5);
+
   /* Layout */
   --content-max: 1200px;
   --reading-max: 680px;

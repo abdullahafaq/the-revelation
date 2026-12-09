@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { QuranIdStore } from './quran-id-store.ts';
-import { applySync, isEmptyPlan, planSync, SYNC_OFFERED_PREFIX, type SyncSide } from './sync.ts';
+import {
+  applySync,
+  isEmptyPlan,
+  planSync,
+  readSyncSide,
+  SYNC_OFFERED_PREFIX,
+  type SyncSide,
+} from './sync.ts';
 import type { Note, ReadingSession } from './types.ts';
 
 const EMPTY: SyncSide = { bookmarks: [], session: null, notes: [] };
@@ -152,5 +159,32 @@ describe('applySync', () => {
     expect(store.addBookmark).not.toHaveBeenCalled();
     expect(store.appendNote).not.toHaveBeenCalled();
     expect(store.saveSession).not.toHaveBeenCalled();
+  });
+});
+
+describe('readSyncSide', () => {
+  it('reads bookmarks, the session and every note from one store', async () => {
+    const side: SyncSide = {
+      bookmarks: ['68:4'],
+      session: session('2026-12-01T10:00:00.000Z'),
+      notes: [note('1:1', 'a line or two')],
+    };
+    const store = {
+      getBookmarks: vi.fn(async () => side.bookmarks),
+      getLastSession: vi.fn(async () => side.session),
+      getAllNotes: vi.fn(async () => side.notes),
+    };
+    expect(await readSyncSide(store)).toEqual(side);
+  });
+
+  it('fails when any read fails, so a partial view never plans a sync', async () => {
+    const store = {
+      getBookmarks: vi.fn(async () => []),
+      getLastSession: vi.fn(async () => null),
+      getAllNotes: vi.fn(async () => {
+        throw new Error('502');
+      }),
+    };
+    await expect(readSyncSide(store)).rejects.toThrow();
   });
 });

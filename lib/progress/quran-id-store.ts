@@ -13,6 +13,7 @@ const sessionAnswer = z.object({
 });
 const noteSchema = z.object({ key: z.string(), text: z.string(), updatedAt: z.string() });
 const noteAnswer = z.object({ note: noteSchema.nullable() });
+const notesAnswer = z.object({ notes: z.array(noteSchema) });
 const savedNoteAnswer = z.object({ note: noteSchema });
 const errorAnswer = z.object({ error: z.string() });
 
@@ -160,6 +161,9 @@ export function createQuranIdStore({
     },
     async getLatestNote() {
       return (await call('/api/user/notes?latest=1', noteAnswer)).note;
+    },
+    async getAllNotes() {
+      return (await call('/api/user/notes/all', notesAnswer)).notes;
     },
     async saveNote(key, text) {
       const init = { method: 'PUT', ...body({ key, text: noteText(text) }) };
