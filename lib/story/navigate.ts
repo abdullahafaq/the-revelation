@@ -69,12 +69,40 @@ export function ayahFontSize(chars: number, narrow: boolean): number {
   return narrow ? 36 : 62;
 }
 
-/** Close steps back only when we arrived from this site and there is somewhere to go back to. */
-export function closeBy(referrer: string, origin: string, historyLength: number): 'back' | 'link' {
-  if (historyLength <= 1 || referrer === '') return 'link';
+interface CloseContext {
+  referrer: string;
+  origin: string;
+  historyLength: number;
+  /** The URL the document itself was loaded from (the navigation entry's name). */
+  documentUrl: string;
+  pathname: string;
+}
+
+function sameOrigin(url: string, origin: string): boolean {
   try {
-    return new URL(referrer).origin === origin ? 'back' : 'link';
+    return new URL(url).origin === origin;
   } catch {
-    return 'link';
+    return false;
   }
+}
+
+/**
+ * Close steps back only when the reader came from a page of ours. A soft navigation leaves the
+ * referrer and the document's own URL untouched, so a document loaded as another path means we
+ * got here inside the app; after a full load the referrer says it.
+ */
+export function closeBy({
+  referrer,
+  origin,
+  historyLength,
+  documentUrl,
+  pathname,
+}: CloseContext): 'back' | 'link' {
+  if (historyLength <= 1) return 'link';
+  try {
+    if (documentUrl !== '' && new URL(documentUrl).pathname !== pathname) return 'back';
+  } catch {
+    // An unreadable entry name says nothing; the referrer decides.
+  }
+  return referrer !== '' && sameOrigin(referrer, origin) ? 'back' : 'link';
 }

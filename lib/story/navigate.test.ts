@@ -119,17 +119,37 @@ describe('ayahFontSize', () => {
 
 describe('closeBy', () => {
   const origin = 'https://quranrevelation.org';
+  const base = {
+    referrer: '',
+    origin,
+    historyLength: 5,
+    documentUrl: `${origin}/story`,
+    pathname: '/story',
+  };
 
-  it('links home when there is no referrer', () => {
-    expect(closeBy('', origin, 5)).toBe('link');
+  it('links home after a direct load with no referrer', () => {
+    expect(closeBy(base)).toBe('link');
   });
 
-  it('goes back when we came from this site and there is history', () => {
-    expect(closeBy(`${origin}/journey`, origin, 2)).toBe('back');
+  it('goes back after a full load from this site', () => {
+    expect(closeBy({ ...base, referrer: `${origin}/journey`, historyLength: 2 })).toBe('back');
+  });
+
+  it('goes back after a soft navigation, whatever the referrer says', () => {
+    expect(closeBy({ ...base, documentUrl: `${origin}/journey` })).toBe('back');
+    expect(closeBy({ ...base, documentUrl: `${origin}/journey`, referrer: 'https://example.com/x' })).toBe(
+      'back',
+    );
   });
 
   it('links when we came from elsewhere or the history is a single entry', () => {
-    expect(closeBy('https://example.com/x', origin, 4)).toBe('link');
-    expect(closeBy(`${origin}/journey`, origin, 1)).toBe('link');
+    expect(closeBy({ ...base, referrer: 'https://example.com/x' })).toBe('link');
+    expect(closeBy({ ...base, referrer: `${origin}/journey`, historyLength: 1 })).toBe('link');
+    expect(closeBy({ ...base, documentUrl: `${origin}/journey`, historyLength: 1 })).toBe('link');
+  });
+
+  it('lets the referrer decide when the entry name is unreadable or missing', () => {
+    expect(closeBy({ ...base, documentUrl: 'not a url', referrer: `${origin}/a` })).toBe('back');
+    expect(closeBy({ ...base, documentUrl: '' })).toBe('link');
   });
 });

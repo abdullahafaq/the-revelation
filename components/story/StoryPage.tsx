@@ -154,7 +154,13 @@ export function StoryPage({ data, t }: StoryPageProps) {
   const back = () => go(prevPos(pos, counts));
 
   const closeGoesBack = () =>
-    closeBy(document.referrer, window.location.origin, window.history.length) === 'back';
+    closeBy({
+      referrer: document.referrer,
+      origin: window.location.origin,
+      historyLength: window.history.length,
+      documentUrl: performance.getEntriesByType('navigation')[0]?.name ?? '',
+      pathname: window.location.pathname,
+    }) === 'back';
   const onClose = (event: MouseEvent<HTMLAnchorElement>) => {
     if (!closeGoesBack()) return;
     event.preventDefault();
