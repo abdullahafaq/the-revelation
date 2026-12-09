@@ -40,8 +40,9 @@ const IDLE: ClipState = { playing: null, loading: false };
 
 /**
  * Plays one passage out of a whole-surah recording: seeks to its first ayah and stops once the
- * playhead reaches the end of its last (a clause: its first and last word) (`tick`, called every frame while it plays). A play that
- * `stop()` or another `toggle()` overtook while it was loading is dropped.
+ * playhead reaches the end of its last (`tick`, called every frame while it plays). A clause runs
+ * from its first word to the end of its last. A play that `stop()` or another `toggle()` overtook
+ * while it was loading is dropped.
  */
 export function createAyahClip({ media, load, onChange, onError }: ClipOptions) {
   const recordings = new Map<string, ChapterAudio>();
