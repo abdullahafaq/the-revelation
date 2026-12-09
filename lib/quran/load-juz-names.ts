@@ -9,8 +9,8 @@ import { juzNameFromWords } from './index-data.ts';
 const VERSE_CONCURRENCY = 4;
 /**
  * The names fail soft (D-036), so they get one attempt each and one budget for all 30: a slow QF
- * costs the cards their Arabic names, never a long first render. Normally 1 token + 1 chapters +
- * 30 verses = 32 subrequests, under the Workers free plan's 50.
+ * costs the cards their Arabic names, never a long first render. With the chapters call, a render
+ * of /quran or /journey makes 32 subrequests (1 token + 1 chapters + 30 verses).
  */
 const NAME_ATTEMPTS = 1;
 const NAMES_BUDGET_MS = 8000;
