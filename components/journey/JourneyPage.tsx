@@ -11,7 +11,7 @@ import type { JourneyMode, Rect } from '@/lib/journey/layout-types';
 import { journeyProgress } from '@/lib/journey/progress';
 import { stripSeekX } from '@/lib/journey/road-input';
 import { cardText, headAction, hintText, reachedValue, roadModel } from '@/lib/journey/road-model';
-import { type RoadView, roadView, sameView } from '@/lib/journey/road-view';
+import { type ChapterPick, pickHolds, type RoadView, roadView, sameView } from '@/lib/journey/road-view';
 import { groupStartX, nearestStopAt } from '@/lib/journey/scroll';
 import { stripFraction, stripWindow } from '@/lib/journey/strip';
 import type { JourneyCopy, JourneyData } from '@/lib/journey/types';
@@ -76,6 +76,8 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
   // The open card and the header, relative to the road's viewport, for dimming the header.
   const boxes = useRef<{ card: Rect | null; header: Rect | null }>({ card: null, header: null });
   const shown = useRef<{ view: RoadView | null; dim: boolean }>({ view: null, dim: false });
+  // The chapter last picked from the panel, shown until the reader next moves the road.
+  const pick = useRef<ChapterPick | null>(null);
   const [read, setRead] = useState<Readonly<Record<number, string>> | null>(null);
   const [measure, setMeasure] = useState<LabelMeasure | null>(null);
   // What the chrome shows; null until the road is at the reader's place.
@@ -158,7 +160,8 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
         win.style.width = `${w.width.toFixed(2)}%`;
       }
       if (!at.resolved) return;
-      showView(roadView(at.layout, x, aim));
+      if (!pickHolds(pick.current, aim)) pick.current = null;
+      showView(roadView(at.layout, x, aim, pick.current));
       const focused = at.layout.stops[nearestStopAt(x + at.layout.focusX, at.layout)];
       if (focused) anchor.current = { id: focused.id, road: 'desk' };
       const { card, header } = boxes.current;
@@ -246,7 +249,9 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
       const at = placed.current;
       if (!at) return;
       close();
-      motion.glide(groupStartX(at.layout, index), CHAPTER_GLIDE_MS);
+      const to = groupStartX(at.layout, index);
+      pick.current = { group: index, at: to };
+      motion.glide(to, CHAPTER_GLIDE_MS);
     },
     [motion, close],
   );
@@ -269,6 +274,7 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
     (next: JourneyMode) => {
       close();
       anchor.current = null;
+      pick.current = null;
       shown.current = { view: null, dim: false };
       setView(null);
       setDim(false);

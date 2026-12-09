@@ -11,6 +11,10 @@ export function paintingGroups(
   layout: { groups: readonly LayoutGroup[]; viewW: number },
   x: number,
 ): number[] {
-  const inView = groupAt(x + layout.viewW / 2, layout);
-  return inView + 1 < layout.groups.length ? [inView, inView + 1] : [inView];
+  return paintingFrom(groupAt(x + layout.viewW / 2, layout), layout.groups.length);
+}
+
+/** The paintings for a chapter already chosen: it first, then the next one when there is one. */
+export function paintingFrom(group: number, count: number): number[] {
+  return group + 1 < count ? [group, group + 1] : [group];
 }
