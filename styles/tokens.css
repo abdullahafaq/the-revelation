@@ -502,7 +502,7 @@
   --journey-skeleton-shine: rgb(245 239 228 / 0.18);
   --journey-road-half: 16px;
   --journey-road-half-mobile: 14px;
-  --journey-road-box-h-mobile: 70svh;
+  --journey-road-box-h-mobile: 300svh;
   /* The paintings' dim, per scene (JR_DIM), named after the scene's key in content/images.json. */
   --journey-dim-bg: #070814;
   --journey-dim: 0.1;
