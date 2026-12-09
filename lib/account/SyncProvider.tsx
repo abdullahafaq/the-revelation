@@ -11,9 +11,23 @@ import {
   useState,
 } from 'react';
 import { useSyncStores } from '@/lib/progress/ProgressProvider';
-import { applySync, checkSync, isEmptyPlan, type SyncPlan, type SyncResult } from '@/lib/progress/sync';
+import { applySync, checkSync, type SyncPlan, type SyncResult } from '@/lib/progress/sync';
 import { useAccount } from './AccountProvider.tsx';
-import { checkedFingerprint, markChecked, markOffered, wasOffered } from './sync-offer.ts';
+import {
+  checkedFingerprint,
+  markChecked,
+  markOffered,
+  type RetryHint,
+  retryHint,
+  rowPlan,
+  wasOffered,
+} from './sync-offer.ts';
+
+interface SyncOutcome {
+  result: SyncResult;
+  /** Where to try again, from the check made right after: the profile only if its row will show. */
+  retry: RetryHint;
+}
 
 interface Sync {
   /** What this device would bring across; null while unknown, signed out or nothing to bring. */
@@ -29,7 +43,7 @@ interface Sync {
   /** Closing it by any route counts as offered: it isn't offered again on this device. */
   closeSheet(): void;
   /** `onProgress` hears how many writes have been tried, out of the whole plan, after each one. */
-  bringAcross(onProgress?: (tried: number, total: number) => void): Promise<SyncResult | null>;
+  bringAcross(onProgress?: (tried: number, total: number) => void): Promise<SyncOutcome | null>;
 }
 
 const SyncContext = createContext<Sync | null>(null);
@@ -63,7 +77,6 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   // The account whose first check has finished; until it matches, toasts wait for the sheet.
   const [checkedFor, setCheckedFor] = useState<string | null>(null);
   const [wanted, setWanted] = useState(false);
-  const [round, setRound] = useState(0);
 
   // The check started for this account and round: a later run of the effect (the profile's row
   // asking, Strict Mode) leaves one in flight alone rather than cancel it and read everything again.
@@ -71,7 +84,6 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   // Only the newest check may land; a sign-out makes any in flight stale.
   const latest = useRef(0);
 
-  // `round` re-runs the check after a sync, when the account has more than it had.
   useEffect(() => {
     if (status !== 'signed-in' || account === null || quranId === null) {
       started.current = null;
@@ -80,7 +92,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       setSheetPlan(null);
       return;
     }
-    const key = `${account}:${round}`;
+    const key = account;
     if (started.current === key) return;
     const storage = browserStorage();
     const offered = wasOffered(storage, account);
@@ -98,11 +110,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       .then(
         ({ plan: next, fingerprint }) => {
           if (!current()) return;
-          const empty = isEmptyPlan(next);
-          markChecked(storage, account, empty ? fingerprint : null);
-          const bring = empty ? null : next;
+          const bring = rowPlan(next);
+          markChecked(storage, account, bring ? null : fingerprint);
           setPlan(bring);
-          // Only the first check opens the sheet; a re-check after a sync leaves it as it is.
           if (bring && !offered) setSheetPlan((open) => open ?? bring);
         },
         () => {
@@ -113,7 +123,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       .finally(() => {
         if (current()) setCheckedFor(account);
       });
-  }, [status, account, local, quranId, wanted, round]);
+  }, [status, account, local, quranId, wanted]);
 
   const openSheet = useCallback(() => setSheetPlan(plan), [plan]);
 
@@ -124,12 +134,25 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const bringAcross = useCallback(
     async (onProgress?: (tried: number, total: number) => void) => {
-      if (!sheetPlan || !quranId) return null;
+      if (!sheetPlan || !quranId || account === null) return null;
       const result = await applySync(sheetPlan, quranId, onProgress);
-      setRound((n) => n + 1);
-      return result;
+      // Checked again here rather than left to the effect, so the sheet knows whether the profile's
+      // row will be there before it points the reader at it.
+      latest.current += 1;
+      const id = latest.current;
+      const storage = browserStorage();
+      const row = await checkSync(local, quranId, null).then(
+        ({ plan: next, fingerprint }) => {
+          const bring = rowPlan(next);
+          markChecked(storage, account, bring ? null : fingerprint);
+          return bring;
+        },
+        () => null,
+      );
+      if (latest.current === id) setPlan(row);
+      return { result, retry: retryHint(row) };
     },
-    [sheetPlan, quranId],
+    [sheetPlan, quranId, local, account],
   );
 
   const wantPlan = useCallback(() => setWanted(true), []);

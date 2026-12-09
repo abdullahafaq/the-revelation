@@ -1,4 +1,4 @@
-import { SYNC_OFFERED_PREFIX } from '@/lib/progress/sync';
+import { isEmptyPlan, SYNC_OFFERED_PREFIX, type SyncPlan } from '@/lib/progress/sync';
 
 const OFFERED = 'offered';
 
@@ -38,4 +38,20 @@ export function markChecked(storage: Storage | null, account: string, fingerprin
   } catch {
     // Not remembered: the next load checks the account again, which costs reads, not correctness.
   }
+}
+
+/** What the profile's "Bring this device's progress across" row offers: nothing when the plan is empty. */
+export function rowPlan(plan: SyncPlan): SyncPlan | null {
+  return isEmptyPlan(plan) ? null : plan;
+}
+
+/** Where a sync that left something behind tells the reader to try again. */
+export type RetryHint = 'profile' | 'later';
+
+/**
+ * The profile, only when its row will be there to tap: it shows only with a plan from the account,
+ * so when Quran ID couldn't be checked (`null`) or nothing is left, it is "later" instead.
+ */
+export function retryHint(row: SyncPlan | null): RetryHint {
+  return row === null || isEmptyPlan(row) ? 'later' : 'profile';
 }

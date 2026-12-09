@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { SYNC_OFFERED_PREFIX } from '@/lib/progress/sync';
-import { checkedFingerprint, markChecked, markOffered, wasOffered } from './sync-offer.ts';
+import {
+  checkedFingerprint,
+  markChecked,
+  markOffered,
+  retryHint,
+  rowPlan,
+  wasOffered,
+} from './sync-offer.ts';
 
 function memory(): Storage {
   const data = new Map<string, string>();
@@ -61,5 +68,25 @@ describe('the last empty check', () => {
     expect(checkedFingerprint(broken, 'abc')).toBeNull();
     expect(() => markChecked(broken, 'abc', 'f1')).not.toThrow();
     expect(() => markChecked(null, 'abc', null)).not.toThrow();
+  });
+});
+
+describe('the retry hint', () => {
+  const empty = { bookmarks: [], session: null, notes: [] };
+  const left = { ...empty, bookmarks: ['2:255'] };
+
+  it('points at the profile only when its row has something to offer', () => {
+    expect(rowPlan(left)).toBe(left);
+    expect(retryHint(rowPlan(left))).toBe('profile');
+  });
+
+  it('says later when the account could not be checked, so the row is hidden', () => {
+    expect(retryHint(null)).toBe('later');
+  });
+
+  it('says later when nothing is left to bring, so the row is hidden', () => {
+    expect(rowPlan(empty)).toBeNull();
+    expect(retryHint(rowPlan(empty))).toBe('later');
+    expect(retryHint(empty)).toBe('later');
   });
 });

@@ -58,7 +58,7 @@ export function SyncSheet({ copy }: { copy: AccountCopy }) {
         setSpoken(fill(copy.syncProgress, { n, total }));
       }
     }).catch(() => null);
-    setResult(outcome ? resultLine(outcome, copy) : copy.syncResultNothing);
+    setResult(resultLine(outcome?.result ?? null, outcome?.retry ?? 'later', copy));
     setPhase('result');
   };
 
