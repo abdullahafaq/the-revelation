@@ -1,0 +1,24 @@
+{
+  "note": "Test-only RSA key pair, generated for lib/auth unit tests. It signs nothing real and is never used outside tests.",
+  "public": {
+    "kty": "RSA",
+    "n": "lM4nMmSZ93bcfMLFXdiMRsRTPTZwJ9yn1kQAgnlbRO8y2xiaJhYBBmU5cF9SgN1Q8izx15m4gV4L6Q8EK2qu5rVYe-Tz_18KSMCTZ1unHTnN-LQ4O3eZ4CJ7fqeNzkgyAyqLZH8fCIBciT9RgdOGLygOndfkodXAao8jOoTKpzee-ARcW_CSiN5JDSd7g7YQvpau5DOHwXllIVXE3SlI4yvgrFk-pdgapmHXlOZeH8qMj_5U3y2mh_zeg8GPDHPwASrYUeXbxmlE5M-HRLavTo6mGDDDNYbF7QDsXaavJ2OQ9dXMTr9iee7r5fju8MLwc_huFnzcNWrMZYz0_9iOMw",
+    "e": "AQAB",
+    "kid": "test-only-key-1",
+    "alg": "RS256",
+    "use": "sig"
+  },
+  "private": {
+    "kty": "RSA",
+    "n": "lM4nMmSZ93bcfMLFXdiMRsRTPTZwJ9yn1kQAgnlbRO8y2xiaJhYBBmU5cF9SgN1Q8izx15m4gV4L6Q8EK2qu5rVYe-Tz_18KSMCTZ1unHTnN-LQ4O3eZ4CJ7fqeNzkgyAyqLZH8fCIBciT9RgdOGLygOndfkodXAao8jOoTKpzee-ARcW_CSiN5JDSd7g7YQvpau5DOHwXllIVXE3SlI4yvgrFk-pdgapmHXlOZeH8qMj_5U3y2mh_zeg8GPDHPwASrYUeXbxmlE5M-HRLavTo6mGDDDNYbF7QDsXaavJ2OQ9dXMTr9iee7r5fju8MLwc_huFnzcNWrMZYz0_9iOMw",
+    "e": "AQAB",
+    "d": "IwZA6JYQPVRvQjhP3y5kmhWEqCBDlsZThNW9rvgkeN26QSKRycwdEqXJtr7g-u7cqhvVEpOef2ik8ga0SwnRwADIImU53w4-K_CT4VyLwY_FALhekfStNbm4CpAiiv6oMuGVLKLVKZmY7j8GjsG8UCYkBpf1uvfGUe598rylvGS5oqXQuzFDW-5W9YZr1turS5VgUgGEhepG5mOD2xW8CGFn8fMkQN14gQpSJAhTPnO3F35-UG_JBMf2jn1mxQbrObl0lytT96EqPebdVBea4qdfZtnhQMv3dahz_BIaqKrORRe4rjg5-y04arKIITLr7fqrH6NlWIePfP7PZe2TYQ",
+    "p": "y46QGSlY5-1aS_2kgYC2bHUDj0R8KpncPrMZB8tt8vEUglgbXhkdz76mipaIyc_UVpIyh3IMx9diAL_nUw91vq-d0lS1U0m_TzIFJAjHu9ocmXrm-BQdcL-lS--iUL70D5VOgzGts5zdOzX32lU3VupbcaS7X4yMm5JTypDOp9M",
+    "q": "uyR9n-TVHKSZOYvsvHgwvPg4AV8ccvI-qhmGYPf7U9pJFZmWEppTBtyhw9S6HQy1Iz4rkF8DDlxIEFEiUHXh81a77S0UEaT7P6PrPEJmCyQmeHvow4sS6eQUhwmio9lWibObj64m5cfuTmISHFqjTgtiGid7BWLcFS8G36gv5CE",
+    "dp": "KbwwJUiJ9vt-QQhfO0IlpPUU5sH251EmjCByaFu4TlBJkTP5YICr0RVY1h9pKl-XPKy6-XRT1IF_kYHHLwuDa7ZcGGzPxKThOZ6a2TmHoidlJ77ALmsJYj2Y6YnXcNDF_4_wSgvcfnASF_rHt5czQnnIh_Nri3qotZj53xVzmYs",
+    "dq": "SzYwMunB6KASYLlmrJxVYi0UPSDfiybmnnBhvGkNnja1drPiR5m0UqarcMv2_KPVzNM4qO42iTf3Um95LgMiiyzJnFmonirDO2GCshYxcrrVp0iNVMF5GX0r7tWlgtpfWDpSA93HDkRa9y-c_b5DsaMLi11gqNqBfxYGWi77CGE",
+    "qi": "J_d1pugR1C9daK4VjOoqc0X5QcuSlCBo16HvazuDC3pQf6PwtmXcBlClAUdwIqFj94qj1hef60LY4Wbt-RgBhZUpmFNbHXkIQB_4C73CucK92D6VNccnK5dtVbBD9fyz_30pAvj64Yqx-vq1jSkuhqh3eXfVf2QOqfvKTnvws4Y",
+    "kid": "test-only-key-1",
+    "alg": "RS256"
+  }
+}
