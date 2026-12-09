@@ -3,8 +3,37 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
 // /story reads live QF text through `pnpm dev` (.dev.vars). Recitations are swapped for generated
-// silence so no test streams QF audio. No story or Quran wording is typed here: only roles, urls,
-// counts and the control names that come from copy.
+// silence so no test streams QF audio. No story or Quran wording is typed here: copy and image alts
+// are read from content/, and screens are found by their kind, not by a fixed step number.
+type Copy = {
+  common: { close: string };
+  story: {
+    backButton: string;
+    nextButton: string;
+    nextPartButton: string;
+    walkJourneyButton: string;
+    playAria: string;
+    mapAria: string;
+  };
+};
+const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', import.meta.url), 'utf8')) as Copy;
+const images = JSON.parse(
+  readFileSync(new URL('../../content/images.json', import.meta.url), 'utf8'),
+) as Record<string, { alt: string }>;
+const parts = JSON.parse(
+  readFileSync(new URL('../../content/story/parts.json', import.meta.url), 'utf8'),
+) as {
+  calligraphy: string;
+  steps: { kind: string }[];
+}[];
+const { story } = copy;
+const LAST = 99; // clamps to the part's last screen
+const lastPart = parts.length;
+// Screen 0 is the part's opener, so the part's steps start at 1.
+const stepOf = (part: number, kind: string) =>
+  1 + (parts[part - 1]?.steps.findIndex((s) => s.kind === kind) ?? -1);
+const partWith = (kind: string) => 1 + parts.findIndex((p) => p.steps.some((s) => s.kind === kind));
+const mapPrefix = story.mapAria.split('{')[0] ?? '';
 const SILENCE = readFileSync(new URL('./fixtures/silence.wav', import.meta.url));
 const SCENES = '/images/scenes/';
 
@@ -43,7 +72,8 @@ async function open(page: Page, query: string, screen = 'open') {
 }
 
 const stage = (page: Page) => page.locator('[data-story-stage]');
-const next = (page: Page) => page.getByRole('button', { name: /^(Next|Next part)$/ });
+const next = (page: Page) =>
+  page.getByRole('button', { name: new RegExp(`^(${story.nextButton}|${story.nextPartButton})$`) });
 
 test.describe('Story', () => {
   test.beforeEach(async ({ page }) => {
@@ -70,16 +100,17 @@ test.describe('Story', () => {
     });
     await open(page, '');
     await page.waitForLoadState('networkidle');
+    expect(scenes.length).toBeGreaterThanOrEqual(1);
     expect(scenes.length).toBeLessThanOrEqual(2);
   });
 
   test('axe is clean on a step, the key ayah, an end and the opener of a later part', async ({ page }) => {
     test.slow();
-    await open(page, '?part=1&step=1', 'step');
+    await open(page, `?part=${partWith('step')}&step=${stepOf(partWith('step'), 'step')}`, 'step');
     await axe(page);
-    await open(page, '?part=1&step=2', 'ayah');
+    await open(page, `?part=${partWith('ayah')}&step=${stepOf(partWith('ayah'), 'ayah')}`, 'ayah');
     await axe(page);
-    await open(page, '?part=1&step=4', 'end');
+    await open(page, `?part=1&step=${LAST}`, 'end');
     await axe(page);
     await open(page, '?part=2&step=0', 'open');
     await axe(page);
@@ -87,20 +118,22 @@ test.describe('Story', () => {
 
   test('a map screen is an image with a name, and is accessible', async ({ page }) => {
     test.slow();
-    await open(page, '?part=4&step=2', 'map');
-    await expect(page.getByRole('img', { name: /^Map of the Hijaz/ })).toBeVisible();
+    await open(page, `?part=${partWith('map')}&step=${stepOf(partWith('map'), 'map')}`, 'map');
+    await expect(page.getByRole('img', { name: mapPrefix })).toBeVisible();
     await axe(page);
   });
 
-  test('the ending shows the masked Akmaltu, a play button, and Walk the Journey goes to /journey', async ({
+  test('the ending shows the masked calligraphy, a play button, and Walk the Journey goes to /journey', async ({
     page,
   }) => {
     test.slow();
-    await open(page, '?part=6&step=3', 'final');
-    await expect(page.getByRole('img', { name: /Akmaltu/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Play the recitation' })).toBeVisible();
+    await open(page, `?part=${lastPart}&step=${LAST}`, 'final');
+    const alt = images[parts[lastPart - 1]?.calligraphy ?? '']?.alt ?? '';
+    expect(alt).not.toBe('');
+    await expect(page.getByRole('img', { name: alt })).toBeVisible();
+    await expect(page.getByRole('button', { name: story.playAria })).toBeVisible();
     await axe(page);
-    await page.getByRole('link', { name: 'Walk the Journey' }).click();
+    await page.getByRole('link', { name: story.walkJourneyButton }).click();
     await expect(page).toHaveURL(/\/journey$/);
   });
 
@@ -109,11 +142,11 @@ test.describe('Story', () => {
       const response = await route.fetch();
       await route.fulfill({ response });
     });
-    await open(page, '?part=1&step=2', 'ayah');
-    const play = page.getByRole('button', { name: 'Play the recitation' });
+    await open(page, `?part=${partWith('ayah')}&step=${stepOf(partWith('ayah'), 'ayah')}`, 'ayah');
+    const play = page.getByRole('button', { name: story.playAria });
     await expect(play).toHaveAttribute('aria-pressed', 'false');
     await play.click();
-    await expect(page.getByRole('button', { name: /^Pause/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(play).toHaveAttribute('aria-pressed', 'true');
     // The recitation request may still be in flight when the test ends.
     await page.unrouteAll({ behavior: 'ignoreErrors' });
   });
@@ -134,23 +167,23 @@ test.describe('Story', () => {
       await next(page).click();
       await expect(page).toHaveURL(/part=2(&step=0)?$/);
       await expect(stage(page)).toHaveAttribute('data-kind', 'open');
-      await page.getByRole('button', { name: 'Back' }).click();
+      await page.getByRole('button', { name: story.backButton }).click();
       await expect(stage(page)).toHaveAttribute('data-kind', 'end');
     });
 
     test('Tab order inside the stage runs top bar, controls, Back, then Next', async ({ page }) => {
-      await open(page, '?part=1&step=2', 'ayah');
+      await open(page, `?part=${partWith('ayah')}&step=${stepOf(partWith('ayah'), 'ayah')}`, 'ayah');
       await page.locator('section[tabindex="-1"]').focus();
       const names: string[] = [];
       for (let i = 0; i < 12; i++) {
         await page.keyboard.press('Tab');
         names.push(await page.evaluate(() => document.activeElement?.textContent?.trim() ?? ''));
-        if (names.at(-1) === 'Next') break;
+        if (names.at(-1) === story.nextButton) break;
       }
       const at = (name: string) => names.indexOf(name);
-      expect(at('Close')).toBeGreaterThanOrEqual(0);
-      expect(at('Close')).toBeLessThan(at('Back'));
-      expect(at('Back')).toBeLessThan(at('Next'));
+      expect(at(copy.common.close)).toBeGreaterThanOrEqual(0);
+      expect(at(copy.common.close)).toBeLessThan(at(story.backButton));
+      expect(at(story.backButton)).toBeLessThan(at(story.nextButton));
     });
 
     test('Escape on a direct load goes to the Journey', async ({ page }) => {
@@ -166,10 +199,10 @@ test.describe('Story', () => {
 
     test('has no horizontal overflow or violations, and a left swipe moves on', async ({ page }) => {
       test.slow();
-      await open(page, '?part=4&step=2', 'map');
+      await open(page, `?part=${partWith('map')}&step=${stepOf(partWith('map'), 'map')}`, 'map');
       expect(await overflowX(page)).toBeLessThanOrEqual(0);
       await axe(page);
-      await open(page, '?part=6&step=3', 'final');
+      await open(page, `?part=${lastPart}&step=${LAST}`, 'final');
       expect(await overflowX(page)).toBeLessThanOrEqual(0);
       await axe(page);
       await open(page, '');
