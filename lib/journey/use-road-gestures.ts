@@ -9,7 +9,7 @@ import {
 } from 'react';
 import type { RoadLayout } from './layout-types.ts';
 import { normalizeWheel, releaseVelocity } from './physics.ts';
-import { dragX, wheelTarget } from './road-input.ts';
+import { canScroll, dragX, wheelTarget } from './road-input.ts';
 import type { RoadMotion } from './use-road-motion.ts';
 
 // A press becomes a drag past this many px (the board's threshold).
@@ -56,11 +56,12 @@ export function useRoadGestures({ stageRef, motion, layout }: Options) {
       const lay = layoutRef.current();
       if (!lay) return;
       const t = e.target instanceof Element ? e.target : null;
-      const own = t?.closest(`[${OWN_SCROLL}]`);
-      if (own && own.scrollHeight > own.clientHeight + 2) return;
-      if (t?.closest('[role="dialog"]')) return;
+      // A modal over the page owns the wheel; the stop card is not modal, so it moves the road.
+      if (t?.closest('[aria-modal="true"]')) return;
       const delta = normalizeWheel(e, lay.viewW);
       if (!delta) return;
+      const own = t?.closest(`[${OWN_SCROLL}]`);
+      if (own && Math.abs(e.deltaY) >= Math.abs(e.deltaX) && canScroll(own, e.deltaY)) return;
       const to = wheelTarget({
         aim: motion.target(),
         delta,

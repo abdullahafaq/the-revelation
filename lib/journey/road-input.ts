@@ -32,6 +32,18 @@ export function wheelTarget({
   return Math.max(0, Math.min(maxX, aim + delta));
 }
 
+/**
+ * Whether a scrolling list under the pointer can still scroll the way the wheel goes; only then
+ * does it keep the wheel. Anything else on the stage (the stop card included) leaves it to the road.
+ */
+export function canScroll(
+  el: { scrollTop: number; scrollHeight: number; clientHeight: number },
+  delta: number,
+): boolean {
+  if (delta < 0) return el.scrollTop > 0;
+  return el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+}
+
 /** The road under a drag that started at `start` and has moved the pointer by `dx`; it resists past the ends. */
 export function dragX(start: number, dx: number, maxX: number, viewW: number): number {
   const raw = start - dx;

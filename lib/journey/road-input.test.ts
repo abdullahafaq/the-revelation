@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { endSign, nineGroups } from './__fixtures__/groups.ts';
 import { deskLayout } from './layout-desk.ts';
-import { dragX, focusGlideX, roadKey, stopKey, stripSeekX, wheelTarget } from './road-input.ts';
+import { canScroll, dragX, focusGlideX, roadKey, stopKey, stripSeekX, wheelTarget } from './road-input.ts';
 import { stopYears } from './strip.ts';
 
 const groups = nineGroups();
@@ -39,6 +39,27 @@ describe('wheelTarget', () => {
   it('lets the page scroll back up before the road moves', () => {
     expect(wheelTarget({ ...base, aim: 5000, delta: -120, pageScrolled: true })).toBeNull();
     expect(wheelTarget({ ...base, aim: 2000, delta: 120, pageScrolled: true })).toBe(2120);
+  });
+});
+
+describe('canScroll', () => {
+  const box = { scrollTop: 0, scrollHeight: 600, clientHeight: 400 };
+  it('keeps the wheel for a list that can still scroll that way', () => {
+    expect(canScroll(box, 120)).toBe(true);
+    expect(canScroll({ ...box, scrollTop: 100 }, -120)).toBe(true);
+  });
+  it("hands the wheel on at the list's ends and when it cannot scroll at all", () => {
+    expect(canScroll(box, -120)).toBe(false);
+    expect(canScroll({ ...box, scrollTop: 200 }, 120)).toBe(false);
+    expect(canScroll({ scrollTop: 0, scrollHeight: 300, clientHeight: 300 }, 120)).toBe(false);
+  });
+});
+
+describe('wheelTarget over the card', () => {
+  it("still moves the road mid-way: only the road's ends let the wheel through", () => {
+    expect(wheelTarget({ aim: 2000, delta: 120, horizontal: false, maxX: 5000, pageScrolled: false })).toBe(
+      2120,
+    );
   });
 });
 
