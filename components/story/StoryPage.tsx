@@ -18,6 +18,7 @@ import { HIDDEN_PAGES } from '@/lib/routes/hidden-pages';
 import { closeBy, nextPos, prevPos, type StoryPos, swipeDir, timelinePct } from '@/lib/story/navigate';
 import { parseStoryParams, storyParams } from '@/lib/story/params';
 import type {
+  StoryChip,
   StoryClipControls,
   StoryCopy,
   StoryData,
@@ -30,6 +31,8 @@ import { fill } from '@/lib/text/template';
 import { useNarrow } from '@/lib/ui/use-narrow';
 import { StoryAyah } from './StoryAyah';
 import { StoryBackdrop } from './StoryBackdrop';
+import { StoryEnd } from './StoryEnd';
+import { StoryFinal } from './StoryFinal';
 import { StoryFooter } from './StoryFooter';
 import { StoryMap } from './StoryMap';
 import { StoryOpener } from './StoryOpener';
@@ -40,36 +43,17 @@ import { StoryTopBar } from './StoryTopBar';
 
 const START: StoryPos = { part: 1, idx: 0 };
 
-type StepScreen = Extract<StoryScreen, { kind: 'step' }>;
-
-// Until their own screens land, the end of a part and the ending show their words on a
-// step panel, so every screen can be reached.
-function pendingStep(
-  part: StoryPartView,
-  screen: Exclude<StoryScreen, { kind: 'open' | 'step' | 'ayah' | 'map' }>,
-): StepScreen {
-  switch (screen.kind) {
-    case 'final':
-      return {
-        kind: 'step',
-        heading: screen.ayah.ref,
-        text: screen.ayah.translation,
-        source: screen.source ?? '',
-        ayah: null,
-      };
-    case 'end':
-      return { kind: 'step', heading: part.title, text: '', source: '', ayah: null };
-  }
-}
-
 interface ScreenViewProps extends StoryScreenProps<StoryScreen['kind']> {
+  parts: readonly StoryPartView[];
+  firstSurah: StoryChip;
   clip: StoryClipControls;
+  onPart(part: number): void;
   drawnFrom: number;
   onDrawn(stop: number): void;
 }
 
 /** One screen of the story, drawn by the component for its kind. */
-function ScreenView({ clip, drawnFrom, onDrawn, ...props }: ScreenViewProps) {
+function ScreenView({ parts, firstSurah, clip, onPart, drawnFrom, onDrawn, ...props }: ScreenViewProps) {
   const { screen, t } = props;
   switch (screen.kind) {
     case 'open':
@@ -78,10 +62,22 @@ function ScreenView({ clip, drawnFrom, onDrawn, ...props }: ScreenViewProps) {
       return <StoryAyah {...props} screen={screen} clip={clip} />;
     case 'map':
       return <StoryMap {...props} screen={screen} clip={clip} drawnFrom={drawnFrom} onDrawn={onDrawn} />;
-    default: {
-      const step = screen.kind === 'step' ? screen : pendingStep(props.part, screen);
-      const passage = step.ayah ? <StoryPassage ayah={step.ayah} clip={clip} t={t} /> : null;
-      return <StoryStep {...props} screen={step} ayah={passage} />;
+    case 'end':
+      return <StoryEnd {...props} screen={screen} />;
+    case 'final':
+      return (
+        <StoryFinal
+          {...props}
+          screen={screen}
+          parts={parts}
+          firstSurah={firstSurah}
+          clip={clip}
+          onPart={onPart}
+        />
+      );
+    case 'step': {
+      const passage = screen.ayah ? <StoryPassage ayah={screen.ayah} clip={clip} t={t} /> : null;
+      return <StoryStep {...props} screen={screen} ayah={passage} />;
     }
   }
 }
@@ -219,6 +215,9 @@ export function StoryPage({ data, t }: StoryPageProps) {
       <div className={styles.stage} data-kind={screen.kind} data-story-stage="">
         <ScreenView
           key={`${pos.part}-${pos.idx}`}
+          parts={parts}
+          firstSurah={data.firstSurah}
+          onPart={(n) => go({ part: n, idx: 0 })}
           part={part}
           screen={screen}
           total={total}

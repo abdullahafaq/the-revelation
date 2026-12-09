@@ -603,7 +603,7 @@
     "mapNorth": "N",
     "endKicker": "End of part {n} · {years}",
     "surahsFromThisTime": "Surahs from this time",
-    "surahChipAria": "Open surah {n}, {surah}",
+    "surahChipAria": "Open surah {n} {surah}",
     "moreSurahs": "and {n} more",
     "nextLabel": "Next:",
     "nextTeaser": "Part {n} · {title}",
