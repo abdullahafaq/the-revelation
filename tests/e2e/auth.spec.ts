@@ -24,12 +24,16 @@ const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', impor
 };
 
 const MOCK = 'http://localhost:4010';
+const APP = 'http://localhost:3000';
 const MOCK_HOST = new URL(MOCK).host;
 const VERSE = '68:4';
+const OTHER_VERSE = '68:1';
 const SURAH = VERSE.split(':')[0];
 const FIRST_NAME = 'Sara';
-/** How long the mock holds a bookmark list, to race the reader's first load and the sync check. */
+/** How long the mock holds a bookmark list, to race the reader's first load. */
 const BOOKMARKS_DELAY_MS = 4000;
+/** Holds the first sync check through a sign-out: well under a toast's 4 s, so "Signed out" is still up. */
+const SIGN_OUT_DELAY_MS = 2000;
 /** Room for a few held lists in a row on a busy dev server. */
 const SLOW_MS = 30_000;
 
@@ -154,6 +158,8 @@ for (const viewport of VIEWPORTS) {
 
       await sheet.getByRole('button', { name: copy.account.syncCloseButton }).last().click();
       await expect(sheet).toBeHidden();
+      // The sign-in toast was held for the sheet, and shows once it has closed.
+      await expect(toast(page, copy.account.toastSignedIn)).toBeVisible();
       expect((await mockState(request)).bookmarks).toEqual([VERSE]);
     });
 
@@ -176,14 +182,18 @@ for (const viewport of VIEWPORTS) {
       test.slow();
       await signIn(page);
       await expect(signOutButton(page)).toBeVisible();
+      // One bookmark already on the account: it showing later proves the reader's list was applied.
+      expect((await postBookmark(page, OTHER_VERSE, APP)).ok()).toBe(true);
       // Held long enough that the click below lands before the reader's first list does.
       await control(request, { delayBookmarksMs: BOOKMARKS_DELAY_MS });
       let loaded = false;
+      // The reader's own first read: the first list asked for by the reader's page.
       const firstLoad = page
         .waitForResponse(
           (response) =>
             new URL(response.url()).pathname === '/api/user/bookmarks' &&
-            response.request().method() === 'GET',
+            response.request().method() === 'GET' &&
+            (response.request().headers().referer ?? '').includes(`/quran/${SURAH}`),
           { timeout: SLOW_MS },
         )
         .then(() => {
@@ -194,10 +204,13 @@ for (const viewport of VIEWPORTS) {
       expect(loaded).toBe(false);
 
       await firstLoad;
+      await expect(
+        page.getByRole('button', { name: fill(copy.surah.removeBookmarkAyahAria, OTHER_VERSE), exact: true }),
+      ).toHaveAttribute('aria-pressed', 'true');
       await expect(saved).toHaveAttribute('aria-pressed', 'true');
       await expect
         .poll(async () => (await mockState(request)).bookmarks, { timeout: SLOW_MS })
-        .toEqual([VERSE]);
+        .toEqual([OTHER_VERSE, VERSE]);
       await expect(saved).toHaveAttribute('aria-pressed', 'true');
 
       await control(request, { delayBookmarksMs: 0 });
@@ -253,7 +266,7 @@ for (const viewport of VIEWPORTS) {
     }) => {
       test.slow();
       // The first sync check holds the sign-in toast; slowing it keeps it running through the sign-out.
-      await control(request, { delayBookmarksMs: BOOKMARKS_DELAY_MS });
+      await control(request, { delayBookmarksMs: SIGN_OUT_DELAY_MS });
       await signIn(page);
       const checkRead = page.waitForResponse(
         (response) =>
@@ -265,9 +278,9 @@ for (const viewport of VIEWPORTS) {
       await expect(toast(page, copy.account.toastSignedOut)).toBeVisible();
       await expect(page.getByRole('link', { name: copy.account.signInButton })).toBeVisible();
 
-      // Once the check's read is back, the held "signed in" has had every chance to appear.
+      // Once the check's read is back, the held "signed in" has had every chance to appear. Only its
+      // absence is checked: "Signed out" may have timed out by then on a slow run.
       await checkRead;
-      await expect(toast(page, copy.account.toastSignedOut)).toBeVisible();
       await expect(toast(page, copy.account.toastSignedIn)).toHaveCount(0);
 
       const me = await page.context().request.get('/api/auth/me');
