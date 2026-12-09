@@ -76,7 +76,7 @@
   "heroes": {
     "quran": "scene.makkah-predawn"
   },
-  "signIn": false,
+  "signIn": true,
   "quran": {
     "translationId": 20,
     "tafsirId": 169,
