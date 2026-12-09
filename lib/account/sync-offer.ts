@@ -1,4 +1,4 @@
-import { isEmptyPlan, SYNC_OFFERED_PREFIX, type SyncPlan } from '@/lib/progress/sync';
+import { isEmptyPlan, SYNC_OFFERED_PREFIX, type SyncPlan, type SyncResult } from '@/lib/progress/sync';
 
 const OFFERED = 'offered';
 
@@ -83,4 +83,16 @@ export function nextCheck({ account, attempt, wanted, offered, started }: CheckI
   if (started === key) return { kind: 'running' };
   if (offered && !wanted) return { kind: 'none' };
   return { kind: 'start', key, trustFingerprint: !wanted };
+}
+
+/**
+ * What follows a sync. A run that stopped met an outage, so the account isn't asked again (it would
+ * almost surely fail, and the sheet would wait on it): the row is hidden until it next appears and
+ * reads the account. A run with nothing left behind needs no check either. Only a run where Quran ID
+ * refused some items and took the rest is checked again, to show what is left.
+ */
+export function afterSync(result: SyncResult): 'recheck' | 'unreachable' | 'done' {
+  if (result.stopped) return 'unreachable';
+  const failed = result.failed.bookmarks + result.failed.notes + result.failed.session;
+  return failed === 0 ? 'done' : 'recheck';
 }

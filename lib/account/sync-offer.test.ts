@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SYNC_OFFERED_PREFIX } from '@/lib/progress/sync';
 import {
+  afterSync,
   checkedFingerprint,
   markChecked,
   markOffered,
@@ -129,5 +130,26 @@ describe('the next check', () => {
     expect(nextCheck({ ...load, wanted: true, attempt: 1, started: row.key })).toMatchObject({
       kind: 'start',
     });
+  });
+});
+
+describe('after a sync', () => {
+  const zero = { bookmarks: 0, notes: 0, session: 0 } as const;
+
+  it('asks the account nothing more after a run that stopped at an outage', () => {
+    const failed = { bookmarks: 236, notes: 1, session: 1 } as const;
+    expect(afterSync({ done: { ...zero, bookmarks: 64 }, failed, stopped: true })).toBe('unreachable');
+  });
+
+  it('needs no check when everything went across', () => {
+    expect(afterSync({ done: { bookmarks: 3, notes: 1, session: 1 }, failed: zero, stopped: false })).toBe(
+      'done',
+    );
+  });
+
+  it('checks again only when Quran ID refused some items and took the rest', () => {
+    expect(
+      afterSync({ done: { ...zero, bookmarks: 2 }, failed: { ...zero, bookmarks: 1 }, stopped: false }),
+    ).toBe('recheck');
   });
 });

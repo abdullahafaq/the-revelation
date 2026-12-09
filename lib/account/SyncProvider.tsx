@@ -14,6 +14,7 @@ import { useSyncStores } from '@/lib/progress/ProgressProvider';
 import { applySync, checkSync, type SyncPlan, type SyncResult } from '@/lib/progress/sync';
 import { useAccount } from './AccountProvider.tsx';
 import {
+  afterSync,
   checkedFingerprint,
   markChecked,
   markOffered,
@@ -144,10 +145,17 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     async (onProgress?: (tried: number, total: number) => void) => {
       if (!sheetPlan || !quranId || account === null) return null;
       const result = await applySync(sheetPlan, quranId, onProgress);
-      // Checked again here rather than left to the effect, so the sheet knows whether the profile's
-      // row will be there before it points the reader at it.
       latest.current += 1;
       const id = latest.current;
+      const next = afterSync(result);
+      if (next !== 'recheck') {
+        // A dead Quran ID costs the one failed write: the row reads the account when it next appears.
+        if (next === 'unreachable') unreachable.current = true;
+        setPlan(null);
+        return { result, retry: 'later' as const };
+      }
+      // Checked again here rather than left to the effect, so the sheet knows whether the profile's
+      // row will be there before it points the reader at it.
       const storage = browserStorage();
       const row = await checkSync(local, quranId, null).then(
         ({ plan: next, fingerprint }) => {
