@@ -4,6 +4,8 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-10 · Journey polish
+
 ### Fixed
 
 - Journey on desktop: picking a chapter from the panel shows that chapter's header and painting, and stays on it until you move the road. On wide screens a short chapter (The first words, The Hijrah) could show the next chapter's header, because the middle of the screen was already past it. At the road's start the first chapter is named, and at its end the last.
