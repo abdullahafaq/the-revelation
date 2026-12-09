@@ -10,6 +10,7 @@ describe('isHiddenPath', () => {
       '/cached/quran/all/',
       '/cached/quran/x',
       '/cached/today/all',
+      '/cached/journey/all',
       '/cached/x',
     ]) {
       expect(isHiddenPath(path)).toBe(true);
@@ -20,6 +21,10 @@ describe('isHiddenPath', () => {
     for (const path of ['/quran', '/today', '/quran/1', '/cachedx', '/api/verses/2/1']) {
       expect(isHiddenPath(path)).toBe(false);
     }
+  });
+
+  it('maps the journey page to its hidden route', () => {
+    expect(hiddenPath('journey')).toBe('/cached/journey/all');
   });
 
   it('hides every page under the root', () => {

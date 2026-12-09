@@ -495,6 +495,15 @@
   --today-section-gap: 64px;
   --today-hero-gap: 64px;
   --today-road-h: 92px;
+  /* Journey (Journey board): the painted night behind the road, and the road's CSS-sized box (D-041). */
+  --journey-base: #0b0d1e;
+  --journey-ink: #f5efe4;
+  --journey-skeleton: rgb(245 239 228 / 0.1);
+  --journey-skeleton-shine: rgb(245 239 228 / 0.18);
+  --journey-road-half: 16px;
+  --journey-road-half-mobile: 14px;
+  --journey-road-box-h: clamp(320px, 56svh, 560px);
+  --journey-road-box-h-mobile: 70svh;
   --text-today-body: 16px;
   --text-today-name: 18px;
   --text-today-lead: 19px;

@@ -7,7 +7,8 @@ import { copy, copyGroup } from '@/lib/content/copy';
 import { getImage } from '@/lib/content/images';
 import { getToday } from '@/lib/content/today';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
-import { loadToday, toTodayImage } from '@/lib/today/load-today';
+import { loadToday } from '@/lib/today/load-today';
+import { toTodayImage } from '@/lib/today/to-today-image';
 import type { TodayCopy } from '@/lib/today/types';
 
 // Reached only through the /today rewrite; proxy.ts 404s this path when asked for directly (D-037).

@@ -512,6 +512,9 @@
     "momentSkip": "Skip to reading"
   },
   "journey": {
+    "metaTitle": "The Journey",
+    "metaDescription": "Walk the Quran in the order it was revealed, one surah at a time, from the cave of Hira to the last verses.",
+    "loading": "Loading the journey",
     "orderAria": "Order of the road",
     "modeRevelation": "Revelation",
     "modeMushaf": "Mushaf",

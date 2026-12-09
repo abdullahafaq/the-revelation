@@ -9,7 +9,7 @@ const HIDDEN_ROOT = '/cached';
 export const HIDDEN_PARAM = 'all';
 
 /** Folder under app/(app)/cached → the public path that rewrites to it. */
-export const HIDDEN_PAGES = { quran: '/quran', today: '/today' } as const;
+export const HIDDEN_PAGES = { quran: '/quran', today: '/today', journey: '/journey' } as const;
 
 export type HiddenPage = keyof typeof HIDDEN_PAGES;
 
