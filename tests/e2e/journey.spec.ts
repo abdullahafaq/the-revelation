@@ -14,6 +14,7 @@ const SCENES = '/images/scenes/';
 // Stops are 0x0 wrappers, so they are attached but never "visible".
 const FIRST_STOP = '[data-stop="0"] button';
 const NEXT_STOP = '[data-stop="1"] button';
+const CHIP = 'button[aria-haspopup="dialog"][data-fixed]';
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -178,6 +179,28 @@ test.describe('Journey', () => {
       await read.click();
       await expect(page).toHaveURL(/\/quran\/\d+$/);
     });
+
+    // The sheet's exit is a spring with motion and a fade without; either must end while it's hidden.
+    for (const motion of ['reduce', 'no-preference'] as const) {
+      test(`a chapter sheet open while the page widens past 768 px closes, and the road takes clicks (motion ${motion})`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: motion });
+        await page.setViewportSize({ width: 744, height: 1024 });
+        await openRoad(page);
+        await page.locator(CHIP).click();
+        await expect(page.locator('dialog[open]')).toBeVisible();
+        await page.setViewportSize({ width: 1024, height: 744 });
+        await expect(page.locator('dialog[open]')).toHaveCount(0);
+        await expect
+          .poll(() => page.evaluate(() => document.documentElement.style.overflow))
+          .not.toBe('hidden');
+        const stop = page.locator(FIRST_STOP);
+        await expect(stop).toHaveAttribute('aria-label', /.+/);
+        await stop.click();
+        await expect(stop).toHaveAttribute('aria-expanded', 'true');
+      });
+    }
   });
 
   test.describe('on a phone', () => {
@@ -190,7 +213,7 @@ test.describe('Journey', () => {
       await openRoad(page);
       expect(await overflowX(page)).toBeLessThanOrEqual(0);
       await axe(page);
-      await page.locator('button[aria-haspopup="dialog"][data-fixed]').click();
+      await page.locator(CHIP).click();
       const sheet = page.getByRole('dialog');
       await expect(sheet).toBeVisible();
       await expect(sheet.getByRole('navigation')).toBeVisible();

@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
 import type { ProgressGroup } from '@/lib/journey/progress';
@@ -10,7 +10,8 @@ import styles from './ChapterChip.module.css';
 import { ChapterPanel } from './ChapterPanel';
 
 // The chip only shows below 768 px (the road's own switch), where its sheet always rises from the bottom.
-const SHEET_SIDE_FROM = 768;
+const ROAD_SWITCH = 768;
+const SIDEWAYS_QUERY = `(min-width: ${ROAD_SWITCH}px)`;
 
 interface ChapterChipProps {
   /** The chapters, or the juz road's stretches. */
@@ -33,6 +34,17 @@ interface ChapterChipProps {
  */
 export function ChapterChip({ heads, progress, current, onPick, label, toolbar, t }: ChapterChipProps) {
   const [open, setOpen] = useState(false);
+  // From 768 px the road down the page (and this sheet's dialog with it) is display: none, so an
+  // open sheet would leave the page inert behind a dialog nobody can see or close.
+  useEffect(() => {
+    if (!open) return;
+    const sideways = window.matchMedia(SIDEWAYS_QUERY);
+    const shut = () => {
+      if (sideways.matches) setOpen(false);
+    };
+    sideways.addEventListener('change', shut);
+    return () => sideways.removeEventListener('change', shut);
+  }, [open]);
   const head = heads[current] ?? heads[0];
   if (!head) return null;
   return (
@@ -53,7 +65,7 @@ export function ChapterChip({ heads, progress, current, onPick, label, toolbar, 
           onClose={() => setOpen(false)}
           title={label}
           closeLabel={t.journey.popCloseAria}
-          sideFrom={SHEET_SIDE_FROM}
+          sideFrom={ROAD_SWITCH}
           toolbar={toolbar}
         >
           <ChapterPanel
