@@ -7,7 +7,8 @@ import { isHiddenPath } from './lib/routes/hidden-pages.ts';
 // cached: every distinct cached 404 would cost a KV write against the daily cap (D-031).
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
-  if (!isHiddenPath(pathname) && (isReaderPath(pathname) || isFeelingPath(pathname))) return NextResponse.next();
+  if (!isHiddenPath(pathname) && (isReaderPath(pathname) || isFeelingPath(pathname)))
+    return NextResponse.next();
   return NextResponse.rewrite(new URL('/_not-found', request.url), {
     status: 404,
     headers: { 'Cache-Control': 'no-store' },

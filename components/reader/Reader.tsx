@@ -173,7 +173,8 @@ export function Reader({ data, t }: ReaderProps) {
       // Arriving for the story sheet (#story, from Today) or a note (#note-N, from Feelings) is not the moment to show the Moment.
       const askedForStory = isStoryHash(window.location.hash) && data.story.behind.length > 0;
       const askedForNote = noteFromHash(window.location.hash, surah.versesCount) !== null;
-      if (hasMoment && !askedForStory && !askedForNote && !seenMoments.includes(surah.number)) setMomentOpen(true);
+      if (hasMoment && !askedForStory && !askedForNote && !seenMoments.includes(surah.number))
+        setMomentOpen(true);
       setPrefs(savedPrefs);
       setPrefsLoaded(true);
       setBookmarks(mergeLoaded(savedBookmarks, touched.current));
