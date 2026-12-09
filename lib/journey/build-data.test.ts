@@ -37,6 +37,11 @@ async function build(stories?: SurahStory[], stretches = [...getStretches()]) {
 }
 
 describe('buildJourneyData', () => {
+  it('carries each chapter’s story part from its content', async () => {
+    const data = await build();
+    expect(data.chapters.map((c) => c.storyPart)).toEqual(getChapters().map((c) => c.storyPart));
+  });
+
   it('lists each chapter’s surahs so that together they run in revelation order', async () => {
     const data = await build();
     expect(data.chapters.flatMap((c) => c.surahs)).toEqual(data.order);

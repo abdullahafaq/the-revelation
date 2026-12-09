@@ -8,6 +8,7 @@ import { getSurahStories } from '../content/surahs.ts';
 import type { Chapter } from '../qf/types.ts';
 import { getChapterMeta, getJuzMeta } from '../quran/chapters.ts';
 import { readerHref } from '../quran/route-params.ts';
+import { storyPartHref } from '../story/routes.ts';
 import { buildJourneyData } from './build-data.ts';
 import type { ProgressGroup } from './progress.ts';
 import { cardText, headAction, reachedValue, roadModel } from './road-model.ts';
@@ -61,6 +62,17 @@ describe('roadModel', () => {
     expect(rev.groups.map((g) => g.items)).toEqual(data.chapters.map((c) => c.surahs));
     expect(rev.stops.size).toBe(114);
     expect(rev.years?.size).toBe(114);
+  });
+
+  it('links each chapter head to its story part on the revelation road only', () => {
+    const rev = roadModel('rev', data, t, null);
+    rev.heads.forEach((head, i) => {
+      expect(head.story?.href).toBe(storyPartHref(data.chapters[i]?.storyPart ?? 0));
+      expect(head.story?.label).toBe(t.journey.watchStory);
+    });
+    expect(rev.heads[0]?.story?.href).toBe('/story?part=1');
+    expect(rev.heads[8]?.story?.href).toBe('/story?part=6');
+    for (const head of roadModel('juz', data, t, null).heads) expect(head.story).toBeNull();
   });
 
   it('puts the strip ticks in order from the start', () => {

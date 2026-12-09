@@ -65,6 +65,18 @@ export function JourneyHeader({ head, progress, action, t, dim = false, headerRe
         </span>
       </div>
       <div className={styles.actions}>
+        {head.story ? (
+          <Button
+            variant="glass"
+            size="sm"
+            tone="art"
+            href={head.story.href}
+            icon={<Icon name="play" size={13} />}
+            className={styles.watch}
+          >
+            {head.story.label}
+          </Button>
+        ) : null}
         {action?.button ? (
           <Button
             variant="glass"
