@@ -15,7 +15,7 @@ flowchart LR
 
 - **No database of our own.** Our content is JSON in the repo. A user's data lives in their Quran ID (QF User APIs), or in `localStorage` when signed out.
 - **Secrets stay on the Worker.** The browser never talks to QF's authenticated APIs directly. It calls our `/api/*` routes, which add the tokens.
-- **Quran pages are cached, not built up front.** No surah is pre-rendered at build (D-034: the build has no QF keys); each renders on its first visit and is then cached in Workers KV (`dynamicParams = true`). QF lets us keep its content for at most a week, so pages revalidate every 6 days (D-023). `pnpm warm` visits all 114 (and the 76 later verse pages, D-031) after a deploy, and a daily GitHub Actions job does the same, so judges never hit a cold page.
+- **Quran pages are cached, not built up front.** No surah is pre-rendered at build (D-034: the build has no QF keys); each renders on its first visit and is then cached in Workers KV (`dynamicParams = true`). QF lets us keep its content for at most a week, so pages revalidate every 6 days (D-023). `pnpm warm` visits all 114 (plus `/`, `/quran` and `/today`) after a deploy, and a daily GitHub Actions job does the same, so judges never hit a cold page.
 
 ## Folder structure
 
@@ -32,7 +32,7 @@ app/                      routes only: thin, compose components, no logic
   api/auth/{login,logout}/route.ts
   api/user/*/route.ts     proxies to QF User APIs (validated with zod)
   api/search/route.ts
-  api/verses/[surah]/[page]/route.ts   verse pages 2…n for the reader, cached in KV for 6 days (D-031)
+  api/verses/[surah]/[page]/route.ts   verse pages for the reader and Today's Continue line, never in KV (D-039)
   api/audio/[reciter]/[surah]/route.ts chapter audio + timings, force-dynamic, browser-cached only (D-031)
 components/
   ui/                     primitives: Button, GlassPanel, Card, Sheet, Skeleton, Tooltip, Pill …
@@ -76,7 +76,7 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 1. `lib/qf/token.ts` gets a client-credentials token from QF OAuth (granular `content.*` and `search` scopes) and caches the settled token in memory until about 5 minutes before it expires. A pending token request is never shared between requests, because Workers can't settle a promise across requests (D-038).
 2. `lib/qf/http.ts` (`qfGet`) adds `x-auth-token` and `x-client-id`, times out after 8 s, retries only 429, 5xx, timeouts and network errors (3 attempts, exponential backoff with jitter, `Retry-After` honoured) and refreshes the token once on a 401. Failures are typed `QfError`s (`kind`, `status`, `path`); nothing logs tokens or response bodies.
 3. `lib/qf/content.ts` exposes typed getters: `getChapters()`, `getChapter(n)`, `getChapterInfo(n)`, `getVersesPage(n, { page, translationId })`, `getJuzs()`, `getTafsir(key, tafsirId)`, `getTranslations()`, `getChapterReciters()`, `getChapterAudio(reciterId, n)`, `search(q)`. Responses are parsed with zod (`schemas.ts`) into our own types (`types.ts`); the rest of the app never sees raw QF shapes. Resource ids come from `content/site.json` → `quran`.
-4. Surah pages are not pre-rendered (D-034) and are cached in KV on first visit, revalidating every 6 days (D-023). Long surahs load in pages of 50 verses (QF's maximum): the first page is server-rendered, and the rest load as you scroll from `/api/verses/{surah}/{page}`, a route handler cached in KV like the pages and warmed by `pnpm warm`, so Al-Baqarah never ships 286 verses of word data at once. A QF failure there is thrown, never returned, so it is never cached (D-031). Chapter audio comes from `/api/audio/{reciter}/{surah}`, which is never cached in KV (browser cache only, D-031). The reader sheet's Tafsir and QuranReflect posts load when a tab opens, from `/api/tafsir/{surah}/{ayah}` and `/api/reflect/{surah}/{ayah}/{lessons|reflections}`. Both are `force-dynamic`, cached in the browser only, never in KV (D-035).
+4. Surah pages are not pre-rendered (D-034) and are cached in KV on first visit, revalidating every 6 days (D-023). Long surahs load in pages of 50 verses (QF's maximum): the first page is server-rendered, and the rest load as you scroll from `/api/verses/{surah}/{page}`, so Al-Baqarah never ships 286 verses of word data at once. That route is `force-dynamic` and cached in the browser only (a day), never in KV; a QF failure is an uncached 502 (D-039). The reader, the player and Today's Continue line retry a failed API request once, quietly (`lib/async/fetch-retry.ts`). Chapter audio comes from `/api/audio/{reciter}/{surah}`, which is never cached in KV (browser cache only, D-031). The reader sheet's Tafsir and QuranReflect posts load when a tab opens, from `/api/tafsir/{surah}/{ayah}` and `/api/reflect/{surah}/{ayah}/{lessons|reflections}`. Both are `force-dynamic`, cached in the browser only, never in KV (D-035).
 5. Tafsir, chapter info and translation HTML is converted to plain paragraphs on the server (`lib/text/html-to-text.ts`: tags, comments and footnote markers stripped). We never render QF HTML. The one `dangerouslySetInnerHTML` is the pre-paint script in the root layout's `<head>` (`lib/prepaint/script.ts`: the reader's theme and sizes and Today's time of day), a constant string we wrote with no request data in it (D-032, D-037).
 6. `/quran` is cached like a surah page through a hidden route (D-036): one QF `/chapters` call for names, the 30 juz-name verses (words referenced by `content/juz.json`), and everything else from meta.json and content. Read ticks, Continue and Ramadan are worked out in the browser.
 7. `lib/quran/meta.json` is a committed snapshot of QF chapter metadata (ayah counts, place, order, pages, juz, and each juz's surah ranges; no names, never Quran text), written by `pnpm qf:snapshot`. `content:check` bounds-checks every verse key against it and compares our revelation order with QF's.
@@ -141,6 +141,7 @@ Redirect URIs registered with QF: `http://localhost:3000/callback` and `https://
 ## Deployment
 
 - `pnpm run deploy` = `opennextjs-cloudflare build && opennextjs-cloudflare deploy`, run by the owner from `main`, then `pnpm warm`.
+- The app is built with webpack (`next build --webpack`), not Turbopack, for the Worker bundle (D-039).
 - Stale pages re-render through OpenNext's memory queue (`open-next.config.ts`, the `WORKER_SELF_REFERENCE` binding); `.github/workflows/warm.yml` visits every page daily (D-023).
 - `quranrevelation.org` is a Workers Custom Domain. The free plan allows a 3 MiB Worker; switch to Workers Paid (10 MiB) if the bundle grows past that.
 - Images are pre-sized WebP with `images.unoptimized` (no image optimisation service).

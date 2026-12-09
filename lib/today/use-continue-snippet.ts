@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { fetchWithRetry } from '../async/fetch-retry.ts';
 import type { ReadingSession } from '../progress/types.ts';
 import { snippetFrom, snippetUrl } from './snippet.ts';
 
@@ -9,7 +10,7 @@ export type SnippetState =
   | { status: 'ready'; text: string };
 
 /**
- * The Continue card's quoted line, fetched in the browser from the cached verse page (never stored
+ * The Continue card's quoted line, fetched in the browser from the verse page route (never stored
  * by us: it is Quran translation text). A failure only hides the line.
  */
 export function useContinueSnippet(session: ReadingSession | null): SnippetState {
@@ -24,7 +25,7 @@ export function useContinueSnippet(session: ReadingSession | null): SnippetState
     }
     const controller = new AbortController();
     setState({ status: 'loading', text: null });
-    fetch(snippetUrl(surah, ayah), { signal: controller.signal })
+    fetchWithRetry(snippetUrl(surah, ayah), { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error(`verses ${response.status}`);
         const text = snippetFrom(await response.json(), ayah);

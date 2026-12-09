@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
+import { fetchWithRetry } from '../async/fetch-retry.ts';
 import type { Verse, VersePage } from '../qf/types.ts';
 
 export type PagesStatus = 'idle' | 'loading' | 'error' | 'done';
@@ -10,8 +11,9 @@ function isVersePage(value: unknown): value is VersePage {
 }
 
 /**
- * The surah's verses: the server-rendered first page, then the rest 50 at a time from our cached
- * route (/api/verses), in order. One request at a time; a failure stops loading until retried.
+ * The surah's verses: the server-rendered first page, then the rest 50 at a time from our
+ * route (/api/verses), in order. One request at a time, retried once quietly; a failure after that
+ * stops loading until the reader's Try again.
  */
 export function useVersePages(surah: number, firstPage: VersePage) {
   const [verses, setVerses] = useState<Verse[]>(firstPage.verses);
@@ -26,7 +28,7 @@ export function useVersePages(surah: number, firstPage: VersePage) {
     const page = next.current;
     if (page === null) return Promise.resolve(false);
     setStatus('loading');
-    const request = fetch(`/api/verses/${surah}/${page}`)
+    const request = fetchWithRetry(`/api/verses/${surah}/${page}`)
       .then(async (response) => {
         if (!response.ok) throw new Error(`verses ${response.status}`);
         const data: unknown = await response.json();

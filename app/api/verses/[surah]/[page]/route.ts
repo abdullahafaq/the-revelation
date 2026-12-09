@@ -1,23 +1,19 @@
 import { notFound } from 'next/navigation';
 import { getSite } from '@/lib/content/site';
 import { getVersesPage } from '@/lib/qf/content';
+import { QfError } from '@/lib/qf/errors';
 import { getChapterMeta } from '@/lib/quran/chapters';
 import { pagesFor } from '@/lib/quran/paging';
 import { parseRouteInt } from '@/lib/quran/route-params';
 import { SURAH_COUNT } from '@/lib/quran/verse-key';
 
-// Path params, not a query string, so each page is its own KV entry; 6 days as D-023 (D-031).
-export const revalidate = 518400;
-export const dynamicParams = true;
+// Never in KV, like tafsir: on Workers a cached render could store a failed response for the
+// life of the build, and these pages cost up to 190 writes a deploy (D-039).
+export const dynamic = 'force-dynamic';
 
-export function generateStaticParams(): { surah: string; page: string }[] {
-  return [];
-}
+const BROWSER_CACHE = 'public, max-age=86400';
 
-/**
- * Verse page `page` (50 ayahs) of a surah, for the reader's later pages. A QfError is left to
- * throw: Next caches a returned status, so a returned 502 would be served for 6 days (D-031).
- */
+/** Verse page `page` (50 ayahs) of a surah, for the reader's later pages and Today's Continue line. */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ surah: string; page: string }> },
@@ -28,9 +24,14 @@ export async function GET(
   if (!chapter) notFound();
   const page = parseRouteInt(raw.page, 1, pagesFor(chapter.versesCount));
   if (page === null) notFound();
-  const verses = await getVersesPage(chapter.number, {
-    page,
-    translationId: getSite().quran.translationId,
-  });
-  return Response.json(verses);
+  try {
+    const verses = await getVersesPage(chapter.number, {
+      page,
+      translationId: getSite().quran.translationId,
+    });
+    return Response.json(verses, { headers: { 'Cache-Control': BROWSER_CACHE } });
+  } catch (error) {
+    if (!(error instanceof QfError)) throw error;
+    return Response.json({ error: 'upstream' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  }
 }
