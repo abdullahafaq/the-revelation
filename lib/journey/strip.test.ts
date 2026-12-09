@@ -54,3 +54,23 @@ describe('stripWindow', () => {
     expect(stripWindow(toStrip, 9990, 5).width).toBe(1.6);
   });
 });
+
+describe('stopYears with open-ended chapters', () => {
+  // As in content: the first chapter starts at 0 and the last ends past 632, for lib/content/gaps.ts.
+  const open = [
+    { start: 0, end: 610.6, surahs: [96, 68, 73] },
+    { start: 610.6, end: 630, surahs: [74, 1] },
+    { start: 630, end: 640, surahs: [9, 110] },
+  ];
+
+  it('keeps every stop on the strip and rising', () => {
+    const [v0, v1] = stripRange('rev');
+    const years = stopYears(open);
+    const order = open.flatMap((c) => c.surahs).map((n) => years.get(n) ?? Number.NaN);
+    for (const y of order) {
+      expect(y).toBeGreaterThanOrEqual(v0);
+      expect(y).toBeLessThanOrEqual(v1);
+    }
+    for (let i = 1; i < order.length; i++) expect(order[i]).toBeGreaterThan(order[i - 1] ?? 0);
+  });
+});

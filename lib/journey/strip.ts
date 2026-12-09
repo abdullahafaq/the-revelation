@@ -2,13 +2,18 @@ import type { JourneyMode } from './layout-types.ts';
 
 /**
  * Each surah's place on the overview strip: a chapter's surahs spread evenly across its
- * [start, end) by their index. Only a scroll position, never shown as a date.
+ * [start, end) by their index. Only a scroll position, never shown as a date. Chapter bounds are
+ * clamped to the strip, since content opens the first chapter at 0 and the last past 632 (gaps.ts).
  */
 export function stopYears(
   chapters: readonly { start: number; end: number; surahs: readonly number[] }[],
 ): Map<number, number> {
+  const [v0, v1] = stripRange('rev');
   const years = new Map<number, number>();
-  for (const { start, end, surahs } of chapters) {
+  for (const chapter of chapters) {
+    const { surahs } = chapter;
+    const start = Math.min(v1, Math.max(v0, chapter.start));
+    const end = Math.min(v1, Math.max(start, chapter.end));
     surahs.forEach((n, i) => {
       years.set(n, start + ((end - start) * i) / surahs.length);
     });
