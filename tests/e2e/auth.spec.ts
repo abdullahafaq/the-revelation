@@ -24,12 +24,14 @@ const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', impor
 };
 
 const MOCK = 'http://localhost:4010';
-const APP = 'http://localhost:3000';
 const MOCK_HOST = new URL(MOCK).host;
 const VERSE = '68:4';
-const OTHER_VERSE = '68:1';
 const SURAH = VERSE.split(':')[0];
 const FIRST_NAME = 'Sara';
+/** How long the mock holds a bookmark list, to race the reader's first load and the sync check. */
+const BOOKMARKS_DELAY_MS = 4000;
+/** Room for a few held lists in a row on a busy dev server. */
+const SLOW_MS = 30_000;
 
 interface MockState {
   bookmarks: string[];
@@ -167,19 +169,38 @@ for (const viewport of VIEWPORTS) {
       await axe(page);
     });
 
-    test('a bookmark on the reader goes to Quran ID and stays after a reload', async ({ page, request }) => {
+    test('a bookmark on the reader goes to Quran ID and stays, even made while the list loads', async ({
+      page,
+      request,
+    }) => {
+      test.slow();
       await signIn(page);
       await expect(signOutButton(page)).toBeVisible();
-      expect((await postBookmark(page, OTHER_VERSE, APP)).ok()).toBe(true);
+      // Held long enough that the click below lands before the reader's first list does.
+      await control(request, { delayBookmarksMs: BOOKMARKS_DELAY_MS });
+      let loaded = false;
+      const firstLoad = page
+        .waitForResponse(
+          (response) =>
+            new URL(response.url()).pathname === '/api/user/bookmarks' &&
+            response.request().method() === 'GET',
+          { timeout: SLOW_MS },
+        )
+        .then(() => {
+          loaded = true;
+        });
       await page.goto(`/quran/${SURAH}`);
-      // The account's bookmark showing means the reader has loaded from Quran ID, so the click
-      // below can't race that first load.
-      await expect(
-        page.getByRole('button', { name: fill(copy.surah.removeBookmarkAyahAria, OTHER_VERSE), exact: true }),
-      ).toHaveAttribute('aria-pressed', 'true');
       const saved = await bookmark(page, VERSE);
-      await expect.poll(async () => (await mockState(request)).bookmarks).toEqual([OTHER_VERSE, VERSE]);
+      expect(loaded).toBe(false);
 
+      await firstLoad;
+      await expect(saved).toHaveAttribute('aria-pressed', 'true');
+      await expect
+        .poll(async () => (await mockState(request)).bookmarks, { timeout: SLOW_MS })
+        .toEqual([VERSE]);
+      await expect(saved).toHaveAttribute('aria-pressed', 'true');
+
+      await control(request, { delayBookmarksMs: 0 });
       await page.reload();
       await expect(saved).toHaveAttribute('aria-pressed', 'true');
     });
@@ -226,14 +247,28 @@ for (const viewport of VIEWPORTS) {
       expect((await mockState(request)).bookmarks).toEqual([]);
     });
 
-    test('sign out says so and ends the session', async ({ page, request }) => {
+    test('sign out says so and ends the session, even during the first sync check', async ({
+      page,
+      request,
+    }) => {
+      test.slow();
+      // The first sync check holds the sign-in toast; slowing it keeps it running through the sign-out.
+      await control(request, { delayBookmarksMs: BOOKMARKS_DELAY_MS });
       await signIn(page);
-      // The sign-in toast waits for the first sync check; signing out once it has shown keeps the
-      // two from crossing.
-      await expect(toast(page, copy.account.toastSignedIn)).toBeVisible();
+      const checkRead = page.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname === '/api/user/bookmarks' && response.request().method() === 'GET',
+        { timeout: SLOW_MS },
+      );
+      await expect(toast(page, copy.account.toastSignedIn)).toHaveCount(0);
       await signOutButton(page).click();
       await expect(toast(page, copy.account.toastSignedOut)).toBeVisible();
       await expect(page.getByRole('link', { name: copy.account.signInButton })).toBeVisible();
+
+      // Once the check's read is back, the held "signed in" has had every chance to appear.
+      await checkRead;
+      await expect(toast(page, copy.account.toastSignedOut)).toBeVisible();
+      await expect(toast(page, copy.account.toastSignedIn)).toHaveCount(0);
 
       const me = await page.context().request.get('/api/auth/me');
       expect(await me.json()).toEqual({ signedIn: false });

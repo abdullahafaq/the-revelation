@@ -19,6 +19,8 @@ interface Control {
   failRefresh: boolean;
   firstName: string | null;
   expiresIn: number;
+  /** Holds each bookmark list answer this long, as read when asked, so a test can race it. */
+  delayBookmarksMs: number;
 }
 
 interface AuthRequest {
@@ -48,7 +50,12 @@ interface Session {
   updatedAt: string;
 }
 
-const initialControl = (): Control => ({ failRefresh: false, firstName: 'Sara', expiresIn: 3600 });
+const initialControl = (): Control => ({
+  failRefresh: false,
+  firstName: 'Sara',
+  expiresIn: 3600,
+  delayBookmarksMs: 0,
+});
 
 let control = initialControl();
 let authRequests = new Map<string, AuthRequest>();
@@ -251,7 +258,9 @@ async function userApi(req: IncomingMessage, res: ServerResponse, url: URL): Pro
     const mushaf = Number(q.get('mushafId'));
     const mine = bookmarks.filter((b) => b.mushafId === mushaf);
     const result = paginate(mine, q.get('after'), size);
-    return send(res, 200, { ...result, data: result.data.map(asBookmark) });
+    const answer = { ...result, data: result.data.map(asBookmark) };
+    if (control.delayBookmarksMs > 0) await new Promise((r) => setTimeout(r, control.delayBookmarksMs));
+    return send(res, 200, answer);
   }
   if (path === '/bookmarks' && method === 'POST') {
     const key = Number(body.key);
@@ -348,6 +357,9 @@ async function controlEndpoint(req: IncomingMessage, res: ServerResponse): Promi
     if (typeof body.failRefresh === 'boolean') control.failRefresh = body.failRefresh;
     if (typeof body.firstName === 'string' || body.firstName === null) control.firstName = body.firstName;
     if (typeof body.expiresIn === 'number' && body.expiresIn > 0) control.expiresIn = body.expiresIn;
+    if (typeof body.delayBookmarksMs === 'number' && body.delayBookmarksMs >= 0) {
+      control.delayBookmarksMs = body.delayBookmarksMs;
+    }
   }
   send(res, 200, {
     control,
