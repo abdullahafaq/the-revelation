@@ -10,6 +10,7 @@ import { noteProblem } from '@/lib/progress/note-check';
 import { NOTE_MAX } from '@/lib/progress/note-limits';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { ReflectFeed, ReflectKind, Tafsir, Verse } from '@/lib/qf/types';
+import { type NoteLoad, noteBox } from '@/lib/reader/note-box';
 import { coveredRange, isReflectFeed, isTafsir, type SheetTab, sheetUrl } from '@/lib/reader/sheet-data';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { type SheetData, useSheetData } from '@/lib/reader/use-sheet-data';
@@ -440,16 +441,12 @@ function FeedBody({
   );
 }
 
-/** Where the verse's saved note is: the editor saves nothing until it knows what is already there. */
-type NoteLoad = 'loading' | 'ready' | 'failed';
-
 function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
   const store = useProgress();
   const toast = useToast();
   const [text, setText] = useState('');
   const [load, setLoad] = useState<NoteLoad>('loading');
-  // The skeleton is only for the first read. A later one (a retry, the store swapping at sign-in)
-  // keeps the box, and the reader's focus in it, with Save held until it lands.
+  // The skeleton is only for the first read; see noteBox.
   const [settledOnce, setSettledOnce] = useState(false);
   // Once the reader has typed, a note that lands afterwards (a slow read, a new store after sign-in)
   // must not replace their words.
@@ -506,14 +503,15 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
     }
   };
 
-  const failed = load === 'failed';
+  const box = noteBox(load, settledOnce);
+  const failed = box === 'locked';
   const message = failed ? t.common.errorTitle : problem;
   return (
     <>
       <label htmlFor="reader-note" className={styles.prompt}>
         {fill(s.reflectionPrompt, { key: verseKey })}
       </label>
-      {load === 'loading' && !settledOnce ? (
+      {box === 'skeleton' ? (
         <div role="status">
           <span className="visually-hidden">{t.common.loading}</span>
           <Skeleton className={styles.noteSkeleton} />
@@ -524,9 +522,9 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
           rows={5}
           maxLength={NOTE_MAX}
           value={text}
-          // Unread, the account may hold a note this box would write over; it opens again on a retry.
-          // It says so and looks it, rather than invite typing it would ignore.
-          readOnly={failed}
+          // Unread, the account may hold a note this box would write over: it takes typing only once
+          // the read lands. A failed read also says so and looks it, rather than invite typing.
+          readOnly={box !== 'open'}
           aria-describedby={failed ? 'reader-note-status' : undefined}
           onChange={(e) => {
             typed.current = true;
