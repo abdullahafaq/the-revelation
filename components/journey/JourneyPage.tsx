@@ -12,14 +12,14 @@ import type { Rect } from '@/lib/journey/layout-types';
 import { journeyProgress } from '@/lib/journey/progress';
 import { stripSeekX } from '@/lib/journey/road-input';
 import { type RoadView, roadView, sameView } from '@/lib/journey/road-view';
-import { groupStartX } from '@/lib/journey/scroll';
+import { groupStartX, nearestStopAt } from '@/lib/journey/scroll';
 import { HIJRAH_YEAR, stopYears, stripFraction, stripRange, stripWindow } from '@/lib/journey/strip';
 import type { JourneyCopy, JourneyData } from '@/lib/journey/types';
-import { useDeskSize } from '@/lib/journey/use-desk-size';
-import { type RoadPlaced, useRoadArrival } from '@/lib/journey/use-road-arrival';
+import { type RoadAnchor, type RoadPlaced, useRoadArrival } from '@/lib/journey/use-road-arrival';
 import { useRoadControls } from '@/lib/journey/use-road-controls';
 import { useRoadGestures } from '@/lib/journey/use-road-gestures';
 import { useRoadMotion } from '@/lib/journey/use-road-motion';
+import { useStageSize } from '@/lib/journey/use-stage-size';
 import { useStopCard } from '@/lib/journey/use-stop-card';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import { fill } from '@/lib/text/template';
@@ -29,6 +29,7 @@ import { JourneyBackdrop, type JourneyScene } from './JourneyBackdrop';
 import { JourneyHeader } from './JourneyHeader';
 import styles from './JourneyPage.module.css';
 import { MeasureProbes, type TextMeasure } from './MeasureProbes';
+import { MobileRoad } from './MobileRoad';
 import { OverviewStrip } from './OverviewStrip';
 import { RoadHint } from './RoadHint';
 import { RoadStops } from './RoadStops';
@@ -70,6 +71,8 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
   const headerRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const placed = useRef<RoadPlaced | null>(null);
+  // The reader's stop on whichever road shows, so crossing 768 px opens the other road there.
+  const anchor = useRef<RoadAnchor | null>(null);
   const fades = useRef<EdgeFades | null>(null);
   // The open card and the header, relative to the road's viewport, for dimming the header.
   const boxes = useRef<{ card: Rect | null; header: Rect | null }>({ card: null, header: null });
@@ -79,7 +82,8 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
   // What the chrome shows; null until the road is at the reader's place.
   const [view, setView] = useState<RoadView | null>(null);
   const [dim, setDim] = useState(false);
-  const size = useDeskSize(stageRef);
+  const stage = useStageSize(stageRef);
+  const size = stage?.desk ? stage : null;
 
   useEffect(() => {
     let live = true;
@@ -131,37 +135,44 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
     });
   }, [size, measure, current, groups, years, data.surahs, t.journey]);
 
+  const showView = useCallback((next: RoadView) => {
+    if (shown.current.view && sameView(shown.current.view, next)) return;
+    shown.current.view = next;
+    setView(next);
+  }, []);
+
   // Every frame of the road's movement comes through here: transforms, the strip's window and the
   // edge fades go straight to the DOM; React only hears when what the chrome shows changes.
-  const apply = useCallback((x: number, aim: number) => {
-    const at = placed.current;
-    if (!at) return;
-    const shift = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
-    if (roadRef.current) roadRef.current.style.transform = shift;
-    if (trackRef.current) {
-      trackRef.current.style.transform = shift;
-      fades.current = applyEdgeFades(fades.current, trackRef.current, at.layout, x);
-    }
-    const win = windowRef.current;
-    if (win && at.layout.toStrip) {
-      const w = stripWindow(at.layout.toStrip, x, at.layout.viewW);
-      win.style.left = `${w.left.toFixed(2)}%`;
-      win.style.width = `${w.width.toFixed(2)}%`;
-    }
-    if (!at.resolved) return;
-    const next = roadView(at.layout, x, aim);
-    if (!shown.current.view || !sameView(shown.current.view, next)) {
-      shown.current.view = next;
-      setView(next);
-    }
-    const { card, header } = boxes.current;
-    const covered =
-      !!card && !!header && coversHeader({ ...card, left: card.left - x, right: card.right - x }, header);
-    if (shown.current.dim !== covered) {
-      shown.current.dim = covered;
-      setDim(covered);
-    }
-  }, []);
+  const apply = useCallback(
+    (x: number, aim: number) => {
+      const at = placed.current;
+      if (!at) return;
+      const shift = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
+      if (roadRef.current) roadRef.current.style.transform = shift;
+      if (trackRef.current) {
+        trackRef.current.style.transform = shift;
+        fades.current = applyEdgeFades(fades.current, trackRef.current, at.layout, x);
+      }
+      const win = windowRef.current;
+      if (win && at.layout.toStrip) {
+        const w = stripWindow(at.layout.toStrip, x, at.layout.viewW);
+        win.style.left = `${w.left.toFixed(2)}%`;
+        win.style.width = `${w.width.toFixed(2)}%`;
+      }
+      if (!at.resolved) return;
+      showView(roadView(at.layout, x, aim));
+      const focused = at.layout.stops[nearestStopAt(x + at.layout.focusX, at.layout)];
+      if (focused) anchor.current = { id: focused.id, road: 'desk' };
+      const { card, header } = boxes.current;
+      const covered =
+        !!card && !!header && coversHeader({ ...card, left: card.left - x, right: card.right - x }, header);
+      if (shown.current.dim !== covered) {
+        shown.current.dim = covered;
+        setDim(covered);
+      }
+    },
+    [showView],
+  );
 
   const motion = useRoadMotion({ maxX: () => placed.current?.layout.maxX ?? 0, apply, reduced });
   const gestures = useRoadGestures({ stageRef, motion, layout: () => placed.current?.layout ?? null });
@@ -172,6 +183,7 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
     placed,
     trackRef,
     viewportRef,
+    anchor,
     reduced,
   });
   const card = useStopCard({ current, upNext: arrived && !!view?.upNext });
@@ -286,7 +298,12 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
           wanted={wanted}
           active={view ? (data.chapters[view.scene]?.sceneKey ?? null) : null}
         />
-        <div ref={viewportRef} className={styles.viewport} {...controls.viewport} {...gestures}>
+        <div
+          ref={viewportRef}
+          className={`${styles.viewport} ${styles.deskOnly}`}
+          {...controls.viewport}
+          {...gestures}
+        >
           {layout ? (
             <>
               <div className={styles.mask} aria-hidden="true">
@@ -339,6 +356,18 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
             </div>
           )}
         </div>
+        <MobileRoad
+          data={data}
+          t={t}
+          groups={groups}
+          progress={progress}
+          measure={measure}
+          width={stage && !stage.desk ? stage.width : null}
+          group={group}
+          anchor={anchor}
+          reduced={reduced}
+          onView={showView}
+        />
         <JourneyHeader
           chapter={chapter}
           progress={progress?.groups[group] ?? null}

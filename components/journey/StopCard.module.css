@@ -19,6 +19,48 @@
   transform-origin: var(--line-x) 100%;
 }
 
+/* Mobile: across the bottom of the screen, 12 px in, above the tab bar (board mCardBot). */
+.bottom {
+  position: fixed;
+  right: var(--journey-mcard-inset);
+  bottom: var(--journey-mcard-inset);
+  left: var(--journey-mcard-inset);
+  width: auto;
+  border-radius: var(--journey-mcard-radius);
+  transform: none;
+  transform-origin: 50% 100%;
+}
+
+@media (max-width: 743px) {
+  .bottom {
+    bottom: calc(var(--tabbar-reserve) + var(--journey-mcard-inset));
+  }
+}
+
+.close {
+  position: absolute;
+  top: var(--space-2-5);
+  right: var(--space-2-5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--journey-mcard-close);
+  height: var(--journey-mcard-close);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--journey-mcard-close-bg);
+  color: var(--journey-card-ink);
+  cursor: pointer;
+}
+
+/* A 44 px target around the 34 px button. */
+.close::before {
+  position: absolute;
+  inset: calc((var(--journey-mcard-close) - var(--tap)) / 2);
+  content: "";
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .card {
     animation: pop var(--dur-journey-pop) var(--ease-out) backwards;
@@ -49,6 +91,10 @@
   font-weight: var(--weight-bold);
   letter-spacing: var(--journey-card-kicker-tracking);
   text-transform: uppercase;
+}
+
+.bottom .kicker {
+  padding-right: calc(var(--journey-mcard-close) + var(--space-1-5));
 }
 
 .title {

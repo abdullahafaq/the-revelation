@@ -44,6 +44,20 @@
   display: none;
 }
 
+/* Below 768 px the page scrolls down the road: the painting, its dim and the top shade stay put on
+   screen, clipped to the stage so the footer below shows its own colours. */
+@media (max-width: 767px) {
+  .backdrop {
+    clip-path: inset(0);
+  }
+
+  .scene,
+  .dim,
+  .top {
+    position: fixed;
+  }
+}
+
 @media (min-width: 768px) {
   .head {
     position: absolute;

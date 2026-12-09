@@ -1,0 +1,70 @@
+/* Fixed under the nav, centred (board mChipTop = navH + 10). */
+.chip {
+  position: fixed;
+  z-index: 6;
+  top: calc(var(--nav-reserve) + var(--journey-chip-top));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  max-width: calc(100% - 2 * var(--space-4));
+  height: var(--journey-chip-h);
+  padding: 0 var(--space-3-5) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--journey-chip-bg);
+  -webkit-backdrop-filter: var(--journey-chip-blur);
+  backdrop-filter: var(--journey-chip-blur);
+  box-shadow: inset 0 0 0 1px var(--journey-chip-ring);
+  color: var(--journey-ink);
+  font-family: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: scale var(--dur-fast) var(--ease-out);
+}
+
+/* A 44 px target around the 40 px pill. */
+.chip::before {
+  position: absolute;
+  inset: calc((var(--journey-chip-h) - var(--tap)) / 2) 0;
+  content: "";
+}
+
+.chip:active {
+  scale: var(--press-scale);
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chevron {
+  flex: none;
+  color: var(--gold-glow);
+  stroke-width: 2.4;
+}
+
+@media (min-width: 768px) {
+  .chip {
+    display: none;
+  }
+}
+
+/* The sheet in the road's night palette (board 260–262): the Sheet reads these. */
+.tone {
+  display: contents;
+  --ivory-100: var(--journey-sheet-bg);
+  --ink: var(--journey-ink);
+  --ink-muted: var(--journey-row-ink);
+  --hairline: var(--journey-sheet-hair);
+  --track: var(--journey-sheet-handle);
+  --chip: var(--journey-sheet-close);
+  --glass-pill-hover: var(--journey-row-hover);
+  --scrim: var(--journey-sheet-scrim);
+  --shadow-float: var(--journey-sheet-edge);
+}

@@ -14,6 +14,15 @@ const HALF_WIDTH = 14;
 const STOP_STEP = 112;
 /** The road's x where it runs down beside each chapter header. */
 const HEADER_X = 26;
+/** A chapter's header starts this far below where its stretch of road begins (the board's `g.hy`). */
+const HEADER_TOP = 44;
+/** The board's header estimate runs this much past the header it renders; kept with measured heights. */
+const HEADER_BOTTOM = 16;
+
+/** The `headerHeight` the layout takes for a header block rendered `height` px tall. */
+export function mobileHeaderSpan(height: number): number {
+  return height + HEADER_TOP + HEADER_BOTTOM;
+}
 
 /** The road down the page (< 768 px): the board's `layout()` mobile branch, past each chapter's header. */
 export function mobileLayout(input: MobileLayoutInput): RoadLayout {
@@ -30,7 +39,7 @@ export function mobileLayout(input: MobileLayoutInput): RoadLayout {
   let y = top;
   inGroups.forEach((g, gi) => {
     const signAt: Point | null = gi > 0 ? [signX, y + 34 + 10] : null;
-    groups.push({ id: g.id, items: g.items, from: y - 40, signAt, headerTop: y + 44 });
+    groups.push({ id: g.id, items: g.items, from: y - 40, signAt, headerTop: y + HEADER_TOP });
     if (signAt) signs.push(groupSign(g, signAt[0], signAt[1], false, signWidth));
     controls.push([HEADER_X, y], [HEADER_X, y + g.headerHeight]);
     y += g.headerHeight + 70;

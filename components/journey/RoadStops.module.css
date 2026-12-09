@@ -21,6 +21,20 @@
   --size: var(--journey-stop-size-current);
 }
 
+@media (max-width: 767px) {
+  .stop {
+    --size: var(--journey-stop-size-mobile);
+  }
+
+  .current {
+    --size: var(--journey-stop-size-current-mobile);
+  }
+
+  .name {
+    font-size: var(--text-journey-label-mobile);
+  }
+}
+
 .glow {
   position: absolute;
   top: calc(var(--journey-stop-glow-size) / -2);
@@ -78,6 +92,14 @@
   color: var(--journey-ink);
   font-family: inherit;
   cursor: pointer;
+}
+
+/* A stop focused from the keyboard scrolls clear of the nav and chip above and the tab bar below. */
+@media (max-width: 767px) {
+  .button {
+    scroll-margin: calc(var(--nav-reserve) + var(--journey-chip-top) + var(--journey-chip-h) + var(--space-4))
+      0 calc(var(--tabbar-reserve) + var(--space-4));
+  }
 }
 
 .dot {
@@ -139,6 +161,24 @@
   transform: translate(-50%, -100%);
 }
 
+/* Mobile: beside the stop, on whichever side the layout chose (board line 1728). */
+.left,
+.right {
+  top: 0;
+}
+
+.right {
+  left: calc(var(--size) / 2 + var(--journey-label-gap-mobile));
+  align-items: flex-start;
+  transform: translate(0, -50%);
+}
+
+.left {
+  left: calc(var(--size) / -2 - var(--journey-label-gap-mobile));
+  align-items: flex-end;
+  transform: translate(-100%, -50%);
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -165,6 +205,13 @@
   font-family: var(--font-surah-name);
   font-size: var(--text-journey-label-ar);
   line-height: 1.1;
+}
+
+.arLine {
+  color: var(--journey-label-ar-line);
+  font-family: var(--font-surah-name);
+  font-size: var(--text-journey-label-ar-mobile);
+  line-height: 1.2;
 }
 
 .tag {

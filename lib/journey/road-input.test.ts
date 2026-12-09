@@ -89,6 +89,13 @@ describe('stopKey', () => {
     expect(stopKey('ArrowRight', 113, 114)).toBe(113);
     expect(stopKey('a', 3, 114)).toBeNull();
   });
+  it('takes ↑/↓ too on the road down the page, and leaves them to the page otherwise', () => {
+    expect(stopKey('ArrowDown', 4, 114, true)).toBe(5);
+    expect(stopKey('ArrowUp', 4, 114, true)).toBe(3);
+    expect(stopKey('ArrowRight', 4, 114, true)).toBe(5);
+    expect(stopKey('ArrowDown', 4, 114)).toBeNull();
+    expect(stopKey('ArrowUp', 4, 114)).toBeNull();
+  });
 });
 
 describe('roadKey', () => {

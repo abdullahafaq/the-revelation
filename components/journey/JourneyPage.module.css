@@ -15,7 +15,6 @@
   --panel-w: var(--journey-rail-w);
   --road-l: calc(var(--journey-panel-x) + var(--panel-w) + var(--journey-road-gap));
   position: relative;
-  padding: calc(var(--nav-reserve) + var(--space-6)) var(--gutter) var(--space-8);
 }
 
 .viewport {
@@ -23,15 +22,23 @@
   height: var(--journey-road-box-h-mobile);
 }
 
+/* Below 768 px the road down the page (MobileRoad) takes the sideways road's place. */
+.deskOnly {
+  display: none;
+}
+
+/* Where the road will run down beside the first chapter's header, so its arriving moves nothing. */
 .waiting {
-  display: flex;
-  justify-content: center;
-  height: 100%;
+  position: absolute;
+  inset: 0;
 }
 
 .bar {
+  position: absolute;
+  top: calc(var(--nav-reserve) + var(--journey-road-top-mobile));
+  bottom: 0;
+  left: calc(var(--journey-road-head-x-mobile) - var(--journey-road-half-mobile));
   width: calc(var(--journey-road-half-mobile) * 2);
-  height: 100%;
   border-radius: var(--radius-pill);
 }
 
@@ -43,7 +50,10 @@
   .frame {
     position: absolute;
     inset: 0;
-    padding: 0;
+  }
+
+  .deskOnly {
+    display: block;
   }
 
   .viewport {
@@ -63,13 +73,9 @@
     cursor: grabbing;
   }
 
-  .waiting {
-    display: block;
-  }
-
   /* Where the road's centre line will be, so the road arriving moves nothing. */
   .bar {
-    position: absolute;
+    top: auto;
     right: 0;
     bottom: calc(var(--journey-road-mid) - var(--journey-road-half));
     left: 0;

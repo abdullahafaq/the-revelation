@@ -684,6 +684,44 @@
   --journey-breathe-to: 1.2;
   --journey-breathe-dim: 0.7;
   --dur-journey-fade-in: 520ms;
+
+  /* Journey below 768 px: the road down the page, its chapter heads, chip, card and sheet (board 68–86, 242–300, 1638–1664, 1727–1728) */
+  --journey-stop-size-mobile: 28px;
+  --journey-stop-size-current-mobile: 40px;
+  --journey-label-gap-mobile: 10px;
+  --journey-label-min-mobile: 80px;
+  --journey-label-ar-line: rgb(245 239 228 / 0.84);
+  --text-journey-label-mobile: 13px;
+  --text-journey-label-ar-mobile: 15px;
+  /* Where the road starts (the board's navH + 78 − 10) and runs beside the first header (x 26). */
+  --journey-road-top-mobile: 68px;
+  --journey-road-head-x-mobile: 26px;
+  --journey-mhead-x: 60px;
+  --journey-mhead-right: 16px;
+  /* The first chapter's header sits navH + 78 + 44 down the page. */
+  --journey-mhead-top: 122px;
+  --journey-mhead-shadow: 0 2px 18px rgb(5 6 15 / 0.75);
+  --journey-mcal-h: 48px;
+  --journey-mcal-glow: drop-shadow(0 0 14px rgb(226 178 87 / 0.35));
+  --text-journey-mkicker: 12.5px;
+  --text-journey-mtitle: 30px;
+  --journey-mbar-w: 120px;
+  --journey-chip-top: 10px;
+  --journey-chip-h: 40px;
+  --journey-chip-bg: rgb(12 14 32 / 0.6);
+  --journey-chip-ring: rgb(245 239 228 / 0.15);
+  --journey-chip-blur: blur(16px);
+  --journey-mcard-inset: 12px;
+  --journey-mcard-radius: 22px;
+  --journey-mcard-close: 34px;
+  --journey-mcard-close-bg: rgb(18 20 43 / 0.06);
+  --journey-sheet-bg: rgb(14 16 36 / 0.94);
+  --journey-sheet-edge: inset 0 1px 0 rgb(245 239 228 / 0.14);
+  --journey-sheet-handle: rgb(245 239 228 / 0.3);
+  --journey-sheet-close: rgb(255 255 255 / 0.08);
+  --journey-sheet-hair: rgb(245 239 228 / 0.1);
+  --journey-sheet-scrim: rgb(5 6 15 / 0.55);
+  --journey-sheet-row-h: 48px;
   --text-today-body: 16px;
   --text-today-name: 18px;
   --text-today-lead: 19px;

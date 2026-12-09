@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Icon } from '@/components/ui/Icon';
-import type { RoadLayout } from '@/lib/journey/layout-types';
+import type { RoadLayout, StopLabel } from '@/lib/journey/layout-types';
 import type { JourneyProgress } from '@/lib/journey/progress';
 import type { JourneyCopy, JourneySurah } from '@/lib/journey/types';
 import { fill } from '@/lib/text/template';
@@ -22,6 +22,13 @@ interface RoadStopsProps {
   breathe: boolean;
   onToggle: (id: number) => void;
 }
+
+const SIDE: Record<StopLabel['side'], string> = {
+  above: styles.above ?? '',
+  below: '',
+  left: styles.left ?? '',
+  right: styles.right ?? '',
+};
 
 function stopAria(s: JourneySurah, read: boolean, current: boolean, t: JourneyCopy['journey']): string {
   return (
@@ -63,7 +70,10 @@ export function RoadStops({
       .filter(Boolean)
       .join(' ');
     const place: CSSProperties = { left: stop.x, top: stop.y };
-    const labelPlace: CSSProperties = { top: label.offset };
+    // Desktop labels hang above or below the stop; mobile ones sit beside it, as wide as their room.
+    const labelPlace: CSSProperties = layout.desk
+      ? { top: label.offset }
+      : { maxWidth: `max(var(--journey-label-min-mobile), ${Math.round(label.width)}px)` };
     return (
       <div key={stop.id} className={state} style={place} data-stop={i}>
         {isCurrent ? (
@@ -83,19 +93,22 @@ export function RoadStops({
             {read ? <Icon name="check" size={14} className={styles.check} /> : stop.id}
           </span>
         </button>
-        <span
-          className={label.side === 'above' ? `${styles.label} ${styles.above}` : styles.label}
-          style={labelPlace}
-          aria-hidden="true"
-        >
+        <span className={`${styles.label} ${SIDE[label.side]}`} style={labelPlace} aria-hidden="true">
           <span className={styles.row}>
             {s.hasStory ? <Icon name="verbatim" size={12} className={styles.book} /> : null}
             <span className={styles.name}>{s.name}</span>
-            <span lang="ar" dir="rtl" className={styles.arabic}>
-              {s.nameArabic}
-            </span>
+            {layout.desk ? (
+              <span lang="ar" dir="rtl" className={styles.arabic}>
+                {s.nameArabic}
+              </span>
+            ) : null}
             {isCurrent && progress?.tag && !isOpen ? <span className={styles.tag}>{tag}</span> : null}
           </span>
+          {layout.desk ? null : (
+            <span lang="ar" dir="rtl" className={styles.arLine}>
+              {s.nameArabic}
+            </span>
+          )}
         </span>
       </div>
     );

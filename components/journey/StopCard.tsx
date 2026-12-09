@@ -15,33 +15,44 @@ interface StopCardProps {
   chapterTitle: string;
   /** The stop is the reader's current one ("Up next · …" in the kicker). */
   current: boolean;
-  place: CardPlace;
+  /** Desktop: where it hangs above the stop. Without it, the card sits at the bottom of the screen (mobile). */
+  place?: CardPlace;
+  /** The bottom card's Close button. */
+  onClose?: () => void;
   t: JourneyCopy;
-  cardRef: Ref<HTMLDivElement>;
+  cardRef?: Ref<HTMLDivElement>;
 }
 
 /**
- * A stop's card, hung above it on the road with a dotted leader down to the stop. It is a
- * non-modal dialog: it never takes focus, and Tab reaches its links straight after the stops.
+ * A stop's card: on desktop hung above it on the road with a dotted leader down to the stop, on
+ * mobile at the bottom of the screen above the tab bar, with a Close button. It is a non-modal
+ * dialog: it never takes focus, and Tab reaches its links straight after the stops.
  */
-export function StopCard({ id, surah, chapterTitle, current, place, t, cardRef }: StopCardProps) {
-  const style = {
-    left: place.left,
-    top: place.top,
-    '--line-x': `${place.lineX}px`,
-    '--line-h': `${place.lineH}px`,
-  } as CSSProperties;
+export function StopCard({ id, surah, chapterTitle, current, place, onClose, t, cardRef }: StopCardProps) {
+  const style = place
+    ? ({
+        left: place.left,
+        top: place.top,
+        '--line-x': `${place.lineX}px`,
+        '--line-h': `${place.lineH}px`,
+      } as CSSProperties)
+    : undefined;
   return (
     <div
       ref={cardRef}
       id={id}
-      className={styles.card}
+      className={place ? styles.card : `${styles.card} ${styles.bottom}`}
       style={style}
       role="dialog"
       aria-label={fill(t.journey.popAria, { surah: surah.name, meaning: surah.meaning })}
       data-card=""
     >
-      <span className={styles.leader} aria-hidden="true" />
+      {place ? <span className={styles.leader} aria-hidden="true" /> : null}
+      {onClose ? (
+        <button type="button" className={styles.close} aria-label={t.journey.popCloseAria} onClick={onClose}>
+          <Icon name="close" size={12} />
+        </button>
+      ) : null}
       <p className={styles.kicker}>
         {current ? fill(t.journey.popKickerUpNext, { title: chapterTitle }) : chapterTitle}
       </p>

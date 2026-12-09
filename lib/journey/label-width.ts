@@ -8,6 +8,27 @@ export function stopLabelWidth({ text, book, current }: { text: number; book: bo
   return text + PADDING + (book ? BOOK : 0) + (current ? TAG : 0);
 }
 
+// On mobile the Arabic name is a second line under the name, the padding is the board's 22 and a
+// label is at least 60 wide (board line 1658).
+const MOBILE_PADDING = 22;
+const MOBILE_MIN = 60;
+
+/** A mobile stop label's full width: the wider of its name line and its Arabic line. */
+export function mobileStopLabelWidth({
+  text,
+  arabic,
+  book,
+  current,
+}: {
+  text: number;
+  arabic: number;
+  book: boolean;
+  current: boolean;
+}) {
+  const nameLine = text + (book ? BOOK : 0) + (current ? TAG : 0);
+  return Math.max(MOBILE_MIN, Math.max(nameLine, arabic) + MOBILE_PADDING);
+}
+
 const SIGN_PADDING = 20;
 const SIGN_MIN = 52;
 

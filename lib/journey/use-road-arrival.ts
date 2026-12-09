@@ -2,7 +2,7 @@
 
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RoadLayout } from './layout-types.ts';
-import { anchoredX, arrivalX, clampScroll } from './scroll.ts';
+import { anchoredX, arrivalX, clampScroll, stopX } from './scroll.ts';
 import type { RoadMotion } from './use-road-motion.ts';
 import { watchStops } from './watch-stops.ts';
 
@@ -10,13 +10,22 @@ import { watchStops } from './watch-stops.ts';
 // flow 180 ms in, and the current stop starts to breathe at 1450 ms.
 const ARRIVE_MS = 1150;
 const ARRIVE_LEAD = 1.1;
-const FLOW_AFTER_MS = 180;
-const BREATHE_AFTER_MS = 1450;
+export const FLOW_AFTER_MS = 180;
+export const BREATHE_AFTER_MS = 1450;
 
 /** The layout the road is drawn with; `resolved` once it's laid out for the reader's progress. */
 export interface RoadPlaced {
   layout: RoadLayout;
   resolved: boolean;
+}
+
+/**
+ * The stop the reader is at, kept by whichever road shows: the stop on the focus line (desktop) or
+ * nearest the middle of the screen (mobile). Crossing 768 px, the other road opens at it.
+ */
+export interface RoadAnchor {
+  id: number;
+  road: 'desk' | 'mobile';
 }
 
 interface Options {
@@ -29,6 +38,8 @@ interface Options {
   /** The road's track (holding the stops) and the viewport they fade into. */
   trackRef: RefObject<HTMLElement | null>;
   viewportRef: RefObject<HTMLElement | null>;
+  /** Where the reader was on the mobile road, when the page crosses to desktop. */
+  anchor: RefObject<RoadAnchor | null>;
   reduced: boolean;
 }
 
@@ -36,7 +47,8 @@ interface Options {
  * Places the road on each layout. The first layout that knows the reader's place arrives there
  * (board `arrive`): the road glides in, the stops fade in as they enter, the light flows down the
  * road and the current stop breathes. Under reduced motion it's simply there, lit. Later layouts
- * keep the stop in view where it was, mid-glide too (approval change C).
+ * keep the stop in view where it was, mid-glide too, and a road coming from the mobile one opens
+ * at the reader's stop there (approval change C).
  */
 export function useRoadArrival({
   layout,
@@ -45,6 +57,7 @@ export function useRoadArrival({
   placed,
   trackRef,
   viewportRef,
+  anchor,
   reduced,
 }: Options) {
   const [flow, setFlow] = useState(false);
@@ -78,6 +91,15 @@ export function useRoadArrival({
       motion.jump(0);
       return;
     }
+    const from = anchor.current;
+    const at = from?.road === 'mobile' ? layout.stops.findIndex((s) => s.id === from.id) : -1;
+    if (at >= 0) {
+      motion.jump(stopX(layout, at));
+      setFlow(true);
+      setArrived(true);
+      if (!reducedRef.current) setBreathe(true);
+      return;
+    }
     const to = arrivalX(layout);
     if (reducedRef.current) {
       motion.jump(to);
@@ -97,7 +119,7 @@ export function useRoadArrival({
       () => window.clearTimeout(flowing),
       () => window.clearTimeout(breathing),
     );
-  }, [layout, resolved, motion, placed, trackRef, viewportRef]);
+  }, [layout, resolved, motion, placed, trackRef, viewportRef, anchor]);
 
   return { flow, breathe, arrived };
 }

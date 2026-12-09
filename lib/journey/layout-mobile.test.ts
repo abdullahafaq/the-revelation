@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { endSign, nineGroups } from './__fixtures__/groups.ts';
-import { mobileLayout } from './layout-mobile.ts';
+import { mobileHeaderSpan, mobileLayout } from './layout-mobile.ts';
 import type { MobileLayoutInput } from './layout-types.ts';
 
 const groups = nineGroups().map((g) => ({ ...g, headerHeight: 300 }));
@@ -73,5 +73,19 @@ describe('mobileLayout', () => {
     const at = lay.road.points[lay.litIndex] ?? [0, 0];
     const stop = lay.stops[lay.currentIndex];
     expect(Math.hypot(at[0] - (stop?.x ?? 0), at[1] - (stop?.y ?? 0))).toBeLessThanOrEqual(8);
+  });
+});
+
+describe('mobileHeaderSpan', () => {
+  it('runs the road past a rendered header to just below it', () => {
+    const spanned = mobileLayout({
+      ...input,
+      groups: groups.map((g) => ({ ...g, headerHeight: mobileHeaderSpan(280) })),
+    });
+    spanned.groups.forEach((g, gi) => {
+      const first = spanned.stops.find((s) => s.group === gi);
+      const bottom = (g.headerTop ?? 0) + 280;
+      expect((first?.y ?? 0) - bottom).toBe(86);
+    });
   });
 });

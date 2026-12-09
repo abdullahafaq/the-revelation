@@ -52,11 +52,14 @@ export function dragX(start: number, dx: number, maxX: number, viewW: number): n
   return raw;
 }
 
-/** The stop a key moves focus to (←/→ one stop, Home/End the ends), or null for other keys. */
-export function stopKey(key: string, index: number, count: number): number | null {
+/**
+ * The stop a key moves focus to (←/→ one stop, Home/End the ends), or null for other keys. On the
+ * road down the page (`vertical`), ↓/↑ move along it too.
+ */
+export function stopKey(key: string, index: number, count: number, vertical = false): number | null {
   const last = count - 1;
-  if (key === 'ArrowRight') return Math.min(last, index + 1);
-  if (key === 'ArrowLeft') return Math.max(0, index - 1);
+  if (key === 'ArrowRight' || (vertical && key === 'ArrowDown')) return Math.min(last, index + 1);
+  if (key === 'ArrowLeft' || (vertical && key === 'ArrowUp')) return Math.max(0, index - 1);
   if (key === 'Home') return 0;
   if (key === 'End') return last;
   return null;

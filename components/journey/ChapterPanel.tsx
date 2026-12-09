@@ -11,6 +11,8 @@ interface ChapterPanelProps {
   current: number;
   onPick: (index: number) => void;
   t: JourneyCopy['journey'];
+  /** The same list inside the mobile chapter sheet: always open, taller rows, no scroller of its own. */
+  inSheet?: boolean;
 }
 
 // The name starts with the title as shown (WCAG 2.5.3), then the progress the row draws.
@@ -22,12 +24,15 @@ function rowName(title: string, g: ProgressGroup | undefined, on: boolean, t: Jo
   return state + (on ? t.rowAriaOnScreen : '');
 }
 
-/** The glass chapter list at the left: 248 px from 1200 px, else a 48 px rail that opens on hover or focus. */
-export function ChapterPanel({ chapters, progress, current, onPick, t }: ChapterPanelProps) {
+/**
+ * The glass chapter list at the left: 248 px from 1200 px, else a 48 px rail that opens on hover or
+ * focus. Below 768 px the chapter chip's sheet shows the same list.
+ */
+export function ChapterPanel({ chapters, progress, current, onPick, t, inSheet = false }: ChapterPanelProps) {
   return (
-    <nav className={styles.panel} aria-label={t.chaptersListAria}>
+    <nav className={inSheet ? styles.sheet : styles.panel} aria-label={t.chaptersListAria}>
       {/* The wheel scrolls this list, not the road, while the list can scroll. */}
-      <div className={styles.scroll} data-journey-scroll="">
+      <div className={inSheet ? undefined : styles.scroll} data-journey-scroll={inSheet ? undefined : ''}>
         {chapters.map((c, i) => {
           const g = progress?.[i];
           const on = i === current;

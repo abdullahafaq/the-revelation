@@ -18,7 +18,7 @@ interface RoadSvgProps {
   layout: RoadLayout;
   /**
    * The light flows to the current stop: false until the reader has arrived. Turning it on grows
-   * the lit fill (1200 ms) and fades the lantern in (700 ms after 900 ms), unless motion is reduced.
+   * the lit fill along the road (1200 ms) and fades the lantern in (700 ms after 900 ms), unless motion is reduced.
    */
   lit: boolean;
 }
@@ -34,7 +34,10 @@ export function RoadSvg({ layout, lit }: RoadSvgProps) {
   }, []);
 
   const cur = layout.stops[layout.currentIndex];
-  const litX = cur?.x ?? layout.endSign[0];
+  // The light runs along the road's axis: rightwards on desktop, down the page on mobile.
+  const down = !layout.desk;
+  const litAt = down ? (cur?.y ?? layout.endSign[1]) : (cur?.x ?? layout.endSign[0]);
+  const reach = lit ? litAt + CLIP_PAD : 0;
   const lantern = lit && cur ? styles.on : styles.off;
   const [[fx1, fy1], [fx2, fy2]] = endFade;
 
@@ -60,10 +63,10 @@ export function RoadSvg({ layout, lit }: RoadSvgProps) {
         <linearGradient
           id="jr-litfill"
           gradientUnits="userSpaceOnUse"
-          x1={litX - LIT_RUN}
-          y1="0"
-          x2={litX}
-          y2="0"
+          x1={down ? 0 : litAt - LIT_RUN}
+          y1={down ? litAt - LIT_RUN : 0}
+          x2={down ? 0 : litAt}
+          y2={down ? litAt : 0}
         >
           <stop offset="0%" className={styles.litStart} />
           <stop offset="70%" className={styles.litMid} />
@@ -98,8 +101,12 @@ export function RoadSvg({ layout, lit }: RoadSvgProps) {
           <rect
             x={-CLIP_PAD}
             y={-CLIP_PAD}
-            className={styles.flow}
-            style={{ width: lit ? litX + CLIP_PAD : 0, height: trackH + 2 * CLIP_PAD }}
+            className={down ? styles.flowDown : styles.flow}
+            style={
+              down
+                ? { width: trackW + 2 * CLIP_PAD, height: reach }
+                : { width: reach, height: trackH + 2 * CLIP_PAD }
+            }
           />
         </clipPath>
       </defs>

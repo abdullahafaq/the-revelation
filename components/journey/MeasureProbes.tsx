@@ -9,16 +9,18 @@ import signStyles from './Signpost.module.css';
 export interface TextMeasure {
   name: (text: string) => number;
   arabic: (text: string) => number;
+  /** The Arabic name on its own line, as the road down the page shows it. */
+  arabicLine: (text: string) => number;
   sign: (text: string) => number;
   signArabic: (text: string) => number;
 }
 
 function measurer(el: Element | null, ctx: CanvasRenderingContext2D): (text: string) => number {
-  // Built from the longhands: the `font` shorthand reads as "" when a font-variant-* is set.
-  const cs = el ? getComputedStyle(el) : null;
-  const font = cs ? `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}` : '';
+  // Read at each layout, as label sizes change across 768 px. Built from the longhands: the `font`
+  // shorthand reads as "" when a font-variant-* is set.
   return (text) => {
-    ctx.font = font;
+    const cs = el ? getComputedStyle(el) : null;
+    ctx.font = cs ? `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}` : '';
     return ctx.measureText(text).width;
   };
 }
@@ -37,6 +39,7 @@ interface MeasureProbesProps {
 export function MeasureProbes({ latin, arabic: arabicText, onMeasure }: MeasureProbesProps) {
   const name = useRef<HTMLSpanElement>(null);
   const arabic = useRef<HTMLSpanElement>(null);
+  const arabicLine = useRef<HTMLSpanElement>(null);
   const sign = useRef<HTMLSpanElement>(null);
   const signArabic = useRef<HTMLSpanElement>(null);
 
@@ -49,6 +52,7 @@ export function MeasureProbes({ latin, arabic: arabicText, onMeasure }: MeasureP
       onMeasure({
         name: measurer(name.current, ctx),
         arabic: measurer(arabic.current, ctx),
+        arabicLine: measurer(arabicLine.current, ctx),
         sign: measurer(sign.current, ctx),
         signArabic: measurer(signArabic.current, ctx),
       });
@@ -67,6 +71,9 @@ export function MeasureProbes({ latin, arabic: arabicText, onMeasure }: MeasureP
         {latin}
       </span>
       <span ref={arabic} lang="ar" dir="rtl" className={stopStyles.arabic}>
+        {arabicText}
+      </span>
+      <span ref={arabicLine} lang="ar" dir="rtl" className={stopStyles.arLine}>
         {arabicText}
       </span>
       <span ref={sign} className={signStyles.name}>

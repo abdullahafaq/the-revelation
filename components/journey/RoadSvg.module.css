@@ -59,6 +59,10 @@
     transition: width var(--dur-journey-flow) var(--ease-journey-flow);
   }
 
+  .flowDown {
+    transition: height var(--dur-journey-flow) var(--ease-journey-flow);
+  }
+
   .lantern {
     transition: opacity var(--dur-journey-lantern) ease var(--journey-lantern-delay);
   }

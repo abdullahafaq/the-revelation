@@ -53,6 +53,22 @@ export function roadView(layout: RoadLayout, x: number, aim: number): RoadView {
   };
 }
 
+/**
+ * The chrome for the road down the page, scrolled to `top` within the road's track and heading to
+ * `aim` (the arrival's or a chapter's smooth scroll): the chapter at the middle of the screen, and
+ * the scene and paintings where the page is heading. Mobile has no hint and no up-next card.
+ */
+export function mobileRoadView(layout: RoadLayout, top: number, aim: number, viewH: number): RoadView {
+  const middle = viewH / 2;
+  return {
+    group: groupAt(top + middle, layout),
+    scene: groupAt(aim + middle, layout),
+    paint: paintingGroups({ groups: layout.groups, viewW: viewH }, aim),
+    hint: null,
+    upNext: false,
+  };
+}
+
 const sameHint = (a: Hint | null, b: Hint | null) =>
   a === b ||
   (a?.kind === 'more' && b?.kind === 'more' && a.count === b.count) ||

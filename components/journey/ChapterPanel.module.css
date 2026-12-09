@@ -153,3 +153,14 @@
     pointer-events: none;
   }
 }
+
+/* In the mobile sheet: the board's 48 px rows (board 274–282). */
+.sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet .row {
+  height: var(--journey-sheet-row-h);
+  min-width: 0;
+}

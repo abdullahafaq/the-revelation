@@ -1,0 +1,97 @@
+/* Placed down the road by the layout; before that, the first one sits where the layout will put it. */
+.head {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--nav-reserve) + var(--journey-mhead-top));
+  right: var(--journey-mhead-right);
+  left: var(--journey-mhead-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--journey-ink);
+  text-shadow: var(--journey-mhead-shadow);
+}
+
+.measuring {
+  visibility: hidden;
+}
+
+.calligraphy {
+  display: block;
+  width: auto;
+  max-width: 70%;
+  height: var(--journey-mcal-h);
+  object-fit: contain;
+  object-position: left center;
+  filter: var(--journey-mcal-glow);
+}
+
+.kicker {
+  margin: 0;
+  color: var(--journey-kicker);
+  font-size: var(--text-journey-mkicker);
+  font-weight: var(--weight-medium);
+}
+
+.title {
+  margin: 0;
+  color: var(--on-art);
+  font-family: var(--font-display);
+  font-size: var(--text-journey-mtitle);
+  font-weight: var(--weight-light);
+  line-height: 1.06;
+  letter-spacing: var(--tracking-tight);
+}
+
+.line {
+  margin: 0;
+  color: var(--journey-line);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  margin-top: var(--space-0-5);
+}
+
+.count {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+
+/* Holds the count's place until the reader's progress is known, so nothing shifts (ruling R2). */
+.pending {
+  visibility: hidden;
+}
+
+.bar {
+  width: var(--journey-mbar-w);
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--journey-bar-track);
+}
+
+.fill {
+  display: block;
+  height: 3px;
+  background: var(--gold-500);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5) var(--space-3-5);
+  min-height: var(--tap);
+  margin-top: var(--space-1);
+  text-shadow: none;
+}
+
+.continue {
+  font-size: var(--text-md);
+}

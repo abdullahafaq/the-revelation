@@ -2,7 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { endSign, nineGroups } from './__fixtures__/groups.ts';
 import { deskLayout } from './layout-desk.ts';
 import { mobileLayout } from './layout-mobile.ts';
-import { anchoredX, arrivalX, clampScroll, groupStartX, nearestStopAt } from './scroll.ts';
+import {
+  anchoredTop,
+  anchoredX,
+  arrivalTop,
+  arrivalX,
+  chapterTop,
+  clampScroll,
+  groupStartX,
+  nearestStopAt,
+  stopTop,
+  stopX,
+} from './scroll.ts';
 
 const base = { stopLabelWidth: () => 120, mode: 'rev' as const, current: null, endSign };
 const desk = deskLayout({ ...base, width: 1440, height: 860, groups: nineGroups() });
@@ -81,5 +92,75 @@ describe('groupStartX', () => {
 
   it('clamps the first group to the start', () => {
     expect(groupStartX(desk, 0)).toBe(0);
+  });
+});
+
+describe('stopX', () => {
+  it('brings any stop to the focus line, within the road', () => {
+    const s = desk.stops[40];
+    expect(stopX(desk, 40)).toBeCloseTo((s?.x ?? 0) - desk.focusX);
+    expect(stopX(desk, 0)).toBe(0);
+    expect(stopX(desk, 113)).toBeLessThanOrEqual(desk.maxX);
+  });
+});
+
+const mobileAt = (current: number | null, headerHeight = 300) =>
+  mobileLayout({
+    ...base,
+    current,
+    width: 390,
+    navH: 64,
+    groups: nineGroups().map((g) => ({ ...g, headerHeight })),
+  });
+
+describe('arrivalTop', () => {
+  it('scrolls the current stop to 46 % of the viewport', () => {
+    const id = nineGroups()[4]?.items[3] ?? 0;
+    const lay = mobileAt(id);
+    const s = lay.stops[lay.currentIndex];
+    expect(arrivalTop(lay, 844)).toBeCloseTo((s?.y ?? 0) - 844 * 0.46);
+  });
+
+  it('goes to the last stop when there is no current one', () => {
+    expect(arrivalTop(mobile, 844)).toBeCloseTo((mobile.stops.at(-1)?.y ?? 0) - 844 * 0.46);
+  });
+
+  it('never scrolls above the page', () => {
+    const first = nineGroups()[0]?.items[0] ?? 0;
+    expect(arrivalTop(mobileAt(first), 4000)).toBe(0);
+  });
+});
+
+describe('stopTop', () => {
+  it('puts a stop at a given height on screen', () => {
+    const s = mobile.stops[60];
+    expect(stopTop(mobile, 60, 422)).toBeCloseTo((s?.y ?? 0) - 422);
+    expect(stopTop(mobile, 0, 2000)).toBe(0);
+  });
+});
+
+describe('anchoredTop', () => {
+  it('keeps the stop nearest the middle of the screen at the same height', () => {
+    const taller = mobileAt(null, 420);
+    const top = 9000;
+    const i = nearestStopAt(top + 844 / 2, mobile);
+    const before = (mobile.stops[i]?.y ?? 0) - top;
+    const next = anchoredTop(mobile, top, 844, taller);
+    expect((taller.stops[i]?.y ?? 0) - next).toBeCloseTo(before);
+  });
+
+  it('never scrolls above the page', () => {
+    expect(anchoredTop(mobileAt(null, 420), 0, 844, mobile)).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('chapterTop', () => {
+  it("brings a chapter's header to 112 px under the nav (the board's goGroup)", () => {
+    const g = mobile.groups[3];
+    expect(chapterTop(mobile, 3, 64)).toBe((g?.headerTop ?? 0) - 64 - 112);
+  });
+
+  it('stops at the top of the page', () => {
+    expect(chapterTop(mobile, 0, 200)).toBe(0);
   });
 });
