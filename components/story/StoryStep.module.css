@@ -8,10 +8,6 @@
   padding: var(--space-4) var(--story-pad-x) var(--story-step-pad-b);
 }
 
-.right {
-  align-items: flex-end;
-}
-
 .panel {
   box-sizing: border-box;
   display: flex;
@@ -53,8 +49,7 @@
 }
 
 @media (max-width: 743px) {
-  .inner,
-  .right {
+  .inner {
     align-items: stretch;
   }
 

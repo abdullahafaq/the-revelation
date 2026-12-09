@@ -10,10 +10,10 @@ interface StoryStepProps extends StoryScreenProps<'step'> {
   ayah?: ReactNode;
 }
 
-/** A moment in the part: a glass panel low on the painting, on the side the part's framing leaves free. */
-export function StoryStep({ part, screen, t, ayah }: StoryStepProps) {
+/** A moment in the part: a glass panel at the bottom left, the painting reframed to leave it room. */
+export function StoryStep({ screen, t, ayah }: StoryStepProps) {
   return (
-    <StoryScroll className={part.stage.side === 'right' ? `${styles.inner} ${styles.right}` : styles.inner}>
+    <StoryScroll className={styles.inner}>
       <article className={`${styles.panel} ${entrance.panel}`}>
         <h2 className={styles.heading}>{screen.heading}</h2>
         {screen.text ? <p className={styles.text}>{screen.text}</p> : null}

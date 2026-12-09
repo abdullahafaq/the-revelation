@@ -1,7 +1,6 @@
 [
   {
     "part": 1,
-    "side": "left",
     "pos": "62% 50%",
     "stepPos": "66% 50%",
     "stepScale": 1,
@@ -10,7 +9,6 @@
   },
   {
     "part": 2,
-    "side": "right",
     "pos": "50% 50%",
     "stepPos": "0% 50%",
     "stepScale": 1.2,
@@ -19,7 +17,6 @@
   },
   {
     "part": 3,
-    "side": "right",
     "pos": "50% 50%",
     "stepPos": "70% 50%",
     "stepScale": 1,
@@ -28,7 +25,6 @@
   },
   {
     "part": 4,
-    "side": "right",
     "pos": "50% 50%",
     "stepPos": "50% 50%",
     "stepScale": 1,
@@ -37,7 +33,6 @@
   },
   {
     "part": 5,
-    "side": "right",
     "pos": "50% 50%",
     "stepPos": "0% 55%",
     "stepScale": 1.2,
@@ -46,7 +41,6 @@
   },
   {
     "part": 6,
-    "side": "left",
     "pos": "50% 60%",
     "stepPos": "66% 60%",
     "stepScale": 1,

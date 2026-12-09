@@ -113,7 +113,6 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
     stage: [
       {
         part: 1,
-        side: 'left',
         pos: '50% 50%',
         stepPos: '50% 50%',
         stepScale: 1,

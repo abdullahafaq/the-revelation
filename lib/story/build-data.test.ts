@@ -51,7 +51,6 @@ const part = (n: number, patch: Partial<StoryPart> = {}): StoryPart => ({
 });
 const stage = (n: number): StageEntry => ({
   part: n,
-  side: 'left',
   pos: '50% 50%',
   stepPos: '50% 50%',
   stepScale: 1,
