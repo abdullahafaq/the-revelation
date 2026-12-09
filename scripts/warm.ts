@@ -6,6 +6,7 @@
 // Pass another origin to warm a preview:
 //   pnpm warm http://localhost:8787
 import index from '../content/feelings/index.json' with { type: 'json' };
+import { feelingHref } from '../lib/quran/route-params.ts';
 import { SURAH_COUNT } from '../lib/quran/verse-key.ts';
 import { HIDDEN_PAGES } from '../lib/routes/hidden-pages.ts';
 
@@ -16,7 +17,7 @@ const TIMEOUT_MS = 30_000;
 const paths = [
   '/',
   ...Object.values(HIDDEN_PAGES),
-  ...index.map((slug) => `/feelings/${slug}`),
+  ...index.map(feelingHref),
   ...Array.from({ length: SURAH_COUNT }, (_, i) => `/quran/${i + 1}`),
 ];
 const failures: string[] = [];

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ayahFromHash,
   ayahHash,
+  feelingHref,
   isStoryHash,
   noteFromHash,
   noteHref,
@@ -69,5 +70,11 @@ describe('noteHref / noteFromHash', () => {
     for (const hash of ['', '#note-', '#note-0', '#note-8', '#note-02', '#story', '#ayah-3', 'note-3']) {
       expect(noteFromHash(hash, 7)).toBeNull();
     }
+  });
+});
+
+describe('feelingHref', () => {
+  it('is the feeling under /feelings', () => {
+    expect(feelingHref('sad')).toBe('/feelings/sad');
   });
 });

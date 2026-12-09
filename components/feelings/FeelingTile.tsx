@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import type { FeelingSummary } from '@/lib/feelings/types';
+import { feelingHref } from '@/lib/quran/route-params';
 import styles from './FeelingTile.module.css';
 
 /** Longer labels (Overwhelmed) take the board's smaller size so they stay on one line. */
@@ -8,7 +9,7 @@ const LONG_LABEL = 8;
 
 interface FeelingTileProps {
   feeling: FeelingSummary;
-  /** Position in the grid, for the staggered entrance (capped by the CSS). */
+  /** Position in the grid, for the staggered entrance (capped at 14 here). */
   index: number;
 }
 
@@ -16,7 +17,7 @@ interface FeelingTileProps {
 export function FeelingTile({ feeling, index }: FeelingTileProps) {
   return (
     <Link
-      href={`/feelings/${feeling.slug}`}
+      href={feelingHref(feeling.slug)}
       className={styles.tile}
       style={{ '--i': Math.min(index, 14) } as CSSProperties}
     >

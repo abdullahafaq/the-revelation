@@ -1,3 +1,5 @@
+import { HIDDEN_PAGES } from '../routes/hidden-pages.ts';
+
 const CANONICAL_INT = /^(0|[1-9]\d*)$/;
 
 /**
@@ -51,4 +53,9 @@ export function noteHref(surah: number, ayah: number): string {
 export function noteFromHash(hash: string, versesCount: number): number | null {
   if (!hash.startsWith(NOTE_HASH_PREFIX)) return null;
   return parseRouteInt(hash.slice(NOTE_HASH_PREFIX.length), 1, versesCount);
+}
+
+/** One feeling's page. */
+export function feelingHref(slug: string): string {
+  return `${HIDDEN_PAGES.feelings}/${slug}`;
 }

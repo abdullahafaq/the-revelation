@@ -253,9 +253,7 @@ export function Reader({ data, t }: ReaderProps) {
     if (note !== null) {
       // The sheet shows the ayah whether or not its page has loaded; the page behind it follows.
       openSheet({ kind: 'verse', ayah: note, tab: 'reflections' });
-      void pages.ensureLoaded(note).then((loaded) => {
-        if (loaded) void scrollToAyah(note);
-      });
+      void scrollToAyah(note);
       return;
     }
     const at = ayahFromHash(window.location.hash, surah.versesCount);

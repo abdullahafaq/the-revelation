@@ -3,10 +3,10 @@
 // Reads index.json directly, without zod, to keep the proxy bundle small.
 
 import index from '../../content/feelings/index.json' with { type: 'json' };
+import { feelingHref } from '../quran/route-params.ts';
 
-const slugs: ReadonlySet<string> = new Set(index);
+const paths: ReadonlySet<string> = new Set(index.map(feelingHref));
 
 export function isFeelingPath(pathname: string): boolean {
-  const [first = '', slug = '', ...rest] = pathname.replace(/\/$/, '').split('/').slice(1);
-  return first === 'feelings' && rest.length === 0 && slugs.has(slug);
+  return paths.has(pathname.replace(/\/$/, ''));
 }
