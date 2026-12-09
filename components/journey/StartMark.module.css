@@ -1,0 +1,51 @@
+.mark {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  overflow: visible;
+}
+
+.shadow {
+  fill: var(--journey-sign-shadow);
+}
+
+.post {
+  fill: var(--journey-sign-post);
+  stroke: var(--journey-sign-post-edge);
+  stroke-width: 0.8;
+}
+
+/* The signposts' wood gradient, defined once in the road's SVG (RoadSvg). */
+.board {
+  fill: url(#jr-sign);
+  stroke: var(--journey-sign-edge);
+  stroke-width: 1.1;
+}
+
+.nail {
+  fill: var(--journey-sign-nail);
+}
+
+.year {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--journey-sign-ink);
+  font-size: var(--text-journey-sign-year);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: var(--tracking-caps);
+  text-shadow: var(--journey-sign-ink-shadow);
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-2deg);
+}

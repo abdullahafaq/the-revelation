@@ -12,6 +12,14 @@ const LIT_RUN = 2600;
 const CLIP_PAD = 60;
 const MASK_PAD = 600;
 const LANTERN_R = 190;
+// The start's fade eases in, as the desktop road's left end does (--journey-road-mask): a sand road
+// on a night sky reads as a hard edge at even a third of its strength.
+const START_EASE = [
+  ['0%', 0],
+  ['35%', 0.12],
+  ['65%', 0.42],
+  ['100%', 1],
+] as const;
 const LANTERN_CORE_R = 70;
 
 interface RoadSvgProps {
@@ -40,6 +48,8 @@ export function RoadSvg({ layout, lit }: RoadSvgProps) {
   const reach = lit ? litAt + CLIP_PAD : 0;
   const lantern = lit && cur ? styles.on : styles.off;
   const [[fx1, fy1], [fx2, fy2]] = endFade;
+  const maskBox = { x: -MASK_PAD, y: -MASK_PAD, width: trackW + 2 * MASK_PAD, height: trackH + 2 * MASK_PAD };
+  const start = layout.startFade;
 
   return (
     <svg
@@ -81,22 +91,28 @@ export function RoadSvg({ layout, lit }: RoadSvgProps) {
           <stop offset="0%" className={styles.maskOn} />
           <stop offset="100%" className={styles.maskOff} />
         </linearGradient>
-        <mask
-          id="jr-endm"
-          maskUnits="userSpaceOnUse"
-          x={-MASK_PAD}
-          y={-MASK_PAD}
-          width={trackW + 2 * MASK_PAD}
-          height={trackH + 2 * MASK_PAD}
-        >
-          <rect
-            x={-MASK_PAD}
-            y={-MASK_PAD}
-            width={trackW + 2 * MASK_PAD}
-            height={trackH + 2 * MASK_PAD}
-            fill="url(#jr-endg)"
-          />
+        <mask id="jr-endm" maskUnits="userSpaceOnUse" {...maskBox}>
+          <rect {...maskBox} fill="url(#jr-endg)" />
         </mask>
+        {start ? (
+          <>
+            <linearGradient
+              id="jr-startg"
+              gradientUnits="userSpaceOnUse"
+              x1={start[0][0]}
+              y1={start[0][1]}
+              x2={start[1][0]}
+              y2={start[1][1]}
+            >
+              {START_EASE.map(([offset, opacity]) => (
+                <stop key={offset} offset={offset} className={styles.maskOn} stopOpacity={opacity} />
+              ))}
+            </linearGradient>
+            <mask id="jr-startm" maskUnits="userSpaceOnUse" {...maskBox}>
+              <rect {...maskBox} fill="url(#jr-startg)" />
+            </mask>
+          </>
+        ) : null}
         <clipPath id="jr-litclip">
           <rect
             x={-CLIP_PAD}
@@ -121,18 +137,20 @@ export function RoadSvg({ layout, lit }: RoadSvgProps) {
         />
       ))}
       {cur ? <circle cx={cur.x} cy={cur.y} r={LANTERN_R} className={`${styles.lantern} ${lantern}`} /> : null}
-      <g mask="url(#jr-endm)">
-        <path d={road.shadow2} className={styles.shadowFar} />
-        <path d={road.shadow1} className={styles.shadowNear} />
-        <path d={road.edge} className={styles.edge} />
-        <path d={road.sand} className={styles.sand} />
-        <path d={road.sand} className={styles.lit} clipPath="url(#jr-litclip)" />
-        {grain ? <path d={road.sand} className={styles.grain} /> : null}
-        {cur ? (
-          <circle cx={cur.x} cy={cur.y} r={LANTERN_CORE_R} className={`${styles.lantern} ${lantern}`} />
-        ) : null}
-        <path d={road.track} className={styles.track} />
-        <path d={layout.stones} className={styles.stones} />
+      <g mask={start ? 'url(#jr-startm)' : undefined}>
+        <g mask="url(#jr-endm)">
+          <path d={road.shadow2} className={styles.shadowFar} />
+          <path d={road.shadow1} className={styles.shadowNear} />
+          <path d={road.edge} className={styles.edge} />
+          <path d={road.sand} className={styles.sand} />
+          <path d={road.sand} className={styles.lit} clipPath="url(#jr-litclip)" />
+          {grain ? <path d={road.sand} className={styles.grain} /> : null}
+          {cur ? (
+            <circle cx={cur.x} cy={cur.y} r={LANTERN_CORE_R} className={`${styles.lantern} ${lantern}`} />
+          ) : null}
+          <path d={road.track} className={styles.track} />
+          <path d={layout.stones} className={styles.stones} />
+        </g>
       </g>
     </svg>
   );

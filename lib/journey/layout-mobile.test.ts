@@ -37,6 +37,32 @@ describe('mobileLayout', () => {
     expect(lay.trackH).toBeGreaterThan(lay.stops.at(-1)?.y ?? 0);
   });
 
+  it('starts the road below the chapter chip, faded in, with the first chapter’s year at its start', () => {
+    // The chip sits 10 px under the nav's band and is 40 px tall (--journey-chip-top, --journey-chip-h).
+    const chipBottom = input.navH + 10 + 40;
+    const [[, fadeFrom], [, fadeTo]] = lay.startFade ?? [
+      [0, 0],
+      [0, 0],
+    ];
+    expect(fadeFrom).toBeGreaterThan(chipBottom);
+    expect(fadeTo).toBeGreaterThan(fadeFrom);
+    // The road's first point may sit a few px into the fade's clear band, never under the chip.
+    expect(Math.min(...lay.road.points.map(([, y]) => y))).toBeGreaterThan(chipBottom);
+    expect(lay.startMark?.year).toBe(groups[0]?.signYear);
+    expect(lay.startMark?.y).toBeGreaterThan(chipBottom);
+  });
+
+  it('puts no year plate at the juz road’s start', () => {
+    expect(mobileLayout({ ...input, mode: 'juz' }).startMark).toBeUndefined();
+  });
+
+  it('fades the road out past the end sign, keeping its width to the end', () => {
+    const [[, fadeFrom], [, fadeTo]] = lay.endFade;
+    expect(fadeFrom).toBeGreaterThan(lay.endSign[1]);
+    expect(fadeTo).toBeGreaterThan(fadeFrom);
+    expect(Math.max(...lay.road.points.map(([, y]) => y))).toBeLessThanOrEqual(fadeTo);
+  });
+
   it('draws the current stop larger', () => {
     for (const s of lay.stops) expect(s.size).toBe(s.id === 7 ? 40 : 28);
   });
