@@ -134,13 +134,13 @@
 .textarea {
   box-sizing: border-box;
   width: 100%;
-  padding: 14px 16px;
+  padding: var(--reader-note-pad-y) var(--reader-note-pad-x);
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--reader-note-radius);
   background: var(--reader-note);
   color: var(--reader-ink);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--reader-note-size);
   line-height: var(--leading-relaxed);
   resize: vertical;
 }
@@ -158,13 +158,13 @@
   opacity: 1;
 }
 
-/* The textarea's box (five rows and its padding), so nothing moves when the note lands. */
+/* The textarea's box (its five rows and its padding), so nothing moves when the note lands. */
 .noteSkeleton {
   width: 100%;
-  height: calc(5lh + 28px);
-  font-size: 16px;
+  height: calc(5lh + 2 * var(--reader-note-pad-y));
+  font-size: var(--reader-note-size);
   line-height: var(--leading-relaxed);
-  border-radius: 16px;
+  border-radius: var(--reader-note-radius);
 }
 
 .saveRow {

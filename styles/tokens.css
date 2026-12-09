@@ -388,6 +388,11 @@
   /* Text sizes the reader's Aa panel changes (DEFAULT_PREFS: 34 and 18). */
   --reader-ar-size: 34px;
   --reader-tr-size: 18px;
+  /* The note box in the Reflections tab, shared with the skeleton that holds its place. */
+  --reader-note-pad-y: var(--space-3-5);
+  --reader-note-pad-x: var(--space-4);
+  --reader-note-radius: 16px;
+  --reader-note-size: 16px;
   --reader-bg: var(--ivory-200);
   --reader-hero-scrim: linear-gradient(
     180deg,
