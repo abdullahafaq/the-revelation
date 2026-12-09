@@ -48,7 +48,6 @@ export function JourneyBackdrop({ scenes, wanted, active }: JourneyBackdropProps
           <picture key={key}>
             {image.portrait ? <source media="(max-width: 767px)" srcSet={image.portrait} /> : null}
             <img
-              src={image.src}
               alt=""
               decoding="async"
               fetchPriority={key === active ? 'high' : 'low'}
@@ -56,10 +55,15 @@ export function JourneyBackdrop({ scenes, wanted, active }: JourneyBackdropProps
                 key === active && loaded.includes(key) ? `${styles.scene} ${styles.on}` : styles.scene
               }
               onLoad={() => markLoaded(key)}
+              // The src is set here, once the img sits in its <picture> beside the portrait
+              // <source>: WebKit fetches an img's src as soon as it's set, so a src set by React
+              // before the img is attached downloads the landscape file too (approval change A).
               // A painting already in the memory cache can finish before onLoad is attached. Only
               // once: this callback is new on every render, so an update each time would loop.
               ref={(img) => {
-                if (img?.complete && img.naturalWidth > 0 && !loaded.includes(key)) markLoaded(key);
+                if (!img) return;
+                if (!img.hasAttribute('src')) img.src = image.src;
+                if (img.complete && img.naturalWidth > 0 && !loaded.includes(key)) markLoaded(key);
               }}
             />
           </picture>
