@@ -7,7 +7,7 @@ import { DEFAULT_PREFS } from '@/lib/progress/local-store';
 import { useProgress, useSyncStores } from '@/lib/progress/ProgressProvider';
 import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
-import { ayahFromHash, isStoryHash } from '@/lib/quran/route-params';
+import { ayahFromHash, isStoryHash, noteFromHash } from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
 import { type BookmarkHome, intentsToReplay, mergeLoaded, withBookmark } from '@/lib/reader/bookmarks';
 import { readerKeyAction } from '@/lib/reader/keys';
@@ -170,9 +170,10 @@ export function Reader({ data, t }: ReaderProps) {
       store.getGoal(),
     ]).then(([savedPrefs, savedBookmarks, session, readSurahs, seenMoments, savedGoal]) => {
       if (!live) return;
-      // Arriving for the story sheet (#story, from Today) is not the moment to show the Moment.
+      // Arriving for the story sheet (#story, from Today) or a note (#note-N, from Feelings) is not the moment to show the Moment.
       const askedForStory = isStoryHash(window.location.hash) && data.story.behind.length > 0;
-      if (hasMoment && !askedForStory && !seenMoments.includes(surah.number)) setMomentOpen(true);
+      const askedForNote = noteFromHash(window.location.hash, surah.versesCount) !== null;
+      if (hasMoment && !askedForStory && !askedForNote && !seenMoments.includes(surah.number)) setMomentOpen(true);
       setPrefs(savedPrefs);
       setPrefsLoaded(true);
       setBookmarks(mergeLoaded(savedBookmarks, touched.current));
@@ -183,7 +184,7 @@ export function Reader({ data, t }: ReaderProps) {
     return () => {
       live = false;
     };
-  }, [store, home, surah.number, hasMoment, data.story.behind.length]);
+  }, [store, home, surah.number, surah.versesCount, hasMoment, data.story.behind.length]);
 
   // The Moment's "listen for" ayah may sit past the first 50; fetch its page while the Moment opens.
   const highlightAyah = data.story.moment ? (parseVerseKey(data.story.moment.highlight)?.from ?? null) : null;
@@ -245,6 +246,15 @@ export function Reader({ data, t }: ReaderProps) {
     if (isStoryHash(window.location.hash)) {
       if (data.story.behind.length === 0) return;
       openSheet({ kind: 'story' });
+      return;
+    }
+    const note = noteFromHash(window.location.hash, surah.versesCount);
+    if (note !== null) {
+      // The sheet shows the ayah whether or not its page has loaded; the page behind it follows.
+      openSheet({ kind: 'verse', ayah: note, tab: 'reflections' });
+      void pages.ensureLoaded(note).then((loaded) => {
+        if (loaded) void scrollToAyah(note);
+      });
       return;
     }
     const at = ayahFromHash(window.location.hash, surah.versesCount);

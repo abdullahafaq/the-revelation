@@ -39,3 +39,16 @@ export function readerHref(surah: number, ayah = 1): string {
 export function storyHref(surah: number): string {
   return `/quran/${surah}${STORY_HASH}`;
 }
+
+const NOTE_HASH_PREFIX = '#note-';
+
+/** A surah in the reader with the Reflections sheet open on an ayah (`/quran/9#note-40`), where the note box is. */
+export function noteHref(surah: number, ayah: number): string {
+  return `/quran/${surah}${NOTE_HASH_PREFIX}${ayah}`;
+}
+
+/** The ayah a `#note-N` fragment points at, or null when it isn't one or is past the surah's end. */
+export function noteFromHash(hash: string, versesCount: number): number | null {
+  if (!hash.startsWith(NOTE_HASH_PREFIX)) return null;
+  return parseRouteInt(hash.slice(NOTE_HASH_PREFIX.length), 1, versesCount);
+}
