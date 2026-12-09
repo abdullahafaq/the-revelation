@@ -18,3 +18,24 @@ export function markOffered(storage: Storage | null, account: string): void {
     // Not remembered; wasOffered already treats unusable storage as offered.
   }
 }
+
+const checkedKey = (account: string) => `${SYNC_OFFERED_PREFIX}${account}:checked`;
+
+/** The fingerprint of this device's side when a check last found nothing to bring, if any. */
+export function checkedFingerprint(storage: Storage | null, account: string): string | null {
+  try {
+    return storage?.getItem(checkedKey(account)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remembers a check that found nothing to bring; null forgets it, so the next load asks again. */
+export function markChecked(storage: Storage | null, account: string, fingerprint: string | null): void {
+  try {
+    if (fingerprint === null) storage?.removeItem(checkedKey(account));
+    else storage?.setItem(checkedKey(account), fingerprint);
+  } catch {
+    // Not remembered: the next load checks the account again, which costs reads, not correctness.
+  }
+}

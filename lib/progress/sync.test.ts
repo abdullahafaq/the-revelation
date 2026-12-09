@@ -3,11 +3,14 @@ import { NOTE_MAX } from './note-limits.ts';
 import type { QuranIdStore } from './quran-id-store.ts';
 import {
   applySync,
+  checkSync,
   isEmptyPlan,
+  nothingToBring,
   planSync,
   readSyncSide,
   SYNC_OFFERED_PREFIX,
   type SyncSide,
+  syncFingerprint,
 } from './sync.ts';
 import type { Note, ReadingSession } from './types.ts';
 
@@ -199,5 +202,79 @@ describe('readSyncSide', () => {
       }),
     };
     await expect(readSyncSide(store)).rejects.toThrow();
+  });
+});
+
+function source(side: SyncSide) {
+  return {
+    getBookmarks: vi.fn(async () => side.bookmarks),
+    getLastSession: vi.fn(async () => side.session),
+    getAllNotes: vi.fn(async () => side.notes),
+  };
+}
+
+const MINE: SyncSide = {
+  bookmarks: ['68:4', '1:1'],
+  session: session('2026-12-01T10:00:00.000Z'),
+  notes: [note('68:4', 'A reflection on character'), note('2:255', 'The Throne verse')],
+};
+
+describe('nothingToBring', () => {
+  it('is true for a device with nothing sync could send', () => {
+    expect(nothingToBring(EMPTY)).toBe(true);
+    expect(nothingToBring({ ...EMPTY, notes: [note('1:1', 'tiny')] })).toBe(true);
+    expect(nothingToBring({ ...EMPTY, notes: [note('1:1', 'a'.repeat(NOTE_MAX + 1))] })).toBe(true);
+  });
+
+  it('is false once there is any bookmark, session or note Quran ID would keep', () => {
+    expect(nothingToBring({ ...EMPTY, bookmarks: ['1:1'] })).toBe(false);
+    expect(nothingToBring({ ...EMPTY, session: session('2026-12-01T10:00:00.000Z') })).toBe(false);
+    expect(nothingToBring({ ...EMPTY, notes: [note('1:1', 'A longer note')] })).toBe(false);
+  });
+});
+
+describe('syncFingerprint', () => {
+  it('is the same whatever order the side was read in', () => {
+    const shuffled: SyncSide = {
+      ...MINE,
+      bookmarks: [...MINE.bookmarks].reverse(),
+      notes: [...MINE.notes].reverse(),
+    };
+    expect(syncFingerprint(shuffled)).toBe(syncFingerprint(MINE));
+  });
+
+  it('changes when any bookmark, the session or any note changes', () => {
+    const base = syncFingerprint(MINE);
+    expect(syncFingerprint({ ...MINE, bookmarks: [...MINE.bookmarks, '2:255'] })).not.toBe(base);
+    expect(syncFingerprint({ ...MINE, session: session('2026-12-01T10:00:00.000Z', 68, 5) })).not.toBe(base);
+    expect(syncFingerprint({ ...MINE, session: null })).not.toBe(base);
+    expect(syncFingerprint({ ...MINE, notes: [note('68:4', 'A reflection, edited')] })).not.toBe(base);
+  });
+});
+
+describe('checkSync', () => {
+  it('never asks the account when this device has nothing to bring', async () => {
+    const remote = source(MINE);
+    const { plan } = await checkSync(source(EMPTY), remote, null);
+    expect(isEmptyPlan(plan)).toBe(true);
+    expect(remote.getBookmarks).not.toHaveBeenCalled();
+    expect(remote.getLastSession).not.toHaveBeenCalled();
+    expect(remote.getAllNotes).not.toHaveBeenCalled();
+  });
+
+  it('never asks the account while this device is as it was when nothing was found to bring', async () => {
+    const remote = source(EMPTY);
+    const { plan } = await checkSync(source(MINE), remote, syncFingerprint(MINE));
+    expect(isEmptyPlan(plan)).toBe(true);
+    expect(remote.getBookmarks).not.toHaveBeenCalled();
+  });
+
+  it('asks the account again once this device has changed, and plans what it lacks', async () => {
+    const remote = source({ ...MINE, bookmarks: ['68:4'] });
+    const known = syncFingerprint({ ...MINE, bookmarks: ['68:4'] });
+    const check = await checkSync(source(MINE), remote, known);
+    expect(remote.getBookmarks).toHaveBeenCalledOnce();
+    expect(check.plan.bookmarks).toEqual(['1:1']);
+    expect(check.fingerprint).toBe(syncFingerprint(MINE));
   });
 });

@@ -11,16 +11,9 @@ import {
   useState,
 } from 'react';
 import { useSyncStores } from '@/lib/progress/ProgressProvider';
-import {
-  applySync,
-  isEmptyPlan,
-  planSync,
-  readSyncSide,
-  type SyncPlan,
-  type SyncResult,
-} from '@/lib/progress/sync';
+import { applySync, checkSync, isEmptyPlan, type SyncPlan, type SyncResult } from '@/lib/progress/sync';
 import { useAccount } from './AccountProvider.tsx';
-import { markOffered, wasOffered } from './sync-offer.ts';
+import { checkedFingerprint, markChecked, markOffered, wasOffered } from './sync-offer.ts';
 
 interface Sync {
   /** What this device would bring across; null while unknown, signed out or nothing to bring. */
@@ -56,8 +49,10 @@ function browserStorage(): Storage | null {
 
 /**
  * Compares this device's progress with the account after sign-in and offers the difference once
- * per account. Signed in and already offered, it only checks when the profile's row asks, so an
- * ordinary page load costs no extra Quran ID calls.
+ * per account. Page loads stay cheap: once the sheet has been offered, only the profile's row asks
+ * for a check; before that, this device's side is read first, and Quran ID is asked only when
+ * there is something here to bring and it has changed since a check last found nothing to bring
+ * (a plan that is empty never opens the sheet, so it would otherwise be checked on every load).
  */
 export function SyncProvider({ children }: { children: ReactNode }) {
   const { status, account } = useAccount();
@@ -86,7 +81,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     }
     const key = `${account}:${round}`;
     if (started.current === key) return;
-    const offered = wasOffered(browserStorage(), account);
+    const storage = browserStorage();
+    const offered = wasOffered(storage, account);
     if (offered && !wanted) {
       setCheckedFor(account);
       return;
@@ -95,12 +91,15 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     latest.current += 1;
     const id = latest.current;
     const current = () => latest.current === id;
-    void Promise.all([readSyncSide(local), readSyncSide(quranId)])
-      .then(([mine, theirs]) => planSync(mine, theirs))
+    // The profile's row looks at the account itself, so it never trusts an earlier empty check.
+    const known = wanted ? null : checkedFingerprint(storage, account);
+    void checkSync(local, quranId, known)
       .then(
-        (next) => {
+        ({ plan: next, fingerprint }) => {
           if (!current()) return;
-          const bring = isEmptyPlan(next) ? null : next;
+          const empty = isEmptyPlan(next);
+          markChecked(storage, account, empty ? fingerprint : null);
+          const bring = empty ? null : next;
           setPlan(bring);
           // Only the first check opens the sheet; a re-check after a sync leaves it as it is.
           if (bring && !offered) setSheetPlan((open) => open ?? bring);

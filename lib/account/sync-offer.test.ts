@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SYNC_OFFERED_PREFIX } from '@/lib/progress/sync';
-import { markOffered, wasOffered } from './sync-offer.ts';
+import { checkedFingerprint, markChecked, markOffered, wasOffered } from './sync-offer.ts';
 
 function memory(): Storage {
   const data = new Map<string, string>();
@@ -40,5 +40,26 @@ describe('the sync offer', () => {
     expect(wasOffered(broken, 'abc')).toBe(true);
     expect(() => markOffered(broken, 'abc')).not.toThrow();
     expect(() => markOffered(null, 'abc')).not.toThrow();
+  });
+});
+
+describe('the last empty check', () => {
+  it('remembers a fingerprint per account, beside the offer, and forgets it on null', () => {
+    const storage = memory();
+    expect(checkedFingerprint(storage, 'abc')).toBeNull();
+    markChecked(storage, 'abc', 'f1');
+    expect(checkedFingerprint(storage, 'abc')).toBe('f1');
+    expect(checkedFingerprint(storage, 'other')).toBeNull();
+    expect(wasOffered(storage, 'abc')).toBe(false);
+    expect(storage.getItem(`${SYNC_OFFERED_PREFIX}abc:checked`)).toBe('f1');
+    markChecked(storage, 'abc', null);
+    expect(checkedFingerprint(storage, 'abc')).toBeNull();
+  });
+
+  it('reads as never checked when storage is unavailable, so the account is asked', () => {
+    expect(checkedFingerprint(null, 'abc')).toBeNull();
+    expect(checkedFingerprint(broken, 'abc')).toBeNull();
+    expect(() => markChecked(broken, 'abc', 'f1')).not.toThrow();
+    expect(() => markChecked(null, 'abc', null)).not.toThrow();
   });
 });

@@ -265,6 +265,9 @@ for (const viewport of VIEWPORTS) {
       request,
     }) => {
       test.slow();
+      // Something on this device to bring, or the check never asks Quran ID at all.
+      await page.goto(`/quran/${SURAH}`);
+      await bookmark(page, VERSE);
       // The first sync check holds the sign-in toast; slowing it keeps it running through the sign-out.
       await control(request, { delayBookmarksMs: SIGN_OUT_DELAY_MS });
       await signIn(page);

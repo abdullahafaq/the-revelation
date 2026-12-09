@@ -2,7 +2,11 @@ import { fitsQuranId } from './note-limits.ts';
 import type { QuranIdStore } from './quran-id-store.ts';
 import type { Note, ProgressStore, ReadingSession } from './types.ts';
 
-/** `rv:v1:sync:<account>` = `'offered'`: the sync sheet is offered once per account on this device. */
+/**
+ * `rv:v1:sync:<account>` = `'offered'`: the sync sheet is offered once per account on this device.
+ * `rv:v1:sync:<account>:checked` = the fingerprint of this device's side when a check last found
+ * nothing to bring.
+ */
 export const SYNC_OFFERED_PREFIX = 'rv:v1:sync:';
 
 export interface SyncSide {
@@ -57,10 +61,10 @@ export function planSync(local: SyncSide, remote: SyncSide): SyncPlan {
   };
 }
 
+type SyncSource = Pick<ProgressStore, 'getBookmarks' | 'getLastSession' | 'getAllNotes'>;
+
 /** One side of the check, read in full: a failed read rejects rather than look like "nothing". */
-export async function readSyncSide(
-  store: Pick<ProgressStore, 'getBookmarks' | 'getLastSession' | 'getAllNotes'>,
-): Promise<SyncSide> {
+export async function readSyncSide(store: SyncSource): Promise<SyncSide> {
   const [bookmarks, session, notes] = await Promise.all([
     store.getBookmarks(),
     store.getLastSession(),
@@ -71,6 +75,62 @@ export async function readSyncSide(
 
 export function isEmptyPlan(plan: SyncPlan): boolean {
   return plan.bookmarks.length === 0 && plan.session === null && plan.notes.length === 0;
+}
+
+const NOTHING: SyncSide = { bookmarks: [], session: null, notes: [] };
+
+/** True when this device holds nothing sync could send, whatever the account has: no need to ask it. */
+export function nothingToBring(local: SyncSide): boolean {
+  return isEmptyPlan(planSync(local, NOTHING));
+}
+
+/** cyrb53: a short, well-spread hash, enough to tell one device's progress from its next change. */
+function hash(text: string): string {
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    a = Math.imul(a ^ code, 2654435761);
+    b = Math.imul(b ^ code, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+
+/**
+ * Names this device's side as it stands, the same whatever order it was read in, so a check that
+ * found nothing to bring needn't ask the account again until something here changes.
+ */
+export function syncFingerprint(side: SyncSide): string {
+  const canonical = JSON.stringify([
+    [...new Set(side.bookmarks)].sort(),
+    side.session && [side.session.surah, side.session.ayah, side.session.at],
+    side.notes.map((note) => `${note.key}\n${note.text.trim()}`).sort(),
+  ]);
+  return hash(canonical);
+}
+
+export interface SyncCheck {
+  plan: SyncPlan;
+  /** This device's side when checked: kept with an empty plan, so the next load can skip the account. */
+  fingerprint: string;
+}
+
+/**
+ * The check, cheapest first: this device's side is read before the account's, and the account is
+ * only asked when there is something here it might lack that wasn't already found to be there
+ * (`known`, the fingerprint of the last check that found nothing to bring).
+ */
+export async function checkSync(
+  local: SyncSource,
+  remote: SyncSource,
+  known: string | null,
+): Promise<SyncCheck> {
+  const mine = await readSyncSide(local);
+  const fingerprint = syncFingerprint(mine);
+  if (nothingToBring(mine) || fingerprint === known) return { plan: NOTHING, fingerprint };
+  return { plan: planSync(mine, await readSyncSide(remote)), fingerprint };
 }
 
 /** Tries each write on its own, in order, so one failure never stops the rest. */
