@@ -22,7 +22,12 @@ export function AccountCardSkeleton({ copy, loadingLabel }: AccountCardSkeletonP
         {loadingLabel === undefined ? null : <span className="visually-hidden">{loadingLabel}</span>}
         <span className={`${styles.label} ${styles.ghost}`} aria-hidden="true">
           <span className={styles.unseen}>{copy.signedOutLine}</span>
-          <Skeleton shape="text" width="100%" height="100%" className={styles.cover} />
+          <Skeleton
+            shape="text"
+            width="100%"
+            height="100%"
+            className={`${styles.cover} ${styles.coverLines}`}
+          />
         </span>
         <span className={styles.ghost} aria-hidden="true">
           <Button disabled tabIndex={-1} className={styles.unseen}>

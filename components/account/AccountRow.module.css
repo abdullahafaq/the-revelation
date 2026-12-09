@@ -44,6 +44,16 @@
   inset: 0;
 }
 
+/* Over the line, one glyph-high bar per line of text it wraps to, like the text skeletons elsewhere. */
+.coverLines {
+  --half-leading: calc((1lh - 1em) / 2);
+  mask-image: repeating-linear-gradient(
+    transparent 0 var(--half-leading),
+    black var(--half-leading) calc(var(--half-leading) + 1em),
+    transparent calc(var(--half-leading) + 1em) 1lh
+  );
+}
+
 /* The board's switch rows: the whole row is the button, label and sub-line on the left. */
 .action {
   flex-wrap: nowrap;
