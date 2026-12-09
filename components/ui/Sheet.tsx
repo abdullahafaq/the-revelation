@@ -6,9 +6,11 @@ import {
   type PointerEvent,
   type ReactNode,
   type SyntheticEvent,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -29,13 +31,15 @@ interface SheetProps {
   footer?: ReactNode;
   /** When this changes the body scrolls back to the top (a new verse or tab in the same sheet). */
   scrollKey?: string;
+  /** The width (px) from which it slides in from the side; below it rises from the bottom. */
+  sideFrom?: number;
   children: ReactNode;
 }
 
 type Phase = 'closed' | 'open' | 'closing';
 type Mode = 'side' | 'bottom' | 'fade';
 
-const SIDE_QUERY = '(min-width: 744px)';
+const SIDE_FROM = 744;
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 
 // Media queries read through useSyncExternalStore with fixed server snapshots, so the first client
@@ -47,9 +51,7 @@ function subscribeTo(query: string) {
     return () => list.removeEventListener('change', onChange);
   };
 }
-const subscribeToSide = subscribeTo(SIDE_QUERY);
 const subscribeToReduced = subscribeTo(REDUCED_QUERY);
-const readSide = () => window.matchMedia(SIDE_QUERY).matches;
 const readReduced = () => window.matchMedia(REDUCED_QUERY).matches;
 const serverSide = () => true;
 const serverReduced = () => false;
@@ -76,8 +78,12 @@ export function Sheet({
   toolbar,
   footer,
   scrollKey,
+  sideFrom = SIDE_FROM,
   children,
 }: SheetProps) {
+  const sideQuery = `(min-width: ${sideFrom}px)`;
+  const subscribeToSide = useMemo(() => subscribeTo(sideQuery), [sideQuery]);
+  const readSide = useCallback(() => window.matchMedia(sideQuery).matches, [sideQuery]);
   const bodyRef = useRef<HTMLDivElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrollKey is the trigger, not a value read here.
   useEffect(() => {
