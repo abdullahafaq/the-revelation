@@ -325,23 +325,28 @@ export async function allNotes(token: string): Promise<Note[]> {
   return mappable(notes);
 }
 
-export async function saveNote(token: string, key: string, text: string): Promise<Note> {
-  const existing = await noteForVerse(token, key);
+/** Always a new note on the verse, beside any it has: sync appends and never writes over one. */
+export async function createNote(token: string, key: string, text: string): Promise<Note> {
   const range = keyToRange(key);
   if (!range) throw new QfError('bad_request', '/notes', undefined, 'not a verse key');
-  const { data } = existing
-    ? await call(token, {
-        method: 'PATCH',
-        path: `/notes/${encodeURIComponent(existing.id)}`,
-        body: { body: text },
-        schema: noteResponse,
-      })
-    : await call(token, {
-        method: 'POST',
-        path: '/notes',
-        body: { body: text, ranges: [range] },
-        schema: noteResponse,
-      });
+  const { data } = await call(token, {
+    method: 'POST',
+    path: '/notes',
+    body: { body: text, ranges: [range] },
+    schema: noteResponse,
+  });
+  return toNote(data, key);
+}
+
+export async function saveNote(token: string, key: string, text: string): Promise<Note> {
+  const existing = await noteForVerse(token, key);
+  if (!existing) return createNote(token, key, text);
+  const { data } = await call(token, {
+    method: 'PATCH',
+    path: `/notes/${encodeURIComponent(existing.id)}`,
+    body: { body: text },
+    schema: noteResponse,
+  });
   return toNote(data, key);
 }
 

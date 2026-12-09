@@ -211,6 +211,24 @@ describe('notes', () => {
     expect(sent[1]?.body).toEqual({ body: 'Fresh & saved', ranges: ['2:255-2:255'] });
   });
 
+  it('createNote always POSTs a new note, even when the verse has one', async () => {
+    replies = [json(fixture('note'))];
+    const { createNote } = await load();
+    const note = await createNote('t', '2:255', 'Fresh & saved');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.method).toBe('POST');
+    expect(sent[0]?.url.pathname).toBe('/auth/v1/notes');
+    expect(sent[0]?.body).toEqual({ body: 'Fresh & saved', ranges: ['2:255-2:255'] });
+    expect(note).toEqual({ key: '2:255', text: 'Fresh & saved', updatedAt: '2023-01-24T07:28:13.023Z' });
+  });
+
+  it('createNote never retries after a 5xx, which may already have created it', async () => {
+    replies = [json({}, 503), json(fixture('note'))];
+    const { createNote } = await load();
+    expect(kindOf(await settle(createNote('t', '2:255', 'Fresh & saved')))).toBe('server');
+    expect(sent).toHaveLength(1);
+  });
+
   it('deleteNote removes the note, and does nothing when there is none', async () => {
     replies = [json(fixture('notes-by-verse')), ok(), ok()];
     const { deleteNote } = await load();

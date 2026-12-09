@@ -12,11 +12,12 @@ const qf = vi.hoisted(() => ({
   noteForVerse: vi.fn<(token: string, key: string) => Promise<{ id: string; note: Note } | null>>(),
   latestNote: vi.fn<(token: string) => Promise<Note | null>>(),
   saveNote: vi.fn<(token: string, key: string, text: string) => Promise<Note>>(),
+  createNote: vi.fn<(token: string, key: string, text: string) => Promise<Note>>(),
   deleteNote: vi.fn<(token: string, key: string) => Promise<void>>(),
 }));
 vi.mock('@/lib/qf/user', () => qf);
 
-const { GET, PUT, DELETE, dynamic } = await import('./route.ts');
+const { GET, POST, PUT, DELETE, dynamic } = await import('./route.ts');
 
 const NOTE: Note = { key: '68:4', text: 'a thought', updatedAt: '2026-12-10T08:00:00.000Z' };
 
@@ -34,7 +35,7 @@ async function read(query: string): Promise<Response> {
   return GET(new Request(`${URL_}${query}`, { headers: { cookie: await signedIn() } }));
 }
 
-async function write(method: 'PUT' | 'DELETE', query: string, body?: unknown): Promise<Request> {
+async function write(method: 'POST' | 'PUT' | 'DELETE', query: string, body?: unknown): Promise<Request> {
   return new Request(`${URL_}${query}`, {
     method,
     headers: { cookie: await signedIn(), origin: ORIGIN, 'content-type': 'application/json' },
@@ -47,6 +48,7 @@ beforeEach(() => {
   qf.noteForVerse.mockResolvedValue({ id: 'n1', note: NOTE });
   qf.latestNote.mockResolvedValue(NOTE);
   qf.saveNote.mockResolvedValue(NOTE);
+  qf.createNote.mockResolvedValue(NOTE);
   qf.deleteNote.mockResolvedValue(undefined);
 });
 
@@ -98,6 +100,36 @@ describe('/api/user/notes', () => {
     const response = await PUT(await write('PUT', '', { key: '68:4', text: '12345' }));
     expect(response.status).toBe(400);
     expect(qf.saveNote).not.toHaveBeenCalled();
+  });
+
+  it('appends a new note, trimmed, without touching the one on the verse', async () => {
+    const response = await POST(await write('POST', '', { key: '068:004', text: '  a thought \n' }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(qf.createNote).toHaveBeenCalledWith('at-1', '68:4', 'a thought');
+    expect(qf.saveNote).not.toHaveBeenCalled();
+    expect(qf.noteForVerse).not.toHaveBeenCalled();
+    expect(await response.json()).toEqual({ note: NOTE });
+  });
+
+  it('answers a short note or a bad key on append with 400 and no QF call', async () => {
+    expect((await POST(await write('POST', '', { key: '68:4', text: ' 12345 ' }))).status).toBe(400);
+    expect((await POST(await write('POST', '', { key: '115:1', text: 'a thought' }))).status).toBe(400);
+    expect(qf.createNote).not.toHaveBeenCalled();
+  });
+
+  it('refuses an append from another origin with 403 and no QF call', async () => {
+    const request = new Request(URL_, {
+      method: 'POST',
+      headers: {
+        cookie: await signedIn(),
+        origin: 'https://evil.example',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ key: '68:4', text: 'a thought' }),
+    });
+    expect((await POST(request)).status).toBe(403);
+    expect(qf.createNote).not.toHaveBeenCalled();
   });
 
   it('deletes a note with an empty 204', async () => {

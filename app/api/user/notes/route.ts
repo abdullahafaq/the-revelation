@@ -1,7 +1,7 @@
 import { badRequest, readJsonBody } from '@/lib/auth/json-body';
 import { noteBody, verseKey } from '@/lib/auth/user-input';
 import { withUser } from '@/lib/auth/with-user';
-import { deleteNote, latestNote, noteForVerse, saveNote } from '@/lib/qf/user';
+import { createNote, deleteNote, latestNote, noteForVerse, saveNote } from '@/lib/qf/user';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +17,16 @@ export function GET(request: Request): Promise<Response> {
   });
 }
 
+/** Appends a new note to the verse, leaving any note it has untouched (the sync's only way to add one). */
+export function POST(request: Request): Promise<Response> {
+  return withUser(request, async (token) => {
+    const body = await readJsonBody(request, noteBody);
+    if (!body.ok) return body.response;
+    return Response.json({ note: await createNote(token, body.data.key, body.data.text) });
+  });
+}
+
+/** Saves the verse's one note: edits the newest exact note, or creates one. */
 export function PUT(request: Request): Promise<Response> {
   return withUser(request, async (token) => {
     const body = await readJsonBody(request, noteBody);
