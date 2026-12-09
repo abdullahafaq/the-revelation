@@ -56,9 +56,10 @@ export function JourneyBackdrop({ scenes, wanted, active }: JourneyBackdropProps
                 key === active && loaded.includes(key) ? `${styles.scene} ${styles.on}` : styles.scene
               }
               onLoad={() => markLoaded(key)}
-              // A painting already in the memory cache can finish before onLoad is attached.
+              // A painting already in the memory cache can finish before onLoad is attached. Only
+              // once: this callback is new on every render, so an update each time would loop.
               ref={(img) => {
-                if (img?.complete && img.naturalWidth > 0) markLoaded(key);
+                if (img?.complete && img.naturalWidth > 0 && !loaded.includes(key)) markLoaded(key);
               }}
             />
           </picture>
