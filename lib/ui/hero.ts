@@ -3,6 +3,9 @@ const SIZES = {
   short: { desktop: [340, 240], mobile: [300, 200] },
   page: { desktop: [420, 300], mobile: [330, 220] },
   tall: { desktop: [600, 300], mobile: [520, 240] },
+  // Comfort board: the feelings grid, and one feeling (a shorter hero, so its card rises sooner).
+  feelings: { desktop: [470, 300], mobile: [440, 240] },
+  feeling: { desktop: [430, 300], mobile: [330, 240] },
 } as const;
 
 export type HeroSize = keyof typeof SIZES;

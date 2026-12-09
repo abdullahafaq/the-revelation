@@ -5,7 +5,17 @@ import { buildFeeling, buildFeelingSummaries, feelingVerseKeys } from './build-f
 
 const verse = (key: string, translation: string): Verse => {
   const [, number = ''] = key.split(':');
-  return { key, number: Number(number), text: 'x', words: [], translation, page: 1, juz: 1, hizb: 1, sajdah: false };
+  return {
+    key,
+    number: Number(number),
+    text: 'x',
+    words: [],
+    translation,
+    page: 1,
+    juz: 1,
+    hizb: 1,
+    sajdah: false,
+  };
 };
 const chapter = (number: number, nameSimple: string): Chapter => ({
   number,

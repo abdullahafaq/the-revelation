@@ -1,4 +1,7 @@
+import type en from '../../content/copy/en.json';
 import type { StoryAyah } from '../story/types.ts';
+
+type Copy = typeof en;
 
 /** One ayah (or the dua) in a feeling, with the occasion it came down for. */
 export interface FeelingCard {
@@ -29,9 +32,18 @@ export interface FeelingView {
 }
 
 /** One card of the /feelings grid. */
-export interface FeelingTile {
+export interface FeelingSummary {
   slug: string;
   label: string;
   arabic: string;
   line: string;
+}
+
+/** The feelings pages' copy, sent to the client once as templates. */
+export interface FeelingsCopy {
+  feelings: Copy['feelings'];
+  /** The reader's line for a recitation that wouldn't load, shared rather than copied. */
+  surah: Pick<Copy['surah'], 'playerError'>;
+  /** The play button's name, shared with the story. */
+  story: Pick<Copy['story'], 'playAria'>;
 }

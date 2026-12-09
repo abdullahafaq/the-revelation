@@ -11,7 +11,16 @@
   color: var(--on-art);
 }
 
+/* Comfort board, one feeling: the back link and progress sit 24 px (12 on a phone) under the nav. */
+.hero[data-pad="tight"] {
+  --hero-pad: var(--space-6);
+}
+
 @media (max-width: 743px) {
+  .hero[data-pad="tight"] {
+    --hero-pad: var(--space-3);
+  }
+
   .hero {
     --hero-h: var(--m-hero);
     --paint-h: var(--m-paint);

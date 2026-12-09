@@ -2,7 +2,7 @@ import type { Feeling } from '../content/schemas.ts';
 import type { Chapter, Verse } from '../qf/types.ts';
 import { parseVerseKey } from '../quran/verse-key.ts';
 import type { StoryAyah } from '../story/types.ts';
-import type { FeelingCard, FeelingTile, FeelingView } from './types.ts';
+import type { FeelingCard, FeelingSummary, FeelingView } from './types.ts';
 
 const EN_DASH = '–';
 
@@ -20,7 +20,7 @@ export function feelingVerseKeys(feeling: Feeling): string[] {
 }
 
 /** The grid's tiles, in the order given. */
-export function buildFeelingSummaries(feelings: readonly Feeling[]): FeelingTile[] {
+export function buildFeelingSummaries(feelings: readonly Feeling[]): FeelingSummary[] {
   return feelings.map(({ slug, label, arabic, line }) => ({ slug, label, arabic, line }));
 }
 

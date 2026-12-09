@@ -9,7 +9,7 @@ interface PlayAyahProps {
   size: 'passage' | 'key' | 'end';
   /** A light disc on the paintings, a navy one on the ivory ending. */
   tone?: 'light' | 'ink';
-  t: StoryCopy;
+  t: { story: Pick<StoryCopy['story'], 'playAria'> };
 }
 
 /** Plays or pauses a passage's recitation. The name stays constant and aria-pressed carries the state; pressed from the click on, while it loads too. */
