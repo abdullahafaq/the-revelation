@@ -4,6 +4,8 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10 · Journey and Story (M4)
+
 ### Added
 
 - Journey at `/journey`, ported from the Journey board (M4, D-041):
