@@ -461,6 +461,7 @@
     "reflectMoreAria": "More on QuranReflect for {key} (opens in a new tab)",
     "reflectionPrompt": "What does {key} say to you?",
     "reflectionPlaceholder": "Write a few lines. Only you can see this.",
+    "reflectionUnavailable": "Your note didn't load, so this box is read-only for now.",
     "reflectionSaveNote": "Saved in your journal",
     "reflectionSyncedSuffix": " · synced with Quran ID",
     "reflectionSaveButton": "Save",

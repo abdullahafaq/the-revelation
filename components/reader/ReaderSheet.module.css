@@ -145,6 +145,19 @@
   resize: vertical;
 }
 
+/* Read-only after a failed load: flat, outlined and muted, so it doesn't look like a box to type in. */
+.locked {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--reader-hair);
+  color: var(--reader-muted);
+  cursor: default;
+  resize: none;
+}
+
+.locked::placeholder {
+  opacity: 1;
+}
+
 /* The textarea's box (five rows and its padding), so nothing moves when the note lands. */
 .noteSkeleton {
   width: 100%;

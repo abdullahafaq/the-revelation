@@ -519,18 +519,24 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
           maxLength={NOTE_MAX}
           value={text}
           // Unread, the account may hold a note this box would write over; it opens again on a retry.
+          // It says so and looks it, rather than invite typing it would ignore.
           readOnly={failed}
+          aria-describedby={failed ? 'reader-note-status' : undefined}
           onChange={(e) => {
             typed.current = true;
             setText(e.target.value);
             setProblem(null);
           }}
-          placeholder={s.reflectionPlaceholder}
-          className={styles.textarea}
+          placeholder={failed ? s.reflectionUnavailable : s.reflectionPlaceholder}
+          className={failed ? `${styles.textarea} ${styles.locked}` : styles.textarea}
         />
       )}
       <div className={styles.saveRow}>
-        <span className={message ? styles.saveProblem : styles.saveNote} aria-live="polite">
+        <span
+          id="reader-note-status"
+          className={message ? styles.saveProblem : styles.saveNote}
+          aria-live="polite"
+        >
           {message ?? s.reflectionSaveNote}
         </span>
         {failed ? (
