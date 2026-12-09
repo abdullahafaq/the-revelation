@@ -1,6 +1,15 @@
 'use client';
 
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useSyncStores } from '@/lib/progress/ProgressProvider';
 import {
   applySync,
@@ -60,25 +69,37 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [wanted, setWanted] = useState(false);
   const [round, setRound] = useState(0);
 
+  // The check started for this account and round: a later run of the effect (the profile's row
+  // asking, Strict Mode) leaves one in flight alone rather than cancel it and read everything again.
+  const started = useRef<string | null>(null);
+  // Only the newest check may land; a sign-out makes any in flight stale.
+  const latest = useRef(0);
+
   // `round` re-runs the check after a sync, when the account has more than it had.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: round is the trigger, not a value read here.
   useEffect(() => {
     if (status !== 'signed-in' || account === null || quranId === null) {
+      started.current = null;
+      latest.current += 1;
       setPlan(null);
       setSheetPlan(null);
       return;
     }
+    const key = `${account}:${round}`;
+    if (started.current === key) return;
     const offered = wasOffered(browserStorage(), account);
     if (offered && !wanted) {
       setCheckedFor(account);
       return;
     }
-    let live = true;
+    started.current = key;
+    latest.current += 1;
+    const id = latest.current;
+    const current = () => latest.current === id;
     void Promise.all([readSyncSide(local), readSyncSide(quranId)])
       .then(([mine, theirs]) => planSync(mine, theirs))
       .then(
         (next) => {
-          if (!live) return;
+          if (!current()) return;
           const bring = isEmptyPlan(next) ? null : next;
           setPlan(bring);
           // Only the first check opens the sheet; a re-check after a sync leaves it as it is.
@@ -86,15 +107,12 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         },
         () => {
           // Quran ID unreachable: no offer and no row this time; the next page load asks again.
-          if (live) setPlan(null);
+          if (current()) setPlan(null);
         },
       )
       .finally(() => {
-        if (live) setCheckedFor(account);
+        if (current()) setCheckedFor(account);
       });
-    return () => {
-      live = false;
-    };
   }, [status, account, local, quranId, wanted, round]);
 
   const openSheet = useCallback(() => setSheetPlan(plan), [plan]);

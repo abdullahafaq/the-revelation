@@ -21,10 +21,13 @@ export function SyncSheet({ copy }: { copy: AccountCopy }) {
   // Kept after the sheet closes, so its text doesn't vanish while it slides away.
   const [shown, setShown] = useState<SyncPlan | null>(null);
   const footer = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
+  // Back to the offer as the sheet opens, in the same render, so it never shows an old result. Not
+  // on close: the result stays while the sheet slides away instead of swapping under the reader.
+  const [wasOpen, setWasOpen] = useState(sheetOpen);
+  if (sheetOpen !== wasOpen) {
+    setWasOpen(sheetOpen);
     if (sheetOpen) setPhase('offer');
-  }, [sheetOpen]);
+  }
 
   useEffect(() => {
     if (sheetPlan) setShown(sheetPlan);
