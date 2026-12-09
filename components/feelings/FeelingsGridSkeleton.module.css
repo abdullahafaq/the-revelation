@@ -8,7 +8,7 @@
   align-items: center;
   gap: var(--space-3);
   box-sizing: border-box;
-  height: 470px;
+  height: var(--hero-d);
   padding: calc(var(--nav-reserve) + var(--space-11)) var(--gutter) 0;
 }
 
@@ -42,7 +42,7 @@
 
 @media (max-width: 743px) {
   .hero {
-    height: 440px;
-    padding-top: calc(var(--nav-reserve) + var(--space-9));
+    height: var(--hero-m);
+    padding-top: calc(var(--nav-reserve) + var(--space-8));
   }
 }
