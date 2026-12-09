@@ -45,3 +45,11 @@ export function releaseVelocity(samples: readonly { t: number; x: number }[], no
   const v = (last.x - first.x) / (last.t - first.t);
   return Math.abs(v) < FLING_MIN_PX_PER_MS ? 0 : v;
 }
+
+/**
+ * Where a fling is `tMs` after release, slowing at Apple's scroll rate. With `to` from
+ * `projectMomentum`, it leaves at the release velocity, so the drag hands over without a seam.
+ */
+export function coastAt(from: number, to: number, tMs: number, decelerationRate = 0.998): number {
+  return to - (to - from) * decelerationRate ** tMs;
+}

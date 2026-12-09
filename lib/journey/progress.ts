@@ -79,7 +79,7 @@ export function journeyProgress({
 /** Beyond this many px short of the view's right edge, a stop counts as still ahead. */
 const HINT_MARGIN = 70;
 
-type Hint = { kind: 'more'; count: number } | { kind: 'next'; group: number };
+export type Hint = { kind: 'more'; count: number } | { kind: 'next'; group: number };
 
 /** The desktop hint under the chapter title: stops of this group still ahead, else the next group. */
 export function hintFor({

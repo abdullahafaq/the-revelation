@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  coastAt,
   followStep,
   glideAt,
   normalizeWheel,
@@ -104,5 +105,19 @@ describe('releaseVelocity', () => {
       ),
     ).toBe(0);
     expect(releaseVelocity([{ t: 990, x: 0 }], 1000)).toBe(0);
+  });
+});
+
+describe('coastAt', () => {
+  it('leaves at the release velocity and lands on the projected point', () => {
+    const to = projectMomentum(0, 1);
+    expect(coastAt(0, to, 0)).toBe(0);
+    expect(coastAt(0, to, 1)).toBeCloseTo(1, 1);
+    expect(coastAt(0, to, 10_000)).toBeCloseTo(to, 0);
+  });
+  it('slows down all the way', () => {
+    const a = coastAt(0, 500, 100) - coastAt(0, 500, 0);
+    const b = coastAt(0, 500, 600) - coastAt(0, 500, 500);
+    expect(b).toBeLessThan(a);
   });
 });
