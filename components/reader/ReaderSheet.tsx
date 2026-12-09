@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
@@ -440,27 +440,46 @@ function FeedBody({
   );
 }
 
+/** Where the verse's saved note is: the editor saves nothing until it knows what is already there. */
+type NoteLoad = 'loading' | 'ready' | 'failed';
+
 function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
   const store = useProgress();
   const toast = useToast();
   const [text, setText] = useState('');
+  const [load, setLoad] = useState<NoteLoad>('loading');
+  // Once the reader has typed, a note that lands afterwards (a slow read, a new store after sign-in)
+  // must not replace their words.
+  const typed = useRef(false);
+  // Only the newest read may land; closing or a new store makes any in flight stale.
+  const reads = useRef(0);
   const [saving, setSaving] = useState(false);
   // Said in the sheet, not as a toast: toasts sit under an open sheet, out of sight.
   const [problem, setProblem] = useState<string | null>(null);
   const s = t.surah;
 
-  useEffect(() => {
-    let live = true;
-    void store
-      .getNote(verseKey)
-      .then((note) => {
-        if (live && note) setText(note.text);
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
+  const readNote = useCallback(() => {
+    reads.current += 1;
+    const id = reads.current;
+    setLoad('loading');
+    store.getNote(verseKey).then(
+      (note) => {
+        if (reads.current !== id) return;
+        if (!typed.current) setText(note?.text ?? '');
+        setLoad('ready');
+      },
+      () => {
+        if (reads.current === id) setLoad('failed');
+      },
+    );
   }, [store, verseKey]);
+
+  useEffect(() => {
+    readNote();
+    return () => {
+      reads.current += 1;
+    };
+  }, [readNote]);
 
   const save = async () => {
     const issue = noteProblem(text);
@@ -481,30 +500,54 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
     }
   };
 
+  const failed = load === 'failed';
+  const message = failed ? t.common.errorTitle : problem;
   return (
     <>
       <label htmlFor="reader-note" className={styles.prompt}>
         {fill(s.reflectionPrompt, { key: verseKey })}
       </label>
-      <textarea
-        id="reader-note"
-        rows={5}
-        maxLength={NOTE_MAX}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setProblem(null);
-        }}
-        placeholder={s.reflectionPlaceholder}
-        className={styles.textarea}
-      />
+      {load === 'loading' && text === '' ? (
+        <div role="status">
+          <span className="visually-hidden">{t.common.loading}</span>
+          <Skeleton className={styles.noteSkeleton} />
+        </div>
+      ) : (
+        <textarea
+          id="reader-note"
+          rows={5}
+          maxLength={NOTE_MAX}
+          value={text}
+          // Unread, the account may hold a note this box would write over; it opens again on a retry.
+          readOnly={failed}
+          onChange={(e) => {
+            typed.current = true;
+            setText(e.target.value);
+            setProblem(null);
+          }}
+          placeholder={s.reflectionPlaceholder}
+          className={styles.textarea}
+        />
+      )}
       <div className={styles.saveRow}>
-        <span className={problem ? styles.saveProblem : styles.saveNote} aria-live="polite">
-          {problem ?? s.reflectionSaveNote}
+        <span className={message ? styles.saveProblem : styles.saveNote} aria-live="polite">
+          {message ?? s.reflectionSaveNote}
         </span>
-        <Button variant="primary" size="sm" onClick={() => void save()} loading={saving}>
-          {s.reflectionSaveButton}
-        </Button>
+        {failed ? (
+          <Button variant="primary" size="sm" onClick={readNote}>
+            {t.common.tryAgain}
+          </Button>
+        ) : (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => void save()}
+            loading={saving}
+            disabled={load !== 'ready'}
+          >
+            {s.reflectionSaveButton}
+          </Button>
+        )}
       </div>
     </>
   );

@@ -145,6 +145,15 @@
   resize: vertical;
 }
 
+/* The textarea's box (five rows and its padding), so nothing moves when the note lands. */
+.noteSkeleton {
+  width: 100%;
+  height: calc(5lh + 28px);
+  font-size: 16px;
+  line-height: var(--leading-relaxed);
+  border-radius: 16px;
+}
+
 .saveRow {
   display: flex;
   align-items: center;
