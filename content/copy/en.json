@@ -541,6 +541,7 @@
     "juzStopAriaTonight": ", tonight",
     "popKickerUpNext": "Up next · {title}",
     "popKickerTonight": "Tonight · {title}",
+    "popAria": "{surah}, {meaning}",
     "popMeta": "{meaning} · {n} ayahs · about {min} min · revealed {ordinal}",
     "popJuzMeta": "{range} · about 45 min",
     "popReadButton": "Read",

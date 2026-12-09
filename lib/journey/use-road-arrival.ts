@@ -1,0 +1,103 @@
+'use client';
+
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { RoadLayout } from './layout-types.ts';
+import { anchoredX, arrivalX, clampScroll } from './scroll.ts';
+import type { RoadMotion } from './use-road-motion.ts';
+import { watchStops } from './watch-stops.ts';
+
+// The board's arrival: the road glides in from 1.1 views back over 1150 ms; the light starts to
+// flow 180 ms in, and the current stop starts to breathe at 1450 ms.
+const ARRIVE_MS = 1150;
+const ARRIVE_LEAD = 1.1;
+const FLOW_AFTER_MS = 180;
+const BREATHE_AFTER_MS = 1450;
+
+/** The layout the road is drawn with; `resolved` once it's laid out for the reader's progress. */
+export interface RoadPlaced {
+  layout: RoadLayout;
+  resolved: boolean;
+}
+
+interface Options {
+  layout: RoadLayout | null;
+  /** The reader's progress is known. */
+  resolved: boolean;
+  motion: RoadMotion;
+  /** Kept current here, for everything that reads the road between renders. */
+  placed: RefObject<RoadPlaced | null>;
+  /** The road's track (holding the stops) and the viewport they fade into. */
+  trackRef: RefObject<HTMLElement | null>;
+  viewportRef: RefObject<HTMLElement | null>;
+  reduced: boolean;
+}
+
+/**
+ * Places the road on each layout. The first layout that knows the reader's place arrives there
+ * (board `arrive`): the road glides in, the stops fade in as they enter, the light flows down the
+ * road and the current stop breathes. Under reduced motion it's simply there, lit. Later layouts
+ * keep the stop in view where it was, mid-glide too (approval change C).
+ */
+export function useRoadArrival({
+  layout,
+  resolved,
+  motion,
+  placed,
+  trackRef,
+  viewportRef,
+  reduced,
+}: Options) {
+  const [flow, setFlow] = useState(false);
+  const [breathe, setBreathe] = useState(false);
+  const [arrived, setArrived] = useState(false);
+  const reducedRef = useRef(reduced);
+  // A layout effect, so it's current before the arrival below reads it in the same commit.
+  useLayoutEffect(() => {
+    reducedRef.current = reduced;
+  }, [reduced]);
+  const cleanup = useRef<(() => void)[]>([]);
+  useEffect(
+    () => () => {
+      for (const done of cleanup.current) done();
+    },
+    [],
+  );
+
+  useLayoutEffect(() => {
+    if (!layout) {
+      placed.current = null;
+      return;
+    }
+    const before = placed.current;
+    placed.current = { layout, resolved };
+    if (before && (before.resolved || !resolved)) {
+      motion.remap((x) => anchoredX(before.layout, x, layout));
+      return;
+    }
+    if (!resolved) {
+      motion.jump(0);
+      return;
+    }
+    const to = arrivalX(layout);
+    if (reducedRef.current) {
+      motion.jump(to);
+      setFlow(true);
+      setArrived(true);
+      return;
+    }
+    motion.jump(clampScroll(to - layout.viewW * ARRIVE_LEAD, layout));
+    const track = trackRef.current;
+    const view = viewportRef.current;
+    if (track && view)
+      cleanup.current.push(watchStops(track.querySelectorAll<HTMLElement>('[data-stop]'), view));
+    motion.glide(to, ARRIVE_MS, () => setArrived(true));
+    const flowing = window.setTimeout(() => setFlow(true), FLOW_AFTER_MS);
+    const breathing = window.setTimeout(() => setBreathe(true), BREATHE_AFTER_MS);
+    cleanup.current.push(
+      () => window.clearTimeout(flowing),
+      () => window.clearTimeout(breathing),
+    );
+  }, [layout, resolved, motion, placed, trackRef, viewportRef]);
+
+  return { flow, breathe, arrived };
+}

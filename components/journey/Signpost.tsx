@@ -7,15 +7,18 @@ const NAIL_INSET = 4.5;
 const GRAIN_INSET = 4;
 const GRAIN_INSET_FAR = 8;
 
-/** A wooden signpost at a chapter's start (or the road's end), drawn from the board's jsignw. */
-export function Signpost({ sign }: { sign: Sign }) {
+/**
+ * A wooden signpost at a chapter's start (or the road's end), drawn from the board's jsignw. Its
+ * index (`data-sign`) lets the page fade it at the view's edges through `--edge`.
+ */
+export function Signpost({ sign, index }: { sign: Sign; index: number }) {
   const bw = sign.width;
   const bx = sign.center ? 2.2 - bw / 2 : -8;
   const mid = bx + bw / 2;
   const grain = `M${bx + GRAIN_INSET} -72 L${bx + bw - GRAIN_INSET_FAR} -72.3 M${bx + GRAIN_INSET_FAR} -44.6 L${bx + bw - GRAIN_INSET} -44.4`;
   const place: CSSProperties = { left: sign.x, top: sign.y };
   return (
-    <div className={styles.sign} style={place} aria-hidden="true">
+    <div className={styles.sign} style={place} data-sign={index} aria-hidden="true">
       <svg width="1" height="1" className={styles.svg} aria-hidden="true" focusable="false">
         <ellipse cx="2" cy="0" rx="9" ry="2.6" className={styles.shadow} />
         <rect x="0" y="-42" width="4.5" height="42" rx="1.4" className={styles.post} />

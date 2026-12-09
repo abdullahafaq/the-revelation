@@ -3,6 +3,7 @@
   z-index: 1;
   width: 0;
   height: 0;
+  opacity: var(--edge, 1);
   pointer-events: none;
 }
 

@@ -3,53 +3,51 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { surahNameFont } from '@/components/ui/surah-name-font';
+import { cardPlace, coversHeader } from '@/lib/journey/card-place';
+import { applyEdgeFades, type EdgeFades } from '@/lib/journey/edge-fades';
 import { chapterGroups } from '@/lib/journey/groups';
 import { endSignWidth, signWidth, stopLabelWidth } from '@/lib/journey/label-width';
 import { deskLayout } from '@/lib/journey/layout-desk';
-import type { RoadLayout } from '@/lib/journey/layout-types';
-import { groupAt, journeyProgress } from '@/lib/journey/progress';
-import { paintingGroups } from '@/lib/journey/scenes';
-import { anchoredX, arrivalX, groupStartX } from '@/lib/journey/scroll';
+import type { Rect } from '@/lib/journey/layout-types';
+import { journeyProgress } from '@/lib/journey/progress';
+import { stripSeekX } from '@/lib/journey/road-input';
+import { type RoadView, roadView, sameView } from '@/lib/journey/road-view';
+import { groupStartX } from '@/lib/journey/scroll';
 import { HIJRAH_YEAR, stopYears, stripFraction, stripRange, stripWindow } from '@/lib/journey/strip';
 import type { JourneyCopy, JourneyData } from '@/lib/journey/types';
+import { useDeskSize } from '@/lib/journey/use-desk-size';
+import { type RoadPlaced, useRoadArrival } from '@/lib/journey/use-road-arrival';
+import { useRoadControls } from '@/lib/journey/use-road-controls';
+import { useRoadGestures } from '@/lib/journey/use-road-gestures';
+import { useRoadMotion } from '@/lib/journey/use-road-motion';
+import { useStopCard } from '@/lib/journey/use-stop-card';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import { fill } from '@/lib/text/template';
+import { useReducedMotion } from '@/lib/ui/motion';
 import { ChapterPanel } from './ChapterPanel';
 import { JourneyBackdrop, type JourneyScene } from './JourneyBackdrop';
 import { JourneyHeader } from './JourneyHeader';
 import styles from './JourneyPage.module.css';
 import { MeasureProbes, type TextMeasure } from './MeasureProbes';
 import { OverviewStrip } from './OverviewStrip';
+import { RoadHint } from './RoadHint';
 import { RoadStops } from './RoadStops';
 import { RoadSvg } from './RoadSvg';
 import { Signpost } from './Signpost';
+import { StopCard } from './StopCard';
 
-// The same switch as the CSS (approval change B): the sideways road from 768 px.
-const DESK_QUERY = '(min-width: 768px)';
 // The revelation road has no season; only the juz road's "Tonight" needs one.
 const NO_SEASON = { kind: 'none' } as const;
 const [, STRIP_END] = stripRange('rev');
-
-interface Size {
-  width: number;
-  height: number;
-}
-
-/** Where the road was last put, so a re-layout can keep the same stop in place (approval change C). */
-interface Placed {
-  layout: RoadLayout;
-  x: number;
-  resolved: boolean;
-}
+const CARD_ID = 'journey-card';
+// The board's glides for a chapter row and a press on the strip, and the hint's and strip keys' steps.
+const CHAPTER_GLIDE_MS = 900;
+const STRIP_GLIDE_MS = 520;
+const HINT_STEP = 0.75;
+const STRIP_STEP = 0.5;
 
 const unique = (keys: readonly (string | undefined)[]) =>
   keys.filter((k, i): k is string => k !== undefined && keys.indexOf(k) === i);
-
-interface View {
-  group: number;
-  x: number;
-  placed: RoadLayout | null;
-}
 
 interface JourneyPageProps {
   data: JourneyData;
@@ -59,20 +57,29 @@ interface JourneyPageProps {
 /**
  * The journey's client island. The server renders it with no progress and no road: the header for
  * chapter 1, the chapter list, the strip and a skeleton where the road goes. Once the fonts are in
- * and the stage is measured, the road is laid out and moved to the reader's place.
+ * and the stage is measured, the road is laid out and glides in to the reader's place.
  */
 export function JourneyPage({ data, t }: JourneyPageProps) {
   const store = useProgress();
+  const reduced = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const roadRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
-  const placed = useRef<Placed | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const placed = useRef<RoadPlaced | null>(null);
+  const fades = useRef<EdgeFades | null>(null);
+  // The open card and the header, relative to the road's viewport, for dimming the header.
+  const boxes = useRef<{ card: Rect | null; header: Rect | null }>({ card: null, header: null });
+  const shown = useRef<{ view: RoadView | null; dim: boolean }>({ view: null, dim: false });
   const [read, setRead] = useState<Readonly<Record<number, string>> | null>(null);
-  const [size, setSize] = useState<Size | null>(null);
   const [measure, setMeasure] = useState<TextMeasure | null>(null);
-  // What's on screen, for the chrome; `placed` is set once the road is placed where the reader is.
-  const [view, setView] = useState<View>({ group: 0, x: 0, placed: null });
+  // What the chrome shows; null until the road is at the reader's place.
+  const [view, setView] = useState<RoadView | null>(null);
+  const [dim, setDim] = useState(false);
+  const size = useDeskSize(stageRef);
 
   useEffect(() => {
     let live = true;
@@ -83,33 +90,6 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
       live = false;
     };
   }, [store]);
-
-  // Measured again on resize and orientation change, one frame after the last change.
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const desk = window.matchMedia(DESK_QUERY);
-    let frame = 0;
-    const update = () => {
-      const { width, height } = stage.getBoundingClientRect();
-      setSize((before) => {
-        if (!desk.matches) return null;
-        return before?.width === width && before.height === height ? before : { width, height };
-      });
-    };
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
-    };
-    const observer = new ResizeObserver(schedule);
-    observer.observe(stage);
-    desk.addEventListener('change', schedule);
-    return () => {
-      observer.disconnect();
-      desk.removeEventListener('change', schedule);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
 
   const groups = useMemo(() => chapterGroups(data.chapters), [data.chapters]);
   const years = useMemo(() => stopYears(data.chapters), [data.chapters]);
@@ -151,61 +131,114 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
     });
   }, [size, measure, current, groups, years, data.surahs, t.journey]);
 
-  // The road's x lives in `placed`; this is the one place that moves the road and the strip's window.
-  const applyX = useCallback(() => {
+  // Every frame of the road's movement comes through here: transforms, the strip's window and the
+  // edge fades go straight to the DOM; React only hears when what the chrome shows changes.
+  const apply = useCallback((x: number, aim: number) => {
     const at = placed.current;
     if (!at) return;
-    const shift = `translate3d(${-at.x}px, 0, 0)`;
+    const shift = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
     if (roadRef.current) roadRef.current.style.transform = shift;
-    if (trackRef.current) trackRef.current.style.transform = shift;
+    if (trackRef.current) {
+      trackRef.current.style.transform = shift;
+      fades.current = applyEdgeFades(fades.current, trackRef.current, at.layout, x);
+    }
     const win = windowRef.current;
     if (win && at.layout.toStrip) {
-      const w = stripWindow(at.layout.toStrip, at.x, at.layout.viewW);
+      const w = stripWindow(at.layout.toStrip, x, at.layout.viewW);
       win.style.left = `${w.left.toFixed(2)}%`;
       win.style.width = `${w.width.toFixed(2)}%`;
     }
+    if (!at.resolved) return;
+    const next = roadView(at.layout, x, aim);
+    if (!shown.current.view || !sameView(shown.current.view, next)) {
+      shown.current.view = next;
+      setView(next);
+    }
+    const { card, header } = boxes.current;
+    const covered =
+      !!card && !!header && coversHeader({ ...card, left: card.left - x, right: card.right - x }, header);
+    if (shown.current.dim !== covered) {
+      shown.current.dim = covered;
+      setDim(covered);
+    }
   }, []);
 
-  const moveTo = useCallback(
-    (x: number) => {
-      const at = placed.current;
-      if (!at) return;
-      at.x = x;
-      applyX();
-      const group = groupAt(x + at.layout.viewW / 2, at.layout);
-      const layout = at.resolved ? at.layout : null;
-      setView((v) =>
-        v.group === group && v.x === x && v.placed === layout ? v : { group, x, placed: layout },
-      );
-    },
-    [applyX],
+  const motion = useRoadMotion({ maxX: () => placed.current?.layout.maxX ?? 0, apply, reduced });
+  const gestures = useRoadGestures({ stageRef, motion, layout: () => placed.current?.layout ?? null });
+  const { flow, breathe, arrived } = useRoadArrival({
+    layout,
+    resolved: progress !== null,
+    motion,
+    placed,
+    trackRef,
+    viewportRef,
+    reduced,
+  });
+  const card = useStopCard({ current, upNext: arrived && !!view?.upNext });
+  const controls = useRoadControls({
+    placed,
+    motion,
+    card,
+    firstTabbable: current ?? layout?.stops[0]?.id ?? null,
+  });
+
+  const openIndex = layout && card.open !== null ? layout.stops.findIndex((s) => s.id === card.open) : -1;
+  // Placed for where the road is heading, so a card opened mid-glide lands inside the view.
+  const place = useMemo(
+    () => (layout && openIndex >= 0 ? cardPlace(layout, openIndex, motion.aim()) : null),
+    [layout, openIndex, motion],
   );
 
-  const resolved = progress !== null;
+  // The card and the header by their offsets (the card's pop and the header's rise don't skew
+  // them), relative to the road's viewport, so each frame can tell whether they overlap.
   useLayoutEffect(() => {
-    if (!layout) {
-      placed.current = null;
-      return;
-    }
-    const before = placed.current;
-    // The reader's place is known: arrive there. Otherwise keep the stop in view where it was.
-    const x =
-      before && (before.resolved || !resolved)
-        ? anchoredX(before.layout, before.x, layout)
-        : resolved
-          ? arrivalX(layout)
-          : 0;
-    placed.current = { layout, x, resolved };
-    moveTo(x);
-  }, [layout, resolved, moveTo]);
+    const el = cardRef.current;
+    boxes.current.card =
+      el && place
+        ? {
+            left: place.left,
+            right: place.left + el.offsetWidth,
+            top: place.top - el.offsetHeight,
+            bottom: place.top,
+          }
+        : null;
+    apply(motion.x(), motion.aim());
+  }, [place, apply, motion]);
+  useEffect(() => {
+    const head = headerRef.current;
+    const vp = viewportRef.current;
+    if (!head || !vp) return;
+    const observer = new ResizeObserver(() => {
+      const left = head.offsetLeft - vp.offsetLeft;
+      const top = head.offsetTop - vp.offsetTop;
+      boxes.current.header = { left, right: left + head.offsetWidth, top, bottom: top + head.offsetHeight };
+      apply(motion.x(), motion.aim());
+    });
+    observer.observe(head);
+    return () => observer.disconnect();
+  }, [apply, motion]);
 
+  const { close } = card;
   const pickChapter = useCallback(
     (index: number) => {
       const at = placed.current;
-      if (at) moveTo(groupStartX(at.layout, index));
+      if (!at) return;
+      close();
+      motion.glide(groupStartX(at.layout, index), CHAPTER_GLIDE_MS);
     },
-    [moveTo],
+    [motion, close],
   );
+  const seek = (f: number, glide: boolean) => {
+    const at = placed.current;
+    const x = at ? stripSeekX(at.layout, f) : null;
+    if (x === null) return;
+    if (glide) motion.glide(x, STRIP_GLIDE_MS);
+    else motion.jump(x);
+  };
+  const step = (views: number) => {
+    const at = placed.current;
+    if (at) motion.follow(motion.target() + views * at.layout.viewW);
+  };
 
   const scenes = useMemo<JourneyScene[]>(() => {
     const keys = unique(data.chapters.map((c) => c.sceneKey));
@@ -216,25 +249,38 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
   }, [data.chapters]);
   // Nothing is requested before the road is at the reader's place, so no painting loads for nothing.
   const wanted = useMemo(
-    () =>
-      view.placed ? unique(paintingGroups(view.placed, view.x).map((g) => data.chapters[g]?.sceneKey)) : [],
+    () => (view ? unique(view.paint.map((g) => data.chapters[g]?.sceneKey)) : []),
     [view, data.chapters],
   );
 
-  const chapter = data.chapters[view.group] ?? data.chapters[0];
+  const group = view?.group ?? 0;
+  const chapter = data.chapters[group] ?? data.chapters[0];
   if (!chapter) return null;
-  const firstUnread = progress?.groups[view.group]?.firstUnread ?? null;
+  const firstUnread = progress?.groups[group]?.firstUnread ?? null;
   const next = firstUnread === null ? null : data.surahs[firstUnread - 1];
   const reached = progress
     ? stripFraction(current === null ? STRIP_END : (years.get(current) ?? STRIP_END), 'rev')
     : null;
+  const hint = view?.hint ?? null;
+  const hintText =
+    hint?.kind === 'more'
+      ? fill(t.journey.hintMoreInChapter, { n: hint.count })
+      : hint?.kind === 'next'
+        ? fill(t.journey.hintNext, { title: data.chapters[hint.group]?.title ?? '' })
+        : null;
+  const openSurah = card.open === null ? null : data.surahs[card.open - 1];
+  const openStop = layout?.stops[openIndex];
 
   return (
     <div ref={stageRef} className={`${styles.stage} ${surahNameFont.variable}`}>
       <div className={styles.frame}>
         <h1 className="visually-hidden">{t.journey.metaTitle}</h1>
-        <JourneyBackdrop scenes={scenes} wanted={wanted} active={view.placed ? chapter.sceneKey : null} />
-        <div className={styles.viewport}>
+        <JourneyBackdrop
+          scenes={scenes}
+          wanted={wanted}
+          active={view ? (data.chapters[view.scene]?.sceneKey ?? null) : null}
+        />
+        <div ref={viewportRef} className={styles.viewport} {...controls.viewport} {...gestures}>
           {layout ? (
             <>
               <div className={styles.mask} aria-hidden="true">
@@ -243,18 +289,41 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
                   className={styles.layer}
                   style={{ width: layout.trackW, height: layout.trackH }}
                 >
-                  <RoadSvg layout={layout} lit={resolved} />
+                  <RoadSvg layout={layout} lit={flow} />
                 </div>
               </div>
               <div
                 ref={trackRef}
                 className={styles.layer}
                 style={{ width: layout.trackW, height: layout.trackH }}
+                {...controls.track}
               >
-                {layout.signs.map((sign) => (
-                  <Signpost key={`${sign.name}-${sign.x}`} sign={sign} />
+                {layout.signs.map((sign, i) => (
+                  <Signpost key={`${sign.name}-${sign.x}`} sign={sign} index={i} />
                 ))}
-                <RoadStops layout={layout} surahs={data.surahs} progress={progress} t={t.journey} />
+                <RoadStops
+                  layout={layout}
+                  surahs={data.surahs}
+                  progress={progress}
+                  t={t.journey}
+                  tabbable={controls.tabbable}
+                  open={card.open}
+                  cardId={CARD_ID}
+                  breathe={breathe}
+                  onToggle={card.toggle}
+                />
+                {openSurah && openStop && place ? (
+                  <StopCard
+                    key={openSurah.number}
+                    id={CARD_ID}
+                    surah={openSurah}
+                    chapterTitle={data.chapters[openStop.group]?.title ?? ''}
+                    current={openSurah.number === current}
+                    place={place}
+                    t={t}
+                    cardRef={cardRef}
+                  />
+                ) : null}
               </div>
             </>
           ) : (
@@ -266,21 +335,24 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
         </div>
         <JourneyHeader
           chapter={chapter}
-          progress={progress?.groups[view.group] ?? null}
+          progress={progress?.groups[group] ?? null}
           next={next ? { number: next.number, name: next.name } : null}
           t={t}
+          dim={dim}
+          headerRef={headerRef}
         />
+        {hintText ? <RoadHint text={hintText} onGo={() => step(HINT_STEP)} /> : null}
         <ChapterPanel
           chapters={data.chapters}
           progress={progress?.groups ?? null}
-          current={view.group}
+          current={group}
           onPick={pickChapter}
           t={t.journey}
         />
         <OverviewStrip
           ticks={data.chapters.map((c, i) => ({
             at: i === 0 ? 0 : stripFraction(c.start, 'rev'),
-            on: i === view.group,
+            on: i === group,
           }))}
           labels={[
             { at: 0, text: t.journey.stripStartLabel, align: 'start' },
@@ -291,6 +363,8 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
           label={t.journey.stripAriaRevelation}
           valueText={fill(t.journey.stripText, { n: chapter.id, title: chapter.title })}
           windowRef={windowRef}
+          onSeek={seek}
+          onStep={(direction) => step(direction * STRIP_STEP)}
         />
         <MeasureProbes
           latin={chapter.title}

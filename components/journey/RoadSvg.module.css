@@ -54,6 +54,16 @@
   fill: url(#jr-lantern);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .flow {
+    transition: width var(--dur-journey-flow) var(--ease-journey-flow);
+  }
+
+  .lantern {
+    transition: opacity var(--dur-journey-lantern) ease var(--journey-lantern-delay);
+  }
+}
+
 .on {
   opacity: 1;
 }

@@ -1,0 +1,91 @@
+/* Hung by its bottom edge above the stop; `--line-x` is the stop's x inside the card. */
+.card {
+  position: absolute;
+  z-index: 30;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  width: var(--journey-card-w);
+  padding: var(--space-4) var(--space-4-5) var(--space-3-5);
+  border-radius: var(--journey-card-radius);
+  background: var(--journey-card-bg);
+  box-shadow: var(--journey-card-shadow);
+  color: var(--journey-card-ink);
+  text-align: left;
+  white-space: normal;
+  cursor: auto;
+  transform: translateY(-100%);
+  transform-origin: var(--line-x) 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: pop var(--dur-journey-pop) var(--ease-out) backwards;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: var(--journey-pop-scale);
+  }
+}
+
+.leader {
+  position: absolute;
+  top: 100%;
+  left: var(--line-x);
+  width: 0;
+  height: var(--line-h);
+  border-left: 1.5px dotted var(--journey-card-leader);
+  pointer-events: none;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--journey-card-kicker);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--journey-card-kicker-tracking);
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-journey-card-title);
+  line-height: 1.2;
+}
+
+.arabic {
+  color: var(--journey-card-ar);
+  font-family: var(--font-surah-name);
+  font-size: var(--text-journey-card-ar);
+}
+
+.meta {
+  margin: 0;
+  color: var(--journey-card-meta);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.line {
+  margin: var(--space-0-5) 0 0;
+  color: var(--journey-card-line);
+  font-size: var(--text-journey-card-line);
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.story {
+  font-size: var(--text-journey-card-line);
+}

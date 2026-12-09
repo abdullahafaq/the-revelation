@@ -26,7 +26,8 @@ function rowName(title: string, g: ProgressGroup | undefined, on: boolean, t: Jo
 export function ChapterPanel({ chapters, progress, current, onPick, t }: ChapterPanelProps) {
   return (
     <nav className={styles.panel} aria-label={t.chaptersListAria}>
-      <div className={styles.scroll}>
+      {/* The wheel scrolls this list, not the road, while the list can scroll. */}
+      <div className={styles.scroll} data-journey-scroll="">
         {chapters.map((c, i) => {
           const g = progress?.[i];
           const on = i === current;

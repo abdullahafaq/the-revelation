@@ -54,6 +54,13 @@
     left: var(--road-l);
     height: auto;
     overflow: clip;
+    /* The road is dragged sideways; a vertical swipe still scrolls the page. */
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  .viewport[data-dragging] {
+    cursor: grabbing;
   }
 
   .waiting {

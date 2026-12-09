@@ -16,7 +16,10 @@ const LANTERN_CORE_R = 70;
 
 interface RoadSvgProps {
   layout: RoadLayout;
-  /** The light has reached the current stop: false until the reader's progress is known. */
+  /**
+   * The light flows to the current stop: false until the reader has arrived. Turning it on grows
+   * the lit fill (1200 ms) and fades the lantern in (700 ms after 900 ms), unless motion is reduced.
+   */
   lit: boolean;
 }
 
@@ -95,6 +98,7 @@ export function RoadSvg({ layout, lit }: RoadSvgProps) {
           <rect
             x={-CLIP_PAD}
             y={-CLIP_PAD}
+            className={styles.flow}
             style={{ width: lit ? litX + CLIP_PAD : 0, height: trackH + 2 * CLIP_PAD }}
           />
         </clipPath>

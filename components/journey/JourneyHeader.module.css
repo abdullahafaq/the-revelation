@@ -15,6 +15,36 @@
     color: var(--journey-ink);
     text-shadow: var(--journey-head-shadow);
     pointer-events: none;
+    transition: opacity var(--dur-journey-head-dim) ease;
+  }
+}
+
+.dim {
+  opacity: var(--journey-head-dim);
+}
+
+/* Two names for one rise, so switching between them replays it when the chapter changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .film {
+    animation: film var(--dur-enter) var(--ease-out) backwards;
+  }
+
+  .filmAlt {
+    animation: film-alt var(--dur-enter) var(--ease-out) backwards;
+  }
+}
+
+@keyframes film {
+  from {
+    opacity: 0;
+    transform: translateY(var(--journey-film-rise));
+  }
+}
+
+@keyframes film-alt {
+  from {
+    opacity: 0;
+    transform: translateY(var(--journey-film-rise));
   }
 }
 

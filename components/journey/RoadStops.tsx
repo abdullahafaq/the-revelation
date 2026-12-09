@@ -12,6 +12,15 @@ interface RoadStopsProps {
   /** Null until the reader's progress is known: no stop is read or current before then. */
   progress: JourneyProgress | null;
   t: JourneyCopy['journey'];
+  /** The stop in the tab order (roving tabindex). */
+  tabbable: number | null;
+  /** The stop whose card is showing. */
+  open: number | null;
+  /** The card's element id, for the open stop's aria-controls. */
+  cardId: string;
+  /** The current stop's glow breathes once the light has arrived. */
+  breathe: boolean;
+  onToggle: (id: number) => void;
 }
 
 function stopAria(s: JourneySurah, read: boolean, current: boolean, t: JourneyCopy['journey']): string {
@@ -23,12 +32,21 @@ function stopAria(s: JourneySurah, read: boolean, current: boolean, t: JourneyCo
 }
 
 /**
- * The road's stops with their labels. A roving tabindex keeps the road one tab stop: only the
- * current stop (else the first) is in the tab order.
+ * The road's stops with their labels. A roving tabindex keeps the road one tab stop. Each wrapper
+ * carries its index (`data-stop`) for the page's edge fading, which sets `--edge` on it per frame.
  */
-export function RoadStops({ layout, surahs, progress, t }: RoadStopsProps) {
+export function RoadStops({
+  layout,
+  surahs,
+  progress,
+  t,
+  tabbable,
+  open,
+  cardId,
+  breathe,
+  onToggle,
+}: RoadStopsProps) {
   const current = progress?.current ?? null;
-  const tabbable = current ?? layout.stops[0]?.id;
   const tag = progress?.tag === 'tonight' ? t.tagTonight : t.tagUpNext;
   return layout.stops.map((stop, i) => {
     const s = surahs[stop.id - 1];
@@ -36,18 +54,30 @@ export function RoadStops({ layout, surahs, progress, t }: RoadStopsProps) {
     if (!s || !label) return null;
     const read = progress?.isRead(stop.id) ?? false;
     const isCurrent = stop.id === current;
-    const state = read ? styles.read : isCurrent ? styles.current : '';
+    const isOpen = stop.id === open;
+    const state = [
+      styles.stop,
+      read ? styles.read : isCurrent ? styles.current : '',
+      isOpen ? styles.open : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
     const place: CSSProperties = { left: stop.x, top: stop.y };
     const labelPlace: CSSProperties = { top: label.offset };
     return (
-      <div key={stop.id} className={`${styles.stop} ${state}`} style={place}>
-        {isCurrent ? <span className={styles.glow} aria-hidden="true" /> : null}
+      <div key={stop.id} className={state} style={place} data-stop={i}>
+        {isCurrent ? (
+          <span className={breathe ? `${styles.glow} ${styles.breathe}` : styles.glow} aria-hidden="true" />
+        ) : null}
         <button
           type="button"
           id={`jstop-${stop.id}`}
           className={styles.button}
           aria-label={stopAria(s, read, isCurrent, t)}
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? cardId : undefined}
           tabIndex={stop.id === tabbable ? 0 : -1}
+          onClick={() => onToggle(stop.id)}
         >
           <span className={styles.dot} aria-hidden="true">
             {read ? <Icon name="check" size={14} className={styles.check} /> : stop.id}
@@ -64,7 +94,7 @@ export function RoadStops({ layout, surahs, progress, t }: RoadStopsProps) {
             <span lang="ar" dir="rtl" className={styles.arabic}>
               {s.nameArabic}
             </span>
-            {isCurrent && progress?.tag ? <span className={styles.tag}>{tag}</span> : null}
+            {isCurrent && progress?.tag && !isOpen ? <span className={styles.tag}>{tag}</span> : null}
           </span>
         </span>
       </div>
