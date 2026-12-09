@@ -143,6 +143,9 @@ const storyPartSchema = z.strictObject({
   /** A primary source to read further, e.g. a sunnah.com hadith. */
   link: z.url({ protocol: /^https$/ }).optional(),
   keyAyah: verseKey,
+  /** What the key ayah is shown with on the ending, like an ayah step's context and source. */
+  keyAyahContext: text.optional(),
+  keyAyahSource: source.optional(),
   steps: z.array(storyStepSchema).min(1),
 });
 export const storyPartsSchema = z.array(storyPartSchema).min(1);
