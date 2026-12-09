@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createLocalStore } from './local-store.ts';
 import { NOTE_MAX } from './note-limits.ts';
-import { createQuranIdStore } from './quran-id-store.ts';
+import { createQuranIdStore, QuranIdRefusal } from './quran-id-store.ts';
 
 interface Sent {
   url: string;
@@ -191,6 +191,33 @@ describe('sync writes', () => {
     await read;
     await add;
     expect(sent.map((s) => s.method)).toEqual(['GET', 'POST']);
+  });
+});
+
+describe('a refusal', () => {
+  it('names a 4xx about what was sent, and a note Quran ID would not keep, as a refusal of that item', async () => {
+    const { fetch } = fakeFetch(json({ error: 'bad_request' }, 400), json({ error: 'not_found' }, 404));
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    await expect(store.addBookmark('1:1')).rejects.toBeInstanceOf(QuranIdRefusal);
+    await expect(store.appendNote('1:1', 'A reflection')).rejects.toBeInstanceOf(QuranIdRefusal);
+    await expect(store.appendNote('1:1', ' tiny ')).rejects.toBeInstanceOf(QuranIdRefusal);
+  });
+
+  it('never names an outage, a rate limit, a refused write or a network failure as one', async () => {
+    const answers = [
+      json({ error: 'upstream' }, 502),
+      json({ error: 'unavailable' }, 503),
+      json({ error: 'rate_limited' }, 429),
+      json({ error: 'forbidden' }, 403),
+      new TypeError('Failed to fetch'),
+    ];
+    const { fetch } = fakeFetch(...answers);
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    for (const _ of answers) {
+      const error = await store.addBookmark('1:1').catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(Error);
+      expect(error).not.toBeInstanceOf(QuranIdRefusal);
+    }
   });
 });
 

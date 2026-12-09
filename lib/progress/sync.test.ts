@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NOTE_MAX } from './note-limits.ts';
-import type { QuranIdStore } from './quran-id-store.ts';
+import { QuranIdRefusal, type QuranIdStore } from './quran-id-store.ts';
 import {
   applySync,
   checkSync,
@@ -135,6 +135,7 @@ describe('applySync', () => {
     expect(result).toEqual({
       done: { bookmarks: 3, notes: 2, session: 1 },
       failed: { bookmarks: 0, notes: 0, session: 0 },
+      stopped: false,
     });
     expect(vi.mocked(store.addBookmark).mock.calls.map(([key]) => key)).toEqual(['1:1', '2:255', '68:4']);
     expect(vi.mocked(store.appendNote).mock.calls).toEqual([
@@ -145,10 +146,10 @@ describe('applySync', () => {
     expect(forbidden).not.toHaveBeenCalled();
   });
 
-  it('counts a failing bookmark and still does the rest', async () => {
+  it('counts a bookmark Quran ID refuses and still does the rest', async () => {
     const { store } = fakeStore({
       addBookmark: vi.fn(async (key: string) => {
-        if (key === '2:255') throw new Error('upstream');
+        if (key === '2:255') throw new QuranIdRefusal('bad request');
       }),
     });
     const result = await applySync(plan, store);
@@ -158,14 +159,51 @@ describe('applySync', () => {
     expect(store.appendNote).toHaveBeenCalledTimes(2);
   });
 
-  it('counts a failing note and session', async () => {
+  it('counts a refused note and session', async () => {
     const failing = async () => {
-      throw new Error('upstream');
+      throw new QuranIdRefusal('bad request');
     };
     const { store } = fakeStore({ appendNote: vi.fn(failing), saveSession: vi.fn(failing) });
     const result = await applySync(plan, store);
     expect(result.failed).toEqual({ bookmarks: 0, notes: 2, session: 1 });
     expect(result.done).toEqual({ bookmarks: 3, notes: 0, session: 0 });
+  });
+
+  it('stops at the first outage: nothing more is sent, and the rest counts as not brought', async () => {
+    const many = {
+      bookmarks: Array.from({ length: 300 }, (_, i) => `2:${i + 1}`),
+      session: session('2026-12-02T10:00:00.000Z'),
+      notes: [note('68:4', 'A reflection on character')],
+    };
+    const addBookmark = vi.fn(async (_key: string) => {
+      if (addBookmark.mock.calls.length === 65) throw new Error('Quran ID request failed (502)');
+    });
+    const { store } = fakeStore({ addBookmark });
+    const result = await applySync(many, store);
+    expect(addBookmark).toHaveBeenCalledTimes(65);
+    expect(store.appendNote).not.toHaveBeenCalled();
+    expect(store.saveSession).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      done: { bookmarks: 64, notes: 0, session: 0 },
+      failed: { bookmarks: 236, notes: 1, session: 1 },
+      stopped: true,
+    });
+  });
+
+  it('stops at a network failure the same way', async () => {
+    const { store } = fakeStore({
+      appendNote: vi.fn(async () => {
+        throw new TypeError('Failed to fetch');
+      }),
+    });
+    const result = await applySync(plan, store);
+    expect(store.appendNote).toHaveBeenCalledTimes(1);
+    expect(store.saveSession).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      done: { bookmarks: 3, notes: 0, session: 0 },
+      failed: { bookmarks: 0, notes: 2, session: 1 },
+      stopped: true,
+    });
   });
 
   it('does nothing for an empty plan', async () => {

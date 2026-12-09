@@ -830,6 +830,7 @@
     "syncResultDone": "Brought across: {items}.",
     "syncResultFailed": "Not brought across: {items}. It's still on this device; try again from your profile.",
     "syncResultBoth": "{done} {failed}",
+    "syncResultStopped": "Brought {n} of {total}. The rest stay on this device.",
     "syncResultNothing": "Nothing went across this time. It's all still on this device; try again from your profile.",
     "toastSignedIn": "Signed in with Quran ID",
     "toastSignInFailed": "Sign-in didn't finish. Try again when you're ready.",

@@ -1,5 +1,5 @@
 import { fitsQuranId } from './note-limits.ts';
-import type { QuranIdStore } from './quran-id-store.ts';
+import { QuranIdRefusal, type QuranIdStore } from './quran-id-store.ts';
 import type { Note, ProgressStore, ReadingSession } from './types.ts';
 
 /**
@@ -26,7 +26,10 @@ export interface SyncCounts {
 
 export interface SyncResult {
   done: SyncCounts;
+  /** Everything that didn't go across, whether it was tried or not. */
   failed: SyncCounts;
+  /** Quran ID stopped answering, so the rest wasn't sent. */
+  stopped: boolean;
 }
 
 /** The writes sync may make: each one adds, none removes or edits. */
@@ -133,15 +136,23 @@ export async function checkSync(
   return { plan: planSync(mine, await readSyncSide(remote)), fingerprint };
 }
 
-/** Tries each write on its own, in order, so one failure never stops the rest. */
-async function settle(writes: (() => Promise<unknown>)[]): Promise<{ done: number; failed: number }> {
+/**
+ * Sends each write in order. One Quran ID refuses is counted and the next still goes; anything else
+ * (an outage, no network, a lost session) stops the run, since every request after it would fail
+ * the same way.
+ */
+async function settle(
+  writes: (() => Promise<unknown>)[],
+  run: { stopped: boolean },
+): Promise<{ done: number; failed: number }> {
   let done = 0;
   for (const write of writes) {
+    if (run.stopped) break;
     try {
       await write();
       done += 1;
-    } catch {
-      // Counted as failed below; the sheet names what didn't go across.
+    } catch (error) {
+      if (!(error instanceof QuranIdRefusal)) run.stopped = true;
     }
   }
   return { done, failed: writes.length - done };
@@ -152,12 +163,20 @@ async function settle(writes: (() => Promise<unknown>)[]): Promise<{ done: numbe
  * never a toggle, an edit or a delete on the account.
  */
 export async function applySync(plan: SyncPlan, store: SyncTarget): Promise<SyncResult> {
-  const bookmarks = await settle(plan.bookmarks.map((key) => () => store.addBookmark(key)));
-  const notes = await settle(plan.notes.map((note) => () => store.appendNote(note.key, note.text)));
+  const run = { stopped: false };
+  const bookmarks = await settle(
+    plan.bookmarks.map((key) => () => store.addBookmark(key)),
+    run,
+  );
+  const notes = await settle(
+    plan.notes.map((note) => () => store.appendNote(note.key, note.text)),
+    run,
+  );
   const { session } = plan;
-  const sessions = await settle(session ? [() => store.saveSession(session)] : []);
+  const sessions = await settle(session ? [() => store.saveSession(session)] : [], run);
   return {
     done: { bookmarks: bookmarks.done, notes: notes.done, session: sessions.done ? 1 : 0 },
     failed: { bookmarks: bookmarks.failed, notes: notes.failed, session: sessions.failed ? 1 : 0 },
+    stopped: run.stopped,
   };
 }

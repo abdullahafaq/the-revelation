@@ -17,6 +17,22 @@ const errorAnswer = z.object({ error: z.string() });
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
+/**
+ * Quran ID turned down this one item (a 4xx about what was sent, or a note it would not keep): the
+ * next item may still go. Anything else (an outage, a rate limit, a refused write, no network)
+ * would fail the next request too.
+ */
+export class QuranIdRefusal extends Error {
+  override name = 'QuranIdRefusal';
+}
+
+/** Statuses about the session, the write rule or the rate, not the item: the next request fares no better. */
+const NOT_ABOUT_THE_ITEM = new Set([401, 403, 408, 429]);
+
+function refusesItem(status: number): boolean {
+  return status >= 400 && status < 500 && !NOT_ABOUT_THE_ITEM.has(status);
+}
+
 /** The sync's writes: they only ever add, so nothing on the account is removed or written over. */
 export interface QuranIdStore extends ProgressStore {
   /** A POST whatever the account holds: never a remove, even if the verse appeared there meanwhile. */
@@ -90,7 +106,8 @@ export function createQuranIdStore({
         continue;
       }
       if (code === 'refresh_failed' || code === 'signed_out') expire();
-      throw new Error(`Quran ID request failed (${response.status})`);
+      const message = `Quran ID request failed (${response.status})`;
+      throw refusesItem(response.status) ? new QuranIdRefusal(message) : new Error(message);
     }
   }
 
@@ -111,7 +128,7 @@ export function createQuranIdStore({
   const byKey = (key: string) => `?key=${encodeURIComponent(key)}`;
 
   function noteText(text: string): string {
-    if (!fitsQuranId(text)) throw new Error('Note outside what Quran ID accepts');
+    if (!fitsQuranId(text)) throw new QuranIdRefusal('Note outside what Quran ID accepts');
     return text.trim();
   }
 

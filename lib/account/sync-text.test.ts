@@ -15,6 +15,7 @@ const t: SyncText = {
   syncResultDone: 'done[{items}]',
   syncResultFailed: 'failed[{items}]',
   syncResultBoth: '{done} + {failed}',
+  syncResultStopped: 'stopped[{n}/{total}]',
   syncResultNothing: 'nothing',
 };
 
@@ -38,18 +39,29 @@ describe('resultLine', () => {
   const zero = { bookmarks: 0, notes: 0, session: 0 } as const;
 
   it('names what went across', () => {
-    expect(resultLine({ done: { bookmarks: 3, notes: 2, session: 1 }, failed: zero }, t)).toBe(
-      'done[B3, N2, S]',
-    );
+    expect(
+      resultLine({ done: { bookmarks: 3, notes: 2, session: 1 }, failed: zero, stopped: false }, t),
+    ).toBe('done[B3, N2, S]');
   });
 
   it('names what did not, after what did', () => {
-    expect(resultLine({ done: { ...zero, bookmarks: 1 }, failed: { ...zero, notes: 2 } }, t)).toBe(
-      'done[B1] + failed[N2]',
-    );
+    expect(
+      resultLine({ done: { ...zero, bookmarks: 1 }, failed: { ...zero, notes: 2 }, stopped: false }, t),
+    ).toBe('done[B1] + failed[N2]');
   });
 
   it('says so when nothing went across', () => {
-    expect(resultLine({ done: zero, failed: { bookmarks: 2, notes: 0, session: 1 } }, t)).toBe('nothing');
+    const failed = { bookmarks: 2, notes: 0, session: 1 } as const;
+    expect(resultLine({ done: zero, failed, stopped: false }, t)).toBe('nothing');
+    expect(resultLine({ done: zero, failed, stopped: true }, t)).toBe('nothing');
+  });
+
+  it('says how far a run got when Quran ID stopped answering partway', () => {
+    const result = {
+      done: { ...zero, bookmarks: 64 },
+      failed: { bookmarks: 236, notes: 1, session: 1 },
+      stopped: true,
+    } as const;
+    expect(resultLine(result, t)).toBe('stopped[64/302]');
   });
 });

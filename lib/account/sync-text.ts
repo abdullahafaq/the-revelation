@@ -18,6 +18,7 @@ export type SyncText = Pick<
   | 'syncResultDone'
   | 'syncResultFailed'
   | 'syncResultBoth'
+  | 'syncResultStopped'
   | 'syncResultNothing'
 >;
 
@@ -51,10 +52,21 @@ export function offerLine(plan: SyncPlan, t: SyncText): string {
   return joined(parts, t.syncOfferJoin);
 }
 
-/** What went across, then what didn't, so a partial failure is never reported as success. */
+function total(counts: SyncCounts): number {
+  return counts.bookmarks + counts.notes + counts.session;
+}
+
+/**
+ * What went across, then what didn't, so a partial failure is never reported as success. A run
+ * Quran ID stopped answering partway through is told as how far it got.
+ */
 export function resultLine(result: SyncResult, t: SyncText): string {
   const done = items(result.done, t);
   if (done.length === 0) return t.syncResultNothing;
+  if (result.stopped) {
+    const n = total(result.done);
+    return fill(t.syncResultStopped, { n, total: n + total(result.failed) });
+  }
   const failed = items(result.failed, t);
   const brought = fill(t.syncResultDone, { items: joined(done, t.syncResultJoin) });
   if (failed.length === 0) return brought;
