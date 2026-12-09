@@ -8,8 +8,13 @@ const HIDDEN_ROOT = '/cached';
 /** The one value each hidden route's dynamic segment accepts. */
 export const HIDDEN_PARAM = 'all';
 
-/** Folder under app/(app)/cached → the public path that rewrites to it. */
-export const HIDDEN_PAGES = { quran: '/quran', today: '/today', journey: '/journey' } as const;
+/** Folder under app/(app)/cached or app/(story)/cached → the public path that rewrites to it. */
+export const HIDDEN_PAGES = {
+  quran: '/quran',
+  today: '/today',
+  journey: '/journey',
+  story: '/story',
+} as const;
 
 export type HiddenPage = keyof typeof HIDDEN_PAGES;
 

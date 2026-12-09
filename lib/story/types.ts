@@ -1,0 +1,49 @@
+import type { StageEntry } from '../content/schemas.ts';
+import type { Verse } from '../qf/types.ts';
+
+/** One passage of the Quran in a story, word by word, from QF by its verse key. */
+export interface StoryAyah {
+  key: string;
+  /** "Al-Alaq 96:1–5", from QF's surah name. */
+  ref: string;
+  verses: Verse[];
+  /** The ayahs' translations joined with a space. */
+  translation: string;
+}
+
+export interface StoryChip {
+  number: number;
+  name: string;
+}
+
+export type StoryScreen =
+  | { kind: 'open' }
+  | { kind: 'step'; heading: string; text: string; source: string; ayah: StoryAyah | null }
+  | { kind: 'ayah'; ayah: StoryAyah; context: string | null; source: string | null }
+  | { kind: 'map'; stop: number; heading: string; text: string; source: string; ayah: StoryAyah | null }
+  | { kind: 'end'; chips: StoryChip[]; more: number; next: { part: number; title: string } }
+  | { kind: 'final'; ayah: StoryAyah; context: string | null; source: string | null };
+
+export interface StoryPartView {
+  part: number;
+  draft: boolean;
+  title: string;
+  years: string;
+  place: string;
+  stop: string;
+  intro: string;
+  /** A primary source to read further, opened by "Sources". */
+  link: string | null;
+  calligraphy: { src: string; alt: string; width: number; height: number };
+  scene: { src: string; portrait: string | null; base: string | null; alt: string };
+  stage: StageEntry;
+  screens: StoryScreen[];
+}
+
+/** Everything the cached /story page sends the browser: nothing per user or per day. */
+export interface StoryData {
+  parts: StoryPartView[];
+  /** The first surah revealed, for "Start reading Al-Alaq, the first revelation". */
+  firstSurah: StoryChip;
+  reciters: { defaultId: number; shownIds: number[] };
+}

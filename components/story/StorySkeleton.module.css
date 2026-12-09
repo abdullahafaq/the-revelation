@@ -1,0 +1,37 @@
+.stage {
+  /* The skeleton primitive reads these two; on the dark stage they are light veils. */
+  --skeleton-base: var(--story-skeleton);
+  --skeleton-shine: var(--story-skeleton-shine);
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 100dvh;
+  padding: var(--story-bar-top) var(--story-pad-x) var(--story-bar-bottom);
+  background: var(--story-base);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  width: min(var(--story-panel-w-step), 100%);
+  padding: var(--story-panel-pad);
+  border-radius: var(--story-glass-radius);
+  background: var(--story-glass-bg);
+}
+
+.title {
+  width: 80%;
+  height: 40px;
+  border-radius: var(--radius-sm);
+}
+
+.bar {
+  position: absolute;
+  inset: auto var(--story-pad-x) var(--space-5);
+  display: flex;
+  justify-content: space-between;
+}

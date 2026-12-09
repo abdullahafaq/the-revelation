@@ -27,6 +27,10 @@ describe('isHiddenPath', () => {
     expect(hiddenPath('journey')).toBe('/cached/journey/all');
   });
 
+  it('maps the story page to its hidden route', () => {
+    expect(hiddenPath('story')).toBe('/cached/story/all');
+  });
+
   it('hides every page under the root', () => {
     for (const page of Object.keys(HIDDEN_PAGES) as (keyof typeof HIDDEN_PAGES)[]) {
       expect(isHiddenPath(hiddenPath(page))).toBe(true);

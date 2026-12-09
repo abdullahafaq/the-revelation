@@ -495,6 +495,20 @@
   --today-section-gap: 64px;
   --today-hero-gap: 64px;
   --today-road-h: 92px;
+  /* Story (Story board): the full-screen dark stage, its glass panels and its bars. */
+  --story-base: #0b0d1e;
+  --story-ink: var(--navy-700);
+  --story-text: #f5efe4;
+  --story-glass-bg: rgb(12 14 32 / 0.5);
+  --story-glass-blur: blur(18px) saturate(140%);
+  --story-glass-radius: 24px;
+  --story-skeleton: rgb(245 239 228 / 0.1);
+  --story-skeleton-shine: rgb(245 239 228 / 0.18);
+  --story-bar-top: 60px;
+  --story-bar-bottom: 84px;
+  --story-pad-x: 28px;
+  --story-panel-w-step: 560px;
+  --story-panel-pad: 30px;
   /* Journey (Journey board): the painted night behind the road, and the road's CSS-sized box (D-041). */
   --journey-base: #0b0d1e;
   --journey-ink: #f5efe4;
@@ -842,6 +856,16 @@
     --today-card-pad: 24px;
     --today-section-gap: 48px;
     --today-hero-gap: 56px;
+    --story-bar-top: 76px;
+    --story-bar-bottom: 124px;
+    --story-pad-x: 16px;
+    --story-panel-pad: 20px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --story-pad-x: 40px;
   }
 }
 
