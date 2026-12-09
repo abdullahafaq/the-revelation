@@ -1,0 +1,170 @@
+/* The globals cap an svg at its container; the card is sized from the measured stage, so it must not shrink. */
+.svg {
+  display: block;
+  max-width: none;
+}
+
+.grid,
+.waveFar,
+.waveNear,
+.coast,
+.hatch,
+.frame,
+.plan,
+.route,
+.scaleBar {
+  fill: none;
+}
+
+.grid {
+  stroke: var(--story-map-grid);
+}
+
+.sea {
+  fill: var(--story-map-sea);
+}
+
+.waveFar {
+  stroke: var(--story-map-wave-far);
+}
+
+.waveNear {
+  stroke: var(--story-map-wave-near);
+}
+
+.coast {
+  stroke: var(--story-map-coast);
+  stroke-linejoin: round;
+}
+
+.hatch {
+  stroke: var(--story-map-hatch);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.frame {
+  stroke: var(--story-map-frame);
+}
+
+.seaLabel {
+  fill: var(--story-map-sea-label);
+  font-family: var(--font-display);
+  font-style: italic;
+  letter-spacing: 0.2em;
+}
+
+.plan {
+  stroke: var(--story-map-route-plan);
+  stroke-linecap: round;
+}
+
+.route {
+  stroke: var(--story-map-route);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glowCore {
+  stop-color: var(--story-map-glow-core);
+  stop-opacity: 0.95;
+}
+
+.glowMid {
+  stop-color: var(--story-map-glow-mid);
+  stop-opacity: 0.35;
+}
+
+.glowEdge {
+  stop-color: var(--story-map-glow-mid);
+  stop-opacity: 0;
+}
+
+.city {
+  fill: var(--story-map-ink);
+  stroke: var(--story-map-pin);
+}
+
+.stop {
+  fill: var(--story-map-pin);
+  stroke: var(--story-map-ink);
+}
+
+.here {
+  fill: var(--story-map-route);
+}
+
+.cityName,
+.stopName {
+  font-family: var(--font-display);
+  paint-order: stroke;
+  stroke: var(--story-map-halo);
+  stroke-linejoin: round;
+}
+
+.cityName {
+  fill: var(--story-map-ink);
+  font-weight: var(--weight-medium);
+}
+
+.stopName {
+  fill: var(--story-map-ink-soft);
+}
+
+.scaleBar {
+  stroke: var(--story-map-ink-scale);
+}
+
+.note {
+  fill: var(--story-map-ink-note);
+  font-family: var(--font-display);
+}
+
+.north {
+  fill: var(--story-map-ink-north);
+  stroke: none;
+}
+
+.northLabel {
+  text-anchor: middle;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .routeMoves {
+    transition: stroke-dashoffset var(--dur-story-route) var(--ease-story-route);
+  }
+
+  .glow {
+    animation: arrive var(--dur-story-glow) ease both;
+  }
+
+  .pulse {
+    animation: pulse var(--dur-story-pulse) ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+}
+
+@keyframes arrive {
+  0%,
+  70% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+
+  50% {
+    transform: scale(1.22);
+    opacity: 0.6;
+  }
+}

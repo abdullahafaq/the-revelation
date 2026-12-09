@@ -31,6 +31,7 @@ import { useNarrow } from '@/lib/ui/use-narrow';
 import { StoryAyah } from './StoryAyah';
 import { StoryBackdrop } from './StoryBackdrop';
 import { StoryFooter } from './StoryFooter';
+import { StoryMap } from './StoryMap';
 import { StoryOpener } from './StoryOpener';
 import styles from './StoryPage.module.css';
 import { StoryPassage } from './StoryPassage';
@@ -41,21 +42,13 @@ const START: StoryPos = { part: 1, idx: 0 };
 
 type StepScreen = Extract<StoryScreen, { kind: 'step' }>;
 
-// Until their own screens land, the map, the end of a part and the ending show their words on a
+// Until their own screens land, the end of a part and the ending show their words on a
 // step panel, so every screen can be reached.
 function pendingStep(
   part: StoryPartView,
-  screen: Exclude<StoryScreen, { kind: 'open' | 'step' | 'ayah' }>,
+  screen: Exclude<StoryScreen, { kind: 'open' | 'step' | 'ayah' | 'map' }>,
 ): StepScreen {
   switch (screen.kind) {
-    case 'map':
-      return {
-        kind: 'step',
-        heading: screen.heading,
-        text: screen.text,
-        source: screen.source,
-        ayah: screen.ayah,
-      };
     case 'final':
       return {
         kind: 'step',
@@ -71,16 +64,20 @@ function pendingStep(
 
 interface ScreenViewProps extends StoryScreenProps<StoryScreen['kind']> {
   clip: StoryClipControls;
+  drawnFrom: number;
+  onDrawn(stop: number): void;
 }
 
 /** One screen of the story, drawn by the component for its kind. */
-function ScreenView({ clip, ...props }: ScreenViewProps) {
+function ScreenView({ clip, drawnFrom, onDrawn, ...props }: ScreenViewProps) {
   const { screen, t } = props;
   switch (screen.kind) {
     case 'open':
       return <StoryOpener {...props} screen={screen} />;
     case 'ayah':
       return <StoryAyah {...props} screen={screen} clip={clip} />;
+    case 'map':
+      return <StoryMap {...props} screen={screen} clip={clip} drawnFrom={drawnFrom} onDrawn={onDrawn} />;
     default: {
       const step = screen.kind === 'step' ? screen : pendingStep(props.part, screen);
       const passage = step.ayah ? <StoryPassage ayah={step.ayah} clip={clip} t={t} /> : null;
@@ -113,6 +110,10 @@ export function StoryPage({ data, t }: StoryPageProps) {
   const stopClip = clip.stop;
   const rootRef = useRef<HTMLElement>(null);
   const swipeFrom = useRef<{ x: number; y: number } | null>(null);
+  const routeDrawn = useRef(-1);
+  const onDrawn = useCallback((stop: number) => {
+    routeDrawn.current = stop;
+  }, []);
   const [pos, setPos] = useState<StoryPos>(START);
   const [placed, setPlaced] = useState(false);
   const { parts } = data;
@@ -215,7 +216,7 @@ export function StoryPage({ data, t }: StoryPageProps) {
       </p>
       <StoryBackdrop parts={parts} part={part.part} kind={screen.kind} placed={placed} />
       <StoryTopBar part={part} total={total} t={t} closeHref={HIDDEN_PAGES.journey} onClose={onClose} />
-      <div className={styles.stage} data-kind={screen.kind}>
+      <div className={styles.stage} data-kind={screen.kind} data-story-stage="">
         <ScreenView
           key={`${pos.part}-${pos.idx}`}
           part={part}
@@ -224,6 +225,8 @@ export function StoryPage({ data, t }: StoryPageProps) {
           t={t}
           narrow={narrow}
           clip={clip}
+          drawnFrom={routeDrawn.current}
+          onDrawn={onDrawn}
         />
       </div>
       <StoryFooter
