@@ -129,7 +129,7 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 3. `/api/user/*` decrypts the cookie, refreshes the access token when needed, calls QF, and returns only the fields the UI needs.
 4. `/api/auth/logout` clears the cookie.
 
-Scopes granted: `openid profile bookmark reading_session goal note activity_day preference app_state search sync`.
+Scopes granted: `openid offline_access profile bookmark reading_session goal note activity_day preference app_state search sync` (`offline_access` is what returns a refresh token; confirmed in the QF console, 10 Dec).
 
 ## Environments and config
 
