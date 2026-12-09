@@ -1,4 +1,5 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref, useRef } from 'react';
+import type { StripLabel } from '@/lib/journey/strip';
 import styles from './OverviewStrip.module.css';
 
 interface StripMark {
@@ -9,7 +10,7 @@ interface StripMark {
 interface OverviewStripProps {
   /** One tick per chapter start; `on` is the chapter in view. */
   ticks: readonly (StripMark & { on: boolean })[];
-  labels: readonly (StripMark & { text: string; align: 'start' | 'middle' | 'end' })[];
+  labels: readonly StripLabel[];
   /** How far the reader has come, 0–1, or null until progress is known. */
   reached: number | null;
   label: string;

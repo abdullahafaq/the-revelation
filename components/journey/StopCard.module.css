@@ -110,6 +110,11 @@
   font-size: var(--text-journey-card-ar);
 }
 
+/* A juz's name is QF's words (D-036), in QF's font. */
+.quran {
+  font-family: var(--font-quran);
+}
+
 .meta {
   margin: 0;
   color: var(--journey-card-meta);

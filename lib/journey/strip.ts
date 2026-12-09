@@ -35,6 +35,13 @@ export function stripFraction(value: number, mode: JourneyMode): number {
   return Math.max(0, Math.min(1, (value - v0) / (v1 - v0)));
 }
 
+/** A label under the strip, at a place along it (0–1). */
+export interface StripLabel {
+  at: number;
+  text: string;
+  align: 'start' | 'middle' | 'end';
+}
+
 /** The board keeps the window visible however long the road is. */
 const MIN_WINDOW_PCT = 1.6;
 

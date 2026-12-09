@@ -1,8 +1,14 @@
-import type { ImageEntry, Chapter as JourneyChapterContent, SurahStory } from '../content/schemas.ts';
+import type {
+  ImageEntry,
+  Chapter as JourneyChapterContent,
+  Stretch,
+  SurahStory,
+} from '../content/schemas.ts';
 import type { Chapter } from '../qf/types.ts';
 import type { ChapterMeta, JuzMeta } from '../quran/meta.ts';
 import { toTodayImage } from '../today/to-today-image.ts';
-import type { JourneyChapter, JourneyData, JourneySurah } from './types.ts';
+import { juzRangeLabel, juzStart, stretchEnds } from './juz.ts';
+import type { JourneyChapter, JourneyData, JourneyJuz, JourneyStretch, JourneySurah } from './types.ts';
 
 export interface JourneyInput {
   qf: readonly Chapter[];
@@ -12,6 +18,10 @@ export interface JourneyInput {
   order: readonly number[];
   meta: readonly ChapterMeta[];
   juzs: readonly JuzMeta[];
+  stretches: readonly Stretch[];
+  /** Each juz's name from QF's words; a juz missing here shows without one. */
+  juzNames: ReadonlyMap<number, string>;
+  countdownDays: number;
   images: (key: string) => ImageEntry;
 }
 
@@ -70,5 +80,35 @@ export function buildJourneyData(input: JourneyInput): JourneyData {
     };
   });
 
-  return { surahs, chapters, order: [...input.order], juzs: [...input.juzs] };
+  const surahNames = new Map(surahs.map((s) => [s.number, s.name]));
+  const juzStops: JourneyJuz[] = input.juzs.map((juz) => ({
+    number: juz.number,
+    name: input.juzNames.get(juz.number) ?? null,
+    range: juzRangeLabel(juz.number, input.juzs, surahNames),
+    start: juzStart(juz.number, input.juzs) ?? { surah: 1, ayah: 1 },
+  }));
+
+  const stretches: JourneyStretch[] = input.stretches.map((s) => {
+    const ends = stretchEnds(s, input.juzs);
+    return {
+      id: s.id,
+      j0: s.j0,
+      j1: s.j1,
+      juzs: Array.from({ length: s.j1 - s.j0 + 1 }, (_, i) => s.j0 + i),
+      from: ends ? (surahNames.get(ends.first) ?? '') : '',
+      to: ends ? (surahNames.get(ends.last) ?? '') : '',
+      scene: toTodayImage(input.images(s.scene)),
+      sceneKey: s.scene,
+    };
+  });
+
+  return {
+    surahs,
+    chapters,
+    order: [...input.order],
+    juzs: [...input.juzs],
+    juzStops,
+    stretches,
+    countdownDays: input.countdownDays,
+  };
 }

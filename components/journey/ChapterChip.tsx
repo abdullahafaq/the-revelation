@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
 import type { ProgressGroup } from '@/lib/journey/progress';
-import type { JourneyChapter, JourneyCopy } from '@/lib/journey/types';
-import { fill } from '@/lib/text/template';
+import type { HeadText } from '@/lib/journey/road-model';
+import type { JourneyCopy } from '@/lib/journey/types';
 import styles from './ChapterChip.module.css';
 import { ChapterPanel } from './ChapterPanel';
 
@@ -13,11 +13,16 @@ import { ChapterPanel } from './ChapterPanel';
 const SHEET_SIDE_FROM = 768;
 
 interface ChapterChipProps {
-  chapters: readonly JourneyChapter[];
+  /** The chapters, or the juz road's stretches. */
+  heads: readonly HeadText[];
   progress: readonly ProgressGroup[] | null;
-  /** The chapter in view (at the middle of the screen). */
+  /** The group in view (at the middle of the screen). */
   current: number;
   onPick: (index: number) => void;
+  /** The list's name, which titles the sheet. */
+  label: string;
+  /** Above the list in the sheet (the Revelation | Mushaf switch). */
+  toolbar?: ReactNode;
   t: JourneyCopy;
 }
 
@@ -26,10 +31,10 @@ interface ChapterChipProps {
  * chapter list in a sheet (board 242–300). The sheet stays mounted while closed, so it can animate
  * out and so its dialog never mounts mid-tap.
  */
-export function ChapterChip({ chapters, progress, current, onPick, t }: ChapterChipProps) {
+export function ChapterChip({ heads, progress, current, onPick, label, toolbar, t }: ChapterChipProps) {
   const [open, setOpen] = useState(false);
-  const chapter = chapters[current] ?? chapters[0];
-  if (!chapter) return null;
+  const head = heads[current] ?? heads[0];
+  if (!head) return null;
   return (
     <>
       <button
@@ -39,27 +44,27 @@ export function ChapterChip({ chapters, progress, current, onPick, t }: ChapterC
         data-fixed=""
         onClick={() => setOpen(true)}
       >
-        <span className={styles.text}>
-          {fill(t.journey.mobileChipChapter, { n: chapter.id, title: chapter.title })}
-        </span>
+        <span className={styles.text}>{head.chip}</span>
         <Icon name="down" size={12} className={styles.chevron} />
       </button>
       <div className={styles.tone}>
         <Sheet
           open={open}
           onClose={() => setOpen(false)}
-          title={t.journey.chaptersListAria}
+          title={label}
           closeLabel={t.journey.popCloseAria}
           sideFrom={SHEET_SIDE_FROM}
+          toolbar={toolbar}
         >
           <ChapterPanel
-            chapters={chapters}
+            heads={heads}
             progress={progress}
             current={current}
             onPick={(i) => {
               setOpen(false);
               onPick(i);
             }}
+            label={label}
             t={t.journey}
             inSheet
           />

@@ -38,6 +38,13 @@
   }
 }
 
+/* The Revelation | Mushaf switch above the list (board 182–188). */
+.top {
+  flex: none;
+  min-width: var(--journey-switch-wrap-w);
+  padding: var(--space-2) var(--space-2) var(--space-1-5);
+}
+
 .scroll {
   flex: 0 1 auto;
   min-height: 0;

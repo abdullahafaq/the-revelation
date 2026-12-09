@@ -3,18 +3,14 @@ import { Button } from '@/components/ui/Button';
 import { DraftLabel } from '@/components/ui/DraftLabel';
 import { Icon } from '@/components/ui/Icon';
 import type { CardPlace } from '@/lib/journey/card-place';
-import type { JourneyCopy, JourneySurah } from '@/lib/journey/types';
-import { readerHref, storyHref } from '@/lib/quran/route-params';
-import { ordinal } from '@/lib/text/ordinal';
-import { fill } from '@/lib/text/template';
+import type { CardText } from '@/lib/journey/road-model';
+import type { JourneyCopy } from '@/lib/journey/types';
 import styles from './StopCard.module.css';
 
 interface StopCardProps {
   id: string;
-  surah: JourneySurah;
-  chapterTitle: string;
-  /** The stop is the reader's current one ("Up next · …" in the kicker). */
-  current: boolean;
+  /** What it says: a surah, or a juz. */
+  card: CardText;
   /** Desktop: where it hangs above the stop. Without it, the card sits at the bottom of the screen (mobile). */
   place?: CardPlace;
   /** The bottom card's Close button. */
@@ -28,7 +24,7 @@ interface StopCardProps {
  * mobile at the bottom of the screen above the tab bar, with a Close button. It is a non-modal
  * dialog: it never takes focus, and Tab reaches its links straight after the stops.
  */
-export function StopCard({ id, surah, chapterTitle, current, place, onClose, t, cardRef }: StopCardProps) {
+export function StopCard({ id, card, place, onClose, t, cardRef }: StopCardProps) {
   const style = place
     ? ({
         left: place.left,
@@ -44,7 +40,7 @@ export function StopCard({ id, surah, chapterTitle, current, place, onClose, t, 
       className={place ? styles.card : `${styles.card} ${styles.bottom}`}
       style={style}
       role="dialog"
-      aria-label={fill(t.journey.popAria, { surah: surah.name, meaning: surah.meaning })}
+      aria-label={card.aria}
       data-card=""
       data-fixed={place ? undefined : ''}
     >
@@ -54,27 +50,27 @@ export function StopCard({ id, surah, chapterTitle, current, place, onClose, t, 
           <Icon name="close" size={12} />
         </button>
       ) : null}
-      <p className={styles.kicker}>
-        {current ? fill(t.journey.popKickerUpNext, { title: chapterTitle }) : chapterTitle}
-      </p>
+      <p className={styles.kicker}>{card.kicker}</p>
       <p className={styles.title}>
-        {surah.name} ·{' '}
-        <span lang="ar" dir="rtl" className={styles.arabic}>
-          {surah.nameArabic}
-        </span>
+        {card.title}
+        {card.arabic ? (
+          <>
+            {' · '}
+            <span
+              lang="ar"
+              dir="rtl"
+              className={card.quran ? `${styles.arabic} ${styles.quran}` : styles.arabic}
+            >
+              {card.arabic}
+            </span>
+          </>
+        ) : null}
       </p>
-      <p className={styles.meta}>
-        {fill(t.journey.popMeta, {
-          meaning: surah.meaning,
-          n: surah.ayahs,
-          min: surah.minutes,
-          ordinal: ordinal(surah.ordinal),
-        })}
-      </p>
-      {surah.line ? (
+      <p className={styles.meta}>{card.meta}</p>
+      {card.line ? (
         <p className={styles.line}>
-          {surah.line}
-          {surah.lineDraft ? (
+          {card.line}
+          {card.lineDraft ? (
             <>
               {' '}
               <DraftLabel>{t.common.draftLabel}</DraftLabel>
@@ -85,14 +81,14 @@ export function StopCard({ id, surah, chapterTitle, current, place, onClose, t, 
       <div className={styles.actions}>
         <Button
           size="sm"
-          href={readerHref(surah.number)}
+          href={card.readHref}
           iconEnd={<Icon name="arrow" size={16} />}
           className={styles.read}
         >
           {t.journey.popReadButton}
         </Button>
-        {surah.hasStory ? (
-          <Button variant="link" href={storyHref(surah.number)} className={styles.story}>
+        {card.storyHref ? (
+          <Button variant="link" href={card.storyHref} className={styles.story}>
             {t.journey.popStoryButton}
           </Button>
         ) : null}

@@ -1,18 +1,19 @@
 import type { Ref } from 'react';
 import { Button } from '@/components/ui/Button';
 import { DraftLabel } from '@/components/ui/DraftLabel';
+import { Icon } from '@/components/ui/Icon';
 import type { ProgressGroup } from '@/lib/journey/progress';
-import type { JourneyChapter, JourneyCopy } from '@/lib/journey/types';
-import { readerHref } from '@/lib/quran/route-params';
+import type { HeadAction, HeadText } from '@/lib/journey/road-model';
+import type { JourneyCopy } from '@/lib/journey/types';
 import { fill } from '@/lib/text/template';
 import styles from './MobileChapterHead.module.css';
 
 interface MobileChapterHeadProps {
-  chapter: JourneyChapter;
-  /** The reader's progress in this chapter, or null until it's known (ruling R2). */
+  head: HeadText;
+  /** The reader's progress in this chapter or stretch, or null until it's known (ruling R2). */
   progress: ProgressGroup | null;
-  /** The chapter's first unread surah, for "Continue". */
-  next: { number: number; name: string } | null;
+  /** "Continue" or "Read Juz n", once the reader's progress is known. */
+  action: HeadAction | null;
   /** Its place down the road, or null before the road is laid out. */
   top: number | null;
   /** Laid out only to be measured: the road isn't placed yet, and only the first header shows. */
@@ -26,40 +27,42 @@ interface MobileChapterHeadProps {
  * chapter's stops. Its rendered height sets how far the road runs before the first stop.
  */
 export function MobileChapterHead({
-  chapter,
+  head,
   progress,
-  next,
+  action,
   top,
   measuring,
   t,
   headRef,
 }: MobileChapterHeadProps) {
-  const total = chapter.surahs.length;
-  const kicker = fill(total === 1 ? t.journey.chapterKickerOne : t.journey.chapterKicker, {
-    id: chapter.id,
-    years: chapter.years,
-    n: total,
-  });
+  const { total } = head;
   const read = progress?.read ?? total;
   return (
     <section
       ref={headRef}
       className={measuring ? `${styles.head} ${styles.measuring}` : styles.head}
       style={top === null ? undefined : { top }}
-      aria-label={fill(t.journey.chapterAria, { id: chapter.id, title: chapter.title })}
+      aria-label={head.aria}
     >
-      <img
-        src={chapter.calligraphy.src}
-        alt={chapter.calligraphy.alt}
-        className={styles.calligraphy}
-        decoding="async"
-        loading="lazy"
-      />
-      <p className={styles.kicker}>{kicker}</p>
-      <h2 className={styles.title}>{chapter.title}</h2>
+      {head.mark.kind === 'image' ? (
+        <img
+          src={head.mark.src}
+          alt={head.mark.alt}
+          className={styles.calligraphy}
+          decoding="async"
+          loading="lazy"
+        />
+      ) : (
+        <p lang="ar" dir="rtl" className={styles.numerals} aria-hidden="true">
+          {head.mark.text}
+        </p>
+      )}
+      <p className={styles.kicker}>{head.kicker}</p>
+      <h2 className={styles.title}>{head.title}</h2>
+      {head.sub ? <p className={styles.sub}>{head.sub}</p> : null}
       <p className={styles.line}>
-        {chapter.line}
-        {chapter.draft ? (
+        {head.line}
+        {head.draft ? (
           <>
             {' '}
             <DraftLabel tone="art">{t.common.draftLabel}</DraftLabel>
@@ -75,9 +78,20 @@ export function MobileChapterHead({
         </span>
       </div>
       <div className={styles.actions}>
-        {next ? (
-          <Button variant="link" tone="art" href={readerHref(next.number)} className={styles.continue}>
-            {fill(t.journey.continueLink, { surah: next.name })}
+        {action?.button ? (
+          <Button
+            variant="glass"
+            size="sm"
+            tone="art"
+            href={action.href}
+            icon={<Icon name="quran" size={13} />}
+            className={styles.read}
+          >
+            {action.label}
+          </Button>
+        ) : action ? (
+          <Button variant="link" tone="art" href={action.href} className={styles.continue}>
+            {action.label}
           </Button>
         ) : null}
       </div>

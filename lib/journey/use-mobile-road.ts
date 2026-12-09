@@ -1,7 +1,7 @@
 'use client';
 
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { RoadLayout } from './layout-types.ts';
+import type { JourneyMode, RoadLayout } from './layout-types.ts';
 import { mobileRoadView, type RoadView } from './road-view.ts';
 import { anchoredTop, arrivalTop, nearestStopAt, stopTop } from './scroll.ts';
 import { BREATHE_AFTER_MS, FLOW_AFTER_MS, type RoadAnchor } from './use-road-arrival.ts';
@@ -13,6 +13,10 @@ const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home
 
 interface Options {
   layout: RoadLayout | null;
+  /** The road shown; picking the other one arrives afresh. */
+  mode: JourneyMode;
+  /** The sideways road shows instead (≥ 768 px); otherwise a missing layout is only being measured. */
+  away: boolean;
   /** The reader's progress is known. */
   resolved: boolean;
   /** The road's box: its top on the page is y = 0 of the layout. */
@@ -28,17 +32,21 @@ interface Options {
  * window to it (board `arrive`: the current stop at 46 % of the screen, smooth unless motion is
  * reduced), unless the reader has already scrolled or the URL has a hash (approval change D). A
  * page coming from the desktop road opens at the stop the reader was at. Later layouts keep the
- * stop nearest the middle of the screen at the same height (approval change C). `past` is true
+ * stop nearest the middle of the screen at the same height (approval change C). Picking the other
+ * road arrives again, wherever the reader had scrolled (the board's `_fresh`). `past` is true
  * once the road's end has risen above the middle of the screen, so the fixed chrome can step aside
  * for the footer.
  */
-export function useMobileRoad({ layout, resolved, rootRef, anchor, reduced, onView }: Options) {
+export function useMobileRoad({ layout, mode, away, resolved, rootRef, anchor, reduced, onView }: Options) {
   const [flow, setFlow] = useState(false);
   const [breathe, setBreathe] = useState(false);
   const [past, setPast] = useState(false);
   const placed = useRef<RoadLayout | null>(null);
   const arrived = useRef(false);
   const touched = useRef(false);
+  const road = useRef(mode);
+  // The reader picked this road: its arrival runs even though they had scrolled.
+  const picked = useRef(false);
   // Where a smooth scroll of ours is heading; paintings and the scene are judged there.
   const aim = useRef<number | null>(null);
   const timers = useRef<number[]>([]);
@@ -116,13 +124,28 @@ export function useMobileRoad({ layout, resolved, rootRef, anchor, reduced, onVi
     [],
   );
 
+  // Declared before the placement below, so a new road is unlit and unarrived when it's placed.
+  useLayoutEffect(() => {
+    if (road.current === mode) return;
+    road.current = mode;
+    // Only a road picked after the first arrival skips change D's checks; `?order=` read on load
+    // just names the road the first arrival goes to.
+    picked.current = arrived.current;
+    arrived.current = false;
+    aim.current = null;
+    for (const t of timers.current) window.clearTimeout(t);
+    timers.current = [];
+    setFlow(false);
+    setBreathe(false);
+  }, [mode]);
+
   useLayoutEffect(() => {
     const before = placed.current;
     placed.current = layout;
     if (!layout) {
       // Crossing to the sideways road, which fills the screen from the top of the page: leave the
       // page where that road is, not deep down where the reader was on this one.
-      if (before) window.scrollTo({ top: 0, behavior: 'auto' });
+      if (before && away) window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
     const base = trackTop();
@@ -142,7 +165,7 @@ export function useMobileRoad({ layout, resolved, rootRef, anchor, reduced, onVi
       );
     };
 
-    if (before) {
+    if (before?.mode === layout.mode) {
       // A smooth scroll under way follows its stop to the new layout; otherwise the page keeps the
       // stop at the middle of the screen where it was. At the very top, the top stays.
       if (aim.current !== null) scrollTo(anchoredTop(before, aim.current, viewH, layout));
@@ -156,18 +179,21 @@ export function useMobileRoad({ layout, resolved, rootRef, anchor, reduced, onVi
       if (at >= 0) {
         window.scrollTo({ top: base + stopTop(layout, at, viewH / 2), behavior: 'auto' });
         arrived.current = true;
+        picked.current = false;
         light(false);
       }
     }
 
     if (!arrived.current && resolved) {
       arrived.current = true;
-      const skip = touched.current || window.scrollY > SCROLLED_PX || window.location.hash !== '';
+      const skip =
+        !picked.current && (touched.current || window.scrollY > SCROLLED_PX || window.location.hash !== '');
+      picked.current = false;
       if (!skip) scrollTo(arrivalTop(layout, viewH));
       light(!skip);
     }
     report();
-  }, [layout, resolved, trackTop, scrollTo, report, anchor]);
+  }, [layout, away, resolved, trackTop, scrollTo, report, anchor]);
 
   return { flow, breathe, past, scrollTo };
 }

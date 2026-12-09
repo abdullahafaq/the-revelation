@@ -10,6 +10,11 @@ describe('stopLabelWidth', () => {
     expect(stopLabelWidth({ text: 100, book: true, current: false })).toBe(148);
     expect(stopLabelWidth({ text: 100, book: true, current: true })).toBe(212);
   });
+
+  it("is as wide as a juz's range line when that is wider", () => {
+    expect(stopLabelWidth({ text: 100, book: false, current: false, sub: 200 })).toBe(220);
+    expect(stopLabelWidth({ text: 100, book: false, current: false, sub: 50 })).toBe(130);
+  });
 });
 
 describe('signWidth', () => {
@@ -23,6 +28,11 @@ describe('endSignWidth', () => {
   it("keeps the road's last signpost at least as wide as the board's", () => {
     expect(endSignWidth(30)).toBe(78);
     expect(endSignWidth(80)).toBe(100);
+  });
+
+  it("keeps the juz road's last signpost at the board's narrower width", () => {
+    expect(endSignWidth(30, 'juz')).toBe(70);
+    expect(endSignWidth(80, 'juz')).toBe(100);
   });
 });
 
@@ -38,6 +48,10 @@ describe('mobileStopLabelWidth', () => {
 
   it('is as wide as the Arabic line when that is wider', () => {
     expect(mobileStopLabelWidth({ ...none, text: 30, arabic: 90 })).toBe(112);
+  });
+
+  it("is as wide as a juz's range line when that is wider", () => {
+    expect(mobileStopLabelWidth({ ...none, text: 50, arabic: 40, sub: 150 })).toBe(170);
   });
 
   it("keeps the board's minimum", () => {

@@ -2,13 +2,14 @@ import type { CSSProperties } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { RoadLayout, StopLabel } from '@/lib/journey/layout-types';
 import type { JourneyProgress } from '@/lib/journey/progress';
-import type { JourneyCopy, JourneySurah } from '@/lib/journey/types';
-import { fill } from '@/lib/text/template';
+import type { StopText } from '@/lib/journey/road-model';
+import type { JourneyCopy } from '@/lib/journey/types';
 import styles from './RoadStops.module.css';
 
 interface RoadStopsProps {
   layout: RoadLayout;
-  surahs: readonly JourneySurah[];
+  /** What each stop's label says, by stop id: a surah, or a juz. */
+  texts: ReadonlyMap<number, StopText>;
   /** Null until the reader's progress is known: no stop is read or current before then. */
   progress: JourneyProgress | null;
   t: JourneyCopy['journey'];
@@ -30,12 +31,21 @@ const SIDE: Record<StopLabel['side'], string> = {
   right: styles.right ?? '',
 };
 
-function stopAria(s: JourneySurah, read: boolean, current: boolean, t: JourneyCopy['journey']): string {
-  return (
-    fill(t.stopAria, { n: s.number, surah: s.name, meaning: s.meaning }) +
-    (read ? t.stopAriaRead : current ? t.stopAriaUpNext : '') +
-    (s.hasStory ? t.stopAriaHasStory : '')
-  );
+function stopAria(
+  s: StopText,
+  read: boolean,
+  current: boolean,
+  tag: JourneyProgress['tag'],
+  t: JourneyCopy['journey'],
+): string {
+  const state = read
+    ? t.stopAriaRead
+    : current
+      ? tag === 'tonight'
+        ? t.juzStopAriaTonight
+        : t.stopAriaUpNext
+      : '';
+  return s.aria + state + s.ariaEnd;
 }
 
 /**
@@ -44,7 +54,7 @@ function stopAria(s: JourneySurah, read: boolean, current: boolean, t: JourneyCo
  */
 export function RoadStops({
   layout,
-  surahs,
+  texts,
   progress,
   t,
   tabbable,
@@ -56,7 +66,7 @@ export function RoadStops({
   const current = progress?.current ?? null;
   const tag = progress?.tag === 'tonight' ? t.tagTonight : t.tagUpNext;
   return layout.stops.map((stop, i) => {
-    const s = surahs[stop.id - 1];
+    const s = texts.get(stop.id);
     const label = layout.labels[i];
     if (!s || !label) return null;
     const read = progress?.isRead(stop.id) ?? false;
@@ -75,7 +85,7 @@ export function RoadStops({
       ? { top: label.offset }
       : { maxWidth: `max(var(--journey-label-min-mobile), ${Math.round(label.width)}px)` };
     return (
-      <div key={stop.id} className={state} style={place} data-stop={i}>
+      <div key={`${layout.mode}-${stop.id}`} className={state} style={place} data-stop={i}>
         {isCurrent ? (
           <span className={breathe ? `${styles.glow} ${styles.breathe}` : styles.glow} aria-hidden="true" />
         ) : null}
@@ -83,7 +93,7 @@ export function RoadStops({
           type="button"
           id={`jstop-${stop.id}`}
           className={styles.button}
-          aria-label={stopAria(s, read, isCurrent, t)}
+          aria-label={stopAria(s, read, isCurrent, progress?.tag ?? null, t)}
           aria-expanded={isOpen}
           aria-controls={isOpen ? cardId : undefined}
           tabIndex={stop.id === tabbable ? 0 : -1}
@@ -95,20 +105,29 @@ export function RoadStops({
         </button>
         <span className={`${styles.label} ${SIDE[label.side]}`} style={labelPlace} aria-hidden="true">
           <span className={styles.row}>
-            {s.hasStory ? <Icon name="verbatim" size={12} className={styles.book} /> : null}
+            {s.book ? <Icon name="verbatim" size={12} className={styles.book} /> : null}
             <span className={styles.name}>{s.name}</span>
-            {layout.desk ? (
-              <span lang="ar" dir="rtl" className={styles.arabic}>
-                {s.nameArabic}
+            {layout.desk && s.arabic ? (
+              <span
+                lang="ar"
+                dir="rtl"
+                className={s.quran ? `${styles.arabic} ${styles.quran}` : styles.arabic}
+              >
+                {s.arabic}
               </span>
             ) : null}
             {isCurrent && progress?.tag && !isOpen ? <span className={styles.tag}>{tag}</span> : null}
           </span>
-          {layout.desk ? null : (
-            <span lang="ar" dir="rtl" className={styles.arLine}>
-              {s.nameArabic}
+          {!layout.desk && s.arabic ? (
+            <span
+              lang="ar"
+              dir="rtl"
+              className={s.quran ? `${styles.arLine} ${styles.quran}` : styles.arLine}
+            >
+              {s.arabic}
             </span>
-          )}
+          ) : null}
+          {s.sub ? <span className={styles.sub}>{s.sub}</span> : null}
         </span>
       </div>
     );

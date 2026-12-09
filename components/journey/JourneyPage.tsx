@@ -5,31 +5,32 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { cardPlace, coversHeader } from '@/lib/journey/card-place';
 import { applyEdgeFades, type EdgeFades } from '@/lib/journey/edge-fades';
-import { chapterGroups } from '@/lib/journey/groups';
-import { endSignWidth, signWidth, stopLabelWidth } from '@/lib/journey/label-width';
+import { type LabelMeasure, measuredLabelWidth, measuredSignWidth } from '@/lib/journey/label-width';
 import { deskLayout } from '@/lib/journey/layout-desk';
-import type { Rect } from '@/lib/journey/layout-types';
+import type { JourneyMode, Rect } from '@/lib/journey/layout-types';
 import { journeyProgress } from '@/lib/journey/progress';
 import { stripSeekX } from '@/lib/journey/road-input';
+import { cardText, headAction, hintText, reachedValue, roadModel } from '@/lib/journey/road-model';
 import { type RoadView, roadView, sameView } from '@/lib/journey/road-view';
 import { groupStartX, nearestStopAt } from '@/lib/journey/scroll';
-import { HIJRAH_YEAR, stopYears, stripFraction, stripRange, stripWindow } from '@/lib/journey/strip';
+import { stripFraction, stripWindow } from '@/lib/journey/strip';
 import type { JourneyCopy, JourneyData } from '@/lib/journey/types';
 import { type RoadAnchor, type RoadPlaced, useRoadArrival } from '@/lib/journey/use-road-arrival';
 import { useRoadControls } from '@/lib/journey/use-road-controls';
 import { useRoadGestures } from '@/lib/journey/use-road-gestures';
 import { useRoadMotion } from '@/lib/journey/use-road-motion';
+import { useRoadOrder } from '@/lib/journey/use-road-order';
 import { useStageSize } from '@/lib/journey/use-stage-size';
 import { useStopCard } from '@/lib/journey/use-stop-card';
 import { useProgress } from '@/lib/progress/ProgressProvider';
-import { fill } from '@/lib/text/template';
 import { useReducedMotion } from '@/lib/ui/motion';
 import { ChapterPanel } from './ChapterPanel';
 import { JourneyBackdrop, type JourneyScene } from './JourneyBackdrop';
 import { JourneyHeader } from './JourneyHeader';
 import styles from './JourneyPage.module.css';
-import { MeasureProbes, type TextMeasure } from './MeasureProbes';
+import { MeasureProbes } from './MeasureProbes';
 import { MobileRoad } from './MobileRoad';
+import { OrderSwitch } from './OrderSwitch';
 import { OverviewStrip } from './OverviewStrip';
 import { RoadHint } from './RoadHint';
 import { RoadStops } from './RoadStops';
@@ -37,9 +38,6 @@ import { RoadSvg } from './RoadSvg';
 import { Signpost } from './Signpost';
 import { StopCard } from './StopCard';
 
-// The revelation road has no season; only the juz road's "Tonight" needs one.
-const NO_SEASON = { kind: 'none' } as const;
-const [, STRIP_END] = stripRange('rev');
 const CARD_ID = 'journey-card';
 // The board's glides for a chapter row and a press on the strip, and the hint's and strip keys' steps.
 const CHAPTER_GLIDE_MS = 900;
@@ -58,7 +56,8 @@ interface JourneyPageProps {
 /**
  * The journey's client island. The server renders it with no progress and no road: the header for
  * chapter 1, the chapter list, the strip and a skeleton where the road goes. Once the fonts are in
- * and the stage is measured, the road is laid out and glides in to the reader's place.
+ * and the stage is measured, the road is laid out and glides in to the reader's place. The same
+ * page walks the juz road (`?order=mushaf`): six stretches of five juz, Ramadan's thirty nights.
  */
 export function JourneyPage({ data, t }: JourneyPageProps) {
   const store = useProgress();
@@ -78,12 +77,15 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
   const boxes = useRef<{ card: Rect | null; header: Rect | null }>({ card: null, header: null });
   const shown = useRef<{ view: RoadView | null; dim: boolean }>({ view: null, dim: false });
   const [read, setRead] = useState<Readonly<Record<number, string>> | null>(null);
-  const [measure, setMeasure] = useState<TextMeasure | null>(null);
+  const [measure, setMeasure] = useState<LabelMeasure | null>(null);
   // What the chrome shows; null until the road is at the reader's place.
   const [view, setView] = useState<RoadView | null>(null);
   const [dim, setDim] = useState(false);
   const stage = useStageSize(stageRef);
   const size = stage?.desk ? stage : null;
+  const order = useRoadOrder(data.countdownDays);
+  const { mode, season } = order;
+  const tonight = season.kind === 'ramadan' ? season.night : null;
 
   useEffect(() => {
     let live = true;
@@ -95,45 +97,41 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
     };
   }, [store]);
 
-  const groups = useMemo(() => chapterGroups(data.chapters), [data.chapters]);
-  const years = useMemo(() => stopYears(data.chapters), [data.chapters]);
+  const model = useMemo(() => roadModel(mode, data, t, tonight), [mode, data, t, tonight]);
   const progress = useMemo(
     () =>
       read
         ? journeyProgress({
-            mode: 'rev',
+            mode,
             read,
             order: data.order,
-            groups,
+            groups: model.groups,
             juzs: data.juzs,
-            season: NO_SEASON,
+            season,
           })
         : null,
-    [read, data.order, data.juzs, groups],
+    [mode, read, data.order, data.juzs, model.groups, season],
   );
   const current = progress?.current ?? null;
 
   const layout = useMemo(() => {
     if (!size || !measure) return null;
-    const { endSignName, endSignYear } = t.journey;
+    const { years, endSign } = model;
     return deskLayout({
       width: size.width,
       height: size.height,
-      mode: 'rev',
+      mode: model.mode,
       current,
-      groups,
-      years: (id) => years.get(id) ?? STRIP_END,
-      endSign: { name: endSignName, year: endSignYear, arabic: true },
+      groups: model.groups,
+      ...(years ? { years: (id: number) => years.get(id) ?? reachedValue(model, null) } : {}),
+      endSign,
       stopLabelWidth: (id) => {
-        const s = data.surahs[id - 1];
-        if (!s) return 0;
-        const text = measure.name(s.name) + measure.arabic(s.nameArabic);
-        return stopLabelWidth({ text, book: s.hasStory, current: id === current });
+        const s = model.stops.get(id);
+        return s ? measuredLabelWidth(s, measure, true, id === current) : 0;
       },
-      signWidth: (name) =>
-        name === endSignName ? endSignWidth(measure.signArabic(name)) : signWidth(measure.sign(name)),
+      signWidth: (name) => measuredSignWidth(name, endSign, model.mode, measure),
     });
-  }, [size, measure, current, groups, years, data.surahs, t.journey]);
+  }, [size, measure, current, model]);
 
   const showView = useCallback((next: RoadView) => {
     if (shown.current.view && sameView(shown.current.view, next)) return;
@@ -192,6 +190,7 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
     motion,
     card,
     firstTabbable: current ?? layout?.stops[0]?.id ?? null,
+    mode,
   });
 
   // The card's width lives in its token (--journey-card-w); placement reads it from the stage.
@@ -258,36 +257,62 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
     if (at) motion.follow(motion.target() + views * at.layout.viewW);
   };
 
+  // The other road starts afresh (board 1818–1819): no card, nothing in view until it arrives,
+  // and no stop of this road to open the other at.
+  const pickRoad = order.pick;
+  const pickMode = useCallback(
+    (next: JourneyMode) => {
+      close();
+      anchor.current = null;
+      shown.current = { view: null, dim: false };
+      setView(null);
+      setDim(false);
+      pickRoad(next);
+    },
+    [close, pickRoad],
+  );
+  const orderSwitch = (size: 'panel' | 'sheet') => (
+    <OrderSwitch
+      mode={mode}
+      onPick={pickMode}
+      label={t.journey.orderAria}
+      labels={{ rev: t.journey.modeRevelation, juz: t.journey.modeMushaf }}
+      size={size}
+    />
+  );
+
+  // Every painting either road may show; only those `wanted` are ever requested.
   const scenes = useMemo<JourneyScene[]>(() => {
-    const keys = unique(data.chapters.map((c) => c.sceneKey));
-    return keys.flatMap((key) => {
-      const image = data.chapters.find((c) => c.sceneKey === key)?.scene;
+    const all = [...data.chapters, ...data.stretches];
+    return unique(all.map((g) => g.sceneKey)).flatMap((key) => {
+      const image = all.find((g) => g.sceneKey === key)?.scene;
       return image ? [{ key, image }] : [];
     });
-  }, [data.chapters]);
+  }, [data.chapters, data.stretches]);
   // Nothing is requested before the road is at the reader's place, so no painting loads for nothing.
   const wanted = useMemo(
-    () => (view ? unique(view.paint.map((g) => data.chapters[g]?.sceneKey)) : []),
-    [view, data.chapters],
+    () => (view ? unique(view.paint.map((g) => model.heads[g]?.sceneKey)) : []),
+    [view, model.heads],
   );
 
   const group = view?.group ?? 0;
-  const chapter = data.chapters[group] ?? data.chapters[0];
-  if (!chapter) return null;
-  const firstUnread = progress?.groups[group]?.firstUnread ?? null;
-  const next = firstUnread === null ? null : data.surahs[firstUnread - 1];
-  const reached = progress
-    ? stripFraction(current === null ? STRIP_END : (years.get(current) ?? STRIP_END), 'rev')
-    : null;
-  const hint = view?.hint ?? null;
-  const hintText =
-    hint?.kind === 'more'
-      ? fill(t.journey.hintMoreInChapter, { n: hint.count })
-      : hint?.kind === 'next'
-        ? fill(t.journey.hintNext, { title: data.chapters[hint.group]?.title ?? '' })
-        : null;
-  const openSurah = card.open === null ? null : data.surahs[card.open - 1];
+  const head = model.heads[group] ?? model.heads[0];
+  if (!head) return null;
+  const action = headAction(model, data, t, group, progress?.groups[group] ?? null);
+  const reached = progress ? stripFraction(reachedValue(model, current), mode) : null;
+  const hint = hintText(model, t, view?.hint ?? null);
   const openStop = layout?.stops[openIndex];
+  const open =
+    card.open !== null && openStop
+      ? cardText(
+          model,
+          data,
+          t,
+          card.open,
+          openStop.group,
+          card.open === current ? (progress?.tag ?? null) : null,
+        )
+      : null;
 
   return (
     <div ref={stageRef} className={`${styles.stage} ${surahNameFont.variable}`}>
@@ -296,7 +321,7 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
         <JourneyBackdrop
           scenes={scenes}
           wanted={wanted}
-          active={view ? (data.chapters[view.scene]?.sceneKey ?? null) : null}
+          active={view ? (model.heads[view.scene]?.sceneKey ?? null) : null}
         />
         <div
           ref={viewportRef}
@@ -326,7 +351,7 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
                 ))}
                 <RoadStops
                   layout={layout}
-                  surahs={data.surahs}
+                  texts={model.stops}
                   progress={progress}
                   t={t.journey}
                   tabbable={controls.tabbable}
@@ -335,13 +360,11 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
                   breathe={breathe}
                   onToggle={card.toggle}
                 />
-                {openSurah && openStop && place ? (
+                {open && place ? (
                   <StopCard
-                    key={openSurah.number}
+                    key={`${mode}-${card.open}`}
                     id={CARD_ID}
-                    surah={openSurah}
-                    chapterTitle={data.chapters[openStop.group]?.title ?? ''}
-                    current={openSurah.number === current}
+                    card={open}
                     place={place}
                     t={t}
                     cardRef={cardRef}
@@ -359,7 +382,7 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
         <MobileRoad
           data={data}
           t={t}
-          groups={groups}
+          model={model}
           progress={progress}
           measure={measure}
           width={stage && !stage.desk ? stage.width : null}
@@ -367,43 +390,40 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
           anchor={anchor}
           reduced={reduced}
           onView={showView}
+          orderSwitch={orderSwitch('sheet')}
         />
         <JourneyHeader
-          chapter={chapter}
+          head={head}
           progress={progress?.groups[group] ?? null}
-          next={next ? { number: next.number, name: next.name } : null}
+          action={action}
           t={t}
           dim={dim}
           headerRef={headerRef}
         />
-        {hintText ? <RoadHint text={hintText} onGo={() => step(HINT_STEP)} /> : null}
+        {hint ? <RoadHint text={hint} onGo={() => step(HINT_STEP)} /> : null}
         <ChapterPanel
-          chapters={data.chapters}
+          heads={model.heads}
           progress={progress?.groups ?? null}
           current={group}
           onPick={pickChapter}
+          label={model.listLabel}
           t={t.journey}
+          top={orderSwitch('panel')}
         />
         <OverviewStrip
-          ticks={data.chapters.map((c, i) => ({
-            at: i === 0 ? 0 : stripFraction(c.start, 'rev'),
-            on: i === group,
-          }))}
-          labels={[
-            { at: 0, text: t.journey.stripStartLabel, align: 'start' },
-            { at: stripFraction(HIJRAH_YEAR, 'rev'), text: t.journey.stripHijrahLabel, align: 'middle' },
-            { at: 1, text: t.journey.stripEndLabel, align: 'end' },
-          ]}
+          ticks={model.ticks.map((at, i) => ({ at, on: i === group }))}
+          labels={model.stripLabels}
           reached={reached}
-          label={t.journey.stripAriaRevelation}
-          valueText={fill(t.journey.stripText, { n: chapter.id, title: chapter.title })}
+          label={model.stripLabel}
+          valueText={head.stripText}
           windowRef={windowRef}
           onSeek={seek}
           onStep={(direction) => step(direction * STRIP_STEP)}
         />
         <MeasureProbes
-          latin={chapter.title}
+          latin={head.title}
           arabic={data.surahs[0]?.nameArabic ?? ''}
+          quran={mode === 'juz' ? (data.juzStops.find((j) => j.name)?.name ?? null) : null}
           onMeasure={setMeasure}
         />
       </div>

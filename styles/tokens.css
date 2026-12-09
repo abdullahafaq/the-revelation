@@ -722,6 +722,25 @@
   --journey-sheet-hair: rgb(245 239 228 / 0.1);
   --journey-sheet-scrim: rgb(5 6 15 / 0.55);
   --journey-sheet-row-h: 48px;
+  /* The juz road (D-Journey-30 / M-Journey-30) and its Revelation | Mushaf switch */
+  --journey-switch-wrap-w: 232px;
+  --journey-switch-pad: 3px;
+  --journey-switch-option-h: 24px;
+  --journey-switch-option-h-sheet: 36px;
+  --journey-switch-ring: rgb(245 239 228 / 0.1);
+  --journey-switch-on: rgb(245 239 228 / 0.14);
+  --journey-switch-ink: rgb(245 239 228 / 0.55);
+  --journey-switch-bg-sheet: rgb(255 255 255 / 0.06);
+  --text-journey-numerals: 50px;
+  --text-journey-numerals-short: 40px;
+  --text-journey-mnumerals: 40px;
+  --text-journey-sub: 19px;
+  --text-journey-msub: 17px;
+  --journey-sub: rgb(245 239 228 / 0.88);
+  --journey-msub: rgb(245 239 228 / 0.86);
+  --text-journey-label-quran: 15px;
+  --text-journey-label-sub: 11.5px;
+  --journey-label-sub: rgb(245 239 228 / 0.74);
   --text-today-body: 16px;
   --text-today-name: 18px;
   --text-today-lead: 19px;

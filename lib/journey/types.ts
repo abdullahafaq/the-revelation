@@ -36,6 +36,31 @@ export interface JourneyChapter {
   surahs: number[];
 }
 
+/** A stop on the juz road. */
+export interface JourneyJuz {
+  number: number;
+  /** The juz's traditional name in QF's words (D-036), or null when it couldn't be fetched. */
+  name: string | null;
+  /** "Al-Baqarah 2:142 – Al-Baqarah 2:252", from QF's surah names. */
+  range: string;
+  /** Its first ayah, where "Read Juz n" opens the reader. */
+  start: { surah: number; ayah: number };
+}
+
+/** A stretch of the juz road: juz j0 to j1 under one painting. */
+export interface JourneyStretch {
+  id: number;
+  j0: number;
+  j1: number;
+  /** Juz numbers j0…j1. */
+  juzs: number[];
+  /** QF's names of the surah it opens in and the surah it closes in. */
+  from: string;
+  to: string;
+  scene: TodayImage;
+  sceneKey: string;
+}
+
 /** Everything the cached /journey page sends the browser: nothing per user or per day. */
 export interface JourneyData {
   /** Index n - 1 is surah n. */
@@ -43,6 +68,11 @@ export interface JourneyData {
   chapters: JourneyChapter[];
   order: number[];
   juzs: JuzMeta[];
+  /** Index n - 1 is juz n. */
+  juzStops: JourneyJuz[];
+  stretches: JourneyStretch[];
+  /** Today's rule for the season, which decides whether the juz road counts Ramadan's nights. */
+  countdownDays: number;
 }
 
 type Copy = typeof en;

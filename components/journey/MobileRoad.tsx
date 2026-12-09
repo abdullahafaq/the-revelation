@@ -4,6 +4,7 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
   type RefObject,
   useCallback,
   useEffect,
@@ -13,11 +14,12 @@ import {
   useState,
 } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { endSignWidth, mobileStopLabelWidth, signWidth } from '@/lib/journey/label-width';
+import { type LabelMeasure, measuredLabelWidth, measuredSignWidth } from '@/lib/journey/label-width';
 import { mobileHeaderSpan, mobileLayout } from '@/lib/journey/layout-mobile';
-import type { GroupInput } from '@/lib/journey/layout-types';
+import type { JourneyMode } from '@/lib/journey/layout-types';
 import type { JourneyProgress } from '@/lib/journey/progress';
 import { stopKey } from '@/lib/journey/road-input';
+import { cardText, headAction, type RoadModel } from '@/lib/journey/road-model';
 import type { RoadView } from '@/lib/journey/road-view';
 import { chapterTop } from '@/lib/journey/scroll';
 import type { JourneyCopy, JourneyData } from '@/lib/journey/types';
@@ -26,7 +28,6 @@ import type { RoadAnchor } from '@/lib/journey/use-road-arrival';
 import { useStopCard } from '@/lib/journey/use-stop-card';
 import { ChapterChip } from './ChapterChip';
 import page from './JourneyPage.module.css';
-import type { TextMeasure } from './MeasureProbes';
 import { MobileChapterHead } from './MobileChapterHead';
 import styles from './MobileRoad.module.css';
 import { RoadStops } from './RoadStops';
@@ -42,10 +43,11 @@ const focusStop = (id: number) => document.getElementById(`jstop-${id}`)?.focus(
 interface MobileRoadProps {
   data: JourneyData;
   t: JourneyCopy;
-  groups: readonly GroupInput[];
+  /** The road shown: revelation, or juz. */
+  model: RoadModel;
   /** Null until the reader's progress is known. */
   progress: JourneyProgress | null;
-  measure: TextMeasure | null;
+  measure: LabelMeasure | null;
   /** The stage's width below 768 px; null while the sideways road shows. */
   width: number | null;
   /** The chapter in view, which the chip names. */
@@ -53,6 +55,8 @@ interface MobileRoadProps {
   anchor: RefObject<RoadAnchor | null>;
   reduced: boolean;
   onView: (view: RoadView) => void;
+  /** Revelation | Mushaf, at the top of the chapter sheet. */
+  orderSwitch: ReactNode;
 }
 
 /**
@@ -64,7 +68,7 @@ interface MobileRoadProps {
 export function MobileRoad({
   data,
   t,
-  groups,
+  model,
   progress,
   measure,
   width,
@@ -72,34 +76,46 @@ export function MobileRoad({
   anchor,
   reduced,
   onView,
+  orderSwitch,
 }: MobileRoadProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const heads = useRef<(HTMLElement | null)[]>([]);
-  const [heights, setHeights] = useState<readonly number[] | null>(null);
+  const [heights, setHeights] = useState<{ mode: JourneyMode; values: readonly number[] } | null>(null);
   const [navH, setNavH] = useState(0);
-  const [roving, setRoving] = useState<number | null>(null);
+  const [roving, setRoving] = useState<{ id: number; mode: JourneyMode } | null>(null);
   const current = progress?.current ?? null;
+  const { mode } = model;
 
   // The headers' rendered heights, again whenever one changes (fonts, width, a line wrapping), one
-  // frame after the last change so a resize lays the road out once (approval change C).
-  useEffect(() => {
-    let frame = 0;
+  // frame after the last change so a resize lays the road out once (approval change C). The other
+  // road's headers are measured at once, before the first paint, so it never shows unplaced.
+  const measured = useRef(mode);
+  useLayoutEffect(() => {
     const read = () => {
-      const next = heads.current.map((el) => el?.offsetHeight ?? 0);
+      const next = heads.current.slice(0, model.heads.length).map((el) => el?.offsetHeight ?? 0);
       if (next.some((h) => h === 0)) return;
-      setHeights((before) => (before?.every((h, i) => h === next[i]) ? before : next));
+      setHeights((before) =>
+        before?.mode === mode && before.values.every((h, i) => h === next[i])
+          ? before
+          : { mode, values: next },
+      );
     };
+    if (measured.current !== mode) {
+      measured.current = mode;
+      read();
+    }
+    let frame = 0;
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(read);
     });
-    for (const el of heads.current) if (el) observer.observe(el);
+    for (const el of heads.current.slice(0, model.heads.length)) if (el) observer.observe(el);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [mode, model.heads.length]);
 
   // The nav's reserved band (the board's navH) sets where the road starts; it changes at 744 px.
   useLayoutEffect(() => {
@@ -109,32 +125,27 @@ export function MobileRoad({
   }, [width]);
 
   const layout = useMemo(() => {
-    if (width === null || !measure || !heights || !navH) return null;
-    const { endSignName, endSignYear } = t.journey;
+    if (width === null || !measure || heights?.mode !== mode || !navH) return null;
+    const { endSign } = model;
     return mobileLayout({
       width,
       navH,
-      mode: 'rev',
+      mode,
       current,
-      groups: groups.map((g, i) => ({ ...g, headerHeight: mobileHeaderSpan(heights[i] ?? 0) })),
-      endSign: { name: endSignName, year: endSignYear, arabic: true },
+      groups: model.groups.map((g, i) => ({ ...g, headerHeight: mobileHeaderSpan(heights.values[i] ?? 0) })),
+      endSign,
       stopLabelWidth: (id) => {
-        const s = data.surahs[id - 1];
-        if (!s) return 0;
-        return mobileStopLabelWidth({
-          text: measure.name(s.name),
-          arabic: measure.arabicLine(s.nameArabic),
-          book: s.hasStory,
-          current: id === current,
-        });
+        const s = model.stops.get(id);
+        return s ? measuredLabelWidth(s, measure, false, id === current) : 0;
       },
-      signWidth: (name) =>
-        name === endSignName ? endSignWidth(measure.signArabic(name)) : signWidth(measure.sign(name)),
+      signWidth: (name) => measuredSignWidth(name, endSign, mode, measure),
     });
-  }, [width, measure, heights, navH, current, groups, data.surahs, t.journey]);
+  }, [width, measure, heights, navH, current, model, mode]);
 
   const { flow, breathe, past, scrollTo } = useMobileRoad({
     layout,
+    mode,
+    away: width === null,
     resolved: progress !== null,
     rootRef,
     anchor,
@@ -144,6 +155,13 @@ export function MobileRoad({
 
   const card = useStopCard({ current, upNext: false });
   const { close } = card;
+  // A card of the other road closes with it.
+  const carded = useRef(mode);
+  useLayoutEffect(() => {
+    if (carded.current === mode) return;
+    carded.current = mode;
+    close();
+  }, [mode, close]);
   const closeCard = useCallback(() => {
     const id = card.open;
     close();
@@ -198,7 +216,7 @@ export function MobileRoad({
     onFocus(e: FocusEvent<HTMLElement>) {
       const el = e.target.closest<HTMLElement>('[data-stop]');
       const s = el ? layout?.stops[Number(el.dataset.stop)] : undefined;
-      if (s) setRoving(s.id);
+      if (s) setRoving({ id: s.id, mode });
     },
     onKeyDown(e: KeyboardEvent<HTMLElement>) {
       if (!layout) return;
@@ -229,7 +247,17 @@ export function MobileRoad({
 
   const openIndex = layout && card.open !== null ? layout.stops.findIndex((s) => s.id === card.open) : -1;
   const openStop = layout?.stops[openIndex];
-  const openSurah = card.open === null ? null : data.surahs[card.open - 1];
+  const open =
+    card.open !== null && openStop
+      ? cardText(
+          model,
+          data,
+          t,
+          card.open,
+          openStop.group,
+          card.open === current ? (progress?.tag ?? null) : null,
+        )
+      : null;
 
   return (
     <div
@@ -239,21 +267,22 @@ export function MobileRoad({
       data-past={past ? '' : undefined}
     >
       <ChapterChip
-        chapters={data.chapters}
+        heads={model.heads}
         progress={progress?.groups ?? null}
         current={group}
         onPick={pickChapter}
+        label={model.listLabel}
+        toolbar={orderSwitch}
         t={t}
       />
-      {data.chapters.map((c, i) => {
-        const firstUnread = progress?.groups[i]?.firstUnread ?? null;
-        const next = firstUnread === null ? null : data.surahs[firstUnread - 1];
+      {model.heads.map((h, i) => {
+        const g = progress?.groups[i] ?? null;
         return (
           <MobileChapterHead
-            key={c.id}
-            chapter={c}
-            progress={progress?.groups[i] ?? null}
-            next={next ? { number: next.number, name: next.name } : null}
+            key={`${mode}-${h.id}`}
+            head={h}
+            progress={g}
+            action={headAction(model, data, t, i, g)}
             top={layout?.groups[i]?.headerTop ?? null}
             measuring={!layout && i > 0}
             t={t}
@@ -278,22 +307,20 @@ export function MobileRoad({
             ))}
             <RoadStops
               layout={layout}
-              surahs={data.surahs}
+              texts={model.stops}
               progress={progress}
               t={t.journey}
-              tabbable={roving ?? current ?? layout.stops[0]?.id ?? null}
+              tabbable={(roving?.mode === mode ? roving.id : null) ?? current ?? layout.stops[0]?.id ?? null}
               open={card.open}
               cardId={CARD_ID}
               breathe={breathe}
               onToggle={card.toggle}
             />
-            {openSurah && openStop ? (
+            {open ? (
               <StopCard
-                key={openSurah.number}
+                key={`${mode}-${card.open}`}
                 id={CARD_ID}
-                surah={openSurah}
-                chapterTitle={data.chapters[openStop.group]?.title ?? ''}
-                current={openSurah.number === current}
+                card={open}
                 onClose={closeCard}
                 t={t}
                 cardRef={cardRef}

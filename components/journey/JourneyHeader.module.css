@@ -58,6 +58,17 @@
   filter: var(--journey-cal-glow);
 }
 
+/* The stretch's numerals on the juz road: plain Arabic digits (QF's Hafs font draws them as ayah
+   markers, so they're set in the Naskh face, as the board's Amiri Quran draws them). */
+.numerals {
+  align-self: flex-start;
+  margin: 0;
+  color: var(--gold-glow);
+  font-family: var(--font-arabic);
+  font-size: var(--text-journey-numerals);
+  line-height: 1.15;
+}
+
 .kicker {
   margin: var(--space-1) 0 0;
   color: var(--journey-kicker);
@@ -73,6 +84,13 @@
   font-weight: var(--weight-light);
   line-height: 1.04;
   letter-spacing: var(--tracking-display);
+}
+
+.sub {
+  margin: 0;
+  color: var(--journey-sub);
+  font-family: var(--font-display);
+  font-size: var(--text-journey-sub);
 }
 
 .line {
@@ -131,6 +149,10 @@
   font-size: var(--text-journey-continue);
 }
 
+.read {
+  font-size: var(--text-md);
+}
+
 @media (max-height: 819px) {
   .calligraphy {
     height: var(--journey-cal-h-short);
@@ -138,5 +160,9 @@
 
   .title {
     font-size: var(--text-journey-title-short);
+  }
+
+  .numerals {
+    font-size: var(--text-journey-numerals-short);
   }
 }

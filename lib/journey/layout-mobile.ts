@@ -71,6 +71,7 @@ export function mobileLayout(input: MobileLayoutInput): RoadLayout {
 
   return {
     desk: false,
+    mode,
     stops,
     labels,
     groups,

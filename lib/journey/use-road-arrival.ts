@@ -1,6 +1,6 @@
 'use client';
 
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RoadLayout } from './layout-types.ts';
 import { anchoredX, arrivalX, clampScroll, stopX } from './scroll.ts';
 import type { RoadMotion } from './use-road-motion.ts';
@@ -48,7 +48,8 @@ interface Options {
  * (board `arrive`): the road glides in, the stops fade in as they enter, the light flows down the
  * road and the current stop breathes. Under reduced motion it's simply there, lit. Later layouts
  * keep the stop in view where it was, mid-glide too, and a road coming from the mobile one opens
- * at the reader's stop there (approval change C).
+ * at the reader's stop there (approval change C). A layout of the other road (Revelation | Mushaf)
+ * arrives again, as the first one did.
  */
 export function useRoadArrival({
   layout,
@@ -69,12 +70,11 @@ export function useRoadArrival({
     reducedRef.current = reduced;
   }, [reduced]);
   const cleanup = useRef<(() => void)[]>([]);
-  useEffect(
-    () => () => {
-      for (const done of cleanup.current) done();
-    },
-    [],
-  );
+  const stopArriving = useCallback(() => {
+    for (const done of cleanup.current) done();
+    cleanup.current = [];
+  }, []);
+  useEffect(() => stopArriving, [stopArriving]);
 
   useLayoutEffect(() => {
     if (!layout) {
@@ -82,8 +82,18 @@ export function useRoadArrival({
       return;
     }
     const before = placed.current;
+    const sameRoad = before?.layout.mode === layout.mode;
+    // The other road was picked: it arrives afresh, as on the board (`_fresh`), dark until it does.
+    // A glide still arriving on the old road ends first, while that road is still the one placed.
+    if (before && !sameRoad) {
+      stopArriving();
+      motion.jump(motion.x());
+      setFlow(false);
+      setBreathe(false);
+      setArrived(false);
+    }
     placed.current = { layout, resolved };
-    if (before && (before.resolved || !resolved)) {
+    if (before && sameRoad && (before.resolved || !resolved)) {
       motion.remap((x) => anchoredX(before.layout, x, layout));
       return;
     }
@@ -119,7 +129,7 @@ export function useRoadArrival({
       () => window.clearTimeout(flowing),
       () => window.clearTimeout(breathing),
     );
-  }, [layout, resolved, motion, placed, trackRef, viewportRef, anchor]);
+  }, [layout, resolved, motion, placed, trackRef, viewportRef, anchor, stopArriving]);
 
   return { flow, breathe, arrived };
 }

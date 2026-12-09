@@ -9,6 +9,7 @@ import {
   useEffect,
   useState,
 } from 'react';
+import type { JourneyMode } from './layout-types.ts';
 import { focusGlideX, roadKey, stopKey } from './road-input.ts';
 import type { RoadPlaced } from './use-road-arrival.ts';
 import type { RoadMotion } from './use-road-motion.ts';
@@ -45,6 +46,8 @@ interface Options {
   card: StopCardState;
   /** The stop in the tab order before any has been focused. */
   firstTabbable: number | null;
+  /** The road shown: a stop focused on the other road no longer holds the tab stop. */
+  mode: JourneyMode;
 }
 
 /**
@@ -55,8 +58,8 @@ interface Options {
  * - Escape closes the card and puts focus back on its stop.
  * - Hover previews a card without touching focus; a click on the open road closes a pinned one.
  */
-export function useRoadControls({ placed, motion, card, firstTabbable }: Options) {
-  const [roving, setRoving] = useState<number | null>(null);
+export function useRoadControls({ placed, motion, card, firstTabbable, mode }: Options) {
+  const [roving, setRoving] = useState<{ id: number; mode: JourneyMode } | null>(null);
   const stopAt = (target: EventTarget | null) => {
     const el = stopEl(target);
     return el ? placed.current?.layout.stops[Number(el.dataset.stop)] : undefined;
@@ -84,7 +87,7 @@ export function useRoadControls({ placed, motion, card, firstTabbable }: Options
       const s = stopAt(e.target);
       const at = placed.current;
       if (!s || !at) return;
-      setRoving(s.id);
+      setRoving({ id: s.id, mode: at.layout.mode });
       const to = focusGlideX(at.layout, s.index, motion.x());
       if (to !== null) motion.glide(to, FOCUS_GLIDE_MS);
     },
@@ -131,5 +134,5 @@ export function useRoadControls({ placed, motion, card, firstTabbable }: Options
     },
   };
 
-  return { tabbable: roving ?? firstTabbable, track, viewport };
+  return { tabbable: roving?.mode === mode ? roving.id : firstTabbable, track, viewport };
 }

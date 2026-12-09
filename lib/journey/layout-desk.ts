@@ -127,6 +127,7 @@ export function deskLayout(input: DeskLayoutInput): RoadLayout {
 
   const layout: RoadLayout = {
     desk: true,
+    mode,
     stops,
     labels,
     groups,

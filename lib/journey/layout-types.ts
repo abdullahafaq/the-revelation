@@ -100,6 +100,8 @@ export interface Pool {
 
 export interface RoadLayout {
   desk: boolean;
+  /** The road it lays out: a re-layout keeps the reader's place only on the same road. */
+  mode: JourneyMode;
   stops: LayoutStop[];
   labels: StopLabel[];
   groups: LayoutGroup[];
