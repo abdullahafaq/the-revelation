@@ -43,7 +43,7 @@ export function StoryMap({ part, screen, t, narrow, clip, drawnFrom, onDrawn }: 
       <div
         ref={inner}
         className={styles.layout}
-        data-narrow={narrow || undefined}
+        data-narrow={(box ? box.dir === 'column' : narrow) || undefined}
         style={box ? { paddingTop: box.padT, paddingBottom: box.padB, gap: box.gap } : undefined}
       >
         <figure className={styles.card} style={box ? { width: box.cardW } : undefined}>

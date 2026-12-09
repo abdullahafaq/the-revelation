@@ -45,6 +45,24 @@ describe('mapBox', () => {
     expect(box.dir).toBe('column');
     expect(box.panelW).toBe(390 - 32);
   });
+
+  it('keeps the row only while the panel beside the card gets 360 px', () => {
+    const box = mapBox(1440, 900, false);
+    expect(box.dir).toBe('row');
+    expect(box.panelW).toBeGreaterThanOrEqual(360);
+    expect(box.cardW + box.panelW + box.gap + 2 * 40).toBeLessThanOrEqual(1440);
+  });
+
+  it.each([
+    [768, 1024],
+    [744, 1133],
+  ])('stacks the card above a full-width panel at %i wide', (width, height) => {
+    const box = mapBox(width, height - 120, false);
+    expect(box.dir).toBe('column');
+    expect(box.scroll).toBe(true);
+    expect(box.cardW).toBe(width - 2 * 28);
+    expect(box.panelW).toBe(box.cardW);
+  });
 });
 
 describe('mapView', () => {

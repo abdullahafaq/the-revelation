@@ -123,6 +123,8 @@ export const HIJRAH_MAP = {
 
 const MAP_REGION = { x: 0, y: -6, w: 440, h: 722 } as const;
 const SCALE_BAR_LENGTH = 180;
+const MIN_PANEL = 360;
+const ROW_GAP = 48;
 
 export interface MapBox {
   cardW: number;
@@ -140,15 +142,17 @@ export function mapBox(width: number, stageH: number, narrow: boolean): MapBox {
   const padT = narrow ? 8 : 20;
   const padB = narrow ? 16 : 24;
   const captionH = 42;
-  if (narrow) {
-    const cardW = width - 2 * side;
+  // The card above the panel, as on a phone, whenever the panel beside it would get under 360 px.
+  const stacked = (cardW: number, gap: number): MapBox => {
     const svgH = Math.round(Math.max(220, Math.min(cardW * 0.95, stageH * 0.44)));
-    return { cardW, svgH, panelW: cardW, dir: 'column', gap: 12, padT, padB, scroll: true };
-  }
+    return { cardW, svgH, panelW: cardW, dir: 'column', gap, padT, padB, scroll: true };
+  };
+  if (narrow) return stacked(width - 2 * side, 12);
   const svgH = Math.round(Math.max(300, stageH - padT - padB - captionH));
   const cardW = Math.round(svgH * 0.64);
-  const panelW = Math.min(520, Math.max(360, width - cardW - 2 * side - 48));
-  return { cardW, svgH, panelW, dir: 'row', gap: 48, padT, padB, scroll: false };
+  const room = width - cardW - 2 * side - ROW_GAP;
+  if (room < MIN_PANEL) return stacked(width - 2 * side, 24);
+  return { cardW, svgH, panelW: Math.min(520, room), dir: 'row', gap: ROW_GAP, padT, padB, scroll: false };
 }
 
 type Anchor = 'start' | 'end';
