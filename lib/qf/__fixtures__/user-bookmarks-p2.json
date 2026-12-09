@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "bm-3",
+      "createdAt": "2023-01-22T07:28:13.023Z",
+      "type": "ayah",
+      "key": 68,
+      "verseNumber": 4,
+      "group": "verses_6236",
+      "isInDefaultCollection": false,
+      "isReading": false
+    }
+  ],
+  "pagination": {
+    "startCursor": "cur-c",
+    "endCursor": "cur-c",
+    "hasNextPage": false,
+    "hasPreviousPage": true
+  }
+}

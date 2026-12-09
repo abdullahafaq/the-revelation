@@ -388,6 +388,11 @@
   /* Text sizes the reader's Aa panel changes (DEFAULT_PREFS: 34 and 18). */
   --reader-ar-size: 34px;
   --reader-tr-size: 18px;
+  /* The note box in the Reflections tab, shared with the skeleton that holds its place. */
+  --reader-note-pad-y: var(--space-3-5);
+  --reader-note-pad-x: var(--space-4);
+  --reader-note-radius: 16px;
+  --reader-note-size: 16px;
   --reader-bg: var(--ivory-200);
   --reader-hero-scrim: linear-gradient(
     180deg,
@@ -423,6 +428,8 @@
   --reader-stop-shadow: 0 6px 12px -6px rgb(27 26 46 / 0.5);
   --reader-panel-shadow: 0 30px 60px -30px rgb(27 26 46 / 0.5);
   --reader-note: rgb(27 26 46 / 0.045);
+  /* The outline of a note box that can't be written in: faint text's strength, about 3:1 on the page. */
+  --reader-locked-edge: var(--reader-faint);
   --reader-seg: rgb(27 26 46 / 0.05);
   --reader-seg-on: var(--ivory-50);
   --reader-seg-on-shadow: 0 1px 3px rgb(27 26 46 / 0.12);
@@ -973,6 +980,23 @@
   --today-story-delay: 280ms;
   --dur-breathe: 3.2s;
   --dur-hero-ink: 1200ms;
+
+  /* Quran ID. The signed-in nav avatar (Main board, the Profile button): initials, 14 px / 600, in
+     gold text on the gold-soft circle, scaled by size/38 where the circle is smaller than the board's. */
+  --account-initials-size: 14px;
+  --account-initials-ratio: calc(14 / 38);
+  /* The scaled initials never drop below this: in the 23 px tab-bar disc the ratio alone gives 8.5 px. */
+  --account-initials-min: 11px;
+  --account-avatar-bg: var(--gold-soft);
+  --account-avatar-ink: var(--gold-700);
+  /* On the landing's night painting: the board's dark theme (goldSoft 0.18, goldText #E8BE6A). */
+  --account-avatar-bg-on-art: rgb(217 164 65 / 0.18);
+  --account-avatar-ink-on-art: var(--gold-400);
+  /* The settings rows that hold the account (Profile board §11). */
+  --account-page-max: 1120px;
+  --account-row-h: 64px;
+  --account-row-pad: var(--space-5-5);
+  --account-gap: var(--space-5-5);
 
   /* Layout */
   --content-max: 1200px;

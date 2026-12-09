@@ -60,11 +60,14 @@ export function QuranIndex({ data, t, ordersHref }: QuranIndexProps) {
 
   useEffect(() => {
     let live = true;
-    void Promise.all([store.getReadSurahs(), store.getLastSession()]).then(([readSurahs, session]) => {
-      if (!live) return;
-      setRead(readSurahs);
-      setLast(session ? { surah: session.surah, ayah: session.ayah } : null);
-    });
+    // A failing Quran ID read only hides Continue; read surahs are on this device.
+    void Promise.all([store.getReadSurahs(), store.getLastSession().catch(() => null)]).then(
+      ([readSurahs, session]) => {
+        if (!live) return;
+        setRead(readSurahs);
+        setLast(session ? { surah: session.surah, ayah: session.ayah } : null);
+      },
+    );
     return () => {
       live = false;
     };

@@ -92,6 +92,46 @@
   }
 }
 
+/* Sign in and the signed-in avatar share one grid cell, so the slot is as wide as the wider and the
+   swap never moves the other links. The one not in use is hidden from sight, focus and readers. */
+.slot {
+  display: inline-grid;
+  justify-items: center;
+  align-items: center;
+}
+
+.slot > * {
+  grid-area: 1 / 1;
+}
+
+.avatarLink {
+  display: inline-flex;
+  border-radius: 50%;
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.avatarLink:active {
+  transform: scale(var(--press-scale));
+}
+
+/* The board's Profile button on the night painting (dark theme's gold-soft and gold text). */
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: var(--account-avatar-bg-on-art);
+  color: var(--account-avatar-ink-on-art);
+}
+
+.slot > [data-off] {
+  visibility: hidden;
+}
+
 .menuButton {
   display: none;
   align-items: center;
@@ -126,6 +166,10 @@
   padding: 0 18px;
   font-size: var(--text-lg);
   text-decoration: none;
+}
+
+.menu .avatar {
+  margin-right: var(--space-2-5);
 }
 
 @keyframes menu-in {

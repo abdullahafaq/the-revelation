@@ -1,0 +1,32 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "ad-1",
+      "date": "2023-09-30",
+      "progress": 0.695,
+      "type": "QURAN",
+      "ranges": ["1:1-1:2"],
+      "pagesRead": 1.5,
+      "secondsRead": 417,
+      "versesRead": 24,
+      "mushafId": 2
+    },
+    {
+      "id": "ad-2",
+      "date": "2023-09-29",
+      "progress": 1,
+      "type": "QURAN",
+      "pagesRead": 3,
+      "secondsRead": 900,
+      "versesRead": 60,
+      "mushafId": 2
+    }
+  ],
+  "pagination": {
+    "startCursor": "cur-a",
+    "endCursor": "cur-b",
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
+}

@@ -1,0 +1,42 @@
+/* The board's signed-in Profile button (Main board): initials, 14 px / 600, in the icon's box. */
+
+.box {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--badge-size);
+  height: var(--badge-size);
+  /* Sits in the line like the bare icon it replaces, so the tab bar's label doesn't drop. */
+  vertical-align: top;
+}
+
+.initials {
+  font-size: var(--account-initials-size);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.box[data-disc] {
+  border-radius: 50%;
+  background: var(--account-avatar-bg);
+  color: var(--account-avatar-ink);
+}
+
+.box[data-disc] .initials {
+  font-size: max(var(--account-initials-min), calc(var(--badge-size) * var(--account-initials-ratio)));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .initials {
+    animation: initials-in var(--dur-base) ease both;
+  }
+}
+
+@keyframes initials-in {
+  from {
+    opacity: 0;
+  }
+}

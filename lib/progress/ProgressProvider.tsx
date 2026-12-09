@@ -1,15 +1,38 @@
 'use client';
 
-import { createContext, type ReactNode, useContext, useState } from 'react';
+import { createContext, type ReactNode, useContext, useMemo, useState } from 'react';
+import { useAccount } from '@/lib/account/AccountProvider';
 import { createLocalStore } from './local-store.ts';
+import { createQuranIdStore, type QuranIdStore } from './quran-id-store.ts';
 import type { ProgressStore } from './types.ts';
 
-const ProgressContext = createContext<ProgressStore | null>(null);
+interface Stores {
+  /** What the pages read and write: Quran ID's store when signed in, else this device's. */
+  current: ProgressStore;
+  /** This device's store, even while signed in: the sync check compares it with the account. */
+  local: ProgressStore;
+  /** The signed-in store itself (null when signed out), so sync writes join its one queue. */
+  quranId: QuranIdStore | null;
+}
+
+const ProgressContext = createContext<Stores | null>(null);
+
+function useStores(): Stores {
+  const stores = useContext(ProgressContext);
+  if (!stores) throw new Error('useProgress must be used inside <ProgressProvider>');
+  return stores;
+}
 
 export function useProgress(): ProgressStore {
-  const store = useContext(ProgressContext);
-  if (!store) throw new Error('useProgress must be used inside <ProgressProvider>');
-  return store;
+  return useStores().current;
+}
+
+/**
+ * Both stores: the sync check compares them, and the reader tells them apart so a bookmark tapped
+ * on this device while the account loads follows the reader to it.
+ */
+export function useSyncStores(): Pick<Stores, 'local' | 'quranId'> {
+  return useStores();
 }
 
 // Looked up on every call, never during render: children's mount effects run before any effect of
@@ -23,7 +46,18 @@ function browserStorage(): Storage | null {
   }
 }
 
+/**
+ * This device's store until `/api/auth/me` says who is signed in, then the Quran ID one; back to
+ * this device's when the session ends. A new store is a new value, so readers reload from it.
+ */
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  const [store] = useState<ProgressStore>(() => createLocalStore(browserStorage));
-  return <ProgressContext.Provider value={store}>{children}</ProgressContext.Provider>;
+  const { status, account, expire } = useAccount();
+  const [local] = useState<ProgressStore>(() => createLocalStore(browserStorage));
+  const quranId = useMemo(
+    () =>
+      status === 'signed-in' && account !== null ? createQuranIdStore({ local, onExpired: expire }) : null,
+    [status, account, local, expire],
+  );
+  const stores = useMemo<Stores>(() => ({ current: quranId ?? local, local, quranId }), [quranId, local]);
+  return <ProgressContext.Provider value={stores}>{children}</ProgressContext.Provider>;
 }

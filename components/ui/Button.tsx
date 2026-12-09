@@ -17,8 +17,13 @@ interface OwnProps {
 }
 
 type AsButton = OwnProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof OwnProps> & { href?: undefined };
-type AsLink = OwnProps & Omit<ComponentProps<typeof Link>, keyof OwnProps | 'href'> & { href: string };
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof OwnProps> & { href?: undefined; native?: undefined };
+type AsLink = OwnProps &
+  Omit<ComponentProps<typeof Link>, keyof OwnProps | 'href'> & {
+    href: string;
+    /** A plain <a>, for an API route that redirects (sign-in), which client navigation can't follow. */
+    native?: boolean;
+  };
 
 /** A button, or a link styled as one when `href` is set; each keeps its own native attributes. */
 export type ButtonProps = AsButton | AsLink;
@@ -88,15 +93,33 @@ export function Button(props: ButtonProps) {
       children: _children,
       className: _className,
       href,
+      native,
       ...anchor
     } = props;
+    const rel = isExternalHref(href) ? { rel: 'noopener noreferrer' } : {};
+    if (native) {
+      // The router's own props mean nothing on a plain <a>, so they stay behind.
+      const {
+        as: _as,
+        replace: _replace,
+        scroll: _scroll,
+        shallow: _shallow,
+        passHref: _passHref,
+        prefetch: _prefetch,
+        locale: _locale,
+        legacyBehavior: _legacyBehavior,
+        onNavigate: _onNavigate,
+        transitionTypes: _transitionTypes,
+        ...plain
+      } = anchor;
+      return (
+        <a href={href} {...rel} {...plain} className={classes}>
+          {content}
+        </a>
+      );
+    }
     return (
-      <Link
-        href={href}
-        {...(isExternalHref(href) ? { rel: 'noopener noreferrer' } : {})}
-        {...anchor}
-        className={classes}
-      >
+      <Link href={href} {...rel} {...anchor} className={classes}>
         {content}
       </Link>
     );
@@ -113,6 +136,7 @@ export function Button(props: ButtonProps) {
     children: _children,
     className: _className,
     href: _href,
+    native: _native,
     type = 'button',
     onClick,
     ...button

@@ -1,16 +1,25 @@
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import { ACCOUNT_SEEN_KEY } from '../account/seen.ts';
 import { PROGRESS_KEYS } from '../progress/local-store.ts';
 import { PREPAINT_SCRIPT } from './script.ts';
 
-function run(path: string, prefs: string | null, date = new Date(2026, 10, 4, 4, 30)) {
+function run(
+  path: string,
+  prefs: string | null,
+  date = new Date(2026, 10, 4, 4, 30),
+  seen: string | null = null,
+) {
   const attributes = new Map<string, string>();
   const properties = new Map<string, string>();
   const RealDate = Date;
   runInNewContext(PREPAINT_SCRIPT, {
     location: { pathname: path, search: '' },
     URLSearchParams,
-    localStorage: { getItem: (key: string) => (key === PROGRESS_KEYS.prefs ? prefs : null) },
+    localStorage: {
+      getItem: (key: string) =>
+        key === PROGRESS_KEYS.prefs ? prefs : key === ACCOUNT_SEEN_KEY ? seen : null,
+    },
     Date: class extends RealDate {
       constructor() {
         super(date.getTime());
@@ -45,6 +54,14 @@ describe('PREPAINT_SCRIPT', () => {
   it('touches nothing on other pages', () => {
     const { attributes, properties } = run('/', night);
     expect(attributes.size + properties.size).toBe(0);
+  });
+
+  it('copies the last account state seen onto every page, and nothing else', () => {
+    const at = new Date(2026, 10, 4, 4, 30);
+    expect(run('/profile', null, at, 'in').attributes.get('data-account')).toBe('in');
+    expect(run('/', null, at, 'out').attributes.get('data-account')).toBe('out');
+    expect(run('/profile', null, at, 'admin').attributes.has('data-account')).toBe(false);
+    expect(run('/profile', null, at, null).attributes.has('data-account')).toBe(false);
   });
 
   it('still sets the time of day when the saved prefs are broken', () => {

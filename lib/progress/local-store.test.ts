@@ -33,12 +33,14 @@ describe('PROGRESS_KEYS', () => {
 });
 
 describe('bookmarks', () => {
-  it('round-trips a toggle and de-duplicates', async () => {
+  it('sets and clears a bookmark as asked, and setting twice changes nothing', async () => {
     const store = createLocalStore(new FakeStorage());
-    expect(await store.toggleBookmark('68:4')).toBe(true);
-    expect(await store.toggleBookmark('1:1')).toBe(true);
+    expect(await store.setBookmark('68:4', true)).toBe(true);
+    expect(await store.setBookmark('1:1', true)).toBe(true);
+    expect(await store.setBookmark('68:4', true)).toBe(true);
     expect(await store.getBookmarks()).toEqual(['68:4', '1:1']);
-    expect(await store.toggleBookmark('68:4')).toBe(false);
+    expect(await store.setBookmark('68:4', false)).toBe(false);
+    expect(await store.setBookmark('68:4', false)).toBe(false);
     expect(await store.getBookmarks()).toEqual(['1:1']);
   });
 
@@ -150,7 +152,7 @@ describe('storage failures', () => {
     const storage = new FakeStorage();
     storage.failWrites = true;
     const store = createLocalStore(storage);
-    expect(await store.toggleBookmark('68:4')).toBe(true);
+    expect(await store.setBookmark('68:4', true)).toBe(true);
     expect(await store.getBookmarks()).toEqual(['68:4']);
     expect((await store.setPrefs({ theme: 'night' })).theme).toBe('night');
     expect((await store.getPrefs()).theme).toBe('night');
@@ -158,7 +160,7 @@ describe('storage failures', () => {
 
   it('works with no storage at all', async () => {
     const store = createLocalStore(null);
-    await store.toggleBookmark('1:1');
+    await store.setBookmark('1:1', true);
     await store.markSurahRead(1);
     expect(await store.getBookmarks()).toEqual(['1:1']);
     expect(Object.keys(await store.getReadSurahs())).toEqual(['1']);
@@ -191,14 +193,14 @@ describe('one bad entry', () => {
     expect(await store.getReadSurahs()).toEqual({ 1: at });
     expect(await store.getNote('1:1')).not.toBeNull();
     expect(await store.getNote('2:2')).toBeNull();
-    await store.toggleBookmark('3:3');
+    await store.setBookmark('3:3', true);
     expect(await store.getBookmarks()).toEqual(['1:1', '2:2', '3:3']);
   });
 
   it('treats invalid mutator input as a no-op', async () => {
     const store = createLocalStore(new FakeStorage());
-    await store.toggleBookmark('1:1');
-    expect(await store.toggleBookmark('68:0')).toBe(false);
+    await store.setBookmark('1:1', true);
+    expect(await store.setBookmark('68:0', true)).toBe(false);
     await store.markMomentSeen(96);
     await store.markMomentSeen(115);
     await store.markSurahRead(1);
@@ -228,12 +230,12 @@ describe('times and late storage', () => {
   it('reaches storage that only appears after the store was created', async () => {
     let storage: Storage | null = null;
     const store = createLocalStore(() => storage);
-    await store.toggleBookmark('1:1');
+    await store.setBookmark('1:1', true);
     const late = new FakeStorage();
     late.setItem(PROGRESS_KEYS.bookmarks, JSON.stringify(['5:5']));
     storage = late;
     expect(await store.getBookmarks()).toEqual(['1:1']);
-    await store.toggleBookmark('6:6');
+    await store.setBookmark('6:6', true);
     expect(await store.getBookmarks()).toEqual(['1:1', '6:6']);
   });
 });
@@ -268,6 +270,20 @@ describe('latest note', () => {
       JSON.stringify({ '2:5': note('2:5', 'b', at), '2:10': note('2:10', 'a', at) }),
     );
     expect((await createLocalStore(storage).getLatestNote())?.key).toBe('2:10');
+  });
+
+  it('lists every valid note, for the sync check', async () => {
+    const storage = new FakeStorage();
+    storage.setItem(
+      PROGRESS_KEYS.notes,
+      JSON.stringify({
+        '1:1': note('1:1', 'first', '2026-12-01T10:00:00.000Z'),
+        '68:4': note('68:4', 'second', '2026-12-08T10:00:00.000Z'),
+        '999:1': note('999:1', 'bad key', '2026-12-09T10:00:00.000Z'),
+      }),
+    );
+    const keys = (await createLocalStore(storage).getAllNotes()).map((n) => n.key);
+    expect(keys.sort()).toEqual(['1:1', '68:4']);
   });
 
   it('is null again once the only note is deleted', async () => {

@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "data": {
+    "id": "n-1",
+    "createdAt": "2023-01-21T07:28:13.023Z",
+    "updatedAt": "2023-01-24T07:28:13.023Z",
+    "body": "Fresh &amp; saved",
+    "source": "web",
+    "ranges": ["2:255-2:255"],
+    "attachedEntities": []
+  }
+}

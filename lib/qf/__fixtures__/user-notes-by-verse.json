@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "n-2",
+      "createdAt": "2023-01-20T07:28:13.023Z",
+      "updatedAt": "2023-01-23T07:28:13.023Z",
+      "body": "A range note",
+      "source": "web",
+      "ranges": ["2:255-2:257"]
+    },
+    {
+      "id": "n-old",
+      "createdAt": "2023-01-10T07:28:13.023Z",
+      "updatedAt": "2023-01-11T07:28:13.023Z",
+      "body": "Older exact note",
+      "source": "web",
+      "ranges": ["2:255-2:255"]
+    },
+    {
+      "id": "n-1",
+      "createdAt": "2023-01-21T07:28:13.023Z",
+      "updatedAt": "2023-01-22T07:28:13.023Z",
+      "body": "x&lt;y",
+      "source": "web",
+      "ranges": ["2:255-2:255"]
+    }
+  ]
+}

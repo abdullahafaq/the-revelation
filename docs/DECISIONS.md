@@ -264,3 +264,85 @@ Also: the surah-name font (Aref Ruqaa 400, D-030) moved to `components/ui/surah-
 - **Parked minor:** with classic scrollbars the stacked tablet map's card overshoots the stage by about 7 px.
 
 **Rejected:** a server-rendered position from `searchParams` (one KV entry per URL, D-038); jsdom for the clip (a new dependency, R1); a new navy image for أكملت (the mask does it); showing the whole of 5:3 (the owner wanted the clause); throwing when the clause doesn't match (a bad QF change would take the ending down). **Revisit when:** steps get their own source links, the reader sheet gets "Continue in Story mode →", or a real iPhone shows the recitation can't stream.
+
+### D-043 · 2026-12-10 · Quran ID sign-in: a confidential client, sealed cookies, and a refresh rule that never signs a reader out by accident
+
+**Decision:** Quran ID sign-in (M5 PR 1) is the authorization code flow with PKCE (S256), run by our server as a confidential client. The scopes are `openid offline_access bookmark reading_session goal note activity_day preference`. `offline_access` is what returns a refresh token (granted, confirmed in the QF console on 10 Dec). `profile` is not in discovery's `scopes_supported`, and the first name comes from the ID token. The endpoints come from QF's discovery document: authorize at `https://oauth2.quran.com/oauth2/auth` (discovery names the `.com` host for this one), and token, revoke and JWKS at `https://oauth2.quran.foundation`. The issuer is accepted with or without a trailing slash.
+
+**The ID token is checked in full with Web Crypto, with no dependency** (`lib/auth/id-token.ts`): RS256 only, a `crit` header refused, the signature against the JWKS key its `kid` names (fetched per sign-in, 8 s timeout), then `iss`, `aud` = our client id, `exp` and `nbf` (60 s skew) and `nonce`. Only `sub` and the first name (capped at 64 characters) are kept. The token itself is dropped.
+
+**Three cookies**, all `Secure` when the request is https:
+
+- `rv_login`: `{ state, nonce, verifier, next }`, sealed, 10 minutes, `Path=/callback`, `HttpOnly; SameSite=Lax`. `/callback` clears it, and QF's codes are single-use. With no `rv_login` (a reload or Back), `/callback` lands on `/today` with no flash.
+- `rv_session`: `{ v: 1, sub, firstName, at, atExp, rt, rtExp, scope }`, sealed, `Path=/`, `HttpOnly; SameSite=Lax`, `Max-Age` = the refresh token's lifetime (30 days from issue, our figure: QF doesn't state one). About 2 KB sealed; a test pins it under 3,800 bytes.
+- `rv_flash`: `signed-in` or `failed`, 60 s, `Path=/`, **not** httpOnly on purpose. `AccountProvider` reads it, shows the toast and clears it. It holds no data. Putting the result in the URL would make every landing page a separate cached entry.
+
+Sealing is AES-GCM-256 with a key derived by HKDF-SHA-256 from `SESSION_SECRET`, with a different `info` per cookie, so one can't be replayed as the other. The format is `v1.<iv>.<ciphertext>`. A tampered, foreign, expired or undecodable cookie reads as no session and never throws. A missing `SESSION_SECRET` makes `/api/auth/login` answer 503.
+
+**The refresh rule (D-038).** QF rotates refresh tokens: reusing one fails with `invalid_grant`. So:
+
+- `/api/auth/me` refreshes when under 5 minutes of access token are left, and `/api/user/*` when under 60 s are, so `/me` does most of the work. Nothing pending is shared between requests.
+- Every answer after a refresh carries the new cookie, errors included, because the old refresh token is dead by then.
+- In the browser, `quranIdStore` sends one request at a time, so a tab never races itself. `/me` retries once, and the store retries a `refresh_failed` once after 500 ms. A second failure calls `POST /api/auth/logout`, swaps to the local store and shows "You've been signed out of Quran ID…".
+- A refused refresh (`invalid_grant`, or a 401 from QF on the call itself) answers `401 { error: 'refresh_failed' }` **without clearing the cookie**, since another tab may already hold the newer one.
+- **A QF blip is not a sign-out.** If QF is down (a timeout, a 5xx, an unparsable answer), the current access token keeps being used until it expires, then the answer is a 502 `upstream`, which the store treats as a failed call and not a sign-out.
+
+**Sign-out** is a `fetch` of `POST /api/auth/logout` (a form redirect off-site would be blocked by CSP `form-action 'self'`). The server revokes the refresh token at QF (best effort, 3 s) and clears the cookie either way. It doesn't sign the reader out of Quran ID itself, as QF documents.
+
+**`next`** (where to land) must be a same-site path. `^/(?![/\\])` is checked on the raw value and again on the result of resolving it as a URL, because parsing drops tabs and newlines and collapses dot segments (`/\t/evil.com` and `/.//evil.com` both pass the raw pattern and become `//evil.com`). It is capped at 512 characters and defaults to `/today`. `/callback` redirects to origin + path, never to a resolved URL.
+
+**Rejected:** a public client with PKCE only (QF has a secret and we keep it server-side); an auth library (a dependency for 200 lines of fixed checks, and it would sit on the Workers CPU budget); `localStorage` for tokens (XSS-readable, D-012); a shared in-flight refresh promise (Workers can't settle a promise across requests, D-038); clearing the cookie on a failed refresh (it would sign out a tab whose sibling just rotated the token); the flash in the URL. **Revisit when:** QF documents a refresh-token lifetime, or `offline_access` stops being granted (then drop it: sessions last one hour and `/me` shows signed-out with the toast).
+
+### D-044 · 2026-12-10 · The User API proxies, the Quran ID store, and what stays on the device
+
+**Decision:** the browser never calls QF's User API. It calls `/api/user/*`, which `withUser` (`lib/auth/with-user.ts`) wraps: the write rule, the session, the refresh rule (D-043), then a handler that calls `lib/qf/user.ts` (`https://apis.quran.foundation/auth/v1`, headers `x-auth-token` and `x-client-id`). Every answer is `private, no-store` and `force-dynamic`. Routes:
+
+- `bookmarks`: GET, POST `{ key }`, DELETE `?key=`. Each answers the whole list of keys, and adding a bookmark QF already holds counts as done.
+- `reading-session`: GET, POST `{ surah, ayah }`.
+- `notes`: GET `?key=` or `?latest=1`, POST (append a new note), PUT (save the verse's note), DELETE `?key=`. `notes/all` (GET) feeds the sync check.
+- `goal` (today's plan, in the reader's `x-timezone`), `activity-days` (`?from&to`, up to 366 days) and `preferences`: read-only. They are built, parsed and tested, and no UI uses them yet (the Profile PR does).
+
+**The contract.**
+
+- **Writes:** `POST`, `PUT` and `DELETE` (and `/api/auth/logout`) need `Origin` equal to the request's own origin and `content-type: application/json`, else `403` with no QF call (`isAllowedWrite`).
+- **Size:** a body over 48 KB is a 413, counted as it streams, since `Content-Length` can be absent or false. The plan said 12 KB; 10,000 characters of emoji or Arabic is 20 to 40 KB. A bad body or query is a 400.
+- **Keys:** `68:4` and `2:255-257`, inside the surah, in one canonical spelling (`068:004` and `68:4-4` become `68:4`). Bookmarks take a single ayah.
+- **Retries:** QF calls retry rate limits and server errors, but a `POST` is retried only on a 429, because any other failure may have created the row (a duplicate note).
+- **Answers:** QF failures are 502 `upstream`, or 401 `refresh_failed` for a revoked token. Errors are logged by kind, status and path only.
+
+**The store (`createQuranIdStore`).**
+
+- **Bookmark writes are intents:** `setBookmark(key, bookmarked)` POSTs to add or DELETEs to remove, as the reader asked, never a toggle worked out from a list that may be stale (another tab, quran.com). Both are safe to repeat. A bookmark tapped on the device's store while `/api/auth/me` is still answering is sent again to the Quran ID store when it takes over, so it doesn't flip back (`intentsToReplay`, device to account only; a sign-out never copies the account's taps onto the device).
+- **Bookmarks** are type `ayah` with `mushafId` 2 (`QF_MUSHAF_ID`, QCFV1). It is the mushaf quran.com web uses by default: its default font `MadaniV1` maps to `Mushaf.QCFV1 = 2` in `quran/quran.com-frontend-next` (read 10 Dec). Bookmarks are per mushaf, so this must match for them to show on quran.com.
+- **The reading session** is `reading-sessions`: GET the latest, POST `{ chapterNumber, verseNumber }`. Only the newest place still waiting in the store's queue is sent, so a reader moving quickly costs one POST, not one per verse.
+- **Notes:** our "one note per verse" is the newest QF note whose range is exactly that verse (`2:255-2:255` is `2:255`). Save edits it or creates one; delete removes every exact-verse note. A range note `2:255-2:257` reads as `2:255-257`. QF entity-encodes bodies, so they are decoded once (`lib/text/entities.ts`, shared with the HTML-to-text helper). QF needs 6 to 10,000 characters: `lib/progress/note-limits.ts` holds both numbers for the editor (it asks for 6 and stops at 10,000), both stores, the sync plan and the server's own check, and counts characters (code points) after trimming, as the server does. The editor saves nothing until the verse's saved note has loaded: a skeleton until then, and on a failed load an error with Try again, so it can't write over a note it never showed. A box that failed to load is read-only and looks it: outlined, muted, with a placeholder that says why. Save comes back only once a retry loads the note. The skeleton is only for the first read. A later read (a retry, the store swapping at sign-in) keeps the box and the reader's focus in it, read-only with Save held until it lands: words typed meanwhile would keep the account's note from showing, and Save would then write over a note the reader never saw (`noteBox`).
+- **Stay in `localStorage` on both stores:** read surahs, seen moments, reader prefs and the goal. QF has no read-surah or moment model, the pre-paint script reads prefs raw, QF's reciter ids are recitation ids and not our chapter-reciter ids, and QF's goals (pages, time, range) don't match ours.
+
+**The sync** (`lib/progress/sync.ts`) only ever adds:
+
+- bookmarks are the union;
+- the session goes across only if it is newer and at a different verse (a fast device clock would otherwise keep offering a place the account has);
+- notes are appended with POST beside whatever the verse has, unless the account holds the same text there; a note Quran ID would refuse (under 6 or over 10,000 characters) stays on the device, or it would be offered forever;
+- nothing remote is edited or deleted.
+
+It is offered once per account per device (`rv:v1:sync:<account key>`, the key a hash of `sub`, so the browser never holds the `sub`). The sheet shows its result inside itself. Until synced, `/profile` keeps a "Bring this device's progress across" row.
+
+**A sync that meets an outage stops.** It sends one write at a time and stops at the first failure that isn't about the item: a 5xx, no network, a lost session, a refused write or a rate limit. Only a 4xx about what was sent (`QuranIdRefusal`, also thrown for a note outside the limits) lets the next write go. A dead Quran ID costs one failed request, not one per item, and everything not sent counts as not brought. While it runs, the sheet shows "{n} of {total}", read out at most once a second. A run that stopped says how far it got: "Brought 64 of 300. The rest stay on this device." It doesn't ask the account again (that would almost surely fail too, and the sheet would wait on it): the row is hidden and reads the account when it next appears, and the sheet says "Try again later" (`afterSync`). A run where Quran ID refused some items and took the rest is checked again at once, so the profile's row shows what is left (sync only adds, so a retry is safe). Anything left behind ends with where to try again, and that is the profile only when its row will show (`retryHint`); when the check can't reach Quran ID, it is "Try again later" too. A run with nothing left behind needs no check.
+
+**The check stays off Quran ID on ordinary page loads** (`checkSync`). It reads this device's side first. With no bookmark, no session and no note within the limits there is nothing to bring, and Quran ID isn't asked at all; that is most signed-in readers. A plan that comes back empty never opens the sheet, so the account is never marked offered and would otherwise be checked on every load: instead a fingerprint of the device's side (a hash of its bookmarks, session and notes, order-free) is kept under `rv:v1:sync:<account key>:checked`, and later loads skip the account's three reads while the device's side still matches. Signed in, the pages write to the account, not the device, so the fingerprint changes only when something is added here while signed out; then the account is checked again. A check that finds something to bring forgets the fingerprint. Once the sheet has been offered, only the profile's row asks for a check, and the row always reads the account (it ignores the fingerprint), so it never shows a stale "nothing to bring". That holds even when a check earlier on the same visit trusted the fingerprint: a check is keyed by account, attempt and who asked (`nextCheck`), so the row asking starts its own. When the row asks while a load's check is still reading the account, the account is read twice; that costs reads, not correctness. A failed check offers nothing and is tried again on the next load, or when the profile's row next appears.
+
+**`/profile` is interim:** a static page with the account row (the ID line, Sign in or Sign out, the sync row) and the QF credit that QF requires in settings. The Profile PR replaces the page around it.
+
+**Rejected:** calling QF from the browser (secrets, CORS and the cookie rule); a second local copy of the account's bookmarks (it drifts); overwriting on sync (the owner's rule: add, never replace); retrying a POST on 5xx; mapping our goal onto QF's. **Revisit when:** the live check shows a bookmark in QF's Favorites collection doesn't delete or quran.com uses another mushaf, QF counts note length in another unit than we do, or the Profile PR wants the read-only routes.
+
+### D-045 · 2026-12-10 · e2e: a mock Quran Foundation, and a serial `auth` project
+
+**Decision:** `tests/e2e/mock-qf/server.ts` is a small Node server (port 4010, bound to 127.0.0.1) standing in for Quran ID in Playwright. It answers authorize (approves at once, with `code` and `state`), token (code and refresh, with a switch that makes refresh fail), JWKS (a key made at start), revoke and the User API endpoints, all in memory. `/__control` lets a test reset it, change token lifetimes, make refresh fail or delay bookmark reads, and read what it stored. It never touches the real QF or a real account.
+
+**Pointing the app at it.** `authEndpoints()` reads `QF_AUTH_ORIGIN` and `QF_USER_API_ORIGIN` only when `NODE_ENV !== 'production'`, so a deploy can never be redirected (a unit test checks it). `playwright.config.ts` starts the mock and passes these to `pnpm dev`.
+
+**A serial `auth` project** runs `auth.spec.ts` alone, once, at both viewports: the mock holds one signed-in reader, so the desktop and mobile projects would race on it. The other projects ignore that spec, so the rest of e2e stays parallel. Every test resets the mock first and sets `expiresIn` or failing refresh before it signs in.
+
+**Stop your own `pnpm dev` first.** Playwright reuses a server already on port 3000, which would have no mock origins. `auth.spec.ts` therefore asserts the login redirect goes to `localhost:4010` and fails with "stop your own pnpm dev and rerun" if it doesn't.
+
+**Rejected:** testing against real Quran ID (a real account's password, rate limits, and no way to force an expired token); a mock inside the app (test code in production); `msw` (a new dependency, and it can't stand in for the authorize redirect). **Revisit when:** QF offers a sandbox or test client, or the project moves e2e to CI.

@@ -71,11 +71,12 @@ export function TodayPage({ data, t }: TodayPageProps) {
 
   useEffect(() => {
     let live = true;
+    // Each account read falls back on its own, so one failing Quran ID call never costs the page the rest.
     void Promise.all([
       store.getReadSurahs(),
-      store.getLastSession(),
+      store.getLastSession().catch(() => null),
       store.getGoal(),
-      store.getLatestNote(),
+      store.getLatestNote().catch(() => null),
     ]).then(([read, last, goal, note]) => {
       if (live) setProgress({ read, last, goal, note });
     });

@@ -1,0 +1,342 @@
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { QF_MUSHAF_ID } from '../auth/config.ts';
+import type { QfError } from './errors.ts';
+
+const fixture = (name: string): unknown =>
+  JSON.parse(readFileSync(new URL(`./__fixtures__/user-${name}.json`, import.meta.url), 'utf8'));
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers });
+const ok = (data: unknown = {}) => json({ success: true, data });
+
+interface Sent {
+  url: URL;
+  method: string;
+  headers: Headers;
+  body: unknown;
+}
+let replies: Array<Response | Error> = [];
+const sent: Sent[] = [];
+
+const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+  sent.push({
+    url: new URL(String(input)),
+    method: init?.method ?? 'GET',
+    headers: new Headers(init?.headers),
+    body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+  });
+  const reply = replies.shift();
+  if (!reply) throw new Error('no reply queued');
+  if (reply instanceof Error) throw reply;
+  return reply;
+});
+
+async function load() {
+  vi.resetModules();
+  const env = await import('./env.ts');
+  env.setQfCredentials({ clientId: 'client-id', clientSecret: 'secret' });
+  return import('./user.ts');
+}
+
+async function settle<T>(promise: Promise<T>): Promise<T | unknown> {
+  const caught = promise.catch((error: unknown) => error);
+  await vi.runAllTimersAsync();
+  return caught;
+}
+const kindOf = (error: unknown) => (error as QfError).kind;
+
+beforeEach(() => {
+  replies = [];
+  sent.length = 0;
+  fetchMock.mockClear();
+  vi.stubGlobal('fetch', fetchMock);
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('range helpers', () => {
+  it('round-trips a single verse and a range inside one surah', async () => {
+    const { keyToRange, rangeToKey } = await load();
+    expect(keyToRange('2:255')).toBe('2:255-2:255');
+    expect(rangeToKey('2:255-2:255')).toBe('2:255');
+    expect(rangeToKey('2:255-2:257')).toBe('2:255-257');
+    expect(keyToRange('2:255-257')).toBe('2:255-2:257');
+    expect(rangeToKey(keyToRange('68:4') ?? '')).toBe('68:4');
+  });
+
+  it('drops cross-surah and malformed ranges', async () => {
+    const { rangeToKey, keyToRange } = await load();
+    expect(rangeToKey('2:286-3:2')).toBeNull();
+    expect(rangeToKey('nonsense')).toBeNull();
+    expect(rangeToKey('2:257-2:255')).toBeNull();
+    expect(keyToRange('nonsense')).toBeNull();
+  });
+});
+
+describe('headers', () => {
+  it('sends the user token and client id, and a timezone only for goals and activity', async () => {
+    replies = [json(fixture('reading-sessions')), json(fixture('goal')), json(fixture('activity-days'))];
+    const { latestSession, todaysGoal, activityDays } = await load();
+    await latestSession('user-token');
+    await todaysGoal('user-token', 'Asia/Karachi');
+    await activityDays('user-token', '2023-09-01', '2023-09-30', 'Asia/Karachi');
+    const [session, goal, activity] = sent;
+    expect(session?.headers.get('x-auth-token')).toBe('user-token');
+    expect(session?.headers.get('x-client-id')).toBe('client-id');
+    expect(session?.headers.get('x-timezone')).toBeNull();
+    expect(goal?.headers.get('x-timezone')).toBe('Asia/Karachi');
+    expect(activity?.headers.get('x-timezone')).toBe('Asia/Karachi');
+    expect(session?.url.href).toContain('/auth/v1/reading-sessions');
+  });
+});
+
+describe('bookmarks', () => {
+  it('pages through every page and keeps only ayah bookmarks', async () => {
+    replies = [json(fixture('bookmarks-p1')), json(fixture('bookmarks-p2'))];
+    const { listBookmarkKeys } = await load();
+    expect(await listBookmarkKeys('t')).toEqual([
+      { key: '2:255', id: 'bm-1' },
+      { key: '68:4', id: 'bm-3' },
+    ]);
+    expect(sent).toHaveLength(2);
+    expect(sent[0]?.url.searchParams.get('mushafId')).toBe(String(QF_MUSHAF_ID));
+    expect(sent[0]?.url.searchParams.get('first')).toBe('20');
+    expect(sent[0]?.url.searchParams.get('after')).toBeNull();
+    expect(sent[1]?.url.searchParams.get('after')).toBe('cur-b');
+  });
+
+  it('stops after 50 pages', async () => {
+    const endless = { success: true, data: [], pagination: { endCursor: 'c', hasNextPage: true } };
+    replies = Array.from({ length: 60 }, () => json(endless));
+    const { listBookmarkKeys } = await load();
+    await listBookmarkKeys('t');
+    expect(sent).toHaveLength(50);
+  });
+
+  it('adds an ayah bookmark with the mushaf id', async () => {
+    replies = [json(fixture('bookmark'))];
+    const { addBookmark } = await load();
+    await addBookmark('t', '68:4');
+    expect(sent[0]?.method).toBe('POST');
+    expect(sent[0]?.body).toEqual({ key: 68, type: 'ayah', verseNumber: 4, mushafId: QF_MUSHAF_ID });
+  });
+
+  it('removes a bookmark by looking up its id first', async () => {
+    replies = [json(fixture('bookmark')), ok()];
+    const { removeBookmark } = await load();
+    await removeBookmark('t', '68:4');
+    expect(sent[0]?.url.pathname).toBe('/auth/v1/bookmarks/bookmark');
+    expect(sent[0]?.url.searchParams.get('key')).toBe('68');
+    expect(sent[0]?.url.searchParams.get('verseNumber')).toBe('4');
+    expect(sent[0]?.url.searchParams.get('type')).toBe('ayah');
+    expect(sent[1]?.method).toBe('DELETE');
+    expect(sent[1]?.url.pathname).toBe('/auth/v1/bookmarks/bm-3');
+  });
+
+  it('counts a missing bookmark as removed', async () => {
+    replies = [json({ message: 'not found', success: false }, 404)];
+    const { removeBookmark } = await load();
+    await expect(removeBookmark('t', '68:4')).resolves.toBeUndefined();
+    expect(sent).toHaveLength(1);
+  });
+});
+
+describe('reading session', () => {
+  it('maps the latest session to our shape', async () => {
+    replies = [json(fixture('reading-sessions'))];
+    const { latestSession } = await load();
+    expect(await latestSession('t')).toEqual({ surah: 68, ayah: 4, at: '2023-01-21T07:28:13.023Z' });
+    expect(sent[0]?.url.searchParams.get('first')).toBe('1');
+  });
+
+  it('is null for an empty history', async () => {
+    replies = [json({ success: true, data: [] })];
+    const { latestSession } = await load();
+    expect(await latestSession('t')).toBeNull();
+  });
+
+  it('saves with chapterNumber and verseNumber', async () => {
+    replies = [ok({ message: 'reading session created' })];
+    const { saveReadingSession } = await load();
+    await saveReadingSession('t', 68, 4);
+    expect(sent[0]?.method).toBe('POST');
+    expect(sent[0]?.body).toEqual({ chapterNumber: 68, verseNumber: 4 });
+  });
+});
+
+describe('notes', () => {
+  it('picks the newest note whose range is exactly the verse', async () => {
+    replies = [json(fixture('notes-by-verse'))];
+    const { noteForVerse } = await load();
+    expect(await noteForVerse('t', '2:255')).toEqual({
+      id: 'n-1',
+      note: { key: '2:255', text: 'x<y', updatedAt: '2023-01-22T07:28:13.023Z' },
+    });
+  });
+
+  it('is null when no note covers exactly that verse', async () => {
+    replies = [json({ success: true, data: [] })];
+    const { noteForVerse } = await load();
+    expect(await noteForVerse('t', '2:255')).toBeNull();
+  });
+
+  it('saveNote PATCHes the existing note', async () => {
+    replies = [json(fixture('notes-by-verse')), json(fixture('note'))];
+    const { saveNote } = await load();
+    const note = await saveNote('t', '2:255', 'Fresh & saved');
+    expect(sent[1]?.method).toBe('PATCH');
+    expect(sent[1]?.url.pathname).toBe('/auth/v1/notes/n-1');
+    expect(sent[1]?.body).toEqual({ body: 'Fresh & saved' });
+    expect(note).toEqual({ key: '2:255', text: 'Fresh & saved', updatedAt: '2023-01-24T07:28:13.023Z' });
+  });
+
+  it('saveNote POSTs when there is none', async () => {
+    replies = [json({ success: true, data: [] }), json(fixture('note'))];
+    const { saveNote } = await load();
+    await saveNote('t', '2:255', 'Fresh & saved');
+    expect(sent[1]?.method).toBe('POST');
+    expect(sent[1]?.url.pathname).toBe('/auth/v1/notes');
+    expect(sent[1]?.body).toEqual({ body: 'Fresh & saved', ranges: ['2:255-2:255'] });
+  });
+
+  it('createNote always POSTs a new note, even when the verse has one', async () => {
+    replies = [json(fixture('note'))];
+    const { createNote } = await load();
+    const note = await createNote('t', '2:255', 'Fresh & saved');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.method).toBe('POST');
+    expect(sent[0]?.url.pathname).toBe('/auth/v1/notes');
+    expect(sent[0]?.body).toEqual({ body: 'Fresh & saved', ranges: ['2:255-2:255'] });
+    expect(note).toEqual({ key: '2:255', text: 'Fresh & saved', updatedAt: '2023-01-24T07:28:13.023Z' });
+  });
+
+  it('createNote never retries after a 5xx, which may already have created it', async () => {
+    replies = [json({}, 503), json(fixture('note'))];
+    const { createNote } = await load();
+    expect(kindOf(await settle(createNote('t', '2:255', 'Fresh & saved')))).toBe('server');
+    expect(sent).toHaveLength(1);
+  });
+
+  it('deleteNote removes the note, and does nothing when there is none', async () => {
+    replies = [json(fixture('notes-by-verse')), ok(), ok()];
+    const { deleteNote } = await load();
+    await deleteNote('t', '2:255');
+    expect(sent[1]?.method).toBe('DELETE');
+    expect(sent[1]?.url.pathname).toBe('/auth/v1/notes/n-1');
+    expect(sent[2]?.url.pathname).toBe('/auth/v1/notes/n-old');
+    expect(sent).toHaveLength(3);
+
+    sent.length = 0;
+    replies = [json({ success: true, data: [] })];
+    await deleteNote('t', '2:255');
+    expect(sent).toHaveLength(1);
+  });
+
+  it('allNotes follows the cursor and drops notes without a single-surah range', async () => {
+    replies = [json(fixture('notes-p1')), json(fixture('notes-p2'))];
+    const { allNotes } = await load();
+    expect((await allNotes('t')).map((note) => note.key)).toEqual(['2:255', '2:255-257']);
+    expect(sent[1]?.url.searchParams.get('cursor')).toBe('cur-b');
+  });
+
+  it('latestNote asks for the newest and maps a range to its key', async () => {
+    replies = [json(fixture('notes-p2'))];
+    const { latestNote } = await load();
+    expect(await latestNote('t')).toBeNull();
+    expect(sent[0]?.url.searchParams.get('sortBy')).toBe('newest');
+
+    replies = [json(fixture('notes-p1'))];
+    expect((await latestNote('t'))?.key).toBe('2:255');
+  });
+});
+
+describe('goal, activity and preferences', () => {
+  it('returns slim views', async () => {
+    replies = [json(fixture('goal')), json(fixture('activity-days')), json(fixture('preferences'))];
+    const { todaysGoal, activityDays, preferences } = await load();
+    expect(await todaysGoal('t', 'UTC')).toEqual({
+      hasGoal: true,
+      date: '2023-09-30',
+      progress: 0.695,
+      pagesRead: 1.5,
+      dailyTargetPages: 2,
+    });
+    expect(await activityDays('t', '2023-09-01', '2023-09-30', 'UTC')).toEqual([
+      { date: '2023-09-30', progress: 0.695, versesRead: 24, pagesRead: 1.5, secondsRead: 417 },
+      { date: '2023-09-29', progress: 1, versesRead: 60, pagesRead: 3, secondsRead: 900 },
+    ]);
+    expect(sent[1]?.url.searchParams.get('type')).toBe('QURAN');
+    expect(sent[1]?.url.searchParams.get('from')).toBe('2023-09-01');
+    expect(await preferences('t')).toEqual({ theme: 'sepia', readingOrder: 'revelation' });
+  });
+});
+
+describe('failures', () => {
+  it('turns a malformed response into a parse error', async () => {
+    replies = [json({ success: true, data: [{ id: 5 }] })];
+    const { latestSession } = await load();
+    expect(kindOf(await latestSession('t').catch((e: unknown) => e))).toBe('parse');
+  });
+
+  it('maps a 401 to the auth kind without retrying', async () => {
+    replies = [json({ message: 'no', success: false }, 401)];
+    const { latestSession } = await load();
+    expect(kindOf(await latestSession('t').catch((e: unknown) => e))).toBe('auth');
+    expect(sent).toHaveLength(1);
+  });
+
+  it('does not retry other 4xx', async () => {
+    replies = [json({ message: 'bad', success: false }, 422)];
+    const { latestSession } = await load();
+    const error = await latestSession('t').catch((e: unknown) => e);
+    expect(kindOf(error)).toBe('bad_request');
+    expect(sent).toHaveLength(1);
+  });
+
+  it('retries a 429 and a 5xx with backoff, then succeeds', async () => {
+    replies = [json({}, 429, { 'retry-after': '1' }), json({}, 503), json(fixture('reading-sessions'))];
+    const { latestSession } = await load();
+    const result = (await settle(latestSession('t'))) as { surah: number };
+    expect(result.surah).toBe(68);
+    expect(sent).toHaveLength(3);
+  });
+
+  it('never retries a POST after a 5xx, which may already have created the thing', async () => {
+    replies = [json({}, 503), json({ success: true, data: {} })];
+    const { saveReadingSession } = await load();
+    expect(kindOf(await settle(saveReadingSession('t', 68, 4)))).toBe('server');
+    expect(sent).toHaveLength(1);
+  });
+
+  it('still retries a POST after a 429', async () => {
+    replies = [json({}, 429), json({ success: true, data: {} })];
+    const { saveReadingSession } = await load();
+    await settle(saveReadingSession('t', 68, 4));
+    expect(sent).toHaveLength(2);
+  });
+
+  it('retries a DELETE after a 503, since repeating it is safe', async () => {
+    replies = [json(fixture('bookmark')), json({}, 503), ok()];
+    const { removeBookmark } = await load();
+    await settle(removeBookmark('t', '68:4'));
+    expect(sent.map((call) => call.method)).toEqual(['GET', 'DELETE', 'DELETE']);
+  });
+
+  it('gives up after three attempts', async () => {
+    replies = [json({}, 500), json({}, 500), json({}, 500)];
+    const { latestSession } = await load();
+    expect(kindOf(await settle(latestSession('t')))).toBe('server');
+    expect(sent).toHaveLength(3);
+  });
+
+  it('keeps the token and body out of the error message', async () => {
+    replies = [json({ message: 'secret-detail', success: false }, 403)];
+    const { latestSession } = await load();
+    const error = (await latestSession('super-secret-token').catch((e: unknown) => e)) as QfError;
+    expect(error.message).not.toContain('super-secret-token');
+    expect(error.message).not.toContain('secret-detail');
+  });
+});

@@ -1,13 +1,16 @@
 'use client';
 
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
+import { noteProblem } from '@/lib/progress/note-check';
+import { NOTE_MAX } from '@/lib/progress/note-limits';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { ReflectFeed, ReflectKind, Tafsir, Verse } from '@/lib/qf/types';
+import { type NoteLoad, noteBox } from '@/lib/reader/note-box';
 import { coveredRange, isReflectFeed, isTafsir, type SheetTab, sheetUrl } from '@/lib/reader/sheet-data';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { type SheetData, useSheetData } from '@/lib/reader/use-sheet-data';
@@ -442,51 +445,119 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
   const store = useProgress();
   const toast = useToast();
   const [text, setText] = useState('');
+  const [load, setLoad] = useState<NoteLoad>('loading');
+  // The skeleton is only for the first read; see noteBox.
+  const [settledOnce, setSettledOnce] = useState(false);
+  // Once the reader has typed, a note that lands afterwards (a slow read, a new store after sign-in)
+  // must not replace their words.
+  const typed = useRef(false);
+  // Only the newest read may land; closing or a new store makes any in flight stale.
+  const reads = useRef(0);
   const [saving, setSaving] = useState(false);
+  // Said in the sheet, not as a toast: toasts sit under an open sheet, out of sight.
+  const [problem, setProblem] = useState<string | null>(null);
   const s = t.surah;
 
-  useEffect(() => {
-    let live = true;
-    void store.getNote(verseKey).then((note) => {
-      if (live && note) setText(note.text);
-    });
-    return () => {
-      live = false;
-    };
+  const readNote = useCallback(() => {
+    reads.current += 1;
+    const id = reads.current;
+    setLoad('loading');
+    store.getNote(verseKey).then(
+      (note) => {
+        if (reads.current !== id) return;
+        if (!typed.current) setText(note?.text ?? '');
+        setLoad('ready');
+        setSettledOnce(true);
+      },
+      () => {
+        if (reads.current !== id) return;
+        setLoad('failed');
+        setSettledOnce(true);
+      },
+    );
   }, [store, verseKey]);
 
+  useEffect(() => {
+    readNote();
+    return () => {
+      reads.current += 1;
+    };
+  }, [readNote]);
+
   const save = async () => {
-    if (!text.trim()) {
-      toast({ message: s.reflectionEmpty });
+    const issue = noteProblem(text);
+    if (issue) {
+      setProblem(issue === 'empty' ? s.reflectionEmpty : s.reflectionTooShort);
       return;
     }
+    setProblem(null);
     setSaving(true);
     try {
       await store.saveNote(verseKey, text.trim());
       toast({ message: t.toasts.savedToJournal });
+    } catch {
+      // Not saved: the text stays in the box, so the reader can try again.
+      setProblem(t.common.errorTitle);
     } finally {
       setSaving(false);
     }
   };
 
+  const box = noteBox(load, settledOnce);
+  const failed = box === 'locked';
+  const message = failed ? t.common.errorTitle : problem;
   return (
     <>
       <label htmlFor="reader-note" className={styles.prompt}>
         {fill(s.reflectionPrompt, { key: verseKey })}
       </label>
-      <textarea
-        id="reader-note"
-        rows={5}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder={s.reflectionPlaceholder}
-        className={styles.textarea}
-      />
+      {box === 'skeleton' ? (
+        <div role="status">
+          <span className="visually-hidden">{t.common.loading}</span>
+          <Skeleton className={styles.noteSkeleton} />
+        </div>
+      ) : (
+        <textarea
+          id="reader-note"
+          rows={5}
+          maxLength={NOTE_MAX}
+          value={text}
+          // Unread, the account may hold a note this box would write over: it takes typing only once
+          // the read lands. A failed read also says so and looks it, rather than invite typing.
+          readOnly={box !== 'open'}
+          aria-describedby={failed ? 'reader-note-status' : undefined}
+          onChange={(e) => {
+            typed.current = true;
+            setText(e.target.value);
+            setProblem(null);
+          }}
+          placeholder={failed ? s.reflectionUnavailable : s.reflectionPlaceholder}
+          className={failed ? `${styles.textarea} ${styles.locked}` : styles.textarea}
+        />
+      )}
       <div className={styles.saveRow}>
-        <span className={styles.saveNote}>{s.reflectionSaveNote}</span>
-        <Button variant="primary" size="sm" onClick={() => void save()} loading={saving}>
-          {s.reflectionSaveButton}
-        </Button>
+        <span
+          id="reader-note-status"
+          className={message ? styles.saveProblem : styles.saveNote}
+          aria-live="polite"
+        >
+          {message ?? s.reflectionSaveNote}
+        </span>
+        {failed ? (
+          <Button variant="primary" size="sm" onClick={readNote}>
+            {t.common.tryAgain}
+          </Button>
+        ) : (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => void save()}
+            loading={saving}
+            disabled={load !== 'ready'}
+          >
+            {s.reflectionSaveButton}
+          </Button>
+        )}
       </div>
     </>
   );

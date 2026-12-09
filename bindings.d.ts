@@ -4,4 +4,5 @@
 interface CloudflareEnv {
   QF_CLIENT_ID?: string;
   QF_CLIENT_SECRET?: string;
+  SESSION_SECRET?: string;
 }

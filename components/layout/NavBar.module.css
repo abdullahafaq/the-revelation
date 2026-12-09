@@ -141,6 +141,8 @@
   border-radius: 50%;
   background: var(--gold-soft);
   color: var(--gold-700);
+  /* Signed in it holds the initials as text, which must not take the link underline. */
+  text-decoration: none;
   transition:
     box-shadow var(--dur-base) ease,
     transform var(--dur-fast) ease;
