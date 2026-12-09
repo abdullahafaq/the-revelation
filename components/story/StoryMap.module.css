@@ -15,9 +15,6 @@
   padding: var(--space-4) var(--story-pad-x);
 }
 
-/* Auto margins centre a box that fits and fall back to the top edge when the panel outgrows the
-   stage, so the card is never pushed below the fold. */
-
 .layout[data-narrow] {
   flex-direction: column;
   align-items: center;
@@ -87,6 +84,8 @@
   line-height: var(--leading-normal);
 }
 
+/* Auto margins centre a box that fits and fall back to the top edge when the panel outgrows the
+   stage, so the card is never pushed below the fold. */
 .layout:not([data-narrow]) > .card,
 .layout:not([data-narrow]) > .panel {
   margin-block: auto;

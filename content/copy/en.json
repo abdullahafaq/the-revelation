@@ -600,6 +600,7 @@
     "mapPlaceQuba": "Quba",
     "mapPlaceMadinah": "Madinah",
     "mapScale": "100 km",
+    "mapNorth": "N",
     "endKicker": "End of part {n} · {years}",
     "surahsFromThisTime": "Surahs from this time",
     "surahChipAria": "Open surah {n}, {surah}",

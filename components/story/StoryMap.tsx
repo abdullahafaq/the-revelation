@@ -26,6 +26,7 @@ export function StoryMap({ part, screen, t, narrow, clip, drawnFrom, onDrawn }: 
   const reduced = useReducedMotion();
   const [drawn, setDrawn] = useState(drawnFrom);
   const { stop } = screen;
+  const stops = part.screens.filter((s) => s.kind === 'map').length;
 
   // The route is drawn up to the last stop first, then to this one a beat later, so the line
   // travels the leg between them (board `drawn`). Reduced motion shows it complete at once.
@@ -54,7 +55,7 @@ export function StoryMap({ part, screen, t, narrow, clip, drawnFrom, onDrawn }: 
           style={box ? { width: box.panelW } : undefined}
         >
           <p className={styles.eyebrow}>
-            {fill(t.story.mapKicker, { year: part.years, n: stop + 1, total: 4 })}
+            {fill(t.story.mapKicker, { year: part.years, n: stop + 1, total: stops })}
           </p>
           <h2 className={styles.heading}>{screen.heading}</h2>
           <p className={styles.text}>{screen.text}</p>

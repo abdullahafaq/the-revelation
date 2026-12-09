@@ -101,7 +101,7 @@ export function StoryMapSvg({ box, stop, shown, animate, t }: StoryMapSvgProps) 
       />
       <g className={animate ? styles.glow : undefined}>
         <circle
-          className={`${styles.halo} ${animate ? styles.pulse : ''}`}
+          className={animate ? styles.pulse : undefined}
           cx={glowX}
           cy={glowY}
           r={f(20 * k)}
@@ -128,7 +128,7 @@ export function StoryMapSvg({ box, stop, shown, animate, t }: StoryMapSvgProps) 
         y={view.north.ly}
         fontSize={f(11 * k)}
       >
-        N
+        {t.story.mapNorth}
       </text>
     </svg>
   );
