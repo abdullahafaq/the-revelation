@@ -13,8 +13,14 @@ const USER_API_PATH = '/auth/v1';
  */
 export const USER_SCOPES = 'openid offline_access bookmark reading_session goal note activity_day preference';
 
-/** The mushaf our ayah bookmarks are saved against. Placeholder: Task 4 confirms quran.com web's default. */
-export const QF_MUSHAF_ID = 1;
+/**
+ * The mushaf our ayah bookmarks are saved against: 2 (QCFV1), the one quran.com web uses by
+ * default. Its default reader font is `QuranFont.MadaniV1` (src/redux/defaultSettings/defaultSettings.ts),
+ * and `QuranFontMushaf` maps MadaniV1 to `Mushaf.QCFV1 = 2` (types/QuranReader.ts), both in
+ * https://github.com/quran/quran.com-frontend-next (production branch, read 10 Dec 2026).
+ * Bookmarks are per mushaf on QF, so this must match for them to show on quran.com.
+ */
+export const QF_MUSHAF_ID = 2;
 
 interface AuthEndpoints {
   authorize: string;

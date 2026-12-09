@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "data": [{ "id": "rs-1", "updatedAt": "2023-01-21T07:28:13.023Z", "chapterNumber": 68, "verseNumber": 4 }],
+  "pagination": {
+    "startCursor": "cur-a",
+    "endCursor": "cur-a",
+    "hasNextPage": true,
+    "hasPreviousPage": false
+  }
+}

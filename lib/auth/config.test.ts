@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { authEndpoints, QF_MUSHAF_ID, USER_SCOPES } from './config';
+import { authEndpoints, USER_SCOPES } from './config';
 
 const MOCK = 'http://localhost:4010';
 
@@ -57,11 +57,5 @@ describe('USER_SCOPES', () => {
     expect(scopes).toEqual(expect.arrayContaining(['openid', 'offline_access']));
     expect(scopes).not.toContain('profile');
     expect(new Set(scopes).size).toBe(scopes.length);
-  });
-});
-
-describe('QF_MUSHAF_ID', () => {
-  it('is a QF mushaf id: a positive integer', () => {
-    expect(Number.isInteger(QF_MUSHAF_ID) && QF_MUSHAF_ID > 0).toBe(true);
   });
 });

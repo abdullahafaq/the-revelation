@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "n-3",
+      "createdAt": "2023-01-19T07:28:13.023Z",
+      "updatedAt": "2023-01-19T07:28:13.023Z",
+      "body": "Spans two surahs",
+      "source": "web",
+      "ranges": ["2:286-3:2"]
+    },
+    {
+      "id": "n-4",
+      "createdAt": "2023-01-18T07:28:13.023Z",
+      "updatedAt": "2023-01-18T07:28:13.023Z",
+      "body": "No verse attached",
+      "source": "web",
+      "ranges": []
+    }
+  ],
+  "pagination": {
+    "startCursor": "cur-c",
+    "endCursor": "cur-c",
+    "hasNextPage": false,
+    "hasPreviousPage": true
+  }
+}

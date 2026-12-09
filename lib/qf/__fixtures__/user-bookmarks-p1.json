@@ -1,0 +1,32 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "bm-1",
+      "createdAt": "2023-01-21T07:28:13.023Z",
+      "type": "ayah",
+      "key": 2,
+      "verseNumber": 255,
+      "group": "verses_6236",
+      "isInDefaultCollection": true,
+      "isReading": false,
+      "collectionsCount": 1
+    },
+    {
+      "id": "bm-2",
+      "createdAt": "2023-01-21T07:28:14.023Z",
+      "type": "surah",
+      "key": 18,
+      "verseNumber": null,
+      "group": "chapters",
+      "isInDefaultCollection": false,
+      "isReading": false
+    }
+  ],
+  "pagination": {
+    "startCursor": "cur-a",
+    "endCursor": "cur-b",
+    "hasNextPage": true,
+    "hasPreviousPage": false
+  }
+}

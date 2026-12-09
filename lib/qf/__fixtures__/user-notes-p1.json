@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "n-1",
+      "createdAt": "2023-01-21T07:28:13.023Z",
+      "updatedAt": "2023-01-22T07:28:13.023Z",
+      "body": "x&lt;y &amp;amp; more",
+      "source": "web",
+      "ranges": ["2:255-2:255"]
+    },
+    {
+      "id": "n-2",
+      "createdAt": "2023-01-20T07:28:13.023Z",
+      "updatedAt": "2023-01-20T07:28:13.023Z",
+      "body": "A note over a range",
+      "source": "web",
+      "ranges": ["2:255-2:257"]
+    }
+  ],
+  "pagination": {
+    "startCursor": "cur-a",
+    "endCursor": "cur-b",
+    "hasNextPage": true,
+    "hasPreviousPage": false
+  }
+}

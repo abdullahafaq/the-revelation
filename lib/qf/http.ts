@@ -12,12 +12,12 @@ const MAX_DELAY_MS = 10_000;
 
 export type QueryValue = string | number | boolean | undefined;
 
-function backoff(attempt: number): number {
+export function backoff(attempt: number): number {
   return BASE_DELAY_MS * 2 ** attempt + Math.random() * BASE_DELAY_MS;
 }
 
 /** QF documents no rate-limit headers, but honour Retry-After (seconds or a date) if it appears. */
-function retryAfter(response: Response): number | undefined {
+export function retryAfter(response: Response): number | undefined {
   const value = response.headers.get('retry-after');
   if (!value) return undefined;
   const seconds = Number(value);
@@ -25,7 +25,7 @@ function retryAfter(response: Response): number | undefined {
   return Number.isFinite(ms) && ms >= 0 ? Math.min(ms, MAX_DELAY_MS) : undefined;
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function buildUrl(path: string, query: Record<string, QueryValue>): string {
   const url = new URL(path, QF_API_HOST);

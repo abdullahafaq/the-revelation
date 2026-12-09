@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "data": {
+    "theme": { "type": "sepia" },
+    "reading": {
+      "readingPreference": "translation",
+      "selectedWordByWordLocale": "en",
+      "wordClickFunctionality": "play-audio",
+      "selectedReadingTranslation": "131",
+      "isReadingByRevelationOrder": true
+    },
+    "quranReaderStyles": { "tafsirFontScale": 3 }
+  }
+}
