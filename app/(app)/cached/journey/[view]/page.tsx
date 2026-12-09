@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { JourneySkeleton } from '@/components/journey/JourneySkeleton';
-import { copy } from '@/lib/content/copy';
+import { JourneyPage } from '@/components/journey/JourneyPage';
+import { copy, copyGroup } from '@/lib/content/copy';
 import { loadJourney } from '@/lib/journey/load-journey';
+import type { JourneyCopy } from '@/lib/journey/types';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
 
 // Reached only through the /journey rewrite; proxy.ts 404s this path when asked for directly (D-037).
@@ -24,8 +25,11 @@ export const metadata: Metadata = {
   alternates: { canonical: HIDDEN_PAGES.journey },
 };
 
+// Strings travel to the client once, as templates; the client never imports lib/content.
+const journeyCopy: JourneyCopy = { journey: copyGroup('journey'), common: copyGroup('common') };
+
 export default async function Journey({ params }: Props) {
   if ((await params).view !== HIDDEN_PARAM) notFound();
-  await loadJourney();
-  return <JourneySkeleton label={copy('journey.loading')} />;
+  const data = await loadJourney();
+  return <JourneyPage data={data} t={journeyCopy} />;
 }

@@ -65,6 +65,7 @@ export function buildJourneyData(input: JourneyInput): JourneyData {
       draft: c.status === 'draft',
       calligraphy: { src: calligraphy.src, alt: calligraphy.alt },
       scene: toTodayImage(input.images(c.scene)),
+      sceneKey: c.scene,
       surahs: input.order.filter((n) => chapterOf.get(n) === c.id),
     };
   });

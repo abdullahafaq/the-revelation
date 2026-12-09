@@ -1,0 +1,112 @@
+.header {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .header {
+    position: absolute;
+    z-index: 4;
+    top: calc(var(--nav-reserve) + var(--journey-head-top));
+    left: calc(var(--road-l) + var(--journey-head-x));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: min(var(--journey-head-w), calc(100% - var(--road-l) - 2 * var(--space-9)));
+    color: var(--journey-ink);
+    text-shadow: var(--journey-head-shadow);
+    pointer-events: none;
+  }
+}
+
+.calligraphy {
+  display: block;
+  width: auto;
+  max-width: 70%;
+  height: var(--journey-cal-h);
+  object-fit: contain;
+  object-position: left center;
+  filter: var(--journey-cal-glow);
+}
+
+.kicker {
+  margin: var(--space-1) 0 0;
+  color: var(--journey-kicker);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.title {
+  margin: 0;
+  color: var(--on-art);
+  font-family: var(--font-display);
+  font-size: var(--text-journey-title);
+  font-weight: var(--weight-light);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+}
+
+.line {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--journey-line);
+  font-size: var(--text-journey-line);
+  line-height: var(--leading-normal);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-0-5);
+}
+
+.count {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+
+/* Holds the count's place until the reader's progress is known, so nothing shifts (ruling R2). */
+.pending {
+  visibility: hidden;
+}
+
+.bar {
+  width: var(--journey-bar-w);
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--journey-bar-track);
+}
+
+.fill {
+  display: block;
+  height: 3px;
+  background: var(--gold-500);
+  box-shadow: var(--gold-progress-glow);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5) var(--space-4-5);
+  min-height: var(--tap);
+  margin-top: var(--space-1-5);
+  text-shadow: none;
+  pointer-events: auto;
+}
+
+.continue {
+  font-size: var(--text-journey-continue);
+}
+
+@media (max-height: 819px) {
+  .calligraphy {
+    height: var(--journey-cal-h-short);
+  }
+
+  .title {
+    font-size: var(--text-journey-title-short);
+  }
+}

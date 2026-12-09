@@ -1,3 +1,4 @@
+import type en from '../../content/copy/en.json';
 import type { JuzMeta } from '../quran/meta.ts';
 import type { TodayImage } from '../today/types.ts';
 
@@ -29,6 +30,8 @@ export interface JourneyChapter {
   draft: boolean;
   calligraphy: { src: string; alt: string };
   scene: TodayImage;
+  /** The painting's key in content/images.json, which names its dim token (`--journey-dim-…`). */
+  sceneKey: string;
   /** Surah numbers in revelation order. */
   surahs: number[];
 }
@@ -40,4 +43,12 @@ export interface JourneyData {
   chapters: JourneyChapter[];
   order: number[];
   juzs: JuzMeta[];
+}
+
+type Copy = typeof en;
+
+/** The page's copy, sent to the client island once as templates. */
+export interface JourneyCopy {
+  journey: Copy['journey'];
+  common: Copy['common'];
 }

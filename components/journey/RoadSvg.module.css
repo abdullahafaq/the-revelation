@@ -1,0 +1,103 @@
+.svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  overflow: visible;
+}
+
+.signTop {
+  stop-color: var(--journey-sign-top);
+}
+
+.signBottom {
+  stop-color: var(--journey-sign-bottom);
+}
+
+.litStart {
+  stop-color: var(--journey-lit-start);
+}
+
+.litMid {
+  stop-color: var(--journey-lit-mid);
+}
+
+.litEnd {
+  stop-color: var(--journey-lit-end);
+}
+
+.lanternCore {
+  stop-color: var(--journey-lantern);
+  stop-opacity: var(--journey-lantern-opacity);
+}
+
+.lanternWarm {
+  stop-color: var(--journey-lantern-warm);
+  stop-opacity: var(--journey-lantern-warm-opacity);
+}
+
+.lanternOut {
+  stop-color: var(--journey-lantern-warm);
+  stop-opacity: 0;
+}
+
+/* The end mask: white keeps the road, black fades it out past the last signpost. */
+.maskOn {
+  stop-color: white;
+}
+
+.maskOff {
+  stop-color: black;
+}
+
+.lantern {
+  fill: url(#jr-lantern);
+}
+
+.on {
+  opacity: 1;
+}
+
+.off {
+  opacity: 0;
+}
+
+.shadowFar {
+  fill: var(--journey-road-shadow-far);
+}
+
+.shadowNear {
+  fill: var(--journey-road-shadow-near);
+}
+
+.edge {
+  fill: var(--journey-road-edge);
+}
+
+.sand {
+  fill: var(--journey-road-sand);
+}
+
+.lit {
+  fill: url(#jr-litfill);
+  opacity: var(--journey-lit-opacity);
+}
+
+.grain {
+  fill: url(#jr-grain);
+  opacity: var(--journey-grain-opacity);
+}
+
+.track {
+  fill: none;
+  stroke: var(--journey-track);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 3 10;
+}
+
+.stones {
+  fill: var(--journey-stone);
+  stroke: var(--journey-stone-edge);
+  stroke-width: 0.8;
+}

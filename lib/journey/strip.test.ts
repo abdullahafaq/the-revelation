@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stopYears } from './strip.ts';
+import { stopYears, stripFraction, stripRange, stripWindow } from './strip.ts';
 
 const chapters = [
   { start: 610, end: 613, surahs: [96, 68, 73] },
@@ -27,5 +27,30 @@ describe('stopYears', () => {
         expect(years.get(n)).toBeLessThan(c.end);
       }
     }
+  });
+});
+
+describe('stripFraction', () => {
+  it('maps the strip range to 0–1 and clamps outside it', () => {
+    const [v0, v1] = stripRange('rev');
+    expect(stripFraction(v0, 'rev')).toBe(0);
+    expect(stripFraction(v1, 'rev')).toBe(1);
+    expect(stripFraction((v0 + v1) / 2, 'rev')).toBeCloseTo(0.5);
+    expect(stripFraction(v1 + 10, 'rev')).toBe(1);
+    expect(stripFraction(-10, 'juz')).toBe(0);
+  });
+});
+
+describe('stripWindow', () => {
+  const toStrip = (x: number) => Math.max(0, Math.min(1, x / 10000));
+
+  it('covers the part of the road in view, in percent', () => {
+    const w = stripWindow(toStrip, 2000, 1000);
+    expect(w.left).toBeCloseTo(20);
+    expect(w.width).toBeCloseTo(10);
+  });
+
+  it('never gets thinner than the board minimum', () => {
+    expect(stripWindow(toStrip, 9990, 5).width).toBe(1.6);
   });
 });

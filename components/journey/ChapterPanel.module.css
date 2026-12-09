@@ -1,0 +1,155 @@
+.panel {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .panel {
+    position: absolute;
+    z-index: 8;
+    top: calc(var(--nav-reserve) + var(--journey-panel-top));
+    left: var(--journey-panel-x);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: var(--journey-rail-w);
+    max-height: max(
+      200px,
+      calc(100% - var(--nav-reserve) - var(--journey-panel-top) - var(--journey-strip-h) - var(--space-3))
+    );
+    overflow: hidden;
+    border-radius: var(--space-5);
+    background: var(--journey-panel-bg);
+    -webkit-backdrop-filter: var(--journey-panel-blur);
+    backdrop-filter: var(--journey-panel-blur);
+    box-shadow: var(--journey-panel-shadow);
+    transition: width 260ms var(--ease-spring);
+  }
+
+  .panel:hover,
+  .panel:focus-within {
+    width: var(--journey-panel-w);
+  }
+}
+
+/* Measured against the stage, as the road's layout is, so the panel and the road always agree. */
+@container journey (min-width: 1200px) {
+  .panel {
+    width: var(--journey-panel-w);
+  }
+}
+
+.scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: var(--space-0-5) var(--space-1) var(--space-1-5);
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 240px;
+  height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-base) ease;
+}
+
+.on {
+  background: var(--journey-row-on);
+}
+
+.n {
+  flex: none;
+  width: var(--space-5);
+  color: var(--journey-row-n);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+}
+
+.on .n {
+  color: var(--gold-glow);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  color: var(--journey-row-ink);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: color var(--dur-fast) ease;
+}
+
+.on .title {
+  color: var(--journey-ink);
+}
+
+@media (hover: hover) {
+  .row:not(.on):hover {
+    background: var(--journey-row-hover);
+  }
+
+  .row:hover .title {
+    color: var(--journey-ink);
+  }
+}
+
+.done {
+  flex: none;
+  color: var(--gold-glow);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.count {
+  flex: none;
+  color: var(--journey-row-count);
+  font-size: var(--text-journey-count);
+  font-variant-numeric: tabular-nums;
+}
+
+.pending {
+  visibility: hidden;
+}
+
+.track {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-1);
+  left: var(--space-3);
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--journey-row-track);
+}
+
+.fill {
+  display: block;
+  height: 2px;
+  background: var(--gold-500);
+}
+
+/* The rail (below 1200 px) shows only the numbers until it opens. */
+.full {
+  transition: opacity var(--dur-base) ease;
+}
+
+@container journey (max-width: 1199px) {
+  .panel:not(:hover, :focus-within) .full {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

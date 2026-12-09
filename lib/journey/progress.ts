@@ -1,9 +1,9 @@
 import type { JuzMeta } from '../quran/meta.ts';
 import { juzDone } from '../today/portion.ts';
 import type { TodaySeason } from '../today/season.ts';
-import type { JourneyMode, RoadLayout } from './layout-types.ts';
+import type { JourneyMode, LayoutGroup, RoadLayout } from './layout-types.ts';
 
-interface ProgressGroup {
+export interface ProgressGroup {
   id: number;
   read: number;
   total: number;
@@ -105,7 +105,7 @@ export function hintFor({
  * Index of the group in view. `position` is along the road's axis: x + viewW / 2 on desktop,
  * scrollY + viewportH / 2 on mobile, compared with each group's `from`.
  */
-export function groupAt(position: number, layout: RoadLayout): number {
+export function groupAt(position: number, layout: { groups: readonly LayoutGroup[] }): number {
   let index = 0;
   layout.groups.forEach((g, i) => {
     if (position >= g.from) index = i;

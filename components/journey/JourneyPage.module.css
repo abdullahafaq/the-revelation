@@ -1,0 +1,93 @@
+/* The stage is the container the road is laid out for, so CSS and the layout agree on its width. */
+.stage {
+  position: relative;
+  container: journey / inline-size;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--journey-base);
+  color: var(--journey-ink);
+  font-family: var(--font-sans);
+  --skeleton-base: var(--journey-skeleton);
+  --skeleton-shine: var(--journey-skeleton-shine);
+}
+
+.frame {
+  --panel-w: var(--journey-rail-w);
+  --road-l: calc(var(--journey-panel-x) + var(--panel-w) + var(--journey-road-gap));
+  position: relative;
+  padding: calc(var(--nav-reserve) + var(--space-6)) var(--gutter) var(--space-8);
+}
+
+.viewport {
+  position: relative;
+  height: var(--journey-road-box-h-mobile);
+}
+
+.waiting {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+}
+
+.bar {
+  width: calc(var(--journey-road-half-mobile) * 2);
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+@media (min-width: 768px) {
+  .stage {
+    height: 100svh;
+  }
+
+  .frame {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+  }
+
+  .viewport {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: var(--journey-strip-h);
+    left: var(--road-l);
+    height: auto;
+    overflow: clip;
+  }
+
+  .waiting {
+    display: block;
+  }
+
+  /* Where the road's centre line will be, so the road arriving moves nothing. */
+  .bar {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--journey-road-mid) - var(--journey-road-half));
+    left: 0;
+    width: auto;
+    height: calc(var(--journey-road-half) * 2);
+  }
+}
+
+@container journey (min-width: 1200px) {
+  .frame {
+    --panel-w: var(--journey-panel-w);
+  }
+}
+
+.mask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: var(--journey-road-mask);
+  mask-image: var(--journey-road-mask);
+}
+
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
