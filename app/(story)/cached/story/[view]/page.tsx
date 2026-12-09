@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { StorySkeleton } from '@/components/story/StorySkeleton';
-import { copy } from '@/lib/content/copy';
+import { StoryPage } from '@/components/story/StoryPage';
+import { copy, copyGroup } from '@/lib/content/copy';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
 import { loadStory } from '@/lib/story/load-story';
+import type { StoryCopy } from '@/lib/story/types';
 
 // Reached only through the /story rewrite; proxy.ts 404s this path when asked for directly (D-037).
 // Surah names and the ayahs come from QF, which may be kept a week at most: re-render every 6 days (D-023).
@@ -24,9 +25,11 @@ export const metadata: Metadata = {
   alternates: { canonical: HIDDEN_PAGES.story },
 };
 
+// Strings travel to the client once, as templates; the client never imports lib/content.
+const storyCopy: StoryCopy = { story: copyGroup('story'), common: copyGroup('common') };
+
 export default async function Story({ params }: Props) {
   if ((await params).view !== HIDDEN_PARAM) notFound();
-  // Task 4 hands the data to the story screens; until then only the load (and its failure) shows.
-  await loadStory();
-  return <StorySkeleton label={copy('story.loading')} />;
+  const data = await loadStory();
+  return <StoryPage data={data} t={storyCopy} />;
 }

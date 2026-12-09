@@ -1,0 +1,136 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform-origin: 0% 50%;
+}
+
+.on {
+  opacity: 1;
+}
+
+.painting {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--frame-pos);
+}
+
+/* On a wide screen a story step reframes its painting so the panel sits over the quiet side. */
+@media (min-width: 744px) {
+  .backdrop[data-kind="step"] .on {
+    transform: scale(var(--frame-step-scale));
+  }
+
+  .backdrop[data-kind="step"] .on .painting {
+    object-position: var(--frame-step-pos);
+  }
+}
+
+@media (max-width: 743px) {
+  .painting {
+    object-position: var(--frame-mobile-pos);
+  }
+}
+
+.dim {
+  position: absolute;
+  inset: 0;
+  background: var(--story-dim-bg);
+  opacity: var(--story-dim-open);
+}
+
+.backdrop[data-kind="step"] .dim {
+  opacity: var(--story-dim-step);
+}
+
+.backdrop[data-kind="ayah"] .dim {
+  opacity: var(--story-dim-ayah);
+}
+
+.backdrop[data-kind="map"] .dim {
+  opacity: var(--story-dim-map);
+}
+
+.backdrop[data-kind="end"] .dim {
+  opacity: var(--story-dim-end);
+}
+
+.backdrop[data-kind="final"] .dim {
+  opacity: var(--story-dim-final);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: var(--story-vignette);
+  opacity: 0;
+}
+
+.backdrop[data-kind="open"] .vignette,
+.backdrop[data-kind="ayah"] .vignette {
+  opacity: 1;
+}
+
+.backdrop[data-kind="end"] .vignette {
+  opacity: var(--story-vignette-end);
+}
+
+.scrimTop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--story-scrim-top-h);
+  background: var(--story-scrim-top);
+}
+
+.scrimBottom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--story-scrim-bottom-h);
+  background: var(--story-scrim-bottom);
+}
+
+.backdrop[data-kind="final"] .scrimBottom {
+  opacity: var(--story-scrim-bottom-final);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer {
+    transition:
+      opacity var(--dur-story-scene) ease,
+      transform var(--dur-story-frame) var(--ease-spring);
+  }
+
+  .painting {
+    transition:
+      transform var(--dur-story-scene) linear,
+      object-position var(--dur-story-frame) var(--ease-spring);
+  }
+
+  /* The painting on screen drifts closer over the whole part (the board's slow zoom). */
+  .on .painting {
+    transform: scale(var(--story-zoom));
+    transition:
+      transform var(--dur-story-zoom) linear,
+      object-position var(--dur-story-frame) var(--ease-spring);
+  }
+
+  .dim,
+  .vignette,
+  .scrimBottom {
+    transition: opacity var(--dur-story-dim) ease;
+  }
+}

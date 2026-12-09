@@ -1,0 +1,11 @@
+.scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The story clips anything outside the screen, so the ring is drawn inside the box. */
+.scroll:focus-visible {
+  outline-offset: calc(-1 * var(--focus-offset) - 2px);
+}

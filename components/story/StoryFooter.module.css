@@ -1,0 +1,241 @@
+.bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--story-bar-gap);
+  height: var(--story-bar-bottom);
+  padding: 0 var(--story-pad-x) var(--story-bar-pad-b);
+  pointer-events: none;
+}
+
+.bar .pill {
+  flex: none;
+  pointer-events: auto;
+}
+
+.bar .pill[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.icon {
+  max-width: none;
+}
+
+.middle {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--story-timeline-max);
+}
+
+.track {
+  position: relative;
+  height: var(--space-9);
+  margin: 0 var(--story-timeline-inset);
+}
+
+.line,
+.fill {
+  position: absolute;
+  top: var(--story-track-top);
+  left: 0;
+  height: 1px;
+}
+
+.line {
+  right: 0;
+  background: var(--story-track);
+}
+
+.fill {
+  background: var(--story-gold-fill);
+  box-shadow: var(--story-fill-glow);
+}
+
+.mark {
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: var(--story-mark-w);
+  margin-left: calc(var(--story-mark-w) / -2);
+  padding: var(--space-3) 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--story-text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.markDot {
+  box-sizing: border-box;
+  flex: none;
+  width: var(--story-mark);
+  height: var(--story-mark);
+  border: 1.5px solid var(--story-mark-todo-edge);
+  border-radius: 50%;
+  background: var(--story-mark-todo);
+}
+
+[data-state="done"] > .markDot {
+  border-color: var(--story-text);
+  background: var(--story-text);
+}
+
+[data-state="current"] > .markDot {
+  width: var(--story-mark-current);
+  height: var(--story-mark-current);
+  border-color: var(--story-gold-ring);
+  background: var(--story-gold);
+  box-shadow: var(--story-mark-glow);
+}
+
+.markLabel {
+  color: var(--story-text-mark);
+  font-size: var(--story-mark-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-badge);
+  white-space: nowrap;
+  text-transform: uppercase;
+  text-shadow: var(--story-text-shadow-strong);
+}
+
+[data-state="current"] > .markLabel {
+  color: var(--story-text);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.segments {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.segment {
+  width: var(--story-seg-w);
+  height: var(--story-seg-h);
+  border-radius: 1px;
+  background: var(--story-seg-off);
+}
+
+.segment[data-on] {
+  background: var(--story-gold-fill);
+}
+
+.sub {
+  color: var(--story-text-sub);
+  font-size: var(--story-sub);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: var(--story-text-shadow-strong);
+}
+
+.dots {
+  display: none;
+}
+
+/* Narrow: small pills with a 44 px target, and the parts as dots over "years · i of n". */
+@media (max-width: 743px) {
+  .timeline {
+    display: none;
+  }
+
+  .dots {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .dotRow {
+    display: flex;
+    align-items: center;
+  }
+
+  .dotButton {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--story-dot-w);
+    height: var(--story-dot-h);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .dotButton::before {
+    content: "";
+    position: absolute;
+    inset: calc((var(--story-dot-h) - var(--tap)) / 2) 0;
+  }
+
+  .dotButton > .markDot {
+    width: var(--story-dot);
+    height: var(--story-dot);
+  }
+
+  .dotButton[data-state="current"] > .markDot {
+    width: var(--story-dot-current);
+    height: var(--story-dot-current);
+  }
+
+  .dots .sub {
+    color: var(--story-text-sub-narrow);
+    text-shadow: none;
+  }
+
+  .bar .pill {
+    min-height: var(--story-pill-h-narrow);
+    padding: 0 var(--space-4);
+  }
+
+  .bar .pill::before {
+    content: "";
+    position: absolute;
+    inset: calc((var(--story-pill-h-narrow) - var(--tap)) / 2) 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    transition: width var(--dur-story-fill) var(--ease-spring);
+  }
+
+  .markDot {
+    transition:
+      width var(--dur-story-mark) ease,
+      height var(--dur-story-mark) ease,
+      background-color var(--dur-story-mark) ease,
+      border-color var(--dur-story-mark) ease,
+      box-shadow var(--dur-story-mark) ease;
+  }
+
+  .segment {
+    transition: background-color var(--dur-story-mark) ease;
+  }
+}

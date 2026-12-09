@@ -1,3 +1,4 @@
+import type en from '../../content/copy/en.json';
 import type { StageEntry } from '../content/schemas.ts';
 import type { Verse } from '../qf/types.ts';
 
@@ -46,4 +47,23 @@ export interface StoryData {
   /** The first surah revealed, for "Start reading Al-Alaq, the first revelation". */
   firstSurah: StoryChip;
   reciters: { defaultId: number; shownIds: number[] };
+}
+
+type Copy = typeof en;
+
+/** The page's copy, sent to the client island once as templates. */
+export interface StoryCopy {
+  story: Copy['story'];
+  common: Copy['common'];
+}
+
+/** What every story screen takes; `K` narrows the screen to the kind it draws. */
+export interface StoryScreenProps<K extends StoryScreen['kind']> {
+  part: StoryPartView;
+  screen: Extract<StoryScreen, { kind: K }>;
+  /** How many parts the story has, for "Part n of 6". */
+  total: number;
+  t: StoryCopy;
+  /** Below 744 px; false until hydrated, so the first render matches the server's. */
+  narrow: boolean;
 }
