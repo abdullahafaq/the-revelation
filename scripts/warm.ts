@@ -1,10 +1,11 @@
-// Visits the landing page, the hidden-route pages (/quran, /today, /journey: D-037, D-041) and all
-// 114 surah pages so none is cold when someone opens it, and so entries past their 6-day revalidate
+// Visits the landing page, the hidden-route pages (/quran, /today, /journey: D-037, D-041), every feeling
+// and all 114 surah pages so none is cold when someone opens it, and so entries past their 6-day revalidate
 // (D-023) re-render. The API routes (verse pages, audio, tafsir, reflections) are never warmed:
 // none of them is in KV (D-039).
 // `pnpm warm` after a deploy; a daily GitHub Actions job (.github/workflows/warm.yml) runs it too.
 // Pass another origin to warm a preview:
 //   pnpm warm http://localhost:8787
+import index from '../content/feelings/index.json' with { type: 'json' };
 import { SURAH_COUNT } from '../lib/quran/verse-key.ts';
 import { HIDDEN_PAGES } from '../lib/routes/hidden-pages.ts';
 
@@ -15,6 +16,7 @@ const TIMEOUT_MS = 30_000;
 const paths = [
   '/',
   ...Object.values(HIDDEN_PAGES),
+  ...index.map((slug) => `/feelings/${slug}`),
   ...Array.from({ length: SURAH_COUNT }, (_, i) => `/quran/${i + 1}`),
 ];
 const failures: string[] = [];
