@@ -8,6 +8,7 @@ import type {
   Landing,
   MediaEntry,
   Site,
+  StageEntry,
   StoryPart,
   Stretch,
   SurahStory,
@@ -28,6 +29,7 @@ export interface ContentBundle {
   chapters: Chapter[];
   stretches: Stretch[];
   storyParts: StoryPart[];
+  stage: StageEntry[];
   feelingsIndex: string[];
   feelings: Map<string, Feeling>;
   duas: DuasFile;
@@ -105,6 +107,16 @@ function checkStretches(
   const seen = covered[at];
   const problem = seen !== undefined && seen <= at ? `juz ${seen} is repeated` : `juz ${at + 1} is missing`;
   error(file, `stretches must cover juz 1 to ${JUZ_COUNT} once, in order: ${problem}`);
+}
+
+/** The staging file frames each story part once: one entry per part, none for a part that isn't there. */
+function checkStage(content: ContentBundle, error: (file: string, message: string) => void) {
+  const file = 'story/stage.json';
+  const parts = new Set(content.storyParts.map((p) => p.part));
+  for (const id of duplicates(content.stage.map((s) => s.part))) error(file, `part ${id} is staged twice`);
+  const staged = new Set(content.stage.map((s) => s.part));
+  for (const id of parts) if (!staged.has(id)) error(file, `part ${id} has no entry`);
+  for (const id of staged) if (!parts.has(id)) error(file, `part ${id} is not in story/parts.json`);
 }
 
 /** Checks everything a schema can't see: links between files, files on disk, verse ranges. */
@@ -216,6 +228,8 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
     verse(file, part.keyAyah);
     for (const step of part.steps) if (step.verses) verse(file, step.verses);
   }
+
+  checkStage(content, error);
 
   const duaIds = new Set(content.duas.duas.map((d) => d.id));
   for (const id of duplicates(content.duas.duas.map((d) => d.id)))
