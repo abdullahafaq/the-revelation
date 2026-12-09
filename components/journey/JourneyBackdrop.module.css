@@ -44,6 +44,16 @@
   display: none;
 }
 
+/* Fades the painting into the footer's navy at the stage's foot (desktop and mobile). */
+.foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--journey-foot-h-mobile);
+  background: var(--journey-foot);
+}
+
 /* Below 768 px the page scrolls down the road: the painting, its dim and the top shade stay put on
    screen, clipped to the stage so the footer below shows its own colours. */
 @media (max-width: 767px) {
@@ -77,6 +87,10 @@
     display: block;
     height: 50%;
     background: var(--journey-shade-bottom);
+  }
+
+  .foot {
+    height: var(--journey-foot-h);
   }
 }
 

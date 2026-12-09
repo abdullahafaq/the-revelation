@@ -326,7 +326,7 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
       : null;
 
   return (
-    <div ref={stageRef} className={`${styles.stage} ${surahNameFont.variable}`}>
+    <div ref={stageRef} className={`${styles.stage} ${surahNameFont.variable}`} data-journey>
       <div className={styles.frame}>
         <h1 className="visually-hidden">{t.journey.metaTitle}</h1>
         <JourneyBackdrop

@@ -746,6 +746,10 @@
     rgb(7 8 20 / 0.3) 45%,
     rgb(7 8 20 / 0) 100%
   );
+  /* The stage's foot: the painting fades into the footer's navy, so Journey has no dusk band. */
+  --journey-foot: linear-gradient(180deg, transparent 0%, var(--navy-800) 100%);
+  --journey-foot-h: 120px;
+  --journey-foot-h-mobile: 200px;
   /* Desktop frame: panel at the left, the road to its right, the strip along the bottom. */
   --journey-panel-x: 20px;
   --journey-panel-w: 248px;
