@@ -124,11 +124,28 @@ describe('GET /callback', () => {
     expect(exchangeCode).not.toHaveBeenCalled();
   });
 
-  it('fails to /today when there is no login cookie, or it is expired or forged', async () => {
-    expectFailed(await call('?code=the-code&state=state-1'), '/today');
+  it('lands quietly on /today with no login cookie, as on a reload after signing in', async () => {
+    const response = await call('?code=the-code&state=state-1');
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe(`${ORIGIN}/today`);
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    const set = cookies(response);
+    expect(set.rv_flash).toBeUndefined();
+    expect(set.rv_session).toBeUndefined();
+    expect(exchangeCode).not.toHaveBeenCalled();
+  });
+
+  it('fails to /today when the login cookie is expired or forged', async () => {
     expectFailed(await call('?code=the-code&state=state-1', await loginCookie({ exp: NOW - 1 })), '/today');
     expectFailed(await call('?code=the-code&state=state-1', 'rv_login=v1.AAAA.BBBB'), '/today');
     expect(exchangeCode).not.toHaveBeenCalled();
+  });
+
+  it('never redirects off the site, even for a next sealed in the login cookie', async () => {
+    for (const next of ['//evil.com', '/\\evil.com', '/.//evil.com']) {
+      const response = await call('?code=the-code&state=state-1', await loginCookie({ next }));
+      expect(new URL(response.headers.get('Location') ?? '').origin).toBe(ORIGIN);
+    }
   });
 
   it('fails when Quran ID answers with an error such as access_denied', async () => {
@@ -166,6 +183,22 @@ describe('GET /callback', () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
       'https://oauth2.quran.foundation/.well-known/jwks.json',
     );
+  });
+
+  it('logs a failure with safe fields only, never the code, a token or the message', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    exchangeCode.mockRejectedValueOnce(new AuthError('invalid_grant', '/oauth2/token', 400));
+    await call('?code=the-code&state=state-1', await loginCookie());
+    exchangeCode.mockRejectedValueOnce(new TypeError('boom the-code access-token-value'));
+    await call('?code=the-code&state=state-1', await loginCookie());
+
+    expect(log).toHaveBeenNthCalledWith(1, '[auth] callback failed', { kind: 'invalid_grant', status: 400 });
+    expect(log).toHaveBeenNthCalledWith(2, '[auth] callback failed', 'TypeError');
+    const logged = JSON.stringify(log.mock.calls);
+    for (const secret of ['the-code', 'access-token-value', 'refresh-token-value', 'state-1', 'rv_login']) {
+      expect(logged).not.toContain(secret);
+    }
+    log.mockRestore();
   });
 
   it('drops the Secure flag on plain-http localhost', async () => {

@@ -14,7 +14,10 @@ function json(body: object, init: { status?: number; cookie?: string } = {}): Re
   return Response.json(body, { status: init.status ?? 200, headers });
 }
 
-/** Who is signed in, refreshing the access token when it has under 5 minutes left. */
+/**
+ * Who is signed in, refreshing the access token when it has under 5 minutes left. A refused refresh
+ * is a 401; QF being down keeps the reader signed in until the access token runs out, then is a 502.
+ */
 export async function GET(request: Request): Promise<Response> {
   let session: Session | null;
   try {
@@ -31,7 +34,10 @@ export async function GET(request: Request): Promise<Response> {
   } catch (error) {
     if (!(error instanceof AuthError)) throw error;
     // The cookie stays: another tab may already hold the rotated refresh token (D-038).
-    return json({ error: 'refresh_failed' }, { status: 401 });
+    if (error.kind === 'invalid_grant') return json({ error: 'refresh_failed' }, { status: 401 });
+    // QF being down is not a sign-out: the current access token is good until it expires.
+    if (session.atExp <= now) return json({ error: 'upstream' }, { status: 502 });
+    fresh = { session, refreshed: false };
   }
   const body = {
     signedIn: true,

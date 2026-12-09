@@ -1,21 +1,17 @@
-import { isJsonWrite, isSameOrigin, isSecure, NO_STORE } from '@/lib/auth/request';
+import { isAllowedWrite, isSecure, NO_STORE } from '@/lib/auth/request';
 import { clearSessionCookie, readSession } from '@/lib/auth/session';
 import { revokeToken } from '@/lib/auth/tokens';
 
 export const dynamic = 'force-dynamic';
-
-function refuse(status: 403 | 415): Response {
-  const error = status === 403 ? 'forbidden' : 'unsupported_media_type';
-  return Response.json({ error }, { status, headers: { 'Cache-Control': NO_STORE } });
-}
 
 /**
  * Signs out of this site (not of Quran ID itself). POST with JSON from our own origin only, so another
  * site can't sign a reader out. Revoking at QF is best effort: the cookie is cleared either way.
  */
 export async function POST(request: Request): Promise<Response> {
-  if (!isSameOrigin(request)) return refuse(403);
-  if (!isJsonWrite(request)) return refuse(415);
+  if (!isAllowedWrite(request)) {
+    return Response.json({ error: 'forbidden' }, { status: 403, headers: { 'Cache-Control': NO_STORE } });
+  }
   try {
     const session = await readSession(request);
     if (session?.rt) await revokeToken(session.rt);

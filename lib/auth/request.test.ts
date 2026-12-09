@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cookieFrom, isJsonWrite, isSameOrigin, isSecure, NO_STORE, safeNext } from './request';
+import { cookieFrom, isAllowedWrite, isSecure, NO_STORE, safeNext } from './request';
 
 const ORIGIN = 'https://quranrevelation.org';
 
@@ -7,27 +7,28 @@ function post(headers: Record<string, string>, url = `${ORIGIN}/api/auth/logout`
   return new Request(url, { method: 'POST', headers });
 }
 
-describe('isSameOrigin', () => {
-  it('accepts only an Origin equal to the request’s own', () => {
-    expect(isSameOrigin(post({ origin: ORIGIN }))).toBe(true);
-    expect(isSameOrigin(post({ origin: 'https://evil.com' }))).toBe(false);
-    expect(isSameOrigin(post({ origin: 'http://quranrevelation.org' }))).toBe(false);
-    expect(isSameOrigin(post({ origin: 'null' }))).toBe(false);
-    expect(isSameOrigin(post({}))).toBe(false);
-  });
-});
+describe('isAllowedWrite', () => {
+  const json = { 'content-type': 'application/json' };
 
-describe('isJsonWrite', () => {
-  it('accepts application/json with or without parameters', () => {
-    expect(isJsonWrite(post({ 'content-type': 'application/json' }))).toBe(true);
-    expect(isJsonWrite(post({ 'content-type': 'Application/JSON; charset=utf-8' }))).toBe(true);
+  it('accepts JSON from the request’s own origin, with or without content-type parameters', () => {
+    expect(isAllowedWrite(post({ origin: ORIGIN, ...json }))).toBe(true);
+    expect(isAllowedWrite(post({ origin: ORIGIN, 'content-type': 'Application/JSON; charset=utf-8' }))).toBe(
+      true,
+    );
+  });
+
+  it('refuses any other origin, or none', () => {
+    for (const origin of ['https://evil.com', 'http://quranrevelation.org', 'null']) {
+      expect(isAllowedWrite(post({ origin, ...json }))).toBe(false);
+    }
+    expect(isAllowedWrite(post(json))).toBe(false);
   });
 
   it('refuses the content types a cross-site form can send, and none', () => {
     for (const type of ['text/plain', 'application/x-www-form-urlencoded', 'multipart/form-data']) {
-      expect(isJsonWrite(post({ 'content-type': type }))).toBe(false);
+      expect(isAllowedWrite(post({ origin: ORIGIN, 'content-type': type }))).toBe(false);
     }
-    expect(isJsonWrite(post({}))).toBe(false);
+    expect(isAllowedWrite(post({ origin: ORIGIN }))).toBe(false);
   });
 });
 
@@ -35,6 +36,7 @@ describe('safeNext', () => {
   it('keeps a same-origin path with its query and hash', () => {
     expect(safeNext('/quran/68')).toBe('/quran/68');
     expect(safeNext('/journey?view=juz#5')).toBe('/journey?view=juz#5');
+    expect(safeNext('/a/../quran/68')).toBe('/quran/68');
   });
 
   it('falls back to /today for anything that could leave the site', () => {
@@ -49,6 +51,10 @@ describe('safeNext', () => {
       'javascript:alert(1)',
       '/\t/evil.com',
       '/\n/evil.com',
+      '/.//evil.com',
+      '/a/..//evil.com',
+      '/%2e//evil.com',
+      '/./\\evil.com',
     ]) {
       expect(safeNext(value)).toBe('/today');
     }

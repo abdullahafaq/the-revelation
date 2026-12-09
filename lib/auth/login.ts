@@ -66,6 +66,11 @@ export async function startLogin(input: {
   };
 }
 
+/** No `rv_login` at all means no sign-in is in flight, as on a reload of `/callback` after one finished. */
+export function hasLoginCookie(request: Request): boolean {
+  return cookieFrom(request, LOGIN_COOKIE) !== undefined;
+}
+
 /** A missing, tampered or expired `rv_login` reads as null. */
 export function readLogin(request: Request, secret: string): Promise<PendingLogin | null> {
   return unseal(cookieFrom(request, LOGIN_COOKIE), secret, 'login', loginSchema);

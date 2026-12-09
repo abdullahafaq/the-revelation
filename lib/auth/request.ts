@@ -18,14 +18,22 @@ export function cookieFrom(request: Request, name: string): string | undefined {
 }
 
 /** A browser always sends `Origin` on a cross-site POST, so only our own origin passes. */
-export function isSameOrigin(request: Request): boolean {
+function isSameOrigin(request: Request): boolean {
   return request.headers.get('origin') === new URL(request.url).origin;
 }
 
 /** A cross-site form can't send `application/json` without a CORS preflight we never answer. */
-export function isJsonWrite(request: Request): boolean {
+function isJsonWrite(request: Request): boolean {
   const type = request.headers.get('content-type') ?? '';
   return (type.split(';')[0] ?? '').trim().toLowerCase() === 'application/json';
+}
+
+/**
+ * The one rule for every write (logout and `/api/user/*`): JSON from our own origin, else a 403 and
+ * no QF call.
+ */
+export function isAllowedWrite(request: Request): boolean {
+  return isSameOrigin(request) && isJsonWrite(request);
 }
 
 export function isSecure(request: Request): boolean {
@@ -33,13 +41,14 @@ export function isSecure(request: Request): boolean {
 }
 
 /**
- * Where to land after sign-in: a path on this site, else `/today`. The value is also resolved as a
- * URL, because browsers drop tabs and newlines, so `/\t/evil.com` would pass the pattern and still
- * leave the site.
+ * Where to land after sign-in: a path on this site, else `/today`. The value is resolved as a URL
+ * and the pattern checked again on the result, because parsing drops tabs and newlines and collapses
+ * dot segments: `/\t/evil.com` and `/.//evil.com` both pass the pattern raw and become `//evil.com`.
  */
 export function safeNext(value: string | null): string {
   if (!value || value.length > NEXT_MAX || !SAME_SITE_PATH.test(value)) return DEFAULT_NEXT;
   const url = new URL(value, PROBE_ORIGIN);
-  if (url.origin !== PROBE_ORIGIN) return DEFAULT_NEXT;
-  return `${url.pathname}${url.search}${url.hash}`;
+  const path = `${url.pathname}${url.search}${url.hash}`;
+  if (url.origin !== PROBE_ORIGIN || !SAME_SITE_PATH.test(path)) return DEFAULT_NEXT;
+  return path;
 }

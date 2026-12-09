@@ -54,13 +54,15 @@ describe('POST /api/auth/logout', () => {
     expect(revokeToken).not.toHaveBeenCalled();
   });
 
-  it('refuses a same-origin request that is not JSON with 415', async () => {
+  it('refuses a same-origin request that is not JSON with 403', async () => {
     const response = await logout({
       origin: ORIGIN,
       'content-type': 'text/plain',
       cookie: await signedInCookie(),
     });
-    expect(response.status).toBe(415);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'forbidden' });
+    expect(response.headers.getSetCookie()).toEqual([]);
     expect(revokeToken).not.toHaveBeenCalled();
   });
 

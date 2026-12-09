@@ -110,6 +110,30 @@ describe('GET /api/auth/me', () => {
     expect(response.headers.getSetCookie()).toEqual([]);
   });
 
+  it('stays signed in without a new cookie when QF is down and the access token is still good', async () => {
+    for (const kind of ['upstream', 'parse'] as const) {
+      refreshTokens.mockRejectedValueOnce(new AuthError(kind, '/oauth2/token', 503));
+      const response = await me(await cookieWith(4));
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+      expect(await response.json()).toEqual({
+        signedIn: true,
+        firstName: 'Abdullah',
+        account: await accountKey('user-1'),
+      });
+      expect(response.headers.getSetCookie()).toEqual([]);
+    }
+  });
+
+  it('answers 502 upstream without touching the cookie when QF is down and the access token has expired', async () => {
+    refreshTokens.mockRejectedValue(new AuthError('upstream', '/oauth2/token'));
+    const response = await me(await cookieWith(-1));
+    expect(response.status).toBe(502);
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(await response.json()).toEqual({ error: 'upstream' });
+    expect(response.headers.getSetCookie()).toEqual([]);
+  });
+
   it('rethrows anything that is not an auth failure', async () => {
     refreshTokens.mockRejectedValue(new TypeError('bug'));
     await expect(me(await cookieWith(4))).rejects.toBeInstanceOf(TypeError);
