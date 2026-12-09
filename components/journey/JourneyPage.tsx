@@ -182,11 +182,17 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
     firstTabbable: current ?? layout?.stops[0]?.id ?? null,
   });
 
+  // The card's width lives in its token (--journey-card-w); placement reads it from the stage.
+  const [cardW, setCardW] = useState(0);
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    if (stage) setCardW(Number.parseFloat(getComputedStyle(stage).getPropertyValue('--journey-card-w')) || 0);
+  }, []);
   const openIndex = layout && card.open !== null ? layout.stops.findIndex((s) => s.id === card.open) : -1;
   // Placed for where the road is heading, so a card opened mid-glide lands inside the view.
   const place = useMemo(
-    () => (layout && openIndex >= 0 ? cardPlace(layout, openIndex, motion.aim()) : null),
-    [layout, openIndex, motion],
+    () => (layout && openIndex >= 0 && cardW > 0 ? cardPlace(layout, openIndex, motion.aim(), cardW) : null),
+    [layout, openIndex, motion, cardW],
   );
 
   // The card and the header by their offsets (the card's pop and the header's rise don't skew

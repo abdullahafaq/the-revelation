@@ -1,7 +1,5 @@
 import type { Rect, RoadLayout } from './layout-types.ts';
 
-/** The stop card's width (the board's 300 px popover). */
-export const CARD_W = 300;
 // The card keeps 12 px from the view's edges and sits 12 px above its stop, 10 px clear of labels.
 const EDGE = 12;
 const LIFT = 12;
@@ -25,18 +23,19 @@ export interface CardPlace {
 
 /**
  * The board's popover placement: centred over the stop but kept inside the view at `x`, and lifted
- * clear of every label above the road (and every stop) under it.
+ * clear of every label above the road (and every stop) under it. `width` is the card's width, which
+ * lives in the `--journey-card-w` token.
  */
-export function cardPlace(layout: RoadLayout, index: number, x: number): CardPlace {
+export function cardPlace(layout: RoadLayout, index: number, x: number, width: number): CardPlace {
   const s = layout.stops[index];
   if (!s) return { left: 0, top: 0, lineX: 0, lineH: 0 };
-  const left = Math.max(x + EDGE, Math.min(x + layout.viewW - CARD_W - EDGE, s.x - CARD_W / 2));
+  const left = Math.max(x + EDGE, Math.min(x + layout.viewW - width - EDGE, s.x - width / 2));
   let top = s.y - s.size / 2 - LIFT;
   layout.stops.forEach((other, j) => {
     const label = layout.labels[j];
     const box = label?.box;
-    if (!box || other.x + NEAR < left - CLEAR || other.x - NEAR > left + CARD_W + CLEAR) return;
-    if (box.right > left - CLEAR && box.left < left + CARD_W + CLEAR) {
+    if (!box || other.x + NEAR < left - CLEAR || other.x - NEAR > left + width + CLEAR) return;
+    if (box.right > left - CLEAR && box.left < left + width + CLEAR) {
       top = Math.min(top, (label.side === 'above' ? box.top : other.y - other.size / 2) - CLEAR);
     }
   });

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { endSign, nineGroups } from './__fixtures__/groups.ts';
-import { CARD_W, cardPlace, coversHeader } from './card-place.ts';
+import { cardPlace, coversHeader } from './card-place.ts';
 import { deskLayout } from './layout-desk.ts';
 import { arrivalX } from './scroll.ts';
 
+// Any card width will do; the page reads the real one from its token.
+const CARD_W = 300;
 const layout = deskLayout({
   width: 1440,
   height: 860,
@@ -20,7 +22,7 @@ describe('cardPlace', () => {
     const s = layout.stops[i];
     if (!s) throw new Error('no stop');
     const x = s.x - layout.viewW / 2;
-    const p = cardPlace(layout, i, x);
+    const p = cardPlace(layout, i, x, CARD_W);
     expect(p.left).toBeCloseTo(s.x - CARD_W / 2, 5);
     expect(p.lineX).toBeCloseTo(CARD_W / 2, 5);
   });
@@ -30,7 +32,7 @@ describe('cardPlace', () => {
       const s = layout.stops[i];
       if (!s) throw new Error('no stop');
       const x = arrivalX({ ...layout, currentIndex: i });
-      const p = cardPlace(layout, i, x);
+      const p = cardPlace(layout, i, x, CARD_W);
       expect(p.left - x).toBeGreaterThanOrEqual(12);
       expect(p.left + CARD_W - x).toBeLessThanOrEqual(layout.viewW - 12);
       expect(p.lineX).toBeGreaterThanOrEqual(0);
@@ -42,7 +44,7 @@ describe('cardPlace', () => {
     const i = 41;
     const s = layout.stops[i];
     if (!s) throw new Error('no stop');
-    const p = cardPlace(layout, i, s.x - 400);
+    const p = cardPlace(layout, i, s.x - 400, CARD_W);
     expect(p.top).toBeLessThanOrEqual(s.y - s.size / 2 - 12);
     for (const label of layout.labels) {
       const box = label.box;
