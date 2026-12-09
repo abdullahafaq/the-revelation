@@ -46,6 +46,7 @@ export function StopCard({ id, surah, chapterTitle, current, place, onClose, t, 
       role="dialog"
       aria-label={fill(t.journey.popAria, { surah: surah.name, meaning: surah.meaning })}
       data-card=""
+      data-fixed={place ? undefined : ''}
     >
       {place ? <span className={styles.leader} aria-hidden="true" /> : null}
       {onClose ? (

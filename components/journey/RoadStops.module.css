@@ -98,7 +98,7 @@
 @media (max-width: 767px) {
   .button {
     scroll-margin: calc(var(--nav-reserve) + var(--journey-chip-top) + var(--journey-chip-h) + var(--space-4))
-      0 calc(var(--tabbar-reserve) + var(--space-4));
+      0 calc(max(var(--tabbar-reserve), var(--journey-card-reserve, 0px)) + var(--space-4));
   }
 }
 

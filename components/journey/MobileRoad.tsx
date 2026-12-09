@@ -36,7 +36,8 @@ import { StopCard } from './StopCard';
 
 const CARD_ID = 'journey-card-mobile';
 
-const focusStop = (id: number) => document.getElementById(`jstop-${id}`)?.focus({ preventScroll: true });
+// Focus scrolls the stop into view when it's off screen, clear of the nav, the chip, the tab bar and the card.
+const focusStop = (id: number) => document.getElementById(`jstop-${id}`)?.focus();
 
 interface MobileRoadProps {
   data: JourneyData;
@@ -73,22 +74,31 @@ export function MobileRoad({
   onView,
 }: MobileRoadProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const heads = useRef<(HTMLElement | null)[]>([]);
   const [heights, setHeights] = useState<readonly number[] | null>(null);
   const [navH, setNavH] = useState(0);
   const [roving, setRoving] = useState<number | null>(null);
   const current = progress?.current ?? null;
 
-  // The headers' rendered heights, again whenever one changes (fonts, width, a line wrapping).
+  // The headers' rendered heights, again whenever one changes (fonts, width, a line wrapping), one
+  // frame after the last change so a resize lays the road out once (approval change C).
   useEffect(() => {
+    let frame = 0;
     const read = () => {
       const next = heads.current.map((el) => el?.offsetHeight ?? 0);
       if (next.some((h) => h === 0)) return;
       setHeights((before) => (before?.every((h, i) => h === next[i]) ? before : next));
     };
-    const observer = new ResizeObserver(read);
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(read);
+    });
     for (const el of heads.current) if (el) observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   // The nav's reserved band (the board's navH) sets where the road starts; it changes at 744 px.
@@ -123,7 +133,7 @@ export function MobileRoad({
     });
   }, [width, measure, heights, navH, current, groups, data.surahs, t.journey]);
 
-  const { flow, breathe, scrollTo } = useMobileRoad({
+  const { flow, breathe, past, scrollTo } = useMobileRoad({
     layout,
     resolved: progress !== null,
     rootRef,
@@ -139,8 +149,12 @@ export function MobileRoad({
     close();
     if (id !== null) focusStop(id);
   }, [card.open, close]);
+  // Crossing to the sideways road takes the bottom card with it (its stops' ids live on there).
   useEffect(() => {
-    if (card.open === null) return;
+    if (!layout && card.pinned !== null) close();
+  }, [layout, card.pinned, close]);
+  useEffect(() => {
+    if (card.open === null || !layout) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
       // A modal over the page (the chapter sheet) takes its own Escape.
       if (
@@ -153,7 +167,32 @@ export function MobileRoad({
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [card.open, closeCard]);
+  }, [card.open, closeCard, layout]);
+
+  // While the card is open, a stop taking focus scrolls clear of it: the card's top, from the
+  // screen's bottom, is the stops' bottom scroll margin. Read from its box, not its rect, which the
+  // card's pop-in scales. A card that grew for a newly focused stop brings that stop back above it.
+  const openId = card.open;
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const el = cardRef.current;
+    if (!root) return;
+    if (!el || openId === null) {
+      root.style.removeProperty('--journey-card-reserve');
+      return;
+    }
+    const reserve = () => {
+      const bottom = Number.parseFloat(getComputedStyle(el).bottom) || 0;
+      root.style.setProperty('--journey-card-reserve', `${el.offsetHeight + bottom}px`);
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && focused.id.startsWith('jstop-') && root.contains(focused))
+        focused.scrollIntoView({ block: 'nearest' });
+    };
+    reserve();
+    const observer = new ResizeObserver(reserve);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [openId]);
 
   const track = {
     onFocus(e: FocusEvent<HTMLElement>) {
@@ -193,7 +232,12 @@ export function MobileRoad({
   const openSurah = card.open === null ? null : data.surahs[card.open - 1];
 
   return (
-    <div ref={rootRef} className={styles.road} style={layout ? { height: layout.trackH } : undefined}>
+    <div
+      ref={rootRef}
+      className={styles.road}
+      style={layout ? { height: layout.trackH } : undefined}
+      data-past={past ? '' : undefined}
+    >
       <ChapterChip
         chapters={data.chapters}
         progress={progress?.groups ?? null}
@@ -252,6 +296,7 @@ export function MobileRoad({
                 current={openSurah.number === current}
                 onClose={closeCard}
                 t={t}
+                cardRef={cardRef}
               />
             ) : null}
           </div>

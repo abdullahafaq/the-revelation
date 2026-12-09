@@ -9,6 +9,9 @@ import { fill } from '@/lib/text/template';
 import styles from './ChapterChip.module.css';
 import { ChapterPanel } from './ChapterPanel';
 
+// The chip only shows below 768 px (the road's own switch), where its sheet always rises from the bottom.
+const SHEET_SIDE_FROM = 768;
+
 interface ChapterChipProps {
   chapters: readonly JourneyChapter[];
   progress: readonly ProgressGroup[] | null;
@@ -29,7 +32,13 @@ export function ChapterChip({ chapters, progress, current, onPick, t }: ChapterC
   if (!chapter) return null;
   return (
     <>
-      <button type="button" className={styles.chip} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={styles.chip}
+        aria-haspopup="dialog"
+        data-fixed=""
+        onClick={() => setOpen(true)}
+      >
         <span className={styles.text}>
           {fill(t.journey.mobileChipChapter, { n: chapter.id, title: chapter.title })}
         </span>
@@ -41,6 +50,7 @@ export function ChapterChip({ chapters, progress, current, onPick, t }: ChapterC
           onClose={() => setOpen(false)}
           title={t.journey.chaptersListAria}
           closeLabel={t.journey.popCloseAria}
+          sideFrom={SHEET_SIDE_FROM}
         >
           <ChapterPanel
             chapters={chapters}

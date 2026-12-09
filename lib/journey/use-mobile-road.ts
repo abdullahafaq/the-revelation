@@ -28,11 +28,14 @@ interface Options {
  * window to it (board `arrive`: the current stop at 46 % of the screen, smooth unless motion is
  * reduced), unless the reader has already scrolled or the URL has a hash (approval change D). A
  * page coming from the desktop road opens at the stop the reader was at. Later layouts keep the
- * stop nearest the middle of the screen at the same height (approval change C).
+ * stop nearest the middle of the screen at the same height (approval change C). `past` is true
+ * once the road's end has risen above the middle of the screen, so the fixed chrome can step aside
+ * for the footer.
  */
 export function useMobileRoad({ layout, resolved, rootRef, anchor, reduced, onView }: Options) {
   const [flow, setFlow] = useState(false);
   const [breathe, setBreathe] = useState(false);
+  const [past, setPast] = useState(false);
   const placed = useRef<RoadLayout | null>(null);
   const arrived = useRef(false);
   const touched = useRef(false);
@@ -51,6 +54,8 @@ export function useMobileRoad({ layout, resolved, rootRef, anchor, reduced, onVi
 
   const report = useCallback(() => {
     const lay = placed.current;
+    const box = rootRef.current?.getBoundingClientRect();
+    setPast(!!lay && !!box && box.bottom < window.innerHeight / 2);
     if (!lay || !arrived.current) return;
     const top = window.scrollY - trackTop();
     const viewH = window.innerHeight;
@@ -58,7 +63,7 @@ export function useMobileRoad({ layout, resolved, rootRef, anchor, reduced, onVi
     settings.current.onView(mobileRoadView(lay, top, aim.current ?? top, viewH));
     const s = lay.stops[nearestStopAt(top + viewH / 2, lay)];
     if (s) anchor.current = { id: s.id, road: 'mobile' };
-  }, [trackTop, anchor]);
+  }, [trackTop, anchor, rootRef]);
 
   /** Scrolls the page smoothly (or at once under reduced motion) to `top` down the road. */
   const scrollTo = useCallback(
@@ -164,5 +169,5 @@ export function useMobileRoad({ layout, resolved, rootRef, anchor, reduced, onVi
     report();
   }, [layout, resolved, trackTop, scrollTo, report, anchor]);
 
-  return { flow, breathe, scrollTo };
+  return { flow, breathe, past, scrollTo };
 }
