@@ -6,7 +6,6 @@ import { useToast } from '@/components/ui/Toast';
 import { stepTo } from '@/lib/feelings/step';
 import type { FeelingCard, FeelingsCopy, FeelingView } from '@/lib/feelings/types';
 import { HIDDEN_PAGES } from '@/lib/routes/hidden-pages';
-import { closeBy } from '@/lib/story/navigate';
 import type { StoryClipControls } from '@/lib/story/types';
 import { useAyahClip } from '@/lib/story/use-ayah-clip';
 import { MODAL_OPEN } from '@/lib/ui/modal';
@@ -62,18 +61,10 @@ export function FeelingSession({ view, t, reciterId, children }: FeelingSessionP
     },
     [index, cards.length, stop],
   );
-  // Back where the reader came from when that was one of our pages, as the story does; else the grid.
+  // Always the grid, never history.back(): every control that leaves is labelled "all feelings",
+  // and a reader who arrived from a Today chip would otherwise land on Today.
   const leave = useCallback(() => {
-    const cameFromUs =
-      closeBy({
-        referrer: document.referrer,
-        origin: window.location.origin,
-        historyLength: window.history.length,
-        documentUrl: performance.getEntriesByType('navigation')[0]?.name ?? '',
-        pathname: window.location.pathname,
-      }) === 'back';
-    if (cameFromUs) router.back();
-    else router.push(HIDDEN_PAGES.feelings);
+    router.push(HIDDEN_PAGES.feelings);
   }, [router]);
 
   useEffect(() => {
