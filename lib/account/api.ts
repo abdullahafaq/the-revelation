@@ -24,8 +24,14 @@ async function body(response: Response): Promise<unknown> {
   }
 }
 
-/** Who is signed in. Anything but a clear answer (QF down, our error, no network) reads as signed out. */
-export async function fetchMe(send: Fetch = defaultFetch): Promise<Me> {
+/** Long enough for another tab's refresh to land its rotated cookie, as in the progress store (D-038). */
+const RETRY_AFTER_REFRESH_MS = 500;
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function askMe(send: Fetch): Promise<Me> {
   let response: Response;
   try {
     response = await send('/api/auth/me', { cache: 'no-store', credentials: 'same-origin' });
@@ -37,6 +43,19 @@ export async function fetchMe(send: Fetch = defaultFetch): Promise<Me> {
   const parsed = response.ok ? meAnswer.safeParse(answer) : null;
   if (!parsed?.success || !parsed.data.signedIn) return { status: 'signed-out' };
   return { status: 'signed-in', firstName: parsed.data.firstName, account: parsed.data.account };
+}
+
+/**
+ * Who is signed in. Anything but a clear answer (QF down, our error, no network) reads as signed out.
+ * A refused refresh is asked again once: tabs loading together refresh with the same token, and the
+ * loser's refusal only means the winner's rotated cookie is now in the jar. Signing out on the first
+ * one would revoke the token the winner just got.
+ */
+export async function fetchMe(send: Fetch = defaultFetch): Promise<Me> {
+  const first = await askMe(send);
+  if (first.status !== 'expired') return first;
+  await wait(RETRY_AFTER_REFRESH_MS);
+  return askMe(send);
 }
 
 /** Clears the session cookie and revokes the refresh token at QF. Rejects if the server refused. */

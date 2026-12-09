@@ -447,9 +447,12 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
 
   useEffect(() => {
     let live = true;
-    void store.getNote(verseKey).then((note) => {
-      if (live && note) setText(note.text);
-    });
+    void store
+      .getNote(verseKey)
+      .then((note) => {
+        if (live && note) setText(note.text);
+      })
+      .catch(() => undefined);
     return () => {
       live = false;
     };
@@ -464,6 +467,8 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
     try {
       await store.saveNote(verseKey, text.trim());
       toast({ message: t.toasts.savedToJournal });
+    } catch {
+      // Not saved: the text stays in the box, so the reader can try again.
     } finally {
       setSaving(false);
     }

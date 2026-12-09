@@ -134,10 +134,11 @@ export function Reader({ data, t }: ReaderProps) {
 
   useEffect(() => {
     let live = true;
+    // Each account read falls back on its own, so one failing Quran ID call never costs the page the rest.
     void Promise.all([
       store.getPrefs(),
-      store.getBookmarks(),
-      store.getLastSession(),
+      store.getBookmarks().catch((): string[] => []),
+      store.getLastSession().catch(() => null),
       store.getReadSurahs(),
       store.getSeenMoments(),
       store.getGoal(),
@@ -168,7 +169,10 @@ export function Reader({ data, t }: ReaderProps) {
   useEffect(() => {
     if (current === null) return;
     const timer = window.setTimeout(() => {
-      void store.saveSession({ surah: surah.number, ayah: current, at: new Date().toISOString() });
+      // A missed Continue point is replaced by the next one, so a failure needs no answer.
+      store
+        .saveSession({ surah: surah.number, ayah: current, at: new Date().toISOString() })
+        .catch(() => undefined);
     }, SESSION_DWELL_MS);
     return () => window.clearTimeout(timer);
   }, [current, store, surah.number]);

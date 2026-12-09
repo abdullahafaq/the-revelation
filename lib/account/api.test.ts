@@ -33,9 +33,37 @@ describe('fetchMe', () => {
     expect(await fetchMe(fetchAnswering(json({ signedIn: false })))).toEqual({ status: 'signed-out' });
   });
 
-  it('reads a refused refresh as expired', async () => {
-    const fetch = fetchAnswering(json({ error: 'refresh_failed' }, 401));
-    expect(await fetchMe(fetch)).toEqual({ status: 'expired' });
+  it('asks again once after 500 ms when the refresh is refused, as another tab may have just rotated it', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetch = vi
+        .fn(async (_input: RequestInfo | URL, _init?: RequestInit) => json({ signedIn: false }))
+        .mockResolvedValueOnce(json({ error: 'refresh_failed' }, 401))
+        .mockResolvedValueOnce(json({ signedIn: true, firstName: 'Amina', account: 'acct-1' }));
+      const me = fetchMe(fetch);
+      await vi.advanceTimersByTimeAsync(499);
+      expect(fetch).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await me).toEqual({ status: 'signed-in', firstName: 'Amina', account: 'acct-1' });
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reads a refresh refused twice as expired', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        json({ error: 'refresh_failed' }, 401),
+      );
+      const me = fetchMe(fetch);
+      await vi.advanceTimersByTimeAsync(500);
+      expect(await me).toEqual({ status: 'expired' });
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('reads anything else as quietly signed out', async () => {

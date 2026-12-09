@@ -59,7 +59,8 @@ export function createQuranIdStore({
 }: Options): QuranIdStore {
   let tail: Promise<unknown> = Promise.resolve();
   let expired = false;
-  // The list as the account last answered it, so a toggle knows whether to add or remove.
+  // The list as the account last answered it, so a toggle knows whether to add or remove. Every
+  // bookmark answer replaces it, so a change made elsewhere is only briefly missed.
   let bookmarks: string[] | null = null;
 
   function enqueue<T>(task: () => Promise<T>): Promise<T> {

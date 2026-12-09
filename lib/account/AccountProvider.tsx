@@ -27,7 +27,10 @@ interface AccountState {
 
 interface Account extends AccountState {
   signOut(): Promise<void>;
+  /** Signs out for a session that couldn't be refreshed; does nothing unless signed in. */
   expire(): void;
+  /** Marks the flash as shown. */
+  clearFlash(): void;
 }
 
 const AccountContext = createContext<Account | null>(null);
@@ -59,15 +62,31 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   // One `/me` for the page's life: a second one in flight (Strict Mode's remount) could refresh with
   // a refresh token the first had already rotated, and QF would refuse it (D-038).
   const started = useRef(false);
+  // Whether a session is live, read synchronously: a store's late 401 after a chosen sign-out (or a
+  // second expiry) must not sign out again or report the session as expired.
+  const live = useRef(false);
 
   const expire = useCallback(() => {
+    if (!live.current) return;
+    live.current = false;
     logout().catch(() => undefined);
     setState((current) => signedOut(current, true));
   }, []);
 
   const signOut = useCallback(async () => {
-    await logout();
+    // Closed before the request, so a store request answered after the cookie is cleared is ignored.
+    live.current = false;
+    try {
+      await logout();
+    } catch (error) {
+      live.current = true;
+      throw error;
+    }
     setState((current) => signedOut(current, false));
+  }, []);
+
+  const clearFlash = useCallback(() => {
+    setState((current) => (current.flash === null ? current : { ...current, flash: null }));
   }, []);
 
   useEffect(() => {
@@ -75,13 +94,20 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     started.current = true;
     const flash = takeFlash(document);
     void fetchMe().then((me) => {
-      if (me.status === 'signed-in') return setState({ ...me, flash, expired: false });
-      if (me.status === 'expired') expire();
-      else setState((current) => signedOut(current, false));
-      setState((current) => ({ ...current, flash }));
+      if (me.status === 'signed-in') {
+        live.current = true;
+        setState({ ...me, flash, expired: false });
+        return;
+      }
+      const expired = me.status === 'expired';
+      if (expired) logout().catch(() => undefined);
+      setState((current) => ({ ...signedOut(current, expired), flash }));
     });
-  }, [expire]);
+  }, []);
 
-  const value = useMemo<Account>(() => ({ ...state, signOut, expire }), [state, signOut, expire]);
+  const value = useMemo<Account>(
+    () => ({ ...state, signOut, expire, clearFlash }),
+    [state, signOut, expire, clearFlash],
+  );
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }
