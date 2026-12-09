@@ -22,6 +22,7 @@ export function Nav() {
       tabsLabel={copy('shell.tabNavLabel')}
       logoFull={<Logo name={site.name} mark={mark} variant="full" size={36} />}
       logoMark={<Logo name={site.name} mark={mark} variant="mark" size={32} />}
+      siteName={site.name}
     />
   );
 }
