@@ -978,6 +978,8 @@
      gold text on the gold-soft circle, scaled by size/38 where the circle is smaller than the board's. */
   --account-initials-size: 14px;
   --account-initials-ratio: calc(14 / 38);
+  /* The scaled initials never drop below this: in the 23 px tab-bar disc the ratio alone gives 8.5 px. */
+  --account-initials-min: 11px;
   --account-avatar-bg: var(--gold-soft);
   --account-avatar-ink: var(--gold-700);
   /* On the landing's night painting: the board's dark theme (goldSoft 0.18, goldText #E8BE6A). */

@@ -26,7 +26,7 @@
 }
 
 .box[data-disc] .initials {
-  font-size: calc(var(--badge-size) * var(--account-initials-ratio));
+  font-size: max(var(--account-initials-min), calc(var(--badge-size) * var(--account-initials-ratio)));
 }
 
 @media (prefers-reduced-motion: no-preference) {
