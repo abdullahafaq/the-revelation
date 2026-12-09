@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import { seal, unseal } from './crypto.ts';
 import { sessionSecret } from './env.ts';
+import { cookieFrom } from './request.ts';
 import { AuthError, refreshTokens, type TokenSet } from './tokens.ts';
 
 const COOKIE = 'rv_session';
@@ -43,14 +44,6 @@ export function sessionFromTokens(
 
 export function needsRefresh(s: Session, now: number, marginMs: number): boolean {
   return s.atExp - now < marginMs;
-}
-
-function cookieFrom(request: Request, name: string): string | undefined {
-  for (const part of (request.headers.get('cookie') ?? '').split(';')) {
-    const eq = part.indexOf('=');
-    if (eq !== -1 && part.slice(0, eq).trim() === name) return part.slice(eq + 1).trim();
-  }
-  return undefined;
 }
 
 /**
