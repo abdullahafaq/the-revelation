@@ -346,3 +346,15 @@ It is offered once per account per device (`rv:v1:sync:<account key>`, the key a
 **Stop your own `pnpm dev` first.** Playwright reuses a server already on port 3000, which would have no mock origins. `auth.spec.ts` therefore asserts the login redirect goes to `localhost:4010` and fails with "stop your own pnpm dev and rerun" if it doesn't.
 
 **Rejected:** testing against real Quran ID (a real account's password, rate limits, and no way to force an expired token); a mock inside the app (test code in production); `msw` (a new dependency, and it can't stand in for the authorize redirect). **Revisit when:** QF offers a sandbox or test client, or the project moves e2e to CI.
+
+### D-046 · 2026-12-10 · /feelings: a cached grid, one card at a time, and "Write about this ayah"
+
+**Decision:** `/feelings` is a hidden cached route like `/quran` (`cached/feelings/[view]`, `HIDDEN_PAGES.feelings`). It reads only our own content, no QF call. `/feelings/[slug]` is cached like a surah page (`revalidate` 6 days, `generateStaticParams → []`, D-034); it loads each step's ayahs and the dua from QF by verse key (`getVerseRange`, 4 at a time) and `/chapters` for names, and any `QfError` throws, so a failure is an uncached error page (D-031, D-037). `proxy.ts` 404s a slug that is not in `content/feelings/index.json` (`isFeelingPath`, read raw without zod) so made-up slugs never make a cache entry. `pnpm warm` visits every feeling.
+
+**The step is client state**, not in the URL, as on the board: nothing per user is in the HTML. Keys (arrows, Escape), a swipe, and the buttons all go through one session; moving to another card stops the recitation. The reciter is the site default, since a saved choice is per user.
+
+**"Save to journal" became "Write about this ayah"** (owner, 10 Dec): a link to `/quran/<surah>#note-<ayah>`, which opens the reader's Reflections sheet on that ayah (`noteHref`, `noteFromHash`), the way `#story` opens the story sheet. No Quran text is ever copied into a note.
+
+**Draft feelings show the draft label** in the story section. A feeling whose `dua.link` names a missing dua already fails `pnpm content:check`. The dua step's link to `/duas` comes with the Duas page.
+
+**Rejected:** the step in the URL (a second cached entry per step, or a per-visit render); saving the ayah's text into a note (rule 2); fixed bottom actions on a phone (they would sit over the footer at the end of the page, so they are sticky inside the page instead). **Revisit when:** QF's content terms change, or the owner wants a shareable link to one card.
