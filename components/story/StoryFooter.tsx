@@ -44,7 +44,7 @@ export function StoryFooter({
       left: `${yearPct(p.stage.mark)}%`,
       state: current ? 'current' : p.part < part.part ? 'done' : 'todo',
       current,
-      label: fill(current ? t.story.partMarkAriaCurrent : t.story.partMarkAria, values),
+      label: fill(t.story.partMarkAria, values),
     };
   });
   const isFinal = kind === 'final';
