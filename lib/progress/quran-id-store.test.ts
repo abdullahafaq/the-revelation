@@ -194,6 +194,39 @@ describe('sync writes', () => {
   });
 });
 
+describe('the reading session', () => {
+  const place = (ayah: number) => ({ surah: 68, ayah, at: '2026-12-01T10:00:00.000Z' });
+  const sessions = (sent: Sent[]) =>
+    sent.filter((s) => s.method === 'POST' && s.url === '/api/user/reading-session').map((s) => s.body);
+
+  it('sends only the newest of the places still waiting their turn, and settles every caller', async () => {
+    const first = deferred();
+    const { fetch, sent } = fakeFetch(() => first.promise, json({}));
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    const read = store.getBookmarks();
+    const saves = [store.saveSession(place(1)), store.saveSession(place(2)), store.saveSession(place(3))];
+    first.resolve(json({ keys: [] }));
+    await read;
+    await Promise.all(saves);
+    expect(sessions(sent)).toEqual([{ surah: 68, ayah: 3 }]);
+  });
+
+  it('queues a new place behind one already being sent, rather than drop it', async () => {
+    const first = deferred();
+    const { fetch, sent } = fakeFetch(() => first.promise, json({}));
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    const sending = store.saveSession(place(1));
+    await new Promise((r) => setTimeout(r, 10));
+    const next = store.saveSession(place(2));
+    first.resolve(json({}));
+    await Promise.all([sending, next]);
+    expect(sessions(sent)).toEqual([
+      { surah: 68, ayah: 1 },
+      { surah: 68, ayah: 2 },
+    ]);
+  });
+});
+
 describe('reads', () => {
   it('reads the session, a note and the latest note from the account', async () => {
     const at = '2026-12-01T10:00:00.000Z';

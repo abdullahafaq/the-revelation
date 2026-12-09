@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { fitsQuranId } from './note-limits.ts';
-import type { Note, ProgressStore } from './types.ts';
+import type { Note, ProgressStore, ReadingSession } from './types.ts';
 
 /** Long enough for another tab's refresh to land its rotated cookie, short enough to go unnoticed (D-038). */
 const RETRY_AFTER_REFRESH_MS = 500;
@@ -58,6 +58,9 @@ export function createQuranIdStore({
 }: Options): QuranIdStore {
   let tail: Promise<unknown> = Promise.resolve();
   let expired = false;
+  // The reading place still waiting its turn: a newer one takes its slot instead of queueing behind
+  // it, so a reader scrolling fast sends one POST for where they stopped, not one per verse.
+  let waitingSession: { session: ReadingSession; sent: Promise<void> } | null = null;
 
   function enqueue<T>(task: () => Promise<T>): Promise<T> {
     const run = tail.then(task);
@@ -142,8 +145,20 @@ export function createQuranIdStore({
     async getLastSession() {
       return (await call('/api/user/reading-session', sessionAnswer)).session;
     },
-    saveSession({ surah, ayah }) {
-      return callEmpty('/api/user/reading-session', { method: 'POST', ...body({ surah, ayah }) });
+    saveSession(session) {
+      if (waitingSession) {
+        waitingSession.session = session;
+        return waitingSession.sent;
+      }
+      const slot = { session, sent: Promise.resolve() };
+      waitingSession = slot;
+      slot.sent = enqueue(async () => {
+        // Started: from here a newer place queues on its own.
+        waitingSession = null;
+        const { surah, ayah } = slot.session;
+        await request('/api/user/reading-session', { method: 'POST', ...body({ surah, ayah }) });
+      });
+      return slot.sent;
     },
     async getNote(key) {
       return (await call(`/api/user/notes${byKey(key)}`, noteAnswer)).note;
