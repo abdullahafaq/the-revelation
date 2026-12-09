@@ -24,16 +24,3 @@ export function juzRangeLabel(
   const name = (surah: number) => names.get(surah) ?? String(surah);
   return `${name(first.surah)} ${first.surah}:${first.from} – ${name(last.surah)} ${last.surah}:${last.to}`;
 }
-
-/**
- * The surahs a stretch of the juz road runs between, for its "Al-Fatihah to An-Nisa": the first
- * surah of its first juz and the last surah of its last.
- */
-export function stretchEnds(
-  { j0, j1 }: { j0: number; j1: number },
-  juzs: readonly JuzMeta[],
-): { first: number; last: number } | null {
-  const first = juzOf(j0, juzs)?.ranges[0]?.surah;
-  const last = juzOf(j1, juzs)?.ranges.at(-1)?.surah;
-  return first === undefined || last === undefined ? null : { first, last };
-}

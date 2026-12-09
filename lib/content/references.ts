@@ -43,6 +43,8 @@ export interface CheckOptions {
   ayahCounts?: ReadonlyMap<number, number>;
   /** Surah numbers in QF's order of revelation, to compare with ours. */
   qfRevelationOrder?: readonly number[];
+  /** Juz → the surahs it touches, from the QF metadata snapshot. */
+  juzSurahs?: ReadonlyMap<number, readonly number[]>;
 }
 
 export interface Problem {
@@ -70,6 +72,7 @@ const JUZ_COUNT = 30;
 /** The juz road's stretches: each one's own ids and painting, and all of them tiling juz 1–30 in order. */
 function checkStretches(
   content: ContentBundle,
+  options: CheckOptions,
   error: (file: string, message: string) => void,
   image: (file: string, key: string) => void,
 ) {
@@ -80,6 +83,18 @@ function checkStretches(
   for (const stretch of content.stretches) {
     image(file, stretch.scene);
     if (stretch.j0 > stretch.j1) error(file, `stretch ${stretch.id}: "j0" must not be after "j1"`);
+    if (stretch.fromSurah > stretch.toSurah)
+      error(file, `stretch ${stretch.id}: "fromSurah" must not be after "toSurah"`);
+    // Its subtitle names the surah it opens in and the one it closes in.
+    const ends = [
+      [stretch.fromSurah, stretch.j0, 'starts'],
+      [stretch.toSurah, stretch.j1, 'ends'],
+    ] as const;
+    for (const [surah, juz, where] of ends) {
+      const touched = options.juzSurahs?.get(juz);
+      if (touched && !touched.includes(surah))
+        error(file, `stretch ${stretch.id}: surah ${surah} is not in juz ${juz}, where it ${where}`);
+    }
     for (let j = stretch.j0; j <= stretch.j1; j++) covered.push(j);
   }
   // Walking the run in order, the first juz out of place is either one seen again or one skipped.
@@ -192,7 +207,7 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
     if (!chaptersInUse.has(chapter.id)) warn(file, `chapter ${chapter.id} has no surahs`);
   }
 
-  checkStretches(content, error, image);
+  checkStretches(content, options, error, image);
 
   for (const part of content.storyParts) {
     const file = 'story/parts.json';

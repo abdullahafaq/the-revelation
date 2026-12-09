@@ -104,6 +104,9 @@ const stretchSchema = z.strictObject({
   id: z.int().min(1),
   j0: juzNumber,
   j1: juzNumber,
+  /** The surahs its subtitle runs between ("Al-Fatihah to An-Nisa"); QF gives their names. */
+  fromSurah: surahNumber,
+  toSurah: surahNumber,
   scene: imageKey,
 });
 export const stretchesSchema = z.array(stretchSchema).min(1);

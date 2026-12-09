@@ -21,7 +21,7 @@ const qf: Chapter[] = getChapterMeta().map((m) => ({
   pages: m.pages,
 }));
 
-async function build(stories?: SurahStory[]) {
+async function build(stories?: SurahStory[], stretches = [...getStretches()]) {
   return buildJourneyData({
     qf,
     stories: stories ?? (await getSurahStories()),
@@ -29,7 +29,7 @@ async function build(stories?: SurahStory[]) {
     order: [...getRevelationOrder()],
     meta: getChapterMeta(),
     juzs: [...getJuzMeta()],
-    stretches: [...getStretches()],
+    stretches,
     juzNames: new Map([[2, 'name']]),
     countdownDays: 1,
     images: getImage,
@@ -73,14 +73,19 @@ describe('buildJourneyData', () => {
     }
   });
 
-  it('names each stretch from QF: the first surah of its first juz to the last of its last', async () => {
+  it('names each stretch from QF: the surahs its subtitle runs between', async () => {
     const data = await build();
-    const juzs = getJuzMeta();
     expect(data.stretches.flatMap((s) => s.juzs)).toEqual(data.juzStops.map((j) => j.number));
-    for (const s of data.stretches) {
-      expect(s.from).toBe(`S${juzs[s.j0 - 1]?.ranges[0]?.surah}`);
-      expect(s.to).toBe(`S${juzs[s.j1 - 1]?.ranges.at(-1)?.surah}`);
+    for (const [i, s] of getStretches().entries()) {
+      expect(data.stretches[i]?.from).toBe(`S${s.fromSurah}`);
+      expect(data.stretches[i]?.to).toBe(`S${s.toSurah}`);
     }
+  });
+
+  it('throws when the content and the meta snapshot disagree', async () => {
+    const [first] = getStretches();
+    if (!first) throw new Error('no stretches');
+    await expect(build(undefined, [{ ...first, j1: 31 }])).rejects.toThrow(/juz 31/);
   });
 
   it('gives each juz its fetched name, or none, and opens it at its first ayah', async () => {

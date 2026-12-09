@@ -1,8 +1,8 @@
 [
-  { "id": 1, "j0": 1, "j1": 5, "scene": "scene.desert-night" },
-  { "id": 2, "j0": 6, "j1": 10, "scene": "scene.hira-night" },
-  { "id": 3, "j0": 11, "j1": 15, "scene": "scene.makkah-predawn" },
-  { "id": 4, "j0": 16, "j1": 20, "scene": "scene.hijrah-dusk" },
-  { "id": 5, "j0": 21, "j1": 25, "scene": "scene.madinah-golden" },
-  { "id": 6, "j0": 26, "j1": 30, "scene": "scene.morning-plain" }
+  { "id": 1, "j0": 1, "j1": 5, "fromSurah": 1, "toSurah": 4, "scene": "scene.desert-night" },
+  { "id": 2, "j0": 6, "j1": 10, "fromSurah": 5, "toSurah": 9, "scene": "scene.hira-night" },
+  { "id": 3, "j0": 11, "j1": 15, "fromSurah": 10, "toSurah": 18, "scene": "scene.makkah-predawn" },
+  { "id": 4, "j0": 16, "j1": 20, "fromSurah": 18, "toSurah": 29, "scene": "scene.hijrah-dusk" },
+  { "id": 5, "j0": 21, "j1": 25, "fromSurah": 29, "toSurah": 45, "scene": "scene.madinah-golden" },
+  { "id": 6, "j0": 26, "j1": 30, "fromSurah": 46, "toSurah": 114, "scene": "scene.morning-plain" }
 ]

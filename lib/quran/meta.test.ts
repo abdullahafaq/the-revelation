@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ayahCounts,
   juzCoverageProblem,
+  juzSurahs,
   type QuranMeta,
   qfRevelationOrder,
   quranMetaSchema,
@@ -42,6 +43,25 @@ describe('QF metadata', () => {
 
   it('orders surahs by revelation', () => {
     expect(qfRevelationOrder(meta)).toEqual([2, 1]);
+  });
+
+  it('lists the surahs each juz touches', () => {
+    const juzs = [
+      {
+        number: 1,
+        ranges: [
+          { surah: 1, from: 1, to: 7 },
+          { surah: 2, from: 1, to: 9 },
+        ],
+      },
+      { number: 2, ranges: [{ surah: 2, from: 10, to: 286 }] },
+    ];
+    expect(juzSurahs({ ...meta, juzs })).toEqual(
+      new Map([
+        [1, [1, 2]],
+        [2, [2]],
+      ]),
+    );
   });
 
   describe('juz coverage', () => {

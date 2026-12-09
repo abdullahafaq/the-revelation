@@ -93,7 +93,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         line: 'l',
       },
     ],
-    stretches: [{ id: 1, j0: 1, j1: 30, scene: 'scene.a' }],
+    stretches: [{ id: 1, j0: 1, j1: 30, fromSurah: 1, toSurah: 114, scene: 'scene.a' }],
     storyParts: [
       {
         part: 1,
@@ -211,7 +211,14 @@ describe('checkReferences', () => {
   });
 
   it('needs the stretches to cover juz 1–30 once, in order', () => {
-    const at = (j0: number, j1: number, id = j0) => ({ id, j0, j1, scene: 'scene.a' });
+    const at = (j0: number, j1: number, id = j0) => ({
+      id,
+      j0,
+      j1,
+      fromSurah: 1,
+      toSurah: 2,
+      scene: 'scene.a',
+    });
     expect(messages(bundle({ stretches: [at(1, 15), at(16, 30)] }))).toEqual([]);
     expect(messages(bundle({ stretches: [at(1, 15), at(17, 30)] }))).toEqual([
       'stretches must cover juz 1 to 30 once, in order: juz 16 is missing',
@@ -229,6 +236,22 @@ describe('checkReferences', () => {
     expect(messages(bundle({ stretches: [{ ...at(1, 30), scene: 'scene.none' }] }))).toContain(
       'image "scene.none" is not in images.json',
     );
+  });
+
+  it("needs a stretch's first and last surahs in its first and last juz, in order", () => {
+    const juzSurahs = new Map([
+      [1, [1, 2]],
+      [2, [2, 3]],
+    ]);
+    const at = (fromSurah: number, toSurah: number) =>
+      bundle({ stretches: [{ id: 1, j0: 1, j1: 30, fromSurah, toSurah, scene: 'scene.a' }] });
+    const withJuz = { ...options, juzSurahs };
+    expect(messages(at(1, 114), withJuz)).not.toContain(expect.stringMatching(/surah/));
+    expect(messages(at(3, 114), withJuz)).toContain('stretch 1: surah 3 is not in juz 1, where it starts');
+    expect(messages(at(1, 2), { ...options, juzSurahs: new Map([...juzSurahs, [30, [114]]]) })).toContain(
+      'stretch 1: surah 2 is not in juz 30, where it ends',
+    );
+    expect(messages(at(9, 4))).toContain('stretch 1: "fromSurah" must not be after "toSurah"');
   });
 
   it('requires image files on disk and a full revelation order', () => {

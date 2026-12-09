@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { JuzMeta } from '../quran/meta.ts';
-import { juzRangeLabel, juzStart, stretchEnds } from './juz.ts';
+import { juzRangeLabel, juzStart } from './juz.ts';
 
 const juzs: JuzMeta[] = [
   {
@@ -44,16 +44,5 @@ describe('juzStart', () => {
   it('is the first ayah of the juz', () => {
     expect(juzStart(3, juzs)).toEqual({ surah: 2, ayah: 253 });
     expect(juzStart(9, juzs)).toBeNull();
-  });
-});
-
-describe('stretchEnds', () => {
-  it('is the first surah of its first juz and the last surah of its last juz', () => {
-    expect(stretchEnds({ j0: 1, j1: 3 }, juzs)).toEqual({ first: 1, last: 3 });
-    expect(stretchEnds({ j0: 2, j1: 2 }, juzs)).toEqual({ first: 2, last: 2 });
-  });
-
-  it('is null when a juz is unknown', () => {
-    expect(stretchEnds({ j0: 2, j1: 9 }, juzs)).toBeNull();
   });
 });

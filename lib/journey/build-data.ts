@@ -7,7 +7,7 @@ import type {
 import type { Chapter } from '../qf/types.ts';
 import type { ChapterMeta, JuzMeta } from '../quran/meta.ts';
 import { toTodayImage } from '../today/to-today-image.ts';
-import { juzRangeLabel, juzStart, stretchEnds } from './juz.ts';
+import { juzRangeLabel, juzStart } from './juz.ts';
 import type { JourneyChapter, JourneyData, JourneyJuz, JourneyStretch, JourneySurah } from './types.ts';
 
 export interface JourneyInput {
@@ -80,23 +80,37 @@ export function buildJourneyData(input: JourneyInput): JourneyData {
     };
   });
 
+  // Stretches and juz come from our content and meta.json, checked by content:check; a mismatch here
+  // is a bug in that data, so it fails the render instead of drawing a road with holes.
   const surahNames = new Map(surahs.map((s) => [s.number, s.name]));
-  const juzStops: JourneyJuz[] = input.juzs.map((juz) => ({
-    number: juz.number,
-    name: input.juzNames.get(juz.number) ?? null,
-    range: juzRangeLabel(juz.number, input.juzs, surahNames),
-    start: juzStart(juz.number, input.juzs) ?? { surah: 1, ayah: 1 },
-  }));
+  const nameOf = (n: number) => {
+    const name = surahNames.get(n);
+    if (name === undefined) throw new Error(`surah ${n} is not in meta.json`);
+    return name;
+  };
+  const juzStops: JourneyJuz[] = input.juzs.map((juz) => {
+    const start = juzStart(juz.number, input.juzs);
+    if (!start) throw new Error(`juz ${juz.number} has no ranges in meta.json`);
+    return {
+      number: juz.number,
+      name: input.juzNames.get(juz.number) ?? null,
+      range: juzRangeLabel(juz.number, input.juzs, surahNames),
+      start,
+    };
+  });
 
+  const known = new Set(juzStops.map((j) => j.number));
   const stretches: JourneyStretch[] = input.stretches.map((s) => {
-    const ends = stretchEnds(s, input.juzs);
+    const juzs = Array.from({ length: s.j1 - s.j0 + 1 }, (_, i) => s.j0 + i);
+    const missing = juzs.find((j) => !known.has(j));
+    if (missing !== undefined) throw new Error(`stretch ${s.id}: juz ${missing} is not in meta.json`);
     return {
       id: s.id,
       j0: s.j0,
       j1: s.j1,
-      juzs: Array.from({ length: s.j1 - s.j0 + 1 }, (_, i) => s.j0 + i),
-      from: ends ? (surahNames.get(ends.first) ?? '') : '',
-      to: ends ? (surahNames.get(ends.last) ?? '') : '',
+      juzs,
+      from: nameOf(s.fromSurah),
+      to: nameOf(s.toSurah),
       scene: toTodayImage(input.images(s.scene)),
       sceneKey: s.scene,
     };

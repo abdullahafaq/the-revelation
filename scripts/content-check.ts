@@ -30,7 +30,7 @@ import {
   surahSchema,
   todaySchema,
 } from '../lib/content/schemas.ts';
-import { ayahCounts, qfRevelationOrder, quranMetaSchema } from '../lib/quran/meta.ts';
+import { ayahCounts, juzSurahs, qfRevelationOrder, quranMetaSchema } from '../lib/quran/meta.ts';
 import { SURAH_COUNT } from '../lib/quran/verse-key.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -158,7 +158,11 @@ if (parsed) {
       complete: args.has('--complete'),
       publicFileExists: (src) => existsSync(join(root, 'public', src)),
       ...(meta.success
-        ? { ayahCounts: ayahCounts(meta.data), qfRevelationOrder: qfRevelationOrder(meta.data) }
+        ? {
+            ayahCounts: ayahCounts(meta.data),
+            qfRevelationOrder: qfRevelationOrder(meta.data),
+            juzSurahs: juzSurahs(meta.data),
+          }
         : {}),
     }),
   );
