@@ -1,21 +1,58 @@
 import { Skeleton } from '@/components/ui/Skeleton';
+import panel from './ChapterPanel.module.css';
+import { JourneyBackdrop } from './JourneyBackdrop';
+import header from './JourneyHeader.module.css';
+import page from './JourneyPage.module.css';
 import styles from './JourneySkeleton.module.css';
+import strip from './OverviewStrip.module.css';
+
+interface JourneySkeletonProps {
+  label: string;
+  /** How many chapter rows the panel will hold. */
+  rows: number;
+}
 
 /**
- * The journey's first paint: the painted base, the header's three lines and a road-shaped bar in a
- * box the CSS sizes for both layouts, so the road arriving shifts nothing.
+ * The journey while its route loads, drawn in the page's own frame (the same classes for the stage,
+ * the panel, the header, the road box and the strip), so the page arriving shifts nothing.
  */
-export function JourneySkeleton({ label }: { label: string }) {
+export function JourneySkeleton({ label, rows }: JourneySkeletonProps) {
   return (
-    <div className={styles.page} role="status" aria-busy="true">
-      <span className="visually-hidden">{label}</span>
-      <div className={styles.header}>
-        <Skeleton width={120} height={14} shape="text" />
-        <Skeleton width={280} height={44} className={styles.title} />
-        <Skeleton width={360} height={18} shape="text" className={styles.line} />
-      </div>
-      <div className={styles.roadBox}>
-        <Skeleton className={styles.road} />
+    <div className={page.stage} role="status" aria-busy="true">
+      <div className={page.frame}>
+        <span className="visually-hidden">{label}</span>
+        <JourneyBackdrop scenes={[]} wanted={[]} active={null} />
+        <div className={page.viewport}>
+          <div className={page.waiting}>
+            <Skeleton className={page.bar} />
+          </div>
+        </div>
+        <div className={header.header} aria-hidden="true">
+          <Skeleton width={120} className={styles.calligraphy} />
+          <Skeleton width={220} height={14} shape="text" className={styles.kicker} />
+          <Skeleton width={320} className={styles.title} />
+          <Skeleton width="90%" height={18} shape="text" />
+          <Skeleton width="60%" height={18} shape="text" />
+          <Skeleton width={200} height={14} shape="text" className={styles.progress} />
+        </div>
+        <div className={panel.panel} aria-hidden="true">
+          <div className={panel.scroll}>
+            {Array.from({ length: rows }, (_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows that never reorder.
+              <div key={i} className={panel.row}>
+                <Skeleton width={12} height={12} shape="text" />
+                <Skeleton width={140} height={14} shape="text" className={panel.full} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className={strip.strip} aria-hidden="true">
+          <div className={strip.slider}>
+            <div className={strip.rail}>
+              <div className={strip.line} />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
