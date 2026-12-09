@@ -110,15 +110,19 @@ test.describe('Journey', () => {
     await expect(page.getByText(copy.journey.tagTonight)).toHaveCount(0);
   });
 
-  test('a full load requests at most two scene paintings, on either road', async ({ page }) => {
+  for (const motion of ['reduce', 'no-preference'] as const) {
     for (const query of ['', '?order=mushaf']) {
-      const scenes = sceneRequests(page);
-      await openRoad(page, query);
-      await page.waitForLoadState('networkidle');
-      expect(scenes.length, query).toBeLessThanOrEqual(2);
-      scenes.length = 0;
+      test(`a full load requests at most two scene paintings (${query || 'revelation'}, motion ${motion})`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: motion });
+        const scenes = sceneRequests(page);
+        await openRoad(page, query);
+        await page.waitForLoadState('networkidle');
+        expect(scenes.length).toBeLessThanOrEqual(2);
+      });
     }
-  });
+  }
 
   test('the road appearing causes no layout shift', async ({ page }) => {
     await watchShifts(page);
