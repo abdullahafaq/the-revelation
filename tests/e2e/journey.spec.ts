@@ -218,6 +218,20 @@ test.describe('Journey', () => {
       await page.waitForTimeout(500);
       expect((await first.boundingBox())?.x).toBe(before);
     });
+
+    test('Escape on one stop closes the hover card of another and leaves focus where it is', async ({
+      page,
+    }) => {
+      await openRoad(page);
+      const focused = page.locator(FIRST_STOP);
+      const hovered = page.locator('[data-stop="2"] button');
+      await hovered.hover();
+      await expect(hovered).toHaveAttribute('aria-expanded', 'true');
+      await focused.focus();
+      await page.keyboard.press('Escape');
+      await expect(hovered).toHaveAttribute('aria-expanded', 'false');
+      await expect(focused).toBeFocused();
+    });
   });
 
   test.describe('on a phone', () => {

@@ -56,7 +56,7 @@ interface Options {
  * - ←/→ move focus between stops (roving tabindex), Home/End to the first and last, Page keys
  *   move the road; a stop taking focus near the edge glides in.
  * - With no control focused, ←/→, Page keys and Home/End move the road itself (board onKey).
- * - Escape closes the card and puts focus back on its stop.
+ * - Escape closes the card, putting focus back on its stop when it was inside the card.
  * - Hover previews a card without touching focus; a click on the open road closes a pinned one.
  */
 export function useRoadControls({ placed, motion, card, firstTabbable, mode }: Options) {
@@ -98,8 +98,11 @@ export function useRoadControls({ placed, motion, card, firstTabbable, mode }: O
       if (e.key === 'Escape' && card.open !== null) {
         e.preventDefault();
         const id = card.open;
+        // Focus goes back to the card's stop only from inside the card; on a stop it stays put, so an
+        // up-next or hover card closing never moves the reader (or the roving tab stop).
+        const inCard = e.target instanceof Element && !!e.target.closest('[data-card]');
         card.close();
-        focusStop(id);
+        if (inCard) focusStop(id);
         return;
       }
       const s = e.target instanceof HTMLButtonElement ? stopAt(e.target) : undefined;
