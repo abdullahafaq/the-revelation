@@ -13,13 +13,13 @@
 .heading {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--account-heading);
+  font-size: var(--text-3xl);
   font-weight: var(--weight-light);
   letter-spacing: var(--tracking-tight);
 }
 
 .headingSkeleton {
-  height: var(--account-heading);
+  height: var(--text-3xl);
 }
 
 .cardSkeleton {

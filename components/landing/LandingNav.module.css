@@ -92,8 +92,31 @@
   }
 }
 
-/* Signed in, Sign in becomes the Profile badge, in the app nav's round Profile button. */
-.badge {
+/* Sign in and the signed-in avatar share one grid cell, so the slot is as wide as the wider and the
+   swap never moves the other links. The one not in use is hidden from sight, focus and readers. */
+.slot {
+  display: inline-grid;
+  justify-items: center;
+  align-items: center;
+}
+
+.slot > * {
+  grid-area: 1 / 1;
+}
+
+.avatarLink {
+  display: inline-flex;
+  border-radius: 50%;
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.avatarLink:active {
+  transform: scale(var(--press-scale));
+}
+
+/* The board's Profile button on the night painting (dark theme's gold-soft and gold text). */
+.avatar {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -101,13 +124,12 @@
   width: var(--tap);
   height: var(--tap);
   border-radius: 50%;
-  background: var(--gold-soft);
-  color: var(--on-dark);
-  transition: transform var(--dur-fast) var(--ease-out);
+  background: var(--account-avatar-bg-on-art);
+  color: var(--account-avatar-ink-on-art);
 }
 
-.badge:active {
-  transform: scale(var(--press-scale));
+.slot > [data-off] {
+  visibility: hidden;
 }
 
 .menuButton {
@@ -146,8 +168,8 @@
   text-decoration: none;
 }
 
-.menu .badge {
-  margin: var(--space-1) var(--space-4-5);
+.menu .avatar {
+  margin-right: var(--space-2-5);
 }
 
 @keyframes menu-in {

@@ -1,32 +1,43 @@
-import { describe, expect, it } from 'vitest';
-import { initialOf } from './initial.ts';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { initialsOf } from './initial.ts';
 
-describe('initialOf', () => {
-  it('takes the first letter, uppercased', () => {
-    expect(initialOf('sara')).toBe('S');
-    expect(initialOf('  amina ')).toBe('A');
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('initialsOf', () => {
+  it('takes the first letter of each word, up to two, uppercased (Main board)', () => {
+    expect(initialsOf('sara')).toBe('S');
+    expect(initialsOf('  amina ')).toBe('A');
+    expect(initialsOf('abdul rahman')).toBe('AR');
+    expect(initialsOf('Maria del Carmen')).toBe('MD');
   });
 
   it('keeps a letter and its combining mark together', () => {
-    expect(initialOf('émile')).toBe('É');
+    expect(initialsOf('émile')).toBe('É');
   });
 
   it('keeps a letter whose uppercase would be two letters', () => {
-    expect(initialOf('ßeta')).toBe('ß');
+    expect(initialsOf('ßeta')).toBe('ß');
   });
 
   it('works for scripts without case', () => {
-    expect(initialOf('عبدالله')).toBe('ع');
-    expect(initialOf('明')).toBe('明');
+    expect(initialsOf('عبدالله')).toBe('ع');
+    expect(initialsOf('明')).toBe('明');
   });
 
   it('keeps a whole emoji sequence', () => {
-    expect(initialOf('👩‍👩‍👧 family')).toBe('👩‍👩‍👧');
+    expect(initialsOf('👩‍👩‍👧')).toBe('👩‍👩‍👧');
   });
 
   it('has none for no name', () => {
-    expect(initialOf(null)).toBeNull();
-    expect(initialOf('')).toBeNull();
-    expect(initialOf('   ')).toBeNull();
+    expect(initialsOf(null)).toBeNull();
+    expect(initialsOf('')).toBeNull();
+    expect(initialsOf('   ')).toBeNull();
+  });
+
+  it('still works where Intl.Segmenter is missing', () => {
+    vi.stubGlobal('Intl', { ...Intl, Segmenter: undefined });
+    expect(initialsOf('sara noor')).toBe('SN');
   });
 });

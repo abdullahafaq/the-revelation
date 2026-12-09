@@ -18,7 +18,7 @@ interface LandingNavProps {
     howItWorks: string;
     openApp: { label: string; href: string };
     signIn: { label: string; href: string } | null;
-    /** Where Sign in points once the reader is signed in: their profile, shown as their badge. */
+    /** Where Sign in points once the reader is signed in: their profile, shown as their initials. */
     profile: { label: string; href: string };
   };
 }
@@ -87,26 +87,47 @@ export function LandingNav({ logo, logoLabel, navLabel, menuLabel, insideId, lin
     setMenu(false);
   };
 
-  const items = (
+  const signedIn = status === 'signed-in';
+  // Sign-in is an API route that redirects to Quran ID, so a plain link, not client navigation.
+  const signInLink = (signIn: { label: string; href: string }, off = false) => (
+    <a href={signIn.href} className={styles.link} data-off={off || undefined}>
+      {signIn.label}
+    </a>
+  );
+  const avatar = (
+    <span className={styles.avatar}>
+      <AccountBadge icon="profile" size={18} />
+    </span>
+  );
+
+  const items = (inMenu: boolean) => (
     <>
       <a href={`#${insideId}`} className={styles.link} onClick={jump}>
         {links.howItWorks}
       </a>
-      {links.signIn && status === 'signed-in' ? (
-        <Link
-          href={links.profile.href}
-          className={styles.badge}
-          aria-label={links.profile.label}
-          onClick={() => setMenu(false)}
-        >
-          <AccountBadge icon="profile" size={18} />
-        </Link>
-      ) : links.signIn ? (
-        // Sign-in is an API route that redirects to Quran ID, so a plain link, not client navigation.
-        <a href={links.signIn.href} className={styles.link}>
-          {links.signIn.label}
-        </a>
-      ) : null}
+      {!links.signIn ? null : inMenu ? (
+        signedIn ? (
+          <Link href={links.profile.href} className={styles.link} onClick={() => setMenu(false)}>
+            {avatar}
+            {links.profile.label}
+          </Link>
+        ) : (
+          signInLink(links.signIn)
+        )
+      ) : (
+        // Both sit in one slot, as wide as the wider, so the swap never moves the other links.
+        <span className={styles.slot}>
+          {signInLink(links.signIn, signedIn)}
+          <Link
+            href={links.profile.href}
+            className={styles.avatarLink}
+            aria-label={links.profile.label}
+            data-off={!signedIn || undefined}
+          >
+            {avatar}
+          </Link>
+        </span>
+      )}
       <Link href={links.openApp.href} className={styles.link}>
         {links.openApp.label} <span aria-hidden="true">↗</span>
       </Link>
@@ -125,7 +146,7 @@ export function LandingNav({ logo, logoLabel, navLabel, menuLabel, insideId, lin
           {logo}
         </a>
         <nav aria-label={navLabel} className={styles.links}>
-          {items}
+          {items(false)}
         </nav>
         <button
           ref={menuButton}
@@ -141,7 +162,7 @@ export function LandingNav({ logo, logoLabel, navLabel, menuLabel, insideId, lin
       </div>
       {menu ? (
         <nav id="landing-menu" aria-label={navLabel} className={styles.menu}>
-          {items}
+          {items(true)}
         </nav>
       ) : null}
     </header>

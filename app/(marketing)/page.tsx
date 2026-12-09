@@ -94,7 +94,7 @@ export default async function LandingPage() {
           howItWorks: copy('landing.navHowItWorks'),
           openApp: { label: copy('landing.navOpenApp'), href: landing.links.openApp },
           signIn: signInHref ? { label: copy('landing.navSignIn'), href: signInHref } : null,
-          profile: { label: copy('account.profileLink'), href: profileHref },
+          profile: { label: pageCopy('nav', 'profile'), href: profileHref },
         }}
       />
       <main id="main" tabIndex={-1} className={styles.main}>

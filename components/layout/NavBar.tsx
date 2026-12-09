@@ -98,7 +98,7 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
             >
               <span className={styles.tabbarIcon}>
                 {item.id === PROFILE_ID ? (
-                  <AccountBadge icon={item.icon} size={23} />
+                  <AccountBadge icon={item.icon} size={23} disc />
                 ) : (
                   <Icon name={item.icon} size={23} />
                 )}
