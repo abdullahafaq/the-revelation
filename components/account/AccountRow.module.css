@@ -44,6 +44,22 @@
   inset: 0;
 }
 
+/* Which row the skeleton stands in for: the one this device last saw, signed out with no hint. It
+   shows one row only, so neither keeps the hairline that splits rows. */
+.row.ghostOut,
+.row.ghostIn {
+  border-bottom: 0;
+}
+
+.row.ghostIn,
+:global([data-account="in"]) .row.ghostOut {
+  display: none;
+}
+
+:global([data-account="in"]) .row.ghostIn {
+  display: flex;
+}
+
 /* Over the line, one glyph-high bar per line of text it wraps to, like the text skeletons elsewhere. */
 .coverLines {
   --half-leading: calc((1lh - 1em) / 2);

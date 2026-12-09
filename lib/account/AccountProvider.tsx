@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { fetchMe, logout } from './api.ts';
 import { takeFlash } from './flash.ts';
+import { rememberSeen } from './seen.ts';
 
 interface AccountState {
   /** `loading` until `/api/auth/me` answers; treat it as signed out. */
@@ -51,6 +52,17 @@ const INITIAL: AccountState = {
   expired: false,
 };
 
+/** Tells the next load's account skeleton which row to stand in for. */
+function seen(status: 'in' | 'out'): void {
+  let storage: Storage | null = null;
+  try {
+    storage = window.localStorage;
+  } catch {
+    // Storage is blocked; the attribute is still set for this page.
+  }
+  rememberSeen(status, storage, document.documentElement);
+}
+
 function signedOut(state: AccountState, expired: boolean): AccountState {
   return { ...state, status: 'signed-out', firstName: null, account: null, expired };
 }
@@ -79,6 +91,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }
     live.current = false;
     logout().catch(() => undefined);
+    seen('out');
     setState((current) => signedOut(current, true));
   }, []);
 
@@ -99,6 +112,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     } finally {
       signingOut.current = false;
     }
+    seen('out');
     setState((current) => signedOut(current, false));
   }, []);
 
@@ -115,6 +129,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     started.current = true;
     const flash = takeFlash(document);
     void fetchMe().then((me) => {
+      seen(me.status === 'signed-in' ? 'in' : 'out');
       if (me.status === 'signed-in') {
         live.current = true;
         setState({ ...me, flash, expired: false });

@@ -18,7 +18,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 - The reader keeps a bookmark you tap while your account is still loading: it is saved on this device, then sent to your Quran ID account once it has loaded, instead of flipping back.
 - A note that fails to save, or is too short (Quran ID needs at least 6 characters), now says so inside the sheet.
 - The note editor waits for the verse's saved note before it lets you save, so it can't write over a note in your account that it hasn't shown you yet. If the note can't be loaded, it says so and offers Try again, and the box looks read-only until it loads. Your cursor stays in the box when your account finishes loading.
-- Profile's account card keeps its height while it loads, so nothing jumps on a phone.
+- Profile's account card keeps its height while it loads, signed in or out, so nothing jumps on a phone. It remembers on this device only whether you were last signed in.
 - Profile's "Bring this device's progress across" row reads your account when you open Profile, even if an earlier check on the same visit skipped it.
 
 ## [0.3.1] - 2026-12-10 · Journey polish
