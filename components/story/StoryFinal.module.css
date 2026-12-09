@@ -170,3 +170,12 @@
     background-color: CanvasText;
   }
 }
+
+/* A verse shown whole, because its clause couldn't be matched, is set smaller to fit the card. */
+.card[data-whole] .arabic {
+  font-size: var(--story-final-ar-whole);
+}
+
+.card[data-whole] .translation {
+  font-size: var(--story-final-en-whole);
+}

@@ -25,11 +25,22 @@ interface ClipOptions {
   onError(): void;
 }
 
+/** A clause's start and end by its words' timings; null (play the whole verse) without them. */
+function clauseSpan(audio: ChapterAudio, ayah: StoryAyah): { fromMs: number; toMs: number } | null {
+  const { clause } = ayah;
+  const timed =
+    ayah.verses.length === 1 ? audio.verses.find((v) => v.key === ayah.verses[0]?.key) : undefined;
+  if (!clause || !timed) return null;
+  const first = timed.words.find((w) => w.position === clause.fromWord);
+  const lastWord = timed.words.find((w) => w.position === clause.toWord);
+  return first && lastWord ? { fromMs: first.fromMs, toMs: lastWord.toMs } : null;
+}
+
 const IDLE: ClipState = { playing: null, loading: false };
 
 /**
  * Plays one passage out of a whole-surah recording: seeks to its first ayah and stops once the
- * playhead reaches the end of its last (`tick`, called every frame while it plays). A play that
+ * playhead reaches the end of its last (a clause: its first and last word) (`tick`, called every frame while it plays). A play that
  * `stop()` or another `toggle()` overtook while it was loading is dropped.
  */
 export function createAyahClip({ media, load, onChange, onError }: ClipOptions) {
@@ -80,8 +91,9 @@ export function createAyahClip({ media, load, onChange, onError }: ClipOptions) 
       return;
     }
     if (run !== generation) return;
-    const from = first ? seekMs(audio, first) : null;
-    const to = audio.verses.find((v) => v.key === last)?.toMs;
+    const span = clauseSpan(audio, ayah);
+    const from = span ? span.fromMs : first ? seekMs(audio, first) : null;
+    const to = span ? span.toMs : audio.verses.find((v) => v.key === last)?.toMs;
     if (from === null || to === undefined) {
       fail(run);
       return;

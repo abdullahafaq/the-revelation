@@ -27,11 +27,13 @@ export function StoryFinal({ part, screen, t, narrow, parts, firstSurah, clip, o
   const { ayah, context, source } = screen;
   const { calligraphy } = part;
   const note = [context, source ? fill(t.story.sourceLabel, { source }) : null].filter(Boolean).join(' · ');
+  // A cut clause reads as an excerpt; the whole verse (when the clause couldn't be matched) is smaller.
+  const excerpt = ayah.clause?.cut ? fill(t.story.clauseExcerpt, { text: ayah.translation }) : undefined;
   const first = parts[0];
   const last = parts[parts.length - 1];
   return (
     <StoryScroll className={styles.inner}>
-      <article className={`${styles.card} ${entrance.panel}`}>
+      <article className={`${styles.card} ${entrance.panel}`} data-whole={!ayah.clause?.cut || undefined}>
         <span
           role="img"
           aria-label={calligraphy.alt}
@@ -45,6 +47,7 @@ export function StoryFinal({ part, screen, t, narrow, parts, firstSurah, clip, o
         <AyahText
           ayah={ayah}
           tone="ivory"
+          translationText={excerpt}
           arabicClassName={styles.arabic}
           translationClassName={styles.translation}
         />

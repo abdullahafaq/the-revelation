@@ -13,3 +13,8 @@
   margin: 0;
   font-family: var(--font-display);
 }
+
+/* The clause of a whole verse, picked out in the ending's gold. */
+.word[data-picked] {
+  color: var(--story-clause-ink);
+}

@@ -20,7 +20,7 @@ function verse(key: string): Verse {
 }
 
 function passage(keys: string[]): StoryAyah {
-  return { key: keys.join('|'), ref: '', verses: keys.map(verse), translation: '' };
+  return { key: keys.join('|'), ref: '', verses: keys.map(verse), translation: '', clause: null };
 }
 
 /** Each verse of surah 2 lasts ten seconds: 2:n runs from (n - 1)·10 s to n·10 s. */
@@ -89,6 +89,39 @@ describe('playing a passage from the surah recording', () => {
     expect(media.src).toBe('https://cdn.test/2.mp3');
     expect(media.currentTime).toBe(20);
     expect(media.play).toHaveBeenCalledOnce();
+  });
+
+  it('plays only a clause, from its first word to the end of its last, by word timings', async () => {
+    const timed = (surah: number): ChapterAudio => {
+      const audio = chapter(surah);
+      const verse = audio.verses[2];
+      if (verse)
+        verse.words = [1, 2, 3, 4].map((position) => ({
+          position,
+          fromMs: verse.fromMs + (position - 1) * 2500,
+          toMs: verse.fromMs + position * 2500,
+        }));
+      return audio;
+    };
+    const { media, clip, last } = setup(async (_r, s) => timed(s));
+    clip.toggle({ ...passage(['2:3']), clause: { fromWord: 2, toWord: 3, cut: true } }, RECITER);
+    await settle();
+    expect(media.currentTime).toBe(22.5);
+    media.currentTime = 27.4;
+    clip.tick();
+    expect(last().playing).toBe('2:3');
+    media.currentTime = 27.5;
+    clip.tick();
+    expect(last().playing).toBeNull();
+  });
+
+  it('plays the whole verse for a clause when the recording has no word timings', async () => {
+    const { media, clip } = setup();
+    clip.toggle({ ...passage(['2:3']), clause: { fromWord: 2, toWord: 3, cut: false } }, RECITER);
+    await settle();
+    expect(media.currentTime).toBe(20);
+    media.currentTime = 29.9;
+    expect(clip.tick()).toBe(true);
   });
 
   it('stops when toggled again', async () => {

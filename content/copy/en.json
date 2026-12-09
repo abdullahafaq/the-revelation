@@ -607,6 +607,7 @@
     "moreSurahs": "and {n} more",
     "nextLabel": "Next:",
     "nextTeaser": "Part {n} · {title}",
+    "clauseExcerpt": "…{text}…",
     "finalHeading": "23 years. 114 surahs. One story.",
     "walkJourneyButton": "Walk the Journey",
     "startReadingButton": "Start reading {surah}, the first revelation",

@@ -653,6 +653,9 @@
   --story-final-en: 20px;
   --story-final-heading: 30px;
   --story-final-context: 14px;
+  --story-final-ar-whole: 22px;
+  --story-final-en-whole: 16px;
+  --story-clause-ink: var(--story-ivory-ref);
   --story-final-line-w: 620px;
   --story-final-line-inset: 60px;
   --story-final-line-h: 40px;
@@ -1082,6 +1085,8 @@
     --story-final-ar: 24px;
     --story-final-en: 17px;
     --story-final-heading: 24px;
+    --story-final-ar-whole: 20px;
+    --story-final-en-whole: 15px;
   }
 }
 

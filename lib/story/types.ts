@@ -10,6 +10,12 @@ export interface StoryAyah {
   verses: Verse[];
   /** The ayahs' translations joined with a space. */
   translation: string;
+  /**
+   * The clause of a single verse the passage is about, by QF word position. `cut` is true when the
+   * verses and translation above are only that clause, false when they are the whole verse and the
+   * clause is only to be picked out (and played).
+   */
+  clause: { fromWord: number; toWord: number; cut: boolean } | null;
 }
 
 export interface StoryChip {

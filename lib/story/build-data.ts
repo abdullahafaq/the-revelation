@@ -26,6 +26,41 @@ export interface StoryInput {
 
 const EN_DASH = '–';
 
+/** Footnote markup that QF's text should not carry (lib/qf strips it); dropped before splitting. */
+function plainSentences(translation: string): string[] {
+  return translation
+    .replace(/<sup\b[^>]*>[\s\S]*?<\/sup\s*>/gi, '')
+    .replace(/<[^>]*>/g, '')
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+}
+
+/**
+ * The ending's passage cut to its clause: the verse's words `from..to` and the one translation
+ * sentence that matches, with its closing full stop dropped. When the range or the sentence can't
+ * be matched the page still shows the verse, whole, with the clause only marked (never an error:
+ * a recorded QF fixture test is what guards the match).
+ */
+function clauseOf(ayah: StoryAyah, part: StoryPart): StoryAyah {
+  const range = part.keyAyahWords;
+  const verse = ayah.verses.length === 1 ? ayah.verses[0] : undefined;
+  if (!range || !verse) return ayah;
+  const words = verse.words.filter((w) => w.position >= range.from && w.position <= range.to);
+  if (words.length !== range.to - range.from + 1) return ayah;
+  const sentences = plainSentences(verse.translation);
+  const sentence = part.keyAyahSentence;
+  const picked = sentence && sentences.length === sentence.of ? sentences[sentence.index] : undefined;
+  const clause = { fromWord: range.from, toWord: range.to };
+  if (picked === undefined) return { ...ayah, clause: { ...clause, cut: false } };
+  return {
+    ...ayah,
+    verses: [{ ...verse, words, text: words.map((w) => w.text).join(' ') }],
+    translation: picked.replace(/[.!?]$/, ''),
+    clause: { ...clause, cut: true },
+  };
+}
+
 /** Every verse key the parts show, each once. */
 export function storyVerseKeys(parts: readonly StoryPart[]): string[] {
   const keys = new Set<string>();
@@ -51,8 +86,11 @@ export function buildStoryData(input: StoryInput): StoryData {
       ref: `${nameOf(Number(surah))} ${key.replace('-', EN_DASH)}`,
       verses: [...verses],
       translation: verses.map((v) => v.translation).join(' '),
+      clause: null,
     };
   };
+
+  const finalAyahOf = (part: StoryPart): StoryAyah => clauseOf(ayahOf(part.keyAyah), part);
 
   const surahsOfPart = (part: number): Set<number> => {
     const chapterIds = new Set(input.chapters.filter((c) => c.storyPart === part).map((c) => c.id));
@@ -95,7 +133,7 @@ export function buildStoryData(input: StoryInput): StoryData {
       next === undefined || index === lastIndex
         ? {
             kind: 'final',
-            ayah: ayahOf(part.keyAyah),
+            ayah: finalAyahOf(part),
             context: part.keyAyahContext ?? null,
             source: part.keyAyahSource ?? null,
           }
