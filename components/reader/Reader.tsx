@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useToast } from '@/components/ui/Toast';
 import { DEFAULT_PREFS } from '@/lib/progress/local-store';
-import { useProgress } from '@/lib/progress/ProgressProvider';
+import { useProgress, useSyncStores } from '@/lib/progress/ProgressProvider';
 import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
 import { ayahFromHash, isStoryHash } from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
-import { mergeLoaded, withBookmark } from '@/lib/reader/bookmarks';
+import { type BookmarkHome, intentsToReplay, mergeLoaded, withBookmark } from '@/lib/reader/bookmarks';
 import { readerKeyAction } from '@/lib/reader/keys';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
@@ -67,6 +67,8 @@ function prefersReducedMotion(): boolean {
 export function Reader({ data, t }: ReaderProps) {
   const { surah } = data;
   const store = useProgress();
+  const { local } = useSyncStores();
+  const home: BookmarkHome = store === local ? 'device' : 'account';
   const hasMoment = data.story.moment !== null;
   const toast = useToast();
   const list = useRef<HTMLDivElement>(null);
@@ -84,6 +86,8 @@ export function Reader({ data, t }: ReaderProps) {
   // Which store's list this is: a write answered after the store changed (sign-in, sign-out,
   // expiry) belongs to the old one and must not touch the new one's view.
   const generation = useRef(0);
+  // Where the list last loaded from, so taps made on this device while the account loaded follow it.
+  const loadedFrom = useRef<BookmarkHome | null>(null);
   const [lastSession, setLastSession] = useState<ReadingSession | null>(null);
   const [readMap, setReadMap] = useState<Record<number, string>>({});
   const [goal, setGoal] = useState<Goal | null>(null);
@@ -142,8 +146,20 @@ export function Reader({ data, t }: ReaderProps) {
 
   useEffect(() => {
     let live = true;
-    touched.current = new Map();
+    const replay = intentsToReplay(touched.current, loadedFrom.current, home);
+    loadedFrom.current = home;
+    touched.current = new Map(replay);
     generation.current += 1;
+    const gen = generation.current;
+    // Intents, not toggles, so sending one again is safe; the new list keeps them while they go.
+    for (const [key, on] of replay) {
+      const turn = toggles.current.get(key);
+      store.setBookmark(key, on).catch(() => {
+        if (generation.current !== gen || toggles.current.get(key) !== turn) return;
+        touched.current.delete(key);
+        setBookmarks((current) => withBookmark(current, key, !on));
+      });
+    }
     // Each account read falls back on its own, so one failing Quran ID call never costs the page the rest.
     void Promise.all([
       store.getPrefs(),
@@ -167,7 +183,7 @@ export function Reader({ data, t }: ReaderProps) {
     return () => {
       live = false;
     };
-  }, [store, surah.number, hasMoment, data.story.behind.length]);
+  }, [store, home, surah.number, hasMoment, data.story.behind.length]);
 
   // The Moment's "listen for" ayah may sit past the first 50; fetch its page while the Moment opens.
   const highlightAyah = data.story.moment ? (parseVerseKey(data.story.moment.highlight)?.from ?? null) : null;

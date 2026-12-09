@@ -27,7 +27,10 @@ export function useProgress(): ProgressStore {
   return useStores().current;
 }
 
-/** Both sides of the sync check; only the sync sheet and the profile's account row need them. */
+/**
+ * Both stores: the sync check compares them, and the reader tells them apart so a bookmark tapped
+ * on this device while the account loads follows the reader to it.
+ */
 export function useSyncStores(): Pick<Stores, 'local' | 'quranId'> {
   return useStores();
 }

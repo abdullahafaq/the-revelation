@@ -19,3 +19,19 @@ export function mergeLoaded(
   for (const [key, on] of touched) set = withBookmark(set, key, on);
   return set;
 }
+
+/** Where the reader's store keeps bookmarks: this device, or the signed-in Quran ID account. */
+export type BookmarkHome = 'device' | 'account';
+
+/**
+ * The taps to send again when the reader's store changes. Only a move from this device to the
+ * account replays them, so a bookmark tapped while the account was still loading reaches it; a
+ * sign-out never copies the account's taps onto this device.
+ */
+export function intentsToReplay(
+  touched: ReadonlyMap<string, boolean>,
+  from: BookmarkHome | null,
+  to: BookmarkHome,
+): ReadonlyMap<string, boolean> {
+  return from === 'device' && to === 'account' ? new Map(touched) : new Map();
+}
