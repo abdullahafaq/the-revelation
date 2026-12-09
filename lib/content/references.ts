@@ -9,6 +9,7 @@ import type {
   MediaEntry,
   Site,
   StoryPart,
+  Stretch,
   SurahStory,
   TodayContent,
 } from './schemas.ts';
@@ -25,6 +26,7 @@ export interface ContentBundle {
   juzNames: JuzName[];
   surahs: Map<number, SurahStory>;
   chapters: Chapter[];
+  stretches: Stretch[];
   storyParts: StoryPart[];
   feelingsIndex: string[];
   feelings: Map<string, Feeling>;
@@ -61,6 +63,33 @@ function duplicates<T>(values: readonly T[]): T[] {
     seen.add(value);
   }
   return [...repeated];
+}
+
+const JUZ_COUNT = 30;
+
+/** The juz road's stretches: each one's own ids and painting, and all of them tiling juz 1–30 in order. */
+function checkStretches(
+  content: ContentBundle,
+  error: (file: string, message: string) => void,
+  image: (file: string, key: string) => void,
+) {
+  const file = 'journey/stretches.json';
+  for (const id of duplicates(content.stretches.map((s) => s.id)))
+    error(file, `stretch ${id} is listed twice`);
+  const covered: number[] = [];
+  for (const stretch of content.stretches) {
+    image(file, stretch.scene);
+    if (stretch.j0 > stretch.j1) error(file, `stretch ${stretch.id}: "j0" must not be after "j1"`);
+    for (let j = stretch.j0; j <= stretch.j1; j++) covered.push(j);
+  }
+  // Walking the run in order, the first juz out of place is either one seen again or one skipped.
+  const at = Array.from({ length: Math.max(JUZ_COUNT, covered.length) }, (_, i) => i).find(
+    (i) => covered[i] !== i + 1,
+  );
+  if (at === undefined) return;
+  const seen = covered[at];
+  const problem = seen !== undefined && seen <= at ? `juz ${seen} is repeated` : `juz ${at + 1} is missing`;
+  error(file, `stretches must cover juz 1 to ${JUZ_COUNT} once, in order: ${problem}`);
 }
 
 /** Checks everything a schema can't see: links between files, files on disk, verse ranges. */
@@ -162,6 +191,8 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
     if (chapter.start >= chapter.end) error(file, `chapter ${chapter.id}: "start" must be before "end"`);
     if (!chaptersInUse.has(chapter.id)) warn(file, `chapter ${chapter.id} has no surahs`);
   }
+
+  checkStretches(content, error, image);
 
   for (const part of content.storyParts) {
     const file = 'story/parts.json';

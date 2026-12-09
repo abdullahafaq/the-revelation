@@ -26,6 +26,7 @@ import {
   revelationOrderSchema,
   siteSchema,
   storyPartsSchema,
+  stretchesSchema,
   surahSchema,
   todaySchema,
 } from '../lib/content/schemas.ts';
@@ -76,6 +77,7 @@ const copy = load('copy/en.json', copySchema);
 const revelationOrder = load('revelation-order.json', revelationOrderSchema);
 const juzNames = load('juz.json', juzNamesSchema);
 const chapters = load('journey/chapters.json', chaptersSchema);
+const stretches = load('journey/stretches.json', stretchesSchema);
 const storyParts = load('story/parts.json', storyPartsSchema);
 const duas = load('duas.json', duasSchema);
 const feelingsIndex = load('feelings/index.json', feelingsIndexSchema);
@@ -128,6 +130,7 @@ const parsed =
   revelationOrder &&
   juzNames &&
   chapters &&
+  stretches &&
   storyParts &&
   duas &&
   feelingsIndex &&
@@ -143,6 +146,7 @@ if (parsed) {
     juzNames,
     surahs,
     chapters,
+    stretches,
     storyParts,
     feelingsIndex,
     feelings,

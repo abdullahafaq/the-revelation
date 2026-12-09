@@ -97,6 +97,17 @@ const chapterSchema = z.strictObject({
 });
 export const chaptersSchema = z.array(chapterSchema).min(1);
 
+const juzNumber = z.int().min(1).max(30);
+
+/** A stretch of the juz road: juz j0 to j1 under one painting (content/journey/stretches.json). */
+const stretchSchema = z.strictObject({
+  id: z.int().min(1),
+  j0: juzNumber,
+  j1: juzNumber,
+  scene: imageKey,
+});
+export const stretchesSchema = z.array(stretchSchema).min(1);
+
 const storyStepSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('step'), heading: text, text, source, verses: verseKey.optional() }),
   z.strictObject({
@@ -268,6 +279,7 @@ export type Site = z.infer<typeof siteSchema>;
 export type SurahStory = z.infer<typeof surahSchema>;
 export type JuzName = z.infer<typeof juzNamesSchema>[number];
 export type Chapter = z.infer<typeof chapterSchema>;
+export type Stretch = z.infer<typeof stretchSchema>;
 export type StoryPart = z.infer<typeof storyPartSchema>;
 export type Feeling = z.infer<typeof feelingSchema>;
 export type DuasFile = z.infer<typeof duasSchema>;

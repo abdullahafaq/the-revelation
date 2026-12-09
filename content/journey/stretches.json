@@ -1,0 +1,8 @@
+[
+  { "id": 1, "j0": 1, "j1": 5, "scene": "scene.desert-night" },
+  { "id": 2, "j0": 6, "j1": 10, "scene": "scene.hira-night" },
+  { "id": 3, "j0": 11, "j1": 15, "scene": "scene.makkah-predawn" },
+  { "id": 4, "j0": 16, "j1": 20, "scene": "scene.hijrah-dusk" },
+  { "id": 5, "j0": 21, "j1": 25, "scene": "scene.madinah-golden" },
+  { "id": 6, "j0": 26, "j1": 30, "scene": "scene.morning-plain" }
+]
