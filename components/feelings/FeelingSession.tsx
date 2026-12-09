@@ -5,10 +5,11 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { useToast } from '@/components/ui/Toast';
 import { stepTo } from '@/lib/feelings/step';
 import type { FeelingCard, FeelingsCopy, FeelingView } from '@/lib/feelings/types';
+import { HIDDEN_PAGES } from '@/lib/routes/hidden-pages';
+import { closeBy } from '@/lib/story/navigate';
 import type { StoryClipControls } from '@/lib/story/types';
 import { useAyahClip } from '@/lib/story/use-ayah-clip';
-
-const OVERVIEW_HREF = '/feelings';
+import { MODAL_OPEN } from '@/lib/ui/modal';
 
 interface Session {
   cards: readonly FeelingCard[];
@@ -61,12 +62,25 @@ export function FeelingSession({ view, t, reciterId, children }: FeelingSessionP
     },
     [index, cards.length, stop],
   );
-  const leave = useCallback(() => router.push(OVERVIEW_HREF), [router]);
+  // Back where the reader came from when that was one of our pages, as the story does; else the grid.
+  const leave = useCallback(() => {
+    const cameFromUs =
+      closeBy({
+        referrer: document.referrer,
+        origin: window.location.origin,
+        historyLength: window.history.length,
+        documentUrl: performance.getEntriesByType('navigation')[0]?.name ?? '',
+        pathname: window.location.pathname,
+      }) === 'back';
+    if (cameFromUs) router.back();
+    else router.push(HIDDEN_PAGES.feelings);
+  }, [router]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (isTyping(event.target)) return;
+      // A sheet or dialog over the page takes its own keys.
+      if (isTyping(event.target) || document.querySelector(MODAL_OPEN)) return;
       if (event.key === 'ArrowRight') move(1);
       else if (event.key === 'ArrowLeft') move(-1);
       else if (event.key === 'Escape') leave();
