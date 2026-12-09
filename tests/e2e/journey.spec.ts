@@ -201,6 +201,23 @@ test.describe('Journey', () => {
         await expect(stop).toHaveAttribute('aria-expanded', 'true');
       });
     }
+
+    test('keys under an open modal dialog leave the road where it is', async ({ page }) => {
+      await openRoad(page);
+      const first = page.locator(FIRST_STOP);
+      await expect(first).toHaveAttribute('aria-label', /.+/);
+      const before = (await first.boundingBox())?.x;
+      await page.evaluate(() => {
+        const dialog = document.createElement('dialog');
+        dialog.textContent = 'modal';
+        document.body.append(dialog);
+        dialog.showModal();
+      });
+      await page.keyboard.press('End');
+      // Nothing to wait for when the road rightly stays put; give a glide time to have started.
+      await page.waitForTimeout(500);
+      expect((await first.boundingBox())?.x).toBe(before);
+    });
   });
 
   test.describe('on a phone', () => {

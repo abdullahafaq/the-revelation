@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
 } from 'react';
+import { MODAL_OPEN } from '../ui/modal.ts';
 import type { RoadLayout } from './layout-types.ts';
 import { normalizeWheel, releaseVelocity } from './physics.ts';
 import { canScroll, dragX, wheelTarget } from './road-input.ts';
@@ -57,7 +58,7 @@ export function useRoadGestures({ stageRef, motion, layout }: Options) {
       if (!lay) return;
       const t = e.target instanceof Element ? e.target : null;
       // A modal over the page owns the wheel; the stop card is not modal, so it moves the road.
-      if (t?.closest('[aria-modal="true"]')) return;
+      if (t?.closest(MODAL_OPEN)) return;
       const delta = normalizeWheel(e, lay.viewW);
       if (!delta) return;
       const own = t?.closest(`[${OWN_SCROLL}]`);

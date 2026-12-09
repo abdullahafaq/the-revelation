@@ -27,6 +27,7 @@ import type { JourneyCopy, JourneyData } from '@/lib/journey/types';
 import { useMobileRoad } from '@/lib/journey/use-mobile-road';
 import type { RoadAnchor } from '@/lib/journey/use-road-arrival';
 import { useStopCard } from '@/lib/journey/use-stop-card';
+import { MODAL_OPEN } from '@/lib/ui/modal';
 import { ChapterChip } from './ChapterChip';
 import page from './JourneyPage.module.css';
 import { MobileChapterHead } from './MobileChapterHead';
@@ -180,12 +181,7 @@ export function MobileRoad({
     if (card.open === null || !layout) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
       // A modal over the page (the chapter sheet) takes its own Escape.
-      if (
-        e.key !== 'Escape' ||
-        e.defaultPrevented ||
-        document.querySelector('[aria-modal="true"], dialog[open]')
-      )
-        return;
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector(MODAL_OPEN)) return;
       closeCard();
     };
     document.addEventListener('keydown', onKey);

@@ -9,6 +9,7 @@ import {
   useEffect,
   useState,
 } from 'react';
+import { MODAL_OPEN } from '../ui/modal.ts';
 import type { JourneyMode } from './layout-types.ts';
 import { focusGlideX, roadKey, stopKey } from './road-input.ts';
 import type { RoadPlaced } from './use-road-arrival.ts';
@@ -27,7 +28,7 @@ const keyTaken = (e: globalThis.KeyboardEvent) =>
   e.altKey ||
   (e.target instanceof Element &&
     !!e.target.closest('[role="radiogroup"], [role="menu"], [role="dialog"]')) ||
-  !!document.querySelector('[aria-modal="true"]');
+  !!document.querySelector(MODAL_OPEN);
 
 // Keys move the road only when nothing that takes keys has focus: the page, or a plain container
 // that a click focused (such as <main>). The chapter list and the strip have keys of their own.
