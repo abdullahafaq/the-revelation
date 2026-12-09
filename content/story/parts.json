@@ -198,6 +198,8 @@
     "keyAyah": "5:3",
     "keyAyahContext": "Revealed on the day of Arafah during the Farewell Pilgrimage, 632.",
     "keyAyahSource": "Sahih al-Bukhari 45",
+    "keyAyahWords": { "from": 40, "to": 50 },
+    "keyAyahSentence": { "index": 3, "of": 5 },
     "steps": [
       {
         "kind": "step",

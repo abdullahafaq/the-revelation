@@ -146,9 +146,25 @@ const storyPartSchema = z.strictObject({
   /** What the key ayah is shown with on the ending, like an ayah step's context and source. */
   keyAyahContext: text.optional(),
   keyAyahSource: source.optional(),
+  /** The clause of a single-ayah key ayah the ending shows: QF's 1-based word positions. */
+  keyAyahWords: z
+    .strictObject({ from: z.int().min(1), to: z.int().min(1) })
+    .refine((w) => w.from <= w.to, 'from must not come after to')
+    .optional(),
+  /** The translation sentence of that clause: 0-based `index` of `of` sentences in QF's text. */
+  keyAyahSentence: z
+    .strictObject({ index: z.int().min(0), of: z.int().min(1) })
+    .refine((s) => s.index < s.of, 'index must be below of')
+    .optional(),
   steps: z.array(storyStepSchema).min(1),
 });
-export const storyPartsSchema = z.array(storyPartSchema).min(1);
+const storyPartChecked = storyPartSchema.refine(
+  (p) =>
+    (p.keyAyahWords === undefined) === (p.keyAyahSentence === undefined) &&
+    (p.keyAyahWords === undefined || !p.keyAyah.includes('-')),
+  'keyAyahWords and keyAyahSentence go together, on a single-ayah keyAyah',
+);
+export const storyPartsSchema = z.array(storyPartChecked).min(1);
 
 const occasionSchema = z.strictObject({ kind: z.enum(['story', 'about']), text, source });
 
