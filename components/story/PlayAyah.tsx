@@ -12,7 +12,7 @@ interface PlayAyahProps {
   t: StoryCopy;
 }
 
-/** Plays or pauses a passage's recitation; pressed from the click on, while it loads too. */
+/** Plays or pauses a passage's recitation. The name stays constant and aria-pressed carries the state; pressed from the click on, while it loads too. */
 export function PlayAyah({ ayah, clip, size, tone = 'light', t }: PlayAyahProps) {
   const on = clip.playing === ayah.key;
   return (
@@ -23,7 +23,7 @@ export function PlayAyah({ ayah, clip, size, tone = 'light', t }: PlayAyahProps)
       data-tone={tone}
       aria-pressed={on}
       aria-busy={(on && clip.loading) || undefined}
-      aria-label={on ? t.story.pauseAria : t.story.playAria}
+      aria-label={t.story.playAria}
       onClick={() => clip.toggle(ayah)}
     >
       <Icon name={on ? 'pause' : 'play'} className={styles.icon} data-nudge={!on || undefined} />
