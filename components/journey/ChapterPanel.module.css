@@ -22,7 +22,7 @@
     -webkit-backdrop-filter: var(--journey-panel-blur);
     backdrop-filter: var(--journey-panel-blur);
     box-shadow: var(--journey-panel-shadow);
-    transition: width 260ms var(--ease-spring);
+    transition: width var(--dur-journey-panel) var(--ease-spring);
   }
 
   .panel:hover,
