@@ -71,7 +71,12 @@ export function StopCard({ id, surah, chapterTitle, current, place, t, cardRef }
         </p>
       ) : null}
       <div className={styles.actions}>
-        <Button size="sm" href={readerHref(surah.number)} iconEnd={<Icon name="arrow" size={16} />}>
+        <Button
+          size="sm"
+          href={readerHref(surah.number)}
+          iconEnd={<Icon name="arrow" size={16} />}
+          className={styles.read}
+        >
           {t.journey.popReadButton}
         </Button>
         {surah.hasStory ? (
