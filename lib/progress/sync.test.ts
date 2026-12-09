@@ -105,7 +105,7 @@ function fakeStore(overrides: Partial<QuranIdStore> = {}) {
     addBookmark: vi.fn(async (_key: string) => undefined),
     appendNote: vi.fn(async (key: string, text: string) => note(key, text)),
     saveSession: vi.fn(async (_session: ReadingSession) => undefined),
-    toggleBookmark: forbidden,
+    setBookmark: forbidden,
     saveNote: forbidden,
     deleteNote: forbidden,
     ...overrides,

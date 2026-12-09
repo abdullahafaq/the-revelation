@@ -60,9 +60,6 @@ export function createQuranIdStore({
 }: Options): QuranIdStore {
   let tail: Promise<unknown> = Promise.resolve();
   let expired = false;
-  // The list as the account last answered it, so a toggle knows whether to add or remove. Every
-  // bookmark answer replaces it, so a change made elsewhere is only briefly missed.
-  let bookmarks: string[] | null = null;
 
   function enqueue<T>(task: () => Promise<T>): Promise<T> {
     const run = tail.then(task);
@@ -118,30 +115,25 @@ export function createQuranIdStore({
     return trimmed;
   }
 
-  async function postBookmark(key: string): Promise<string[]> {
-    const response = await request('/api/user/bookmarks', { method: 'POST', ...body({ key }) });
-    const { keys } = keysAnswer.parse(await response.json());
-    bookmarks = keys;
-    return keys;
+  async function bookmarkList(response: Response): Promise<string[]> {
+    return keysAnswer.parse(await response.json()).keys;
   }
 
-  async function fetchBookmarks(): Promise<string[]> {
-    const { keys } = keysAnswer.parse(await (await request('/api/user/bookmarks')).json());
-    bookmarks = keys;
-    return keys;
+  function postBookmark(key: string): Promise<string[]> {
+    return request('/api/user/bookmarks', { method: 'POST', ...body({ key }) }).then(bookmarkList);
   }
 
   return {
     getBookmarks() {
-      return enqueue(fetchBookmarks);
+      return enqueue(() => request('/api/user/bookmarks').then(bookmarkList));
     },
-    toggleBookmark(key) {
+    // The reader's intent, never a toggle: both writes are safe to repeat, so a list that is out of
+    // date (another tab, quran.com) can't turn a tap into the opposite of what the button showed.
+    setBookmark(key, bookmarked) {
       return enqueue(async () => {
-        const known = bookmarks ?? (await fetchBookmarks());
-        if (!known.includes(key)) return (await postBookmark(key)).includes(key);
-        const response = await request(`/api/user/bookmarks${byKey(key)}`, { method: 'DELETE' });
-        const { keys } = keysAnswer.parse(await response.json());
-        bookmarks = keys;
+        const keys = bookmarked
+          ? await postBookmark(key)
+          : await request(`/api/user/bookmarks${byKey(key)}`, { method: 'DELETE' }).then(bookmarkList);
         return keys.includes(key);
       });
     },

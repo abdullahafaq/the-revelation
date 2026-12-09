@@ -56,44 +56,42 @@ describe('bookmarks', () => {
     expect(sent[0]?.method).toBe('GET');
   });
 
-  it('adds a verse it does not have and removes one it has', async () => {
-    const { fetch, sent } = fakeFetch(
-      json({ keys: ['1:1'] }),
-      json({ keys: ['1:1', '68:4'] }),
-      json({ keys: ['68:4'] }),
-    );
+  it('sends what the reader asked for, with no read first: a POST to add, a DELETE to remove', async () => {
+    const { fetch, sent } = fakeFetch(json({ keys: ['1:1', '68:4'] }), json({ keys: ['68:4'] }));
     const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
-    expect(await store.toggleBookmark('68:4')).toBe(true);
-    expect(await store.toggleBookmark('1:1')).toBe(false);
+    expect(await store.setBookmark('68:4', true)).toBe(true);
+    expect(await store.setBookmark('1:1', false)).toBe(false);
     expect(sent.map((s) => `${s.method} ${s.url}`)).toEqual([
-      'GET /api/user/bookmarks',
       'POST /api/user/bookmarks',
       'DELETE /api/user/bookmarks?key=1%3A1',
     ]);
-    expect(sent[1]?.body).toEqual({ key: '68:4' });
+    expect(sent[0]?.body).toEqual({ key: '68:4' });
   });
 
-  it('sends two toggles strictly one after the other', async () => {
-    const first = deferred();
-    const { fetch, sent } = fakeFetch(
-      json({ keys: [] }),
-      () => first.promise,
-      json({ keys: ['68:4', '1:1'] }),
-    );
+  it('asks again for what the reader wants even if the account already has it', async () => {
+    const { fetch, sent } = fakeFetch(json({ keys: ['68:4'] }), json({ keys: ['68:4'] }));
     const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
     await store.getBookmarks();
+    expect(await store.setBookmark('68:4', true)).toBe(true);
+    expect(sent[1]?.method).toBe('POST');
+  });
 
-    const a = store.toggleBookmark('68:4');
-    const b = store.toggleBookmark('1:1');
-    await vi.waitFor(() => expect(sent).toHaveLength(2));
-    // The second toggle waits while the first is in flight.
+  it('sends two bookmark writes strictly one after the other', async () => {
+    const first = deferred();
+    const { fetch, sent } = fakeFetch(() => first.promise, json({ keys: ['68:4', '1:1'] }));
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+
+    const a = store.setBookmark('68:4', true);
+    const b = store.setBookmark('1:1', true);
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    // The second write waits while the first is in flight.
     await new Promise((r) => setTimeout(r, 10));
-    expect(sent).toHaveLength(2);
+    expect(sent).toHaveLength(1);
 
     first.resolve(json({ keys: ['68:4'] }));
     expect(await a).toBe(true);
     expect(await b).toBe(true);
-    expect(sent.map((s) => s.body)).toEqual([undefined, { key: '68:4' }, { key: '1:1' }]);
+    expect(sent.map((s) => s.body)).toEqual([{ key: '68:4' }, { key: '1:1' }]);
   });
 
   it('keeps going after a request in the queue fails', async () => {
@@ -107,14 +105,13 @@ describe('bookmarks', () => {
 describe('writes', () => {
   it('send content-type: application/json, a DELETE with no body included', async () => {
     const { fetch, sent } = fakeFetch(
-      json({ keys: ['1:1'] }),
       json({ keys: [] }),
       new Response(null, { status: 204 }),
       json({ note: { key: '68:4', text: 'A reflection', updatedAt: '2026-12-01T10:00:00.000Z' } }),
       new Response(null, { status: 204 }),
     );
     const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
-    await store.toggleBookmark('1:1');
+    await store.setBookmark('1:1', false);
     await store.saveSession({ surah: 68, ayah: 4, at: '2026-12-01T10:00:00.000Z' });
     await store.saveNote('68:4', 'A reflection');
     await store.deleteNote('68:4');
@@ -122,9 +119,9 @@ describe('writes', () => {
     const writes = sent.filter((s) => s.method !== 'GET');
     expect(writes.map((s) => s.method)).toEqual(['DELETE', 'POST', 'PUT', 'DELETE']);
     for (const write of writes) expect(write.headers.get('content-type')).toBe('application/json');
-    expect(sent[2]?.body).toEqual({ surah: 68, ayah: 4 });
-    expect(sent[3]?.body).toEqual({ key: '68:4', text: 'A reflection' });
-    expect(sent[4]?.url).toBe('/api/user/notes?key=68%3A4');
+    expect(sent[1]?.body).toEqual({ surah: 68, ayah: 4 });
+    expect(sent[2]?.body).toEqual({ key: '68:4', text: 'A reflection' });
+    expect(sent[3]?.url).toBe('/api/user/notes?key=68%3A4');
   });
 
   it('saves a note trimmed', async () => {
@@ -146,11 +143,7 @@ describe('writes', () => {
 
 describe('sync writes', () => {
   it('adds a bookmark with a POST even when the list already has it, never a DELETE', async () => {
-    const { fetch, sent } = fakeFetch(
-      json({ keys: ['68:4'] }),
-      json({ keys: ['68:4'] }),
-      json({ keys: ['68:4'] }),
-    );
+    const { fetch, sent } = fakeFetch(json({ keys: ['68:4'] }), json({ keys: ['68:4'] }));
     const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
     await store.getBookmarks();
     await store.addBookmark('68:4');
@@ -158,9 +151,6 @@ describe('sync writes', () => {
     expect(sent[1]?.url).toBe('/api/user/bookmarks');
     expect(sent[1]?.body).toEqual({ key: '68:4' });
     expect(sent[1]?.headers.get('content-type')).toBe('application/json');
-    // The answered list is kept: a toggle now removes it rather than adding it twice.
-    expect(await store.toggleBookmark('68:4')).toBe(true);
-    expect(sent[2]?.method).toBe('DELETE');
   });
 
   it('appends a note with a POST, trimmed, never a PUT', async () => {
@@ -262,6 +252,18 @@ describe('an expired session', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(await result).toEqual(['68:4']);
     expect(fetch).toHaveBeenCalledTimes(2);
+    expect(onExpired).not.toHaveBeenCalled();
+  });
+
+  it('retries a bookmark write the same way', async () => {
+    vi.useFakeTimers();
+    const onExpired = vi.fn();
+    const { fetch, sent } = fakeFetch(refreshFailed(), json({ keys: ['68:4'] }));
+    const store = createQuranIdStore({ local: local(), fetch, onExpired });
+    const result = store.setBookmark('68:4', true);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(await result).toBe(true);
+    expect(sent.map((s) => s.method)).toEqual(['POST', 'POST']);
     expect(onExpired).not.toHaveBeenCalled();
   });
 

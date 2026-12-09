@@ -38,8 +38,8 @@ export type Goal = (
  */
 export interface ProgressStore {
   getBookmarks(): Promise<string[]>;
-  /** Resolves to whether the verse is bookmarked after the toggle. */
-  toggleBookmark(key: string): Promise<boolean>;
+  /** Bookmarks the verse or not, as the reader asked; resolves to whether it is bookmarked now. */
+  setBookmark(key: string, bookmarked: boolean): Promise<boolean>;
   getLastSession(): Promise<ReadingSession | null>;
   saveSession(session: ReadingSession): Promise<void>;
   getNote(key: string): Promise<Note | null>;

@@ -81,6 +81,9 @@ export function Reader({ data, t }: ReaderProps) {
   // keeps them; and a count per verse, so only a verse's latest toggle may settle or undo it.
   const touched = useRef(new Map<string, boolean>());
   const toggles = useRef(new Map<string, number>());
+  // Which store's list this is: a write answered after the store changed (sign-in, sign-out,
+  // expiry) belongs to the old one and must not touch the new one's view.
+  const generation = useRef(0);
   const [lastSession, setLastSession] = useState<ReadingSession | null>(null);
   const [readMap, setReadMap] = useState<Record<number, string>>({});
   const [goal, setGoal] = useState<Goal | null>(null);
@@ -140,6 +143,7 @@ export function Reader({ data, t }: ReaderProps) {
   useEffect(() => {
     let live = true;
     touched.current = new Map();
+    generation.current += 1;
     // Each account read falls back on its own, so one failing Quran ID call never costs the page the rest.
     void Promise.all([
       store.getPrefs(),
@@ -270,19 +274,28 @@ export function Reader({ data, t }: ReaderProps) {
       const on = !bookmarks.has(key);
       const turn = (toggles.current.get(key) ?? 0) + 1;
       toggles.current.set(key, turn);
-      // Only this verse changes, and only by its latest toggle: a failure never undoes another verse.
+      const gen = generation.current;
+      // Only this verse changes, and only by its latest tap on the same store: a failure never
+      // undoes another verse, and an old store's answer never lands in the new one's view.
+      const ours = () => toggles.current.get(key) === turn && generation.current === gen;
       const settle = (value: boolean) => {
-        if (toggles.current.get(key) !== turn) return;
+        if (!ours()) return;
         touched.current.set(key, value);
         setBookmarks((current) => withBookmark(current, key, value));
       };
       settle(on);
-      store.toggleBookmark(key).then(
+      // The reader's intent, not a toggle, so a list out of date elsewhere can't invert the tap.
+      store.setBookmark(key, on).then(
         (now) => {
           settle(now);
           toast({ message: now ? fill(t.toasts.bookmarked, { key }) : t.toasts.bookmarkRemoved });
         },
-        () => settle(!on),
+        () => {
+          if (!ours()) return;
+          // Not saved: a list still loading is the truth for this verse again.
+          touched.current.delete(key);
+          setBookmarks((current) => withBookmark(current, key, !on));
+        },
       );
     },
     copy: (verse, translation) =>

@@ -161,10 +161,10 @@ export function createLocalStore(source: StorageSource): ProgressStore {
     async getBookmarks() {
       return loadBookmarks();
     },
-    async toggleBookmark(key) {
+    async setBookmark(key, bookmarked) {
       if (!verseKey.safeParse(key).success) return false;
       const current = loadBookmarks();
-      const bookmarked = !current.includes(key);
+      if (current.includes(key) === bookmarked) return bookmarked;
       save('bookmarks', bookmarked ? [...current, key] : current.filter((k) => k !== key));
       return bookmarked;
     },
