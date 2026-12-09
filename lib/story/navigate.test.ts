@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { ayahFontSize, clampPos, closeBy, nextPos, prevPos, swipeDir, timelinePct } from './navigate.ts';
+import {
+  ayahFontSize,
+  clampPos,
+  closeBy,
+  nextPos,
+  paintingParts,
+  prevPos,
+  swipeDir,
+  timelinePct,
+  yearPct,
+} from './navigate.ts';
 
 const counts = [5, 7, 6, 4, 8, 9];
 const marks = [610, 613, 619, 622, 624, 632];
@@ -62,6 +72,25 @@ describe('timelinePct', () => {
 
   it('puts a part opener on its mark', () => {
     expect(timelinePct({ part: 3, idx: 0 }, marks, 6, false)).toBeCloseTo(((619 - 610) / 22) * 100);
+  });
+});
+
+describe('yearPct', () => {
+  it('places the first and last years at the ends and the rest in between', () => {
+    expect(yearPct(610)).toBe(0);
+    expect(yearPct(632)).toBe(100);
+    expect(yearPct(621)).toBeCloseTo(50);
+  });
+});
+
+describe('paintingParts', () => {
+  it("wants the current part's painting and the next one", () => {
+    expect(paintingParts(1, 6)).toEqual([1, 2]);
+    expect(paintingParts(4, 6)).toEqual([4, 5]);
+  });
+
+  it('wants only the last painting on the last part', () => {
+    expect(paintingParts(6, 6)).toEqual([6]);
   });
 });
 

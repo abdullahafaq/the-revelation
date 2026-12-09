@@ -32,7 +32,8 @@ const FIRST_YEAR = 610;
 const YEAR_SPAN = 22;
 const LAST_YEAR = 632;
 
-function pct(year: number): number {
+/** Where a year sits on the 610-632 timeline, in percent. */
+export function yearPct(year: number): number {
   return ((year - FIRST_YEAR) / YEAR_SPAN) * 100;
 }
 
@@ -41,7 +42,12 @@ export function timelinePct(pos: StoryPos, marks: number[], count: number, isFin
   if (isFinal) return 100;
   const from = marks[pos.part - 1] ?? FIRST_YEAR;
   const to = marks[pos.part] ?? LAST_YEAR;
-  return pct(from + ((to - from) * pos.idx) / count);
+  return yearPct(from + ((to - from) * pos.idx) / count);
+}
+
+/** The parts whose paintings may be downloaded now: the one on screen first, then the next (D-041). */
+export function paintingParts(part: number, parts: number): number[] {
+  return part < parts ? [part, part + 1] : [part];
 }
 
 const SWIPE_MIN = 60;
