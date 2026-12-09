@@ -647,6 +647,7 @@
     "duaEyebrow": "A DUA FROM THE QURAN",
     "duaAria": "A dua from the Quran, {who}",
     "ayahAria": "{surah} {ref}",
+    "ayahEyebrow": "{surah} · {key}",
     "storyHeadStory": "You're not the first to feel this",
     "storyHeadDua": "When it was first said",
     "storyHeadSurah": "About this surah",
@@ -657,7 +658,7 @@
     "listenPauseAria": "Pause the recitation",
     "nextAyahButton": "Next ayah",
     "backToAllButton": "Back to all feelings",
-    "saveToJournalButton": "Save to journal",
+    "writeAboutAyahButton": "Write about this ayah",
     "readWholeSurahButton": "Read the whole surah"
   },
   "duas": {
