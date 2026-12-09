@@ -1,7 +1,6 @@
 import type { Ref } from 'react';
 import { Button } from '@/components/ui/Button';
 import { DraftLabel } from '@/components/ui/DraftLabel';
-import { Icon } from '@/components/ui/Icon';
 import type { ProgressGroup } from '@/lib/journey/progress';
 import type { HeadAction, HeadText } from '@/lib/journey/road-model';
 import type { JourneyCopy } from '@/lib/journey/types';
@@ -79,14 +78,7 @@ export function MobileChapterHead({
       </div>
       <div className={styles.actions}>
         {action?.button ? (
-          <Button
-            variant="glass"
-            size="sm"
-            tone="art"
-            href={action.href}
-            icon={<Icon name="quran" size={13} />}
-            className={styles.read}
-          >
+          <Button variant="glass" size="sm" tone="art" href={action.href} className={styles.read}>
             {action.label}
           </Button>
         ) : action ? (

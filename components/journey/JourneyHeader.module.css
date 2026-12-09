@@ -153,6 +153,13 @@
   font-size: var(--text-md);
 }
 
+/* The board's small pill is 40 px tall; this keeps a 44 px target around it. */
+.read::before {
+  position: absolute;
+  inset: min(0px, calc((100% - var(--tap)) / 2)) 0;
+  content: "";
+}
+
 @media (max-height: 819px) {
   .calligraphy {
     height: var(--journey-cal-h-short);
