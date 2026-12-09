@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { authEndpoints, QF_MUSHAF_ID } from '../auth/config.ts';
 import type { Note, ReadingSession } from '../progress/types.ts';
 import { parseVerseKey } from '../quran/verse-key.ts';
+import { decodeEntities } from '../text/entities.ts';
 import { qfCredentials } from './env.ts';
 import { isRetryable, isTimeout, kindForStatus, QfError } from './errors.ts';
 import { backoff, retryAfter, sleep } from './http.ts';
@@ -164,26 +165,6 @@ async function allPages<S extends z.ZodType<Paged<unknown>>>(
   return items;
 }
 
-const ENTITIES: Record<string, string> = {
-  lt: '<',
-  gt: '>',
-  amp: '&',
-  quot: '"',
-  apos: "'",
-};
-
-/** QF stores notes HTML-entity-encoded. One pass, so `&amp;amp;` comes back as the text `&amp;`. */
-export function decodeEntities(value: string): string {
-  return value.replace(
-    /&(?:(lt|gt|amp|quot|apos)|#(\d{1,7})|#x([0-9a-f]{1,6}));/gi,
-    (match, name, dec, hex) => {
-      if (name) return ENTITIES[name.toLowerCase()] ?? match;
-      const code = dec ? Number(dec) : Number.parseInt(hex, 16);
-      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
-    },
-  );
-}
-
 /** `2:255` or `2:255-257` to QF's `2:255-2:257`. Null for anything that isn't a verse key. */
 export function keyToRange(key: string): string | null {
   const range = parseVerseKey(key);
@@ -270,6 +251,7 @@ export async function saveReadingSession(token: string, surah: number, ayah: num
   });
 }
 
+/** QF stores note bodies HTML-entity-encoded; one decode gives back what the reader wrote. */
 function toNote(raw: RawNote, key: string): Note {
   return { key, text: decodeEntities(raw.body), updatedAt: raw.updatedAt };
 }

@@ -76,15 +76,6 @@ describe('range helpers', () => {
   });
 });
 
-describe('decodeEntities', () => {
-  it('decodes exactly once', async () => {
-    const { decodeEntities } = await load();
-    expect(decodeEntities('&lt;b&gt; &amp;amp;')).toBe('<b> &amp;');
-    expect(decodeEntities('&quot;a&quot; &#39;b&#39; &#x27;c&#x27;')).toBe("\"a\" 'b' 'c'");
-    expect(decodeEntities('plain')).toBe('plain');
-  });
-});
-
 describe('headers', () => {
   it('sends the user token and client id, and a timezone only for goals and activity', async () => {
     replies = [json(fixture('reading-sessions')), json(fixture('goal')), json(fixture('activity-days'))];
