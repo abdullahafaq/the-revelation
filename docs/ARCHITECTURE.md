@@ -143,7 +143,7 @@ Redirect URIs registered with QF: `http://localhost:3000/callback` and `https://
 - `pnpm run deploy` = `opennextjs-cloudflare build && opennextjs-cloudflare deploy`, run by the owner from `main`, then `pnpm warm`.
 - The app is built with webpack (`next build --webpack`), not Turbopack, for the Worker bundle (D-039).
 - Stale pages re-render through OpenNext's memory queue (`open-next.config.ts`, the `WORKER_SELF_REFERENCE` binding); `.github/workflows/warm.yml` visits every page daily (D-023).
-- `quranrevelation.org` is a Workers Custom Domain. The free plan allows a 3 MiB Worker; switch to Workers Paid (10 MiB) if the bundle grows past that.
+- `quranrevelation.org` is a Workers Custom Domain on the Workers Paid plan (D-040): 30 s of CPU per request instead of the free plan's 10 ms, a 10 MiB Worker, and KV writes billed per million instead of capped at 1,000 a day.
 - Images are pre-sized WebP with `images.unoptimized` (no image optimisation service).
 
 ## Performance budget

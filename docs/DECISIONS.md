@@ -191,3 +191,13 @@ Also: the surah-name font (Aref Ruqaa 400, D-030) moved to `components/ui/surah-
 **Cost:** each visitor's scroll past ayah 50 (and each Continue line) is one QF call, cached in their browser for a day.
 
 **Revisit when:** the 405 or `is not a function` errors appear under webpack (then they are not Turbopack's, and need a reduced repro for OpenNext), or QF rate limits verse pages.
+
+### D-040 · 2026-12-09 · Workers Paid, for the CPU limit
+
+**Decision:** the account is on Cloudflare **Workers Paid** ($5 a month, the owner's call), not the free plan. The Worker keeps the default CPU limit of 30 s per request. No code or config change goes with it.
+
+**Why:** the free plan stops a request after 10 ms of CPU. `wrangler tail` showed fresh surah renders at 36 to 67 ms and verse pages at a median of 30 ms (max 230 ms). Right after each M3 deploy, fresh renders failed with 503s. Afterwards some isolates failed every request, cached pages included, with Workers' "This promise was created by a request that has since ended" error in 3 ms of CPU. Our reading: a request stopped for CPU leaves module-level work half-done (a shared promise, a half-loaded route module), and later requests in that isolate inherit it. That is also the most likely common trigger behind D-038's stuck token and D-039's 405s and `is not a function` errors. D-038 and D-039 stay: they remove the ways a stopped request could poison an isolate or the cache. This was not proven by a controlled repro, since the free-plan failures never showed in `pnpm preview`, which has no CPU limit. After the upgrade, a run of 364 uncached API requests on production (all 190 verse pages, 114 recitations, 60 tafsirs) returned 364 × 200. The sampled logs had no errors, and 25 of 26 sampled requests used more than 10 ms of CPU.
+
+**KV budget:** the paid plan bills KV writes per million instead of capping them at 1,000 a day. D-031, D-038 and D-039's deploys-per-day ceilings no longer bind, though each deploy plus warm still writes about 170 entries.
+
+**Revisit when:** the bill matters more than the CPU headroom, or OpenNext's cold renders get cheap enough for 10 ms.
