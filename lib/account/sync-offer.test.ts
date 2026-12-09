@@ -4,6 +4,7 @@ import {
   checkedFingerprint,
   markChecked,
   markOffered,
+  nextCheck,
   retryHint,
   rowPlan,
   wasOffered,
@@ -88,5 +89,45 @@ describe('the retry hint', () => {
     expect(rowPlan(empty)).toBeNull();
     expect(retryHint(rowPlan(empty))).toBe('later');
     expect(retryHint(empty)).toBe('later');
+  });
+});
+
+describe('the next check', () => {
+  const load = { account: 'acc', attempt: 0, wanted: false, offered: false, started: null };
+
+  it('starts one on a load before the sheet is offered, trusting the fingerprint', () => {
+    expect(nextCheck(load)).toEqual({ kind: 'start', key: expect.any(String), trustFingerprint: true });
+  });
+
+  it('leaves a check already started under the same key alone', () => {
+    const step = nextCheck(load);
+    if (step.kind !== 'start') throw new Error('expected a check to start');
+    expect(nextCheck({ ...load, started: step.key })).toEqual({ kind: 'running' });
+  });
+
+  it("reads the account when the profile's row asks after a load's check, even one that skipped it", () => {
+    const first = nextCheck(load);
+    if (first.kind !== 'start') throw new Error('expected a check to start');
+    const row = nextCheck({ ...load, wanted: true, started: first.key });
+    expect(row).toEqual({ kind: 'start', key: expect.any(String), trustFingerprint: false });
+    if (row.kind !== 'start') throw new Error('expected a check to start');
+    expect(row.key).not.toBe(first.key);
+    expect(nextCheck({ ...load, wanted: true, started: row.key })).toEqual({ kind: 'running' });
+  });
+
+  it('checks nothing once offered unless the row asks', () => {
+    expect(nextCheck({ ...load, offered: true })).toEqual({ kind: 'none' });
+    expect(nextCheck({ ...load, offered: true, wanted: true })).toMatchObject({
+      kind: 'start',
+      trustFingerprint: false,
+    });
+  });
+
+  it('starts again for a new attempt', () => {
+    const row = nextCheck({ ...load, wanted: true });
+    if (row.kind !== 'start') throw new Error('expected a check to start');
+    expect(nextCheck({ ...load, wanted: true, attempt: 1, started: row.key })).toMatchObject({
+      kind: 'start',
+    });
   });
 });

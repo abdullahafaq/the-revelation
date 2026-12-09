@@ -17,6 +17,7 @@ import {
   checkedFingerprint,
   markChecked,
   markOffered,
+  nextCheck,
   type RetryHint,
   retryHint,
   rowPlan,
@@ -65,7 +66,8 @@ function browserStorage(): Storage | null {
 /**
  * Compares this device's progress with the account after sign-in and offers the difference once
  * per account. Page loads stay cheap: once the sheet has been offered, only the profile's row asks
- * for a check; before that, this device's side is read first, and Quran ID is asked only when
+ * for a check, and the row always reads the account, even after a load's check that skipped it.
+ * Before that, this device's side is read first, and Quran ID is asked only when
  * there is something here to bring and it has changed since a check last found nothing to bring
  * (a plan that is empty never opens the sheet, so it would otherwise be checked on every load).
  */
@@ -77,10 +79,13 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   // The account whose first check has finished; until it matches, toasts wait for the sheet.
   const [checkedFor, setCheckedFor] = useState<string | null>(null);
   const [wanted, setWanted] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
-  // The check started for this account and round: a later run of the effect (the profile's row
-  // asking, Strict Mode) leaves one in flight alone rather than cancel it and read everything again.
+  // The check last started: a later run of the effect under the same key (Strict Mode, the row
+  // asking again) leaves one in flight alone rather than cancel it and read everything again.
   const started = useRef<string | null>(null);
+  // The last check couldn't reach Quran ID: the row asks again when it next appears.
+  const unreachable = useRef(false);
   // Only the newest check may land; a sign-out makes any in flight stale.
   const latest = useRef(0);
 
@@ -92,38 +97,41 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       setSheetPlan(null);
       return;
     }
-    const key = account;
-    if (started.current === key) return;
     const storage = browserStorage();
     const offered = wasOffered(storage, account);
-    if (offered && !wanted) {
+    const step = nextCheck({ account, attempt, wanted, offered, started: started.current });
+    if (step.kind === 'running') return;
+    if (step.kind === 'none') {
       setCheckedFor(account);
       return;
     }
-    started.current = key;
+    started.current = step.key;
     latest.current += 1;
     const id = latest.current;
     const current = () => latest.current === id;
-    // The profile's row looks at the account itself, so it never trusts an earlier empty check.
-    const known = wanted ? null : checkedFingerprint(storage, account);
+    const known = step.trustFingerprint ? checkedFingerprint(storage, account) : null;
     void checkSync(local, quranId, known)
       .then(
         ({ plan: next, fingerprint }) => {
           if (!current()) return;
+          unreachable.current = false;
           const bring = rowPlan(next);
           markChecked(storage, account, bring ? null : fingerprint);
           setPlan(bring);
           if (bring && !offered) setSheetPlan((open) => open ?? bring);
         },
         () => {
-          // Quran ID unreachable: no offer and no row this time; the next page load asks again.
-          if (current()) setPlan(null);
+          // Quran ID unreachable: no offer and no row this time; the next page load, or the row
+          // appearing again, asks again.
+          if (!current()) return;
+          unreachable.current = true;
+          setPlan(null);
         },
       )
       .finally(() => {
         if (current()) setCheckedFor(account);
       });
-  }, [status, account, local, quranId, wanted]);
+  }, [status, account, local, quranId, wanted, attempt]);
 
   const openSheet = useCallback(() => setSheetPlan(plan), [plan]);
 
@@ -143,11 +151,15 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       const storage = browserStorage();
       const row = await checkSync(local, quranId, null).then(
         ({ plan: next, fingerprint }) => {
+          unreachable.current = false;
           const bring = rowPlan(next);
           markChecked(storage, account, bring ? null : fingerprint);
           return bring;
         },
-        () => null,
+        () => {
+          unreachable.current = true;
+          return null;
+        },
       );
       if (latest.current === id) setPlan(row);
       return { result, retry: retryHint(row) };
@@ -155,7 +167,13 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     [sheetPlan, quranId, local, account],
   );
 
-  const wantPlan = useCallback(() => setWanted(true), []);
+  const wantPlan = useCallback(() => {
+    setWanted(true);
+    if (unreachable.current) {
+      unreachable.current = false;
+      setAttempt((n) => n + 1);
+    }
+  }, []);
 
   const sheetOpen = sheetPlan !== null && status === 'signed-in';
   const busy = sheetOpen || (status === 'signed-in' && account !== checkedFor);

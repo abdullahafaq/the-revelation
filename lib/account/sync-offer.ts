@@ -55,3 +55,32 @@ export type RetryHint = 'profile' | 'later';
 export function retryHint(row: SyncPlan | null): RetryHint {
   return row === null || isEmptyPlan(row) ? 'later' : 'profile';
 }
+
+interface CheckInput {
+  account: string;
+  /** Goes up when a check that couldn't reach Quran ID should be tried again. */
+  attempt: number;
+  /** The profile's row is asking. */
+  wanted: boolean;
+  offered: boolean;
+  /** The key of the check last started, if any. */
+  started: string | null;
+}
+
+type CheckStep =
+  | { kind: 'running' }
+  | { kind: 'none' }
+  | { kind: 'start'; key: string; trustFingerprint: boolean };
+
+/**
+ * Whether to start a check. One already started under the same key is left alone (Strict Mode, the
+ * row asking again). The row asking makes a new key, so a load's check that trusted the fingerprint
+ * (and skipped the account) is followed by one that reads it: the row never trusts an earlier
+ * empty check.
+ */
+export function nextCheck({ account, attempt, wanted, offered, started }: CheckInput): CheckStep {
+  const key = `${account}:${attempt}:${wanted ? 'row' : 'load'}`;
+  if (started === key) return { kind: 'running' };
+  if (offered && !wanted) return { kind: 'none' };
+  return { kind: 'start', key, trustFingerprint: !wanted };
+}
