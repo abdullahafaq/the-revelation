@@ -1,6 +1,7 @@
 import { PaintedHero } from '@/components/layout/PaintedHero';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { HIDDEN_PAGES } from '@/lib/routes/hidden-pages';
 import { fill } from '@/lib/text/template';
 import styles from './FeelingHero.module.css';
 import { FeelingProgress } from './FeelingProgress';
@@ -18,7 +19,13 @@ export function FeelingHero({ imageKey, label, arabic, copy }: FeelingHeroProps)
     <PaintedHero imageKey={imageKey} size="feeling" pad="tight" priority>
       <div className={styles.inner}>
         <div className={styles.row}>
-          <Button href="/feelings" variant="glass" tone="art" size="sm" icon={<Icon name="left" size={16} />}>
+          <Button
+            href={HIDDEN_PAGES.feelings}
+            variant="glass"
+            tone="art"
+            size="sm"
+            icon={<Icon name="left" size={16} />}
+          >
             {copy.back}
           </Button>
           <FeelingProgress />

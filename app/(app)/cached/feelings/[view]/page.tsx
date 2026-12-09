@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { FeelingsGrid } from '@/components/feelings/FeelingsGrid';
 import { PaintedHero } from '@/components/layout/PaintedHero';
+import { surahNameFont } from '@/components/ui/surah-name-font';
 import { copy } from '@/lib/content/copy';
 import { getFeelings } from '@/lib/content/feelings';
 import { getReportHref, getSite } from '@/lib/content/site';
@@ -30,7 +31,7 @@ export default async function FeelingsPage({ params }: Props) {
   if ((await params).view !== HIDDEN_PARAM) notFound();
   const feelings = buildFeelingSummaries(await getFeelings());
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${surahNameFont.variable}`}>
       <PaintedHero imageKey={getSite().heroes.feelings} size="feelings" priority>
         <div className={styles.head}>
           <p className={styles.eyebrow}>{copy('feelings.eyebrow')}</p>

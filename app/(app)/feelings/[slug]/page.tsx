@@ -4,6 +4,7 @@ import { FeelingHero } from '@/components/feelings/FeelingHero';
 import { FeelingReading } from '@/components/feelings/FeelingReading';
 import { FeelingSession } from '@/components/feelings/FeelingSession';
 import { FeelingsNote } from '@/components/feelings/FeelingsNote';
+import { surahNameFont } from '@/components/ui/surah-name-font';
 import { copy, copyGroup } from '@/lib/content/copy';
 import { getReportHref, getSite } from '@/lib/content/site';
 import { loadFeeling } from '@/lib/feelings/load-feeling';
@@ -48,19 +49,21 @@ export default async function FeelingPage({ params }: Props) {
   const site = getSite();
   return (
     <FeelingSession view={view} t={feelingsCopy} reciterId={site.quran.defaultReciterId}>
-      <FeelingHero
-        imageKey={site.heroes.feelings}
-        label={view.label}
-        arabic={view.arabic}
-        copy={{ back: copy('feelings.allFeelingsLink'), heading: copy('feelings.whenYouFeelHeading') }}
-      />
-      <FeelingReading draft={view.draft}>
-        <FeelingsNote
-          text={copy('feelings.safetyNote')}
-          reportLabel={copy('feelings.reportErrorLink')}
-          reportHref={getReportHref()}
+      <div className={surahNameFont.variable}>
+        <FeelingHero
+          imageKey={site.heroes.feelings}
+          label={view.label}
+          arabic={view.arabic}
+          copy={{ back: copy('feelings.allFeelingsLink'), heading: copy('feelings.whenYouFeelHeading') }}
         />
-      </FeelingReading>
+        <FeelingReading draft={view.draft}>
+          <FeelingsNote
+            text={copy('feelings.safetyNote')}
+            reportLabel={copy('feelings.reportErrorLink')}
+            reportHref={getReportHref()}
+          />
+        </FeelingReading>
+      </div>
     </FeelingSession>
   );
 }

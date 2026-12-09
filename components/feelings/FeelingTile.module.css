@@ -73,7 +73,7 @@
 .arabic {
   flex: none;
   color: var(--gold-ink);
-  font-family: var(--font-logo);
+  font-family: var(--font-surah-name);
   font-size: var(--feel-tile-arabic);
   font-weight: var(--weight-regular);
   line-height: var(--leading-heading);

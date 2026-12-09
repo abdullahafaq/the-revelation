@@ -23,10 +23,10 @@
 
 .word {
   color: var(--gold-400);
-  font-family: var(--font-logo);
+  font-family: var(--font-surah-name);
   font-size: var(--feel-word);
   font-weight: var(--weight-regular);
-  line-height: 1.25;
+  line-height: var(--feel-leading-word);
 }
 
 .heading {

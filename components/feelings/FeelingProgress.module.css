@@ -16,7 +16,7 @@
   height: 2px;
   overflow: hidden;
   border-radius: 1px;
-  background: rgb(251 246 236 / 0.25);
+  background: var(--feel-progress-track);
 }
 
 .fill {

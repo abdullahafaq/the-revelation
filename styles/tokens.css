@@ -1022,6 +1022,13 @@
   --feel-en: 23px;
   --feel-story: 16px;
   --feel-progress-w: 120px;
+  --feel-progress-track: rgb(251 246 236 / 0.25);
+  --feel-en-max: 600px;
+  --feel-note-max: 720px;
+  --feel-story-max: 60ch;
+  --feel-leading-word: 1.25;
+  --feel-leading-en: 1.45;
+  --feel-leading-story: 1.65;
   --feel-surface: inset 0 0 0 1px rgb(27 26 46 / 0.06), 0 30px 60px -36px rgb(60 40 10 / 0.32);
   --feel-pin-fade: linear-gradient(
     180deg,

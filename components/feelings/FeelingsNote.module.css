@@ -1,6 +1,6 @@
 .note {
   align-self: center;
-  max-width: 720px;
+  max-width: var(--feel-note-max);
   color: var(--ink-muted);
   font-size: var(--text-sm);
   line-height: var(--leading-relaxed);
