@@ -1,8 +1,6 @@
 import { z } from 'zod';
+import { fitsQuranId } from './note-limits.ts';
 import type { Note, ProgressStore } from './types.ts';
-
-/** Quran ID refuses a note shorter than this (after trimming), so it is never sent. */
-export const NOTE_MIN_LENGTH = 6;
 
 /** Long enough for another tab's refresh to land its rotated cookie, short enough to go unnoticed (D-038). */
 const RETRY_AFTER_REFRESH_MS = 500;
@@ -110,9 +108,8 @@ export function createQuranIdStore({
   const byKey = (key: string) => `?key=${encodeURIComponent(key)}`;
 
   function noteText(text: string): string {
-    const trimmed = text.trim();
-    if (trimmed.length < NOTE_MIN_LENGTH) throw new Error('Note too short for Quran ID');
-    return trimmed;
+    if (!fitsQuranId(text)) throw new Error('Note outside what Quran ID accepts');
+    return text.trim();
   }
 
   async function bookmarkList(response: Response): Promise<string[]> {

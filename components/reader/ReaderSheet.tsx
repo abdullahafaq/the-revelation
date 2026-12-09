@@ -7,6 +7,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { noteProblem } from '@/lib/progress/note-check';
+import { NOTE_MAX } from '@/lib/progress/note-limits';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { ReflectFeed, ReflectKind, Tafsir, Verse } from '@/lib/qf/types';
 import { coveredRange, isReflectFeed, isTafsir, type SheetTab, sheetUrl } from '@/lib/reader/sheet-data';
@@ -488,6 +489,7 @@ function Note({ verseKey, t }: { verseKey: string; t: ReaderCopy }) {
       <textarea
         id="reader-note"
         rows={5}
+        maxLength={NOTE_MAX}
         value={text}
         onChange={(e) => {
           setText(e.target.value);

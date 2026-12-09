@@ -1,4 +1,5 @@
-import { NOTE_MIN_LENGTH, type QuranIdStore } from './quran-id-store.ts';
+import { fitsQuranId } from './note-limits.ts';
+import type { QuranIdStore } from './quran-id-store.ts';
 import type { Note, ProgressStore, ReadingSession } from './types.ts';
 
 /** `rv:v1:sync:<account>` = `'offered'`: the sync sheet is offered once per account on this device. */
@@ -30,7 +31,8 @@ type SyncTarget = Pick<QuranIdStore, 'addBookmark' | 'appendNote' | 'saveSession
 /**
  * Bookmarks are a union. The session goes across only if it is newer and at another verse. A note
  * is appended beside whatever the verse has, unless the account already holds the same text there.
- * A note too short for Quran ID stays on this device, or it would be offered again forever.
+ * A note Quran ID would refuse (too short or too long) stays on this device, or it would be offered
+ * again forever.
  */
 export function planSync(local: SyncSide, remote: SyncSide): SyncPlan {
   const remoteBookmarks = new Set(remote.bookmarks);
@@ -50,7 +52,7 @@ export function planSync(local: SyncSide, remote: SyncSide): SyncPlan {
     bookmarks: [...new Set(local.bookmarks)].filter((key) => !remoteBookmarks.has(key)),
     session: newer ? local.session : null,
     notes: local.notes.filter(
-      (note) => note.text.trim().length >= NOTE_MIN_LENGTH && !held.has(`${note.key}\n${note.text.trim()}`),
+      (note) => fitsQuranId(note.text) && !held.has(`${note.key}\n${note.text.trim()}`),
     ),
   };
 }

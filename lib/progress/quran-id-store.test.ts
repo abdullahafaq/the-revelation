@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createLocalStore } from './local-store.ts';
+import { NOTE_MAX } from './note-limits.ts';
 import { createQuranIdStore } from './quran-id-store.ts';
 
 interface Sent {
@@ -137,6 +138,13 @@ describe('writes', () => {
     const { fetch } = fakeFetch();
     const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
     await expect(store.saveNote('1:1', '  short ')).rejects.toThrow();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('refuses a note over the maximum without a request', async () => {
+    const { fetch } = fakeFetch();
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    await expect(store.saveNote('1:1', 'a'.repeat(NOTE_MAX + 1))).rejects.toThrow();
     expect(fetch).not.toHaveBeenCalled();
   });
 });

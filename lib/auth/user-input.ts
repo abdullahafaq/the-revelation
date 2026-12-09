@@ -1,13 +1,10 @@
 import 'server-only';
 import { z } from 'zod';
+import { NOTE_MAX, NOTE_MIN } from '../progress/note-limits.ts';
 import { getChapterMeta } from '../quran/chapters.ts';
 import { parseVerseKey, verseKeyProblem } from '../quran/verse-key.ts';
 
 // What the browser may send to /api/user/*. Checked here, so junk never reaches QF.
-
-/** QF's own limits on a note's body. */
-const NOTE_MIN = 6;
-const NOTE_MAX = 10_000;
 
 const ayahCounts: ReadonlyMap<number, number> = new Map(
   getChapterMeta().map((chapter) => [chapter.number, chapter.versesCount]),

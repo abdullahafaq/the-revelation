@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { NOTE_MAX } from './note-limits.ts';
 import type { QuranIdStore } from './quran-id-store.ts';
 import {
   applySync,
@@ -74,6 +75,11 @@ describe('planSync', () => {
 
   it('skips a local note too short for Quran ID to keep', () => {
     expect(planSync({ ...EMPTY, notes: [note('1:1', ' ok  ')] }, EMPTY).notes).toEqual([]);
+  });
+
+  it('skips a local note too long for Quran ID to keep', () => {
+    const long = note('1:1', 'a'.repeat(NOTE_MAX + 1));
+    expect(planSync({ ...EMPTY, notes: [long] }, EMPTY).notes).toEqual([]);
   });
 
   it('is empty when this device has nothing', () => {
