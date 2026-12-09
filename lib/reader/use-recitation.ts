@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { fetchWithRetry } from '../async/fetch-retry.ts';
 import { adjacentVerse, type Located, locate, seekMs } from '../audio/timing.ts';
 import type { ChapterAudio } from '../qf/types.ts';
 
@@ -102,7 +103,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
   const load = useCallback(async (): Promise<ChapterAudio | null> => {
     if (timings.current?.reciterId === reciterId) return timings.current.audio;
     try {
-      const response = await fetch(`/api/audio/${reciterId}/${surah}`);
+      const response = await fetchWithRetry(`/api/audio/${reciterId}/${surah}`);
       if (!response.ok) throw new Error(`audio ${response.status}`);
       const data: unknown = await response.json();
       if (!isChapterAudio(data)) throw new Error('audio: unexpected response');

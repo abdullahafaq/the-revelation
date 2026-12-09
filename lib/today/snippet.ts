@@ -6,7 +6,7 @@ const versePage = z.object({
   verses: z.array(z.object({ number: z.int(), translation: z.string() })),
 });
 
-/** The cached verse-page route that holds `ayah` (D-031); Today never adds a route of its own. */
+/** The verse-page route that holds `ayah` (D-039); Today never adds a route of its own. */
 export function snippetUrl(surah: number, ayah: number): string {
   return `/api/verses/${surah}/${pageOfAyah(ayah)}`;
 }

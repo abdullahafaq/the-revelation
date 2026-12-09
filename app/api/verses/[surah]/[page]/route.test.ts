@@ -19,10 +19,16 @@ describe('GET /api/verses/[surah]/[page]', () => {
     getVersesPage.mockReset();
   });
 
-  // Next caches whatever status a route handler returns; only a throw leaves no entry (D-031).
-  it('throws a QF failure instead of returning it', async () => {
+  it('answers a QF failure with an uncached 502', async () => {
     getVersesPage.mockRejectedValue(new QfError('network', '/oauth2/token'));
-    await expect(call('2', '2')).rejects.toBeInstanceOf(QfError);
+    const response = await call('2', '2');
+    expect(response.status).toBe(502);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('rethrows anything that is not a QF failure', async () => {
+    getVersesPage.mockRejectedValue(new TypeError('boom'));
+    await expect(call('2', '2')).rejects.toBeInstanceOf(TypeError);
   });
 
   it('is not found past the last page, without calling QF', async () => {
@@ -41,6 +47,7 @@ describe('GET /api/verses/[surah]/[page]', () => {
     getVersesPage.mockResolvedValue({ verses: [], nextPage: null, totalVerses: 286 });
     const response = await call('2', '6');
     expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
     expect(getVersesPage).toHaveBeenCalledWith(2, expect.objectContaining({ page: 6 }));
   });
 });
