@@ -18,24 +18,28 @@ interface AyahTextProps {
   children?: ReactNode;
 }
 
-/** A clause of one verse: no ayah-end mark (the verse goes on, or went before), and, when the whole verse is
- * shown, the clause's own words picked out. */
+/**
+ * A clause of one verse, word by word. A cut clause has no ayah-end mark (the verse goes on, or went
+ * before); the whole verse keeps its mark, with the clause's own words picked out.
+ */
 function ClauseWords({ ayah }: { ayah: StoryAyah }) {
   const { clause } = ayah;
   return ayah.verses.flatMap((verse) =>
-    verse.words.map((word) => (
-      <Fragment key={`${verse.key}-${word.position}`}>
-        <span
-          data-picked={
-            (clause && !clause.cut && word.position >= clause.fromWord && word.position <= clause.toWord) ||
-            undefined
-          }
-          className={styles.word}
-        >
-          {word.text}
-        </span>{' '}
-      </Fragment>
-    )),
+    verse.words
+      .map((word) => (
+        <Fragment key={`${verse.key}-${word.position}`}>
+          <span
+            data-picked={
+              (clause && !clause.cut && word.position >= clause.fromWord && word.position <= clause.toWord) ||
+              undefined
+            }
+            className={styles.word}
+          >
+            {word.text}
+          </span>{' '}
+        </Fragment>
+      ))
+      .concat(clause?.cut ? [] : [<AyahMark key={`${verse.key}-end`} number={verse.number} />]),
   );
 }
 
