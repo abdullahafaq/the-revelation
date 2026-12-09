@@ -111,14 +111,16 @@ async function attemptOnce<S extends z.ZodType>(
  */
 async function call<S extends z.ZodType>(token: string, request: Call<S>): Promise<z.infer<S>> {
   const { clientId } = await qfCredentials();
-  const isWrite = (request.method ?? 'GET') !== 'GET';
+  const method = request.method ?? 'GET';
 
   for (let attempt = 0; ; attempt++) {
     const result = await attemptOnce(token, clientId, request);
     if (result.done) return result.value;
 
     const { kind } = result.error;
-    const retry = isRetryable(kind) && !(isWrite && (kind === 'timeout' || kind === 'network'));
+    // A POST that failed ambiguously (timeout, gateway error) may already have created the thing,
+    // and retrying would duplicate it. Only a 429 is known not to have been processed.
+    const retry = method === 'POST' ? kind === 'rate_limited' : isRetryable(kind);
     if (!retry || attempt + 1 >= MAX_ATTEMPTS) throw result.error;
     await sleep(result.delayMs ?? backoff(attempt));
   }
@@ -281,8 +283,8 @@ function mappable(raw: RawNote[]): Note[] {
   });
 }
 
-/** Our "one note per verse" is the newest QF note whose ranges are exactly that verse. */
-export async function noteForVerse(token: string, key: string): Promise<{ id: string; note: Note } | null> {
+/** Every note whose range is exactly this key, newest first. */
+async function exactNotes(token: string, key: string): Promise<RawNote[]> {
   const range = parseVerseKey(key);
   const wanted = keyToRange(key);
   if (!range || !wanted) throw new QfError('bad_request', '/notes/by-verse', undefined, 'not a verse key');
@@ -293,9 +295,14 @@ export async function noteForVerse(token: string, key: string): Promise<{ id: st
     query: { verseKey },
     schema: notesPage,
   });
-  const newest = data
+  return data
     .filter((entry) => entry.ranges?.length === 1 && entry.ranges[0] === wanted)
-    .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0];
+    .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+}
+
+/** Our "one note per verse" is the newest QF note whose ranges are exactly that verse. */
+export async function noteForVerse(token: string, key: string): Promise<{ id: string; note: Note } | null> {
+  const [newest] = await exactNotes(token, key);
   return newest ? { id: newest.id, note: toNote(newest, key) } : null;
 }
 
@@ -338,14 +345,15 @@ export async function saveNote(token: string, key: string, text: string): Promis
   return toNote(data, key);
 }
 
+/** Removes every exact note for the verse, so an older one made on quran.com doesn't reappear. */
 export async function deleteNote(token: string, key: string): Promise<void> {
-  const existing = await noteForVerse(token, key);
-  if (!existing) return;
-  await callOrMissing(token, {
-    method: 'DELETE',
-    path: `/notes/${encodeURIComponent(existing.id)}`,
-    schema: anyResponse,
-  });
+  for (const entry of await exactNotes(token, key)) {
+    await callOrMissing(token, {
+      method: 'DELETE',
+      path: `/notes/${encodeURIComponent(entry.id)}`,
+      schema: anyResponse,
+    });
+  }
 }
 
 export interface GoalView {

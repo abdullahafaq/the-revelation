@@ -212,11 +212,13 @@ describe('notes', () => {
   });
 
   it('deleteNote removes the note, and does nothing when there is none', async () => {
-    replies = [json(fixture('notes-by-verse')), ok({ success: true })];
+    replies = [json(fixture('notes-by-verse')), ok(), ok()];
     const { deleteNote } = await load();
     await deleteNote('t', '2:255');
     expect(sent[1]?.method).toBe('DELETE');
     expect(sent[1]?.url.pathname).toBe('/auth/v1/notes/n-1');
+    expect(sent[2]?.url.pathname).toBe('/auth/v1/notes/n-old');
+    expect(sent).toHaveLength(3);
 
     sent.length = 0;
     replies = [json({ success: true, data: [] })];
@@ -291,6 +293,27 @@ describe('failures', () => {
     const result = (await settle(latestSession('t'))) as { surah: number };
     expect(result.surah).toBe(68);
     expect(sent).toHaveLength(3);
+  });
+
+  it('never retries a POST after a 5xx, which may already have created the thing', async () => {
+    replies = [json({}, 503), json({ success: true, data: {} })];
+    const { saveReadingSession } = await load();
+    expect(kindOf(await settle(saveReadingSession('t', 68, 4)))).toBe('server');
+    expect(sent).toHaveLength(1);
+  });
+
+  it('still retries a POST after a 429', async () => {
+    replies = [json({}, 429), json({ success: true, data: {} })];
+    const { saveReadingSession } = await load();
+    await settle(saveReadingSession('t', 68, 4));
+    expect(sent).toHaveLength(2);
+  });
+
+  it('retries a DELETE after a 503, since repeating it is safe', async () => {
+    replies = [json(fixture('bookmark')), json({}, 503), ok()];
+    const { removeBookmark } = await load();
+    await settle(removeBookmark('t', '68:4'));
+    expect(sent.map((call) => call.method)).toEqual(['GET', 'DELETE', 'DELETE']);
   });
 
   it('gives up after three attempts', async () => {
