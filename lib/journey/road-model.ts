@@ -1,4 +1,5 @@
 import { readerHref, storyHref } from '../quran/route-params.ts';
+import { storyPartHref } from '../story/routes.ts';
 import { ordinal } from '../text/ordinal.ts';
 import { fill } from '../text/template.ts';
 import { chapterGroups } from './groups.ts';
@@ -43,6 +44,8 @@ export interface HeadText {
   stripText: string;
   sceneKey: string;
   total: number;
+  /** "Watch the story" on the revelation road, which doesn't wait for progress; null on the juz road. */
+  story: { label: string; href: string } | null;
 }
 
 /** The header's action once the reader's progress is known. */
@@ -117,6 +120,7 @@ function revModel(data: JourneyData, t: JourneyCopy): RoadModel {
       stripText: fill(j.stripText, { n: c.id, title: c.title }),
       sceneKey: c.sceneKey,
       total,
+      story: { label: j.watchStory, href: storyPartHref(c.storyPart) },
     };
   });
   const stops = new Map(
@@ -174,6 +178,7 @@ function juzModel(data: JourneyData, t: JourneyCopy, tonight: number | null): Ro
       stripText: title,
       sceneKey: s.sceneKey,
       total: s.juzs.length,
+      story: null,
     };
   });
   const stops = new Map(

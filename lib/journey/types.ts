@@ -32,6 +32,8 @@ export interface JourneyChapter {
   scene: TodayImage;
   /** The painting's key in content/images.json, which names its dim token (`--journey-dim-…`). */
   sceneKey: string;
+  /** The Story part that tells this chapter (/story?part=n). */
+  storyPart: number;
   /** Surah numbers in revelation order. */
   surahs: number[];
 }

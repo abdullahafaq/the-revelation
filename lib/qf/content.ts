@@ -170,6 +170,30 @@ export async function getVersesPage(
   };
 }
 
+/**
+ * The ayahs of a key like `96:1-5` (or one ayah), word by word, with one translation: the 50-ayah
+ * pages of the surah that cover the range, cut down to it. A short page is a QF fault, not a
+ * shorter story.
+ */
+export async function getVerseRange(
+  key: string,
+  { translationId }: { translationId: number },
+): Promise<Verse[]> {
+  const range = parseVerseKey(key);
+  if (!range) throw new QfError('bad_request', 'verse range: a verse key like 96:1-5');
+  const pages = Array.from(
+    { length: Math.ceil(range.to / VERSES_PER_PAGE) - Math.ceil(range.from / VERSES_PER_PAGE) + 1 },
+    (_, i) => Math.ceil(range.from / VERSES_PER_PAGE) + i,
+  );
+  const loaded = await Promise.all(pages.map((page) => getVersesPage(range.surah, { page, translationId })));
+  const verses = loaded
+    .flatMap((page) => page.verses)
+    .filter((verse) => verse.number >= range.from && verse.number <= range.to);
+  if (verses.length !== range.to - range.from + 1)
+    throw new QfError('parse', `verses/by_chapter/${range.surah}`, undefined, 'ayahs missing from the range');
+  return verses;
+}
+
 /** One ayah, word by word, with one translation. A range key gives its first ayah. */
 export async function getVerse(
   verseKey: string,

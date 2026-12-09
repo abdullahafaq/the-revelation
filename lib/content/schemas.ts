@@ -143,9 +143,28 @@ const storyPartSchema = z.strictObject({
   /** A primary source to read further, e.g. a sunnah.com hadith. */
   link: z.url({ protocol: /^https$/ }).optional(),
   keyAyah: verseKey,
+  /** What the key ayah is shown with on the ending, like an ayah step's context and source. */
+  keyAyahContext: text.optional(),
+  keyAyahSource: source.optional(),
+  /** The clause of a single-ayah key ayah the ending shows: QF's 1-based word positions. */
+  keyAyahWords: z
+    .strictObject({ from: z.int().min(1), to: z.int().min(1) })
+    .refine((w) => w.from <= w.to, 'from must not come after to')
+    .optional(),
+  /** The translation sentence of that clause: 0-based `index` of `of` sentences in QF's text. */
+  keyAyahSentence: z
+    .strictObject({ index: z.int().min(0), of: z.int().min(1) })
+    .refine((s) => s.index < s.of, 'index must be below of')
+    .optional(),
   steps: z.array(storyStepSchema).min(1),
 });
-export const storyPartsSchema = z.array(storyPartSchema).min(1);
+const storyPartChecked = storyPartSchema.refine(
+  (p) =>
+    (p.keyAyahWords === undefined) === (p.keyAyahSentence === undefined) &&
+    (p.keyAyahWords === undefined || !p.keyAyah.includes('-')),
+  'keyAyahWords and keyAyahSentence go together, on a single-ayah keyAyah',
+);
+export const storyPartsSchema = z.array(storyPartChecked).min(1);
 
 const occasionSchema = z.strictObject({ kind: z.enum(['story', 'about']), text, source });
 
@@ -289,6 +308,23 @@ export type DuasFile = z.infer<typeof duasSchema>;
 export type ImageEntry = z.infer<typeof imageSchema>;
 
 const objectPosition = z.string().regex(/^\d{1,3}% \d{1,3}%$/, 'write a position like "50% 50%"');
+
+/** How one story part is staged over its painting (content/story/stage.json). */
+const stageEntrySchema = z.strictObject({
+  part: z.int().min(1),
+  /** The painting's object-position on the opener and the other full-width screens. */
+  pos: objectPosition,
+  /** Its object-position while a step panel is open, and its zoom then. */
+  stepPos: objectPosition,
+  stepScale: z.number().min(1).max(2),
+  /** Its object-position on narrow screens. */
+  mobilePos: objectPosition,
+  /** The year the part sits at on the timeline. */
+  mark: z.int().min(1),
+});
+export const stageSchema = z.array(stageEntrySchema).min(1);
+export type StageEntry = z.infer<typeof stageEntrySchema>;
+
 const mediaKey = z.string().regex(/^video\.[a-z0-9]+(?:-[a-z0-9]+)*$/, 'use video.kebab-case');
 const copyKey = z.string().regex(/^[a-z][a-zA-Z0-9]*$/, 'a key under "landing" in copy/en.json');
 

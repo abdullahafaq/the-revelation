@@ -20,6 +20,20 @@ const routes: Array<[RegExp, () => unknown]> = [
   [/\/resources\/translations$/, () => fixture('translations')],
 ];
 
+// A full page of 50 ayahs, cloned from one recorded verse, for the surahs we have no fixture of.
+function fullPage(surah: string, url: URL): unknown {
+  const first = Number(url.searchParams.get('page') ?? 1) * 50 - 49;
+  const template = (fixture('verses-68-p1') as { verses: Record<string, unknown>[] }).verses[0];
+  return {
+    verses: Array.from({ length: 50 }, (_, i) => ({
+      ...template,
+      verse_number: first + i,
+      verse_key: `${surah}:${first + i}`,
+    })),
+    pagination: { per_page: 50, current_page: 1, next_page: null, total_pages: 99, total_records: 4950 },
+  };
+}
+
 const requested: URL[] = [];
 let override: unknown;
 
@@ -29,6 +43,9 @@ const fetchMock = vi.fn<typeof fetch>(async (input) => {
     return new Response(JSON.stringify({ access_token: 'tok', expires_in: 3600 }));
   }
   requested.push(url);
+  const chapter = /\/verses\/by_chapter\/(\d+)$/.exec(url.pathname);
+  if (chapter && chapter[1] !== '68')
+    return new Response(JSON.stringify(override ?? fullPage(chapter[1] ?? '', url)));
   if (url.pathname.endsWith('/verses/by_chapter/68') && url.searchParams.get('page') === '2') {
     return new Response(JSON.stringify(fixture('verses-68-p2')));
   }
@@ -289,5 +306,45 @@ describe('content getters', () => {
     expect(verse.key).toBe('96:1');
     expect(verse.words.length).toBeGreaterThan(0);
     await expect(getVerse('nope')).rejects.toMatchObject({ kind: 'bad_request' });
+  });
+});
+
+describe('getVerseRange', () => {
+  it('asks for the page an ayah is on and returns just that ayah', async () => {
+    const { getVerseRange } = await load();
+    const verses = await getVerseRange('2:183', { translationId: 20 });
+    expect(verses.map((v) => v.key)).toEqual(['2:183']);
+    expect(requested).toHaveLength(1);
+    expect(requested[0]?.pathname).toMatch(/\/verses\/by_chapter\/2$/);
+    expect(requested[0]?.searchParams.get('page')).toBe('4');
+    expect(requested[0]?.searchParams.get('translations')).toBe('20');
+  });
+
+  it('returns every ayah of a range', async () => {
+    const { getVerseRange } = await load();
+    const verses = await getVerseRange('96:1-5', { translationId: 20 });
+    expect(verses.map((v) => v.number)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it('reads each page a range crosses', async () => {
+    const { getVerseRange } = await load();
+    const verses = await getVerseRange('2:49-52', { translationId: 20 });
+    expect(verses.map((v) => v.number)).toEqual([49, 50, 51, 52]);
+    expect(requested.map((u) => u.searchParams.get('page'))).toEqual(['1', '2']);
+  });
+
+  it('rejects a key that is not a verse key', async () => {
+    const { getVerseRange } = await load();
+    await expect(getVerseRange('abc', { translationId: 20 })).rejects.toMatchObject({ kind: 'bad_request' });
+    await expect(getVerseRange('2:0', { translationId: 20 })).rejects.toMatchObject({ kind: 'bad_request' });
+  });
+
+  it('throws when QF leaves an ayah of the range out', async () => {
+    const { getVerseRange } = await load();
+    override = {
+      verses: [],
+      pagination: { per_page: 50, current_page: 1, next_page: null, total_pages: 1, total_records: 0 },
+    };
+    await expect(getVerseRange('96:1-5', { translationId: 20 })).rejects.toMatchObject({ kind: 'parse' });
   });
 });

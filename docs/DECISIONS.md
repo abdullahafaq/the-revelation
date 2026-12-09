@@ -194,6 +194,8 @@ Also: the surah-name font (Aref Ruqaa 400, D-030) moved to `components/ui/surah-
 
 **Update · 2026-12-09 (feat/journey):** `pnpm warm` also visits `/journey`, the third hidden-route page (D-041): `/`, `/quran`, `/today`, `/journey` and the 114 surah pages, 118 requests.
 
+**Update · 2026-12-09 (feat/story):** `pnpm warm` also visits `/story`, the fourth hidden-route page (D-042): `/`, `/quran`, `/today`, `/journey`, `/story` and the 114 surah pages, 119 requests.
+
 ### D-040 · 2026-12-09 · Workers Paid, for the CPU limit
 
 **Decision:** the account is on Cloudflare **Workers Paid** ($5 a month, the owner's call), not the free plan. The Worker keeps the default CPU limit of 30 s per request. No code or config change goes with it.
@@ -221,10 +223,44 @@ Also: the surah-name font (Aref Ruqaa 400, D-030) moved to `components/ui/surah-
 
 - **Year marks along the road** (the board's 611…632 ticks) are left out: we have no sourced year per surah, and ticks placed by interpolation would print dates we can't stand behind. The overview strip still maps the road onto 610–632 by placing each stop linearly inside its chapter's `start`/`end` (a scroll position, not a claim), and each signpost shows its chapter's first year from `years`, as the board does.
 - **Year ranges:** only Al-Anfal's changed (the owner's answer). Chapter 7 is "622–624" with `end` 624.9; chapter 8 is "624–630" with `start` 624.9. Labels and boundaries only: no surah moves chapter, since membership follows the revelation order in content.
-- **"Watch the story"** in the chapter header is left out until `/story` exists (PR 2 adds it, to the chapter's `storyPart`). "Continue: {surah} →" stays.
+- ~~**"Watch the story"** in the chapter header is left out until `/story` exists (PR 2 adds it, to the chapter's `storyPart`).~~ Shipped with `/story` (see the update below). "Continue: {surah} →" stays.
 - **"Mark as read" on a juz** stays hidden, as on Today (D-037): a juz counts as read when every surah it touches is read. No new `ProgressStore` method.
 - **Patterns** (the lens chip, row and popover) are not built (Tier 3).
 - **Stops follow the board** (the owner's answer): a click, Enter or Space pins a stop's card (again closes it), hover only previews and never moves focus, Escape closes it and returns focus to the stop. "Its story" shows only when the surah has a story behind it (`behind.length > 0`) and links to `/quran/{n}#story`; the label's book icon uses the same check.
 - **The juz road's stretch subtitles** ("Al-Fatihah to An-Nisa") are hand-typed on the board and follow no single rule, so `stretches.json` names each stretch's `fromSurah`/`toSurah` (checked by `content:check`) and QF gives the names, in QF's spelling ("Al-'Ankabut").
 
 **Rejected:** a server-rendered road (the layout needs measured label widths, and progress decides where the road opens, so it would render twice and shift); per-order or per-preview cache entries (`searchParams` on the server, one KV entry per URL); loading every painting up front (six large downloads for one or two on screen); interpolated year marks (unsourced dates); shipping a guessed grain bitmap. **Revisit when:** `/story` exists (Watch the story), per-surah years are sourced (year marks), progress records a juz on its own (Mark as read), or the original grain file turns up.
+
+**Update · 2026-12-09 (feat/story):** "Watch the story" shipped (D-042). Each chapter head on the revelation road, desktop and phone, has a link to `/story?part={storyPart}`, server-rendered, with a 44 px target. `storyPart` is now carried through `buildJourneyData` and the road model. The other Journey leftovers (mobile DOM and focus order, crowding on short desktops) are still open in the ROADMAP.
+
+### D-042 · 2026-12-09 · /story: its own route group, a clause of 5:3 for the ending, and what was left off the board
+
+**Decision:** `/story` is the fourth page in the hidden-route table (D-037): `HIDDEN_PAGES` gains `story`, so `next.config.ts` rewrites `/story` to `app/(story)/cached/story/[view]` (`generateStaticParams → []`, `dynamicParams = true`, `revalidate = 518400`), `proxy.ts` answers `/cached/story/…` with the 404 page and `Cache-Control: no-store`, and `pnpm warm` visits `/story` (D-039's update line has the new count, 119). The route lives in its own group, `app/(story)/`, because Story is full screen: no nav, tab bar or footer. It has the same providers as `(app)` and its own `layout`, `loading.tsx` and `error.tsx`. The page never reads `searchParams`, so `/story` and `/story?part=4&step=2` are one cache entry; `?part=&step=` is read on the client in a layout effect and written with `history.replaceState`. `loadStory` makes one QF `getChapters()`, one `getChapterReciters()` and one `getVerseRange` per distinct verse key in `content/story/parts.json` (6 today). Any `QfError` throws, so a failed first render is an uncached error page (D-031).
+
+**Content.** `content/story/stage.json` holds each part's painting framing (`pos`, `stepPos`, `stepScale`, `mobilePos`) and the year on the timeline (`mark`), checked by `content:check`. It has no `side`: the step panel is always at the bottom left, as on the board. The owner approved edits to part 6 of `parts.json` only: `keyAyahContext` and `keyAyahSource` (the line about 5:3), `keyAyahWords` {40, 50} and `keyAyahSentence` {3 of 5}.
+
+**The ending is a clause of 5:3, not the whole verse** (the owner's call). The Arabic is QF's words 40 to 50 of the verse, the English is sentence 3 of 5 of QF's Saheeh International text with the footnote markup stripped, shown as an excerpt with ellipses from copy. The reference is "Al-Ma'idah 5:3", and the clause carries no ayah-end mark. It never throws at runtime: if the match fails, the ending shows the whole verse, smaller, with the clause in gold. The match is checked by a unit test on a recorded QF 5:3 fixture (`lib/story/__fixtures__/`), so a change in QF's words fails the build instead of the page. Recitation plays only the clause, by word timings; with no timings it plays the whole verse.
+
+**The masked أكملت.** The navy أكملت on the ending is the existing gold artwork, `calligraphy.part-6`, used as a CSS mask over `--story-ink` (the navy token; the reader's night bismillah does the same, M3). No new image. It is `role="img"` with its `aria-label` from `images.json`, and forced-colors mode gets a fallback.
+
+**Recitation streams** (the owner's check). Al-Baqarah's file is 116 MB. It loads by two 206 range requests, and under 1 MB had arrived when 2:183 started. WebKit (Playwright) plays and seeks correctly. A real iPhone check is still the owner's.
+
+**Rulings during the build:**
+
+- **R1:** the clip (play from a word to a word) is a pure controller, tested in Node. No jsdom, since that is a new dependency.
+- **R3:** `touch-action: pan-y pinch-zoom` on the stage: swipes move through the story, and zoom stays available.
+- **R4:** the phone timeline's dots are 24 × 44 px targets. Six 44-wide dots don't fit beside Back and Next; 24 px meets WCAG 2.5.8.
+- **R6:** the map sits beside its panel only when the panel gets at least 360 px; otherwise, as on portrait tablets and phones, the card stacks above the panel.
+- **R7:** Close and Escape go back after an in-app arrival (a soft navigation, or a same-origin referrer), and otherwise open `/journey`.
+- **R8:** the play button's name is constant, and its state is `aria-pressed`.
+- **R9:** the source line's opacity is 0.8, not the board's 0.6, so it reaches 4.5:1 over bright paintings.
+
+**Journey's "Watch the story"** is on each chapter head of the revelation road, desktop and phone, linking to `/story?part={storyPart}` (the D-041 update).
+
+**Off the board, on purpose:**
+
+- **Per-step source links.** The board derived sunnah.com links from each step's source text. Content has one `link` per part, so steps show their source line without a link. That is a content gap, listed in the PR and the ROADMAP.
+- **The "Two orders, one Quran" explainer**, **Patterns**, and the reader sheet's "Continue in Story mode →" (D-032) are not built.
+- **Parked minor:** with classic scrollbars the stacked tablet map's card overshoots the stage by about 7 px.
+
+**Rejected:** a server-rendered position from `searchParams` (one KV entry per URL, D-038); jsdom for the clip (a new dependency, R1); a new navy image for أكملت (the mask does it); showing the whole of 5:3 (the owner wanted the clause); throwing when the clause doesn't match (a bad QF change would take the ending down). **Revisit when:** steps get their own source links, the reader sheet gets "Continue in Story mode →", or a real iPhone shows the recitation can't stream.

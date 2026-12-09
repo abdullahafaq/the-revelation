@@ -1,0 +1,71 @@
+.inner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--story-ayah-gap);
+  min-height: 100%;
+  padding: var(--story-ayah-pad-t) var(--story-pad-x) var(--story-ayah-pad-b);
+  text-align: center;
+  text-shadow: var(--story-ayah-shadow);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--story-gold);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.context {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--story-ayah-context-ink);
+  font-family: var(--font-display);
+  font-size: var(--story-ayah-context);
+  font-style: italic;
+  line-height: var(--leading-normal);
+}
+
+.arabic {
+  max-width: var(--story-ayah-max);
+  color: var(--story-text-hi);
+  line-height: 1.95;
+}
+
+.rule {
+  width: var(--story-ayah-rule);
+  max-width: 70%;
+}
+
+.translation {
+  max-width: 56ch;
+  color: var(--story-text-hi);
+  font-size: var(--story-ayah-en);
+  font-weight: var(--weight-light);
+  line-height: 1.45;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-shadow: none;
+}
+
+.ref {
+  color: var(--story-gold);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--story-ref-tracking);
+  text-shadow: var(--story-ref-shadow);
+}
+
+.source {
+  margin: 0;
+  color: var(--story-ayah-source);
+  font-size: var(--story-source);
+}

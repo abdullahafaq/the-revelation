@@ -1,0 +1,9 @@
+.shell {
+  min-height: 100dvh;
+  background: var(--story-base);
+  color: var(--story-text);
+}
+
+.main:focus {
+  outline: none;
+}

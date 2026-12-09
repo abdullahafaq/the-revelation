@@ -1,0 +1,36 @@
+/* The story is a full-screen layer with no nav: painting, bars and the stage between them. A
+   one-finger sideways swipe is ours; vertical scrolling and pinch-zoom stay the browser's. */
+.story {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--story-base);
+  color: var(--story-text);
+  touch-action: pan-y pinch-zoom;
+}
+
+/* The stage takes focus only so the keys reach it; it is never a tab stop, so it shows no ring. */
+.story:focus-visible {
+  outline: none;
+}
+
+.stage {
+  position: absolute;
+  top: var(--story-bar-top);
+  right: 0;
+  bottom: var(--story-bar-bottom);
+  left: 0;
+  z-index: 2;
+}
+
+/* touch-action stops at a scroll container, so the screens' own scrolling boxes would otherwise let
+   the browser take a sideways swipe (pointercancel) before it reaches the story. */
+.stage * {
+  touch-action: pan-y pinch-zoom;
+}
+
+@media (min-width: 1100px) {
+  .stage[data-kind="final"] {
+    bottom: var(--story-stage-bottom-final);
+  }
+}

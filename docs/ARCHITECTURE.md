@@ -15,20 +15,22 @@ flowchart LR
 
 - **No database of our own.** Our content is JSON in the repo. A user's data lives in their Quran ID (QF User APIs), or in `localStorage` when signed out.
 - **Secrets stay on the Worker.** The browser never talks to QF's authenticated APIs directly. It calls our `/api/*` routes, which add the tokens.
-- **Quran pages are cached, not built up front.** No surah is pre-rendered at build (D-034: the build has no QF keys); each renders on its first visit and is then cached in Workers KV (`dynamicParams = true`). QF lets us keep its content for at most a week, so pages revalidate every 6 days (D-023). `pnpm warm` visits all 114 (plus `/`, `/quran`, `/today` and `/journey`) after a deploy, and a daily GitHub Actions job does the same, so judges never hit a cold page.
+- **Quran pages are cached, not built up front.** No surah is pre-rendered at build (D-034: the build has no QF keys); each renders on its first visit and is then cached in Workers KV (`dynamicParams = true`). QF lets us keep its content for at most a week, so pages revalidate every 6 days (D-023). `pnpm warm` visits all 114 (plus `/`, `/quran`, `/today`, `/journey` and `/story`) after a deploy, and a daily GitHub Actions job does the same, so judges never hit a cold page.
 
 ## Folder structure
 
 ```
-proxy.ts                  sends reader URLs that can't exist, and the hidden /cached routes, to the 404 page before rendering (D-033, D-036, D-037, D-041)
+proxy.ts                  sends reader URLs that can't exist, and the hidden /cached routes, to the 404 page before rendering (D-033, D-036, D-037, D-041, D-042)
 app/                      routes only: thin, compose components, no logic
   (marketing)/            the landing page `/`: its own nav and painted footer, no app shell; no loading.tsx (the page is prerendered, and a Suspense skeleton would hide the hero from LCP)
   (app)/                  app shell: nav + gradient footer, loading.tsx, error.tsx; styleguide/ (noindex)
-    quran/[surah]/ story/ feelings/ duas/ profile/ wrapped/ welcome/
+    quran/[surah]/ feelings/ duas/ profile/ wrapped/ welcome/
     cached/quran/[view]/  the Quran index, served as /quran by a next.config rewrite (D-036)
     cached/today/[view]/  Today, served as /today the same way (D-037)
     cached/journey/[view]/ Journey, served as /journey the same way (D-041)
     */loading.tsx         a skeleton for every route
+  (story)/                Story, full screen: no nav, tab bar or footer, the same providers, its own layout, loading.tsx and error.tsx (D-042)
+    cached/story/[view]/  Story, served as /story by a next.config rewrite (D-042)
   callback/route.ts       Quran ID OAuth redirect (the exact URI registered with QF)
   api/auth/{login,logout}/route.ts
   api/user/*/route.ts     proxies to QF User APIs (validated with zod)
@@ -44,7 +46,7 @@ components/
   quran/                  the Quran index: QuranIndex (the client island), toolbar, surah and juz tiles, chapter headings, skeleton
   today/                  Today: TodayHero (server; the painting and greeting picked by CSS from html[data-today-period]), TodayPage (the client island), the cards, MiniRoad, skeleton
   journey/                Journey: JourneyPage (the client island), the chrome that needs no geometry, in the first HTML (JourneyHeader, ChapterPanel, OverviewStrip, OrderSwitch), the sideways road (RoadSvg, RoadStops, Signpost, StopCard, RoadHint, JourneyBackdrop), the mobile road (MobileRoad, MobileChapterHead, ChapterChip), MeasureProbes, skeleton
-  story/ …                feature components, one per file, with a .module.css beside each
+  story/                  Story: StoryPage (the client island), the opener, steps, key ayah and ending screens, the Hijrah map (StoryMap, StoryMapSvg), the painted backdrop, top bar and footer, skeleton
 lib/
   qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers); user.ts in M5; __fixtures__/ (redacted, D-025)
   content/                loads + validates content/*.json: schemas.ts, one loader per file, references.ts + gaps.ts (used by content:check)
@@ -52,7 +54,8 @@ lib/
   progress/               one interface, two stores: quranIdStore + localStore
   quran/                  pure helpers: verse keys, revelation order, juz/page maths; meta.json (QF chapter + juz metadata snapshot) + meta.ts; the index's loader (load-index.ts, server-only), the juz-name fetch it shares with Journey (load-juz-names.ts) and view logic (index-view.ts)
   season/                 the Hijri date, Ramadan night and the next 1 Ramadan from Intl's islamic-umalqura calendar (no dependency)
-  routes/                 hidden-pages.ts: the pages served through hidden cached routes (quran, today, journey), shared by next.config, proxy and warm (D-037, D-041)
+  routes/                 hidden-pages.ts: the pages served through hidden cached routes (quran, today, journey, story), shared by next.config, proxy and warm (D-037, D-041, D-042)
+  story/                  Story: the server loader (load-story.ts) and data builder, the 5:3 clause match, the Hijrah map's stages, navigation (the URL's part and step, where Close goes), the pure ayah-clip controller and its hook
   journey/                Journey: the server loader (load-journey.ts) and data builder; pure maths for the road (layout-desk/-mobile, road-shape, strip, label widths, progress, groups, juz, scenes, card placement, view, physics, input) and the road model both roads draw from (road-model.ts); the client hooks (motion, gestures, controls, arrival, mobile road, stop card, order, stage size)
   today/                  Today's rules (period, season, preview, portion, journey, story of the day), the view builder, the pre-paint script, the Continue snippet hook and the server loader
   prepaint/               the one inline <head> script, joining the reader's and Today's pre-paint scripts
@@ -84,6 +87,7 @@ tests/                    e2e/ (Playwright + axe smoke per page); unit tests sit
 6. `/quran` is cached like a surah page through a hidden route (D-036): one QF `/chapters` call for names, the 30 juz-name verses (words referenced by `content/juz.json`), and everything else from meta.json and content. Read ticks, Continue and Ramadan are worked out in the browser.
 7. `/journey` is cached the same way (D-041), with the same QF calls (`/chapters`, a `QfError` throws; the juz names through the shared `loadJuzNames`, failing soft) plus `content/journey/` and the surah stories. The server renders everything that needs no geometry (header, chapter panel, strip labels) and a CSS-sized road box; the browser measures the labels after `document.fonts.ready`, lays out the road (`lib/journey/layout-*`), reads progress, the order (`?order=mushaf`) and the season, and loads at most the painting in view and the next.
 8. `lib/quran/meta.json` is a committed snapshot of QF chapter metadata (ayah counts, place, order, pages, juz, and each juz's surah ranges; no names, never Quran text), written by `pnpm qf:snapshot`. `content:check` bounds-checks every verse key against it and compares our revelation order with QF's.
+9. `/story` is cached the same way through its own route group (D-042): one QF `/chapters`, one chapter-reciters list and one verse range per distinct key in `content/story/parts.json`; any `QfError` throws. The page never reads `searchParams`: the browser reads `?part=&step=` in a layout effect, writes it with `replaceState`, and loads at most the painting in view and the next. The ending's clause of 5:3 is picked from QF's words by `keyAyahWords` and `keyAyahSentence`, with a whole-verse fallback.
 
 ### Quran Foundation endpoints (checked against api-docs.quran.foundation and the live API, 8 Dec 2026)
 

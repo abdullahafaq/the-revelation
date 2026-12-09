@@ -46,7 +46,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 ## M4 · The story → `v0.3.0` (Fri 11)
 
 - [x] Journey (desktop sideways road, mobile vertical, chapter panel, switch; D-041)
-- [ ] Story mode (6 parts)
+- [x] Story mode (6 parts; D-042)
 - [ ] ✂ Patterns
 - [x] ✂ mushaf order on Journey (the juz road and Ramadan's 30 nights, `?order=mushaf`)
 
@@ -73,10 +73,14 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Profile: heatmap from QF `activity_day`; reminders become `.ics` files or are hidden
 - [ ] Main: the command palette still offers "Turn on Kids mode"; don't port it (Kids mode was removed)
 - [x] Reader (M3): try QF's ornamental surah-name font for surah names and keep whichever looks better than Aref Ruqaa (Aref Ruqaa kept, D-030)
-- [ ] Assets the boards use but `Assets/` doesn't have: Story's navy أكملت (the ending screen) (the reader's night bismillah is the same image tinted through a CSS mask, M3)
+- [x] Assets the boards use but `Assets/` doesn't have: Story's navy أكملت (the ending screen); drawn as a CSS mask over `--story-ink` from the existing gold artwork, no new file (D-042; the reader's night bismillah does the same, M3)
 - [ ] Journey: swap the drawn road grain (`--journey-road-grain`, D-041) for the original file if it's recovered from Claude Design
 - [ ] Journey (Tier 2, PR 2 or later): on mobile the DOM and focus order is the chip, then all nine chapter heads' Continue links, then the road; interleave each chapter's head with its stops
 - [ ] Journey: below about 640 px of desktop height (1280 × 600) the up-next card tucks under the nav and the road's labels crowd the chapter header; pick a minimum stage height or a shorter header
+- [ ] Story: per-step source links; the board derived sunnah.com links from each step's source text, but content has one `link` per part, so the steps show their source line without a link (a content gap, listed in the PR)
+- [ ] Reader: "Continue in Story mode →" in the surah sheet (D-032)
+- [ ] Story: the "Two orders, one Quran" explainer is not built
+- [ ] Story: on a stacked tablet map (768 px, classic scrollbars) the map card overshoots the stage by about 7 px; parked as a minor
 - [x] Landing (M2): copy `Assets/video/hero-intro` + `hero-loop` (re-encoded without sound, served from `public/video/`, so no `media-src` change)
 - [ ] Landing: the Sign in links are hidden until Quran ID sign-in lands; set `"signIn": true` in `content/site.json` in M5
 - [ ] Footer links need pages: "How we source stories" (`/sources`) and "Privacy" (`/privacy`)

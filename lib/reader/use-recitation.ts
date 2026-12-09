@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { fetchWithRetry } from '../async/fetch-retry.ts';
+import { fetchChapterAudio } from '../audio/chapter-audio.ts';
 import { adjacentVerse, type Located, locate, seekMs } from '../audio/timing.ts';
 import type { ChapterAudio } from '../qf/types.ts';
 
@@ -13,15 +13,6 @@ const PROGRESS_STEP = 200;
 
 /** The board's speed cycle: 1 → 1.25 → 1.5 → 0.75 → 1. */
 export const SPEEDS = [1, 1.25, 1.5, 0.75] as const;
-
-function isChapterAudio(value: unknown): value is ChapterAudio {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof (value as ChapterAudio).url === 'string' &&
-    Array.isArray((value as ChapterAudio).verses)
-  );
-}
 
 interface Options {
   surah: number;
@@ -103,10 +94,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
   const load = useCallback(async (): Promise<ChapterAudio | null> => {
     if (timings.current?.reciterId === reciterId) return timings.current.audio;
     try {
-      const response = await fetchWithRetry(`/api/audio/${reciterId}/${surah}`);
-      if (!response.ok) throw new Error(`audio ${response.status}`);
-      const data: unknown = await response.json();
-      if (!isChapterAudio(data)) throw new Error('audio: unexpected response');
+      const data = await fetchChapterAudio(reciterId, surah);
       timings.current = { reciterId, audio: data };
       return data;
     } catch {

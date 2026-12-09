@@ -1,0 +1,98 @@
+.bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: var(--story-bar-top);
+  padding: 0 var(--story-pad-x);
+}
+
+.kicker {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--story-text-kicker);
+  font-size: var(--story-kicker);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: var(--story-text-shadow);
+}
+
+.title {
+  color: var(--story-text-hi);
+  font-family: var(--font-display);
+  font-size: var(--story-kicker-title);
+  font-weight: var(--weight-regular);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.short {
+  display: none;
+}
+
+.sources {
+  display: flex;
+  align-items: center;
+  height: var(--tap);
+  padding: 0 var(--space-2-5);
+  color: var(--story-text-hi);
+  font-size: var(--story-sources);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-shadow: var(--story-text-shadow);
+}
+
+.bar .close {
+  gap: var(--space-1-5);
+  min-height: var(--tap);
+  font-size: var(--story-close);
+}
+
+/* Inside the button's shrink-to-fit slot, globals' svg max-width would squeeze the icon. */
+.icon {
+  max-width: none;
+}
+
+/* Narrow: the kicker over the title, and the short draft label. */
+@media (max-width: 743px) {
+  .kicker {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .part {
+    color: var(--story-text-kicker-narrow);
+    font-size: var(--story-kicker-narrow);
+  }
+
+  .dot,
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .title {
+    overflow: hidden;
+    font-size: var(--story-kicker-title-narrow);
+    line-height: 1.2;
+    text-overflow: ellipsis;
+  }
+}

@@ -1,0 +1,181 @@
+.inner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--space-3) var(--story-pad-x) var(--space-5);
+  color: var(--story-ink);
+}
+
+/* The ivory glass the ending sits in (Main board rv-stivory), over the light painting. */
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--story-final-gap);
+  width: var(--story-final-w);
+  max-width: 100%;
+  padding: var(--story-final-pad);
+  border-radius: var(--story-ivory-radius);
+  background: var(--story-ivory-bg);
+  backdrop-filter: var(--story-ivory-blur);
+  -webkit-backdrop-filter: var(--story-ivory-blur);
+  box-shadow: var(--story-ivory-shadow);
+  text-align: center;
+}
+
+/* The calligraphy is a mask filled with navy, as the reader's bismillah is, so one asset serves
+   the dark and the light ending. */
+.calligraphy {
+  display: block;
+  flex: none;
+  height: min(var(--story-final-cal-h), var(--story-final-cal-vh));
+  max-width: 80%;
+  background-color: var(--story-ink);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+}
+
+.arabic {
+  color: var(--story-ink);
+  font-size: var(--story-final-ar);
+  line-height: 1.9;
+}
+
+.translation {
+  max-width: 54ch;
+  color: var(--story-ink);
+  font-size: var(--story-final-en);
+  line-height: 1.45;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.ref {
+  color: var(--story-ivory-ref);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--story-ref-tracking);
+}
+
+.note {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--story-ivory-muted);
+  font-size: var(--story-final-context);
+  line-height: var(--leading-normal);
+}
+
+.rule {
+  width: 240px;
+  max-width: 70%;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--story-final-heading);
+  font-weight: var(--weight-light);
+  line-height: 1.12;
+  letter-spacing: var(--tracking-display);
+}
+
+.line {
+  position: relative;
+  width: calc(100% - var(--story-final-line-inset));
+  max-width: var(--story-final-line-w);
+  height: var(--story-final-line-h);
+  margin-top: 2px;
+}
+
+.track {
+  position: absolute;
+  top: 9px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--story-gold-fill);
+  box-shadow: var(--story-final-line-glow);
+}
+
+.mark {
+  position: absolute;
+  top: calc(-1 * var(--space-2-5));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1-5);
+  width: var(--story-final-mark-w);
+  min-height: var(--tap);
+  margin-left: calc(var(--story-final-mark-w) / -2);
+  padding: var(--space-2-5) 0 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.dot {
+  flex: none;
+  width: var(--story-mark);
+  height: var(--story-mark);
+  border-radius: 50%;
+  background: var(--story-gold-fill);
+  box-shadow: var(--story-final-mark-glow);
+}
+
+.markLabel {
+  color: var(--story-ivory-muted);
+  font-size: var(--story-final-mark-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-badge);
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4-5);
+  margin-top: var(--space-1);
+}
+
+/* WebKit sizes an svg in a shrink-to-fit box from its content, so it is held to its own size. */
+.arrow {
+  max-width: none;
+}
+
+.start {
+  white-space: normal;
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .calligraphy {
+    background-color: CanvasText;
+  }
+}
+
+/* A verse shown whole, because its clause couldn't be matched, is set smaller to fit the card. */
+.card[data-whole] .arabic {
+  font-size: var(--story-final-ar-whole);
+}
+
+.card[data-whole] .translation {
+  font-size: var(--story-final-en-whole);
+}

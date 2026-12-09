@@ -110,6 +110,16 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         steps: [{ kind: 'step', heading: 'h', text: 't', source: 's' }],
       },
     ],
+    stage: [
+      {
+        part: 1,
+        pos: '50% 50%',
+        stepPos: '50% 50%',
+        stepScale: 1,
+        mobilePos: '50% 50%',
+        mark: 610,
+      },
+    ],
     feelingsIndex: ['sad'],
     feelings: new Map([
       [
@@ -208,6 +218,21 @@ describe('checkReferences', () => {
     expect(messages(content, { ...options, ayahCounts: new Map([[112, 4]]) })).toEqual([
       '"112:5" goes past the end of surah 112 (4 ayahs)',
     ]);
+  });
+
+  it('needs one staging entry for each story part, and none extra', () => {
+    const entry = (part: number) => ({
+      part,
+      side: 'left' as const,
+      pos: '50% 50%',
+      stepPos: '50% 50%',
+      stepScale: 1,
+      mobilePos: '50% 50%',
+      mark: 610,
+    });
+    expect(messages(bundle({ stage: [] }))).toEqual(['part 1 has no entry']);
+    expect(messages(bundle({ stage: [entry(1), entry(1)] }))).toEqual(['part 1 is staged twice']);
+    expect(messages(bundle({ stage: [entry(1), entry(2)] }))).toEqual(['part 2 is not in story/parts.json']);
   });
 
   it('needs the stretches to cover juz 1–30 once, in order', () => {

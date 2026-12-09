@@ -1,0 +1,95 @@
+.inner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--space-4) var(--story-pad-x) var(--story-step-pad-b);
+}
+
+.panel {
+  composes: glass from "./StoryGlass.module.css";
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--story-end-gap);
+  width: var(--story-end-w);
+  max-width: 100%;
+  padding: var(--story-panel-pad);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--story-gold);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.heading {
+  margin: 0;
+  color: var(--story-text-hi);
+  font-family: var(--font-display);
+  font-size: var(--story-heading);
+  font-weight: var(--weight-light);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.chip {
+  /* The chip keeps its 40 px look; the pseudo-element gives it a 44 px target. */
+  font-size: var(--story-end-chip);
+}
+
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--tap) - 100%) / -2) 0;
+}
+
+.number {
+  margin-inline-end: var(--space-2-5);
+  color: var(--story-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.more {
+  padding: 0 var(--space-1-5);
+  color: var(--story-end-more);
+  font-size: var(--story-end-chip);
+}
+
+.rule {
+  width: var(--story-ayah-rule);
+  max-width: 70%;
+}
+
+.next {
+  margin: 0;
+  color: var(--story-end-teaser-ink);
+  font-size: var(--story-end-chip);
+  line-height: var(--leading-normal);
+}
+
+.teaser {
+  color: var(--story-text-hi);
+  font-family: var(--font-display);
+  font-size: var(--story-end-teaser-size);
+}
+
+@media (max-width: 743px) {
+  .panel {
+    width: 100%;
+  }
+}

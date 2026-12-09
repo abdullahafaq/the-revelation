@@ -1,0 +1,55 @@
+/* How each story screen arrives (Main board rv-film2, rv-stcal, rv-stfade). A screen is keyed by its
+   place, so every move mounts it afresh and the entrance plays again. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: rise var(--dur-story-panel) var(--story-panel-delay) var(--ease-out) both;
+  }
+
+  .calligraphy {
+    animation: unveil var(--dur-story-cal) var(--ease-out) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .calligraphy {
+    animation: fade var(--dur-story-fade) ease both;
+    /* biome-ignore lint/complexity/noImportantStyles: globals' reduced-motion safety net cuts every animation to 1 ms with !important; the board keeps this 450 ms fade. */
+    animation-duration: var(--dur-story-fade) !important;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--story-panel-rise));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes unveil {
+  from {
+    opacity: 0;
+    transform: translateY(var(--story-cal-rise)) scale(var(--story-cal-scale));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

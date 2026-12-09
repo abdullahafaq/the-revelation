@@ -111,12 +111,20 @@
 }
 
 .continue,
-.read {
+.read,
+.watch {
   font-size: var(--text-md);
 }
 
+/* globals.css caps every svg at max-width: 100%, which WebKit counts as 0 wide when the pill sizes to
+   its content, so the label came out an icon short and was cut. */
+.watch svg {
+  max-width: none;
+}
+
 /* The board's small pill is 40 px tall; this keeps a 44 px target around it. */
-.read::before {
+.read::before,
+.watch::before {
   position: absolute;
   inset: min(0px, calc((100% - var(--tap)) / 2)) 0;
   content: "";

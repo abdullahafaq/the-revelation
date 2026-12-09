@@ -25,6 +25,7 @@ import {
   mediaSchema,
   revelationOrderSchema,
   siteSchema,
+  stageSchema,
   storyPartsSchema,
   stretchesSchema,
   surahSchema,
@@ -79,6 +80,7 @@ const juzNames = load('juz.json', juzNamesSchema);
 const chapters = load('journey/chapters.json', chaptersSchema);
 const stretches = load('journey/stretches.json', stretchesSchema);
 const storyParts = load('story/parts.json', storyPartsSchema);
+const stage = load('story/stage.json', stageSchema);
 const duas = load('duas.json', duasSchema);
 const feelingsIndex = load('feelings/index.json', feelingsIndexSchema);
 const today = load('today.json', todaySchema);
@@ -132,6 +134,7 @@ const parsed =
   chapters &&
   stretches &&
   storyParts &&
+  stage &&
   duas &&
   feelingsIndex &&
   today;
@@ -148,6 +151,7 @@ if (parsed) {
     chapters,
     stretches,
     storyParts,
+    stage,
     feelingsIndex,
     feelings,
     duas,

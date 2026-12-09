@@ -1,0 +1,439 @@
+{
+  "key": "5:3",
+  "number": 3,
+  "text": "حُرِّمَتۡ عَلَيۡكُمُ ٱلۡمَيۡتَةُ وَٱلدَّمُ وَلَحۡمُ ٱلۡخِنزِيرِ وَمَآ أُهِلَّ لِغَيۡرِ ٱللَّهِ بِهِۦ وَٱلۡمُنۡخَنِقَةُ وَٱلۡمَوۡقُوذَةُ وَٱلۡمُتَرَدِّيَةُ وَٱلنَّطِيحَةُ وَمَآ أَكَلَ ٱلسَّبُعُ إِلَّا مَا ذَكَّيۡتُمۡ وَمَا ذُبِحَ عَلَى ٱلنُّصُبِ وَأَن تَسۡتَقۡسِمُواْ بِٱلۡأَزۡلَٰمِۚ ذَٰلِكُمۡ فِسۡقٌۗ ٱلۡيَوۡمَ يَئِسَ ٱلَّذِينَ كَفَرُواْ مِن دِينِكُمۡ فَلَا تَخۡشَوۡهُمۡ وَٱخۡشَوۡنِۚ ٱلۡيَوۡمَ أَكۡمَلۡتُ لَكُمۡ دِينَكُمۡ وَأَتۡمَمۡتُ عَلَيۡكُمۡ نِعۡمَتِي وَرَضِيتُ لَكُمُ ٱلۡإِسۡلَٰمَ دِينٗاۚ فَمَنِ ٱضۡطُرَّ فِي مَخۡمَصَةٍ غَيۡرَ مُتَجَانِفٖ لِّإِثۡمٖ فَإِنَّ ٱللَّهَ غَفُورٞ رَّحِيمٞ",
+  "words": [
+    {
+      "position": 1,
+      "text": "حُرِّمَتۡ",
+      "translation": "Are made unlawful",
+      "transliteration": "ḥurrimat",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_001.mp3"
+    },
+    {
+      "position": 2,
+      "text": "عَلَيۡكُمُ",
+      "translation": "on you",
+      "transliteration": "ʿalaykumu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_002.mp3"
+    },
+    {
+      "position": 3,
+      "text": "ٱلۡمَيۡتَةُ",
+      "translation": "the dead animals",
+      "transliteration": "l-maytatu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_003.mp3"
+    },
+    {
+      "position": 4,
+      "text": "وَٱلدَّمُ",
+      "translation": "and the blood",
+      "transliteration": "wal-damu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_004.mp3"
+    },
+    {
+      "position": 5,
+      "text": "وَلَحۡمُ",
+      "translation": "and flesh",
+      "transliteration": "walaḥmu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_005.mp3"
+    },
+    {
+      "position": 6,
+      "text": "ٱلۡخِنزِيرِ",
+      "translation": "(of) the swine",
+      "transliteration": "l-khinzīri",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_006.mp3"
+    },
+    {
+      "position": 7,
+      "text": "وَمَآ",
+      "translation": "and what",
+      "transliteration": "wamā",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_007.mp3"
+    },
+    {
+      "position": 8,
+      "text": "أُهِلَّ",
+      "translation": "has been dedicated",
+      "transliteration": "uhilla",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_008.mp3"
+    },
+    {
+      "position": 9,
+      "text": "لِغَيۡرِ",
+      "translation": "to other than",
+      "transliteration": "lighayri",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_009.mp3"
+    },
+    {
+      "position": 10,
+      "text": "ٱللَّهِ",
+      "translation": "Allah",
+      "transliteration": "l-lahi",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_010.mp3"
+    },
+    {
+      "position": 11,
+      "text": "بِهِۦ",
+      "translation": "[on it]",
+      "transliteration": "bihi",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_011.mp3"
+    },
+    {
+      "position": 12,
+      "text": "وَٱلۡمُنۡخَنِقَةُ",
+      "translation": "and that which is strangled (to death)",
+      "transliteration": "wal-mun'khaniqatu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_012.mp3"
+    },
+    {
+      "position": 13,
+      "text": "وَٱلۡمَوۡقُوذَةُ",
+      "translation": "and that which is hit fatally",
+      "transliteration": "wal-mawqūdhatu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_013.mp3"
+    },
+    {
+      "position": 14,
+      "text": "وَٱلۡمُتَرَدِّيَةُ",
+      "translation": "and that which has a fatal fall",
+      "transliteration": "wal-mutaradiyatu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_014.mp3"
+    },
+    {
+      "position": 15,
+      "text": "وَٱلنَّطِيحَةُ",
+      "translation": "and that which is gored by horns",
+      "transliteration": "wal-naṭīḥatu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_015.mp3"
+    },
+    {
+      "position": 16,
+      "text": "وَمَآ",
+      "translation": "and that which",
+      "transliteration": "wamā",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_016.mp3"
+    },
+    {
+      "position": 17,
+      "text": "أَكَلَ",
+      "translation": "ate (it)",
+      "transliteration": "akala",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_017.mp3"
+    },
+    {
+      "position": 18,
+      "text": "ٱلسَّبُعُ",
+      "translation": "the wild animal",
+      "transliteration": "l-sabuʿu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_018.mp3"
+    },
+    {
+      "position": 19,
+      "text": "إِلَّا",
+      "translation": "except",
+      "transliteration": "illā",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_019.mp3"
+    },
+    {
+      "position": 20,
+      "text": "مَا",
+      "translation": "what",
+      "transliteration": "mā",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_020.mp3"
+    },
+    {
+      "position": 21,
+      "text": "ذَكَّيۡتُمۡ",
+      "translation": "you slaughtered",
+      "transliteration": "dhakkaytum",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_021.mp3"
+    },
+    {
+      "position": 22,
+      "text": "وَمَا",
+      "translation": "and what",
+      "transliteration": "wamā",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_022.mp3"
+    },
+    {
+      "position": 23,
+      "text": "ذُبِحَ",
+      "translation": "is sacrificed",
+      "transliteration": "dhubiḥa",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_023.mp3"
+    },
+    {
+      "position": 24,
+      "text": "عَلَى",
+      "translation": "on",
+      "transliteration": "ʿalā",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_024.mp3"
+    },
+    {
+      "position": 25,
+      "text": "ٱلنُّصُبِ",
+      "translation": "the stone altars",
+      "transliteration": "l-nuṣubi",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_025.mp3"
+    },
+    {
+      "position": 26,
+      "text": "وَأَن",
+      "translation": "and that",
+      "transliteration": "wa-an",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_026.mp3"
+    },
+    {
+      "position": 27,
+      "text": "تَسۡتَقۡسِمُواْ",
+      "translation": "you seek division",
+      "transliteration": "tastaqsimū",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_027.mp3"
+    },
+    {
+      "position": 28,
+      "text": "بِٱلۡأَزۡلَٰمِۚ",
+      "translation": "by divining arrows ",
+      "transliteration": "bil-azlāmi",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_028.mp3"
+    },
+    {
+      "position": 29,
+      "text": "ذَٰلِكُمۡ",
+      "translation": "that",
+      "transliteration": "dhālikum",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_029.mp3"
+    },
+    {
+      "position": 30,
+      "text": "فِسۡقٌۗ",
+      "translation": "(is) grave disobedience",
+      "transliteration": "fis'qun",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_030.mp3"
+    },
+    {
+      "position": 31,
+      "text": "ٱلۡيَوۡمَ",
+      "translation": "This day",
+      "transliteration": "l-yawma",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_031.mp3"
+    },
+    {
+      "position": 32,
+      "text": "يَئِسَ",
+      "translation": "(have) despaired",
+      "transliteration": "ya-isa",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_032.mp3"
+    },
+    {
+      "position": 33,
+      "text": "ٱلَّذِينَ",
+      "translation": "those who",
+      "transliteration": "alladhīna",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_033.mp3"
+    },
+    {
+      "position": 34,
+      "text": "كَفَرُواْ",
+      "translation": "disbelieved",
+      "transliteration": "kafarū",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_034.mp3"
+    },
+    {
+      "position": 35,
+      "text": "مِن",
+      "translation": "of",
+      "transliteration": "min",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_035.mp3"
+    },
+    {
+      "position": 36,
+      "text": "دِينِكُمۡ",
+      "translation": "your religion",
+      "transliteration": "dīnikum",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_036.mp3"
+    },
+    {
+      "position": 37,
+      "text": "فَلَا",
+      "translation": "so (do) not",
+      "transliteration": "falā",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_037.mp3"
+    },
+    {
+      "position": 38,
+      "text": "تَخۡشَوۡهُمۡ",
+      "translation": "fear them",
+      "transliteration": "takhshawhum",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_038.mp3"
+    },
+    {
+      "position": 39,
+      "text": "وَٱخۡشَوۡنِۚ",
+      "translation": "but fear Me",
+      "transliteration": "wa-ikh'shawni",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_039.mp3"
+    },
+    {
+      "position": 40,
+      "text": "ٱلۡيَوۡمَ",
+      "translation": "This day",
+      "transliteration": "l-yawma",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_040.mp3"
+    },
+    {
+      "position": 41,
+      "text": "أَكۡمَلۡتُ",
+      "translation": "I have perfected",
+      "transliteration": "akmaltu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_041.mp3"
+    },
+    {
+      "position": 42,
+      "text": "لَكُمۡ",
+      "translation": "for you",
+      "transliteration": "lakum",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_042.mp3"
+    },
+    {
+      "position": 43,
+      "text": "دِينَكُمۡ",
+      "translation": "your religion",
+      "transliteration": "dīnakum",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_043.mp3"
+    },
+    {
+      "position": 44,
+      "text": "وَأَتۡمَمۡتُ",
+      "translation": "and I have completed",
+      "transliteration": "wa-atmamtu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_044.mp3"
+    },
+    {
+      "position": 45,
+      "text": "عَلَيۡكُمۡ",
+      "translation": "upon you",
+      "transliteration": "ʿalaykum",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_045.mp3"
+    },
+    {
+      "position": 46,
+      "text": "نِعۡمَتِي",
+      "translation": "My Favor",
+      "transliteration": "niʿ'matī",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_046.mp3"
+    },
+    {
+      "position": 47,
+      "text": "وَرَضِيتُ",
+      "translation": "and I have approved",
+      "transliteration": "waraḍītu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_047.mp3"
+    },
+    {
+      "position": 48,
+      "text": "لَكُمُ",
+      "translation": "for you",
+      "transliteration": "lakumu",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_048.mp3"
+    },
+    {
+      "position": 49,
+      "text": "ٱلۡإِسۡلَٰمَ",
+      "translation": "[the] Islam",
+      "transliteration": "l-is'lāma",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_049.mp3"
+    },
+    {
+      "position": 50,
+      "text": "دِينٗاۚ",
+      "translation": "(as) a religion",
+      "transliteration": "dīnan",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_050.mp3"
+    },
+    {
+      "position": 51,
+      "text": "فَمَنِ",
+      "translation": "But whoever",
+      "transliteration": "famani",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_051.mp3"
+    },
+    {
+      "position": 52,
+      "text": "ٱضۡطُرَّ",
+      "translation": "(is) forced",
+      "transliteration": "uḍ'ṭurra",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_052.mp3"
+    },
+    {
+      "position": 53,
+      "text": "فِي",
+      "translation": "by",
+      "transliteration": "fī",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_053.mp3"
+    },
+    {
+      "position": 54,
+      "text": "مَخۡمَصَةٍ",
+      "translation": "hunger",
+      "transliteration": "makhmaṣatin",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_054.mp3"
+    },
+    {
+      "position": 55,
+      "text": "غَيۡرَ",
+      "translation": "(and) not",
+      "transliteration": "ghayra",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_055.mp3"
+    },
+    {
+      "position": 56,
+      "text": "مُتَجَانِفٖ",
+      "translation": "inclining",
+      "transliteration": "mutajānifin",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_056.mp3"
+    },
+    {
+      "position": 57,
+      "text": "لِّإِثۡمٖ",
+      "translation": "to sin",
+      "transliteration": "li-ith'min",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_057.mp3"
+    },
+    {
+      "position": 58,
+      "text": "فَإِنَّ",
+      "translation": "then indeed",
+      "transliteration": "fa-inna",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_058.mp3"
+    },
+    {
+      "position": 59,
+      "text": "ٱللَّهَ",
+      "translation": "Allah",
+      "transliteration": "l-laha",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_059.mp3"
+    },
+    {
+      "position": 60,
+      "text": "غَفُورٞ",
+      "translation": "(is) Oft-Forgiving",
+      "transliteration": "ghafūrun",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_060.mp3"
+    },
+    {
+      "position": 61,
+      "text": "رَّحِيمٞ",
+      "translation": "Most Merciful",
+      "transliteration": "raḥīmun",
+      "audioUrl": "https://audio.qurancdn.com/wbw/005_003_061.mp3"
+    }
+  ],
+  "translation": "Prohibited to you are dead animals, blood, the flesh of swine, and that which has been dedicated to other than Allāh, and [those animals] killed by strangling or by a violent blow or by a head-long fall or by the goring of horns, and those from which a wild animal has eaten, except what you [are able to] slaughter [before its death], and those which are sacrificed on stone altars, and [prohibited is] that you seek decision through divining arrows. That is grave disobedience. This day those who disbelieve have despaired of [defeating] your religion; so fear them not, but fear Me. This day I have perfected for you your religion and completed My favor upon you and have approved for you Islām as religion. But whoever is forced by severe hunger with no inclination to sin - then indeed, Allāh is Forgiving and Merciful.",
+  "page": 107,
+  "juz": 6,
+  "hizb": 11,
+  "sajdah": false
+}
