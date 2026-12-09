@@ -105,10 +105,11 @@ async function attemptOnce<S extends z.ZodType>(
 }
 
 /**
- * Calls one User API path and parses the reply. Retries rate limits and server errors with
- * backoff like `qfGet`. A write that timed out or lost its connection may already have landed,
- * so those aren't retried for writes. A 401 is not retried: refreshing the token is the
- * caller's job (it holds the refresh token).
+ * Calls one User API path and parses the reply, with backoff like `qfGet`. GET, PATCH and DELETE
+ * retry timeouts, network errors, 429s and 5xx: repeating them changes nothing. Only a POST is
+ * held back: it retries a 429 alone, since any other failure may already have created the row
+ * (a duplicate note). A 401 is never retried: refreshing the token is the caller's job (it holds
+ * the refresh token).
  */
 async function call<S extends z.ZodType>(token: string, request: Call<S>): Promise<z.infer<S>> {
   const { clientId } = await qfCredentials();
