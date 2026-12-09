@@ -4,6 +4,23 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Added
+
+- Journey at `/journey`, ported from the Journey board (M4, D-041):
+  - on desktop, the sideways road through the nine chapters of the revelation, 610–632, each under its own painting: wheel, drag with momentum, keyboard (←/→, Home, End) and the overview strip below to move along it; a signpost at each chapter's start; the light running up to your next surah, marked Up next
+  - the chapter header (calligraphy, the chapter's years and surah count, its line, how many you've read, Continue) and the chapter panel at the left, a rail under 1200 px that opens on hover or focus
+  - each stop's card on click, Enter or Space: the surah's meaning, ayahs, reading time, place in the revelation and story line, with Read and, where the surah has one, Its story; hover only previews, Escape closes it
+  - on phones, the road runs down the page with each chapter's header beside it, a chapter chip under the nav that opens the chapters in a sheet, and the card at the bottom
+  - the juz road (Revelation | Mushaf, kept in the URL as `?order=mushaf`): the 30 juz in six stretches, each juz with its traditional name in QF's words and its verse range; in Ramadan (or with `?preview=ramadan`) tonight's juz is marked Tonight
+  - read ticks, Up next and the counts come from your progress in the browser; the page itself is cached as one entry, and a full load fetches at most two paintings
+- `content/journey/stretches.json`: the juz road's six stretches, checked by `content:check`.
+
+### Changed
+
+- `pnpm warm` also visits `/journey` (D-039, D-041).
+- Journey's chapter years: chapter 7 (The Hijrah) is now 622–624 and chapter 8 (Building Madinah) 624–630, the owner's dating of Al-Anfal; no surah changed chapter.
+- PRs are merged with a merge commit, not squashed (`CLAUDE.md`).
+
 ## [0.2.0] - 2026-12-09 · Read: the surah reader, the Quran index and Today (M3)
 
 ### Added

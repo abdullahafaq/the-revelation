@@ -45,9 +45,10 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 
 ## M4 · The story → `v0.3.0` (Fri 11)
 
-- [ ] Journey (desktop sideways road, mobile vertical, chapter panel, switch)
+- [x] Journey (desktop sideways road, mobile vertical, chapter panel, switch; D-041)
 - [ ] Story mode (6 parts)
-- [ ] ✂ Patterns · ✂ mushaf order on Journey
+- [ ] ✂ Patterns
+- [x] ✂ mushaf order on Journey (the juz road and Ramadan's 30 nights, `?order=mushaf`)
 
 ## M5 · Your Quran → `v0.4.0` (Sat 12)
 
@@ -67,12 +68,15 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 
 ## Build leftovers from the design rounds
 
-- [ ] Journey: the hairline at the road's left start; year ranges in `journey/chapters.json` (Al-Anfal 624)
+- [x] Journey: the hairline at the road's left start; year ranges in `journey/chapters.json` (Al-Anfal 624)
 - [x] Reader: the goal ring is full when "Today's surah ✓"; "months left" counts from the goal's creation; the real Uthmani Hafs font + word timings
 - [ ] Profile: heatmap from QF `activity_day`; reminders become `.ics` files or are hidden
 - [ ] Main: the command palette still offers "Turn on Kids mode"; don't port it (Kids mode was removed)
 - [x] Reader (M3): try QF's ornamental surah-name font for surah names and keep whichever looks better than Aref Ruqaa (Aref Ruqaa kept, D-030)
-- [ ] Assets the boards use but `Assets/` doesn't have: Story's navy أكملت (the ending screen), Journey's road grain texture (the reader's night bismillah is the same image tinted through a CSS mask, M3)
+- [ ] Assets the boards use but `Assets/` doesn't have: Story's navy أكملت (the ending screen) (the reader's night bismillah is the same image tinted through a CSS mask, M3)
+- [ ] Journey: swap the drawn road grain (`--journey-road-grain`, D-041) for the original file if it's recovered from Claude Design
+- [ ] Journey (Tier 2, PR 2 or later): on mobile the DOM and focus order is the chip, then all nine chapter heads' Continue links, then the road; interleave each chapter's head with its stops
+- [ ] Journey: below about 640 px of desktop height (1280 × 600) the up-next card tucks under the nav and the road's labels crowd the chapter header; pick a minimum stage height or a shorter header
 - [x] Landing (M2): copy `Assets/video/hero-intro` + `hero-loop` (re-encoded without sound, served from `public/video/`, so no `media-src` change)
 - [ ] Landing: the Sign in links are hidden until Quran ID sign-in lands; set `"signIn": true` in `content/site.json` in M5
 - [ ] Footer links need pages: "How we source stories" (`/sources`) and "Privacy" (`/privacy`)
@@ -84,5 +88,5 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Reader: Saheeh International footnotes (QF `foot_notes`), left out in M3
 - [ ] Today: "Change goal" is hidden until there's a goal picker (M5/M6)
 - [ ] Today: "Remind me before Ramadan" is hidden; build it as a client-built `.ics` (night before 1 Ramadan, from Intl `islamic-umalqura`) with a remembered on/off state, or keep it hidden
-- [ ] Today: Ramadan's "Mark as read" for tonight's juz is hidden until progress records juz (Journey's 30 nights, M4)
+- [ ] Today and Journey: "Mark as read" on a juz is hidden until progress records juz on their own (D-037, D-041)
 - [ ] Toast sits under an open Sheet (the dialog is in the top layer); move toasts into the top layer if a sheet flow needs one
