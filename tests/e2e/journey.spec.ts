@@ -232,6 +232,21 @@ test.describe('Journey', () => {
       await expect(hovered).toHaveAttribute('aria-expanded', 'false');
       await expect(focused).toBeFocused();
     });
+
+    test('a pinned card closes when the page narrows to the phone road, and stays closed back', async ({
+      page,
+    }) => {
+      await openRoad(page);
+      const stop = page.locator(NEXT_STOP);
+      await stop.focus();
+      await page.keyboard.press('Enter');
+      await expect(stop).toHaveAttribute('aria-expanded', 'true');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(page.locator(CHIP)).toBeVisible();
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await expect(page.locator(NEXT_STOP)).toHaveAttribute('aria-label', /.+/);
+      await expect(page.locator(NEXT_STOP)).toHaveAttribute('aria-expanded', 'false');
+    });
   });
 
   test.describe('on a phone', () => {

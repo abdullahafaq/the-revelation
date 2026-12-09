@@ -236,6 +236,11 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
   }, [apply, motion]);
 
   const { close } = card;
+  // A card pinned on the sideways road doesn't wait under the road down the page to come back.
+  const desk = size !== null;
+  useEffect(() => {
+    if (!desk && card.pinned !== null) close();
+  }, [desk, card.pinned, close]);
   const pickChapter = useCallback(
     (index: number) => {
       const at = placed.current;
