@@ -34,6 +34,7 @@
   font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .card[data-variant="person"] .top {
@@ -43,6 +44,7 @@
   font-weight: var(--weight-light);
   letter-spacing: var(--tracking-snug);
   line-height: var(--leading-snug);
+  text-transform: none;
 }
 
 .arabic {

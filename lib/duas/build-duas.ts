@@ -69,9 +69,9 @@ export function buildDuas({ duas, qf, ayahs }: DuasInput): DuasData {
       translation: verses.map((v) => v.translation).join(' '),
       clause: null,
     };
-    let eyebrow = surahName.toUpperCase();
+    let eyebrow = surahName;
     if (dua.needsOnly) eyebrow = dua.who;
-    else if (person) eyebrow = person.name.toUpperCase();
+    else if (person) eyebrow = person.name;
     return {
       id: dua.id,
       draft: dua.status === 'draft',

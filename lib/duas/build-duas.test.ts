@@ -96,10 +96,10 @@ describe('buildDuas', () => {
   });
 
   it('names the person on the eyebrow, or who said it for a needs-only dua, or the surah', () => {
-    expect(data.duas.a?.eyebrow).toBe('ADAM');
+    expect(data.duas.a?.eyebrow).toBe('Adam');
     expect(data.duas.d?.eyebrow).toBe('AL-FATIHAH');
     expect(data.duas.e?.eyebrow).toBe('WHO E');
-    expect(data.duas.c?.eyebrow).toBe('AL-BAQARAH');
+    expect(data.duas.c?.eyebrow).toBe('Al-Baqarah');
   });
 
   it("uses the person's Arabic name and salutation, else the surah's Arabic name", () => {

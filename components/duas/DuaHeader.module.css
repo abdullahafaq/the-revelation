@@ -38,6 +38,7 @@
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .heading {
