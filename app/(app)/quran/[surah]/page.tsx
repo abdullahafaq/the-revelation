@@ -57,6 +57,12 @@ const readerCopy: ReaderCopy = {
   toasts: copyGroup('toasts'),
   common: copyGroup('common'),
   translations: copyGroup('translations'),
+  coachTip: {
+    label: copy('onboarding.tipAria'),
+    text: copy('onboarding.tipStory'),
+    study: copy('onboarding.tipStudy'),
+    close: copy('onboarding.tipCloseAria'),
+  },
 };
 
 export default async function SurahPage({ params }: Props) {

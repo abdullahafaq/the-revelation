@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import type { ReaderImage } from '@/lib/reader/types';
@@ -22,6 +22,8 @@ interface ReaderHeroProps {
   ambient: { label: string; onOpen(): void };
   /** "Continue from 68:12 →" when the last session stopped part-way through this surah. */
   resume: { label: string; onResume(): void } | null;
+  /** The one-time coach tip under the buttons, after a /welcome start. */
+  tip: ReactNode;
 }
 
 /** How far the painting drifts behind the text as the page scrolls (board: y × 0.3, to 900px). */
@@ -111,6 +113,7 @@ export function ReaderHero(props: ReaderHeroProps) {
             {props.info.label}
           </Button>
         </div>
+        {props.tip}
         {props.resume ? (
           <button type="button" className={styles.resume} onClick={props.resume.onResume}>
             {props.resume.label}
