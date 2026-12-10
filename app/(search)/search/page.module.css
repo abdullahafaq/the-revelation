@@ -1,0 +1,273 @@
+/* Plain app-shell fallback page for /search (no hero). */
+
+.page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: calc(660px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: calc(var(--nav-reserve) + var(--space-10)) var(--gutter) var(--space-11);
+}
+
+.heading {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+}
+
+.form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+}
+
+.form:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.searchIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: var(--tap);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--ink-muted);
+}
+
+.input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.submit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  box-shadow: var(--shadow-pill);
+  transition:
+    background-color var(--dur-fast) ease,
+    transform var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .submit:hover {
+    background: var(--pill-bg-hover);
+  }
+}
+
+.submit:active {
+  transform: scale(var(--press-scale));
+}
+
+.card {
+  padding: var(--space-2-5);
+  border-radius: var(--radius-lg);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3-5);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3-5);
+  border-radius: var(--radius-thumb);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--chip);
+  }
+}
+
+.badge,
+.badgeWide {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  width: 36px;
+}
+
+.badgeWide {
+  min-width: 48px;
+  padding: 0 var(--space-2-5);
+}
+
+.meta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  -webkit-mask-image: var(--clamp-fade);
+  mask-image: var(--clamp-fade);
+}
+
+.sub {
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  -webkit-mask-image: var(--clamp-fade);
+  mask-image: var(--clamp-fade);
+}
+
+/* DESIGN.md §1: never truncate Quran text; translation matches wrap in full. */
+.subQuran {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  white-space: normal;
+}
+
+.arabic {
+  flex: none;
+  color: var(--ink-2);
+  font-family: var(--font-quran);
+  font-size: var(--text-xl);
+}
+
+.wordGroup {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--hairline);
+}
+
+.wordGroupOnly {
+  padding-top: var(--space-1);
+}
+
+.sectionLabel {
+  margin: 0;
+  padding: var(--space-1-5) var(--space-3-5) var(--space-2);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-6) var(--space-3-5);
+  color: var(--ink-muted);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+.wordError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2-5) var(--space-3-5);
+  color: var(--ink-muted);
+  font-size: var(--text-md);
+}
+
+.retry {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  color: var(--teal-500);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.retry:hover {
+  text-decoration: underline;
+}
+
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3-5);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3-5);
+}
+
+.skeletonText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (max-width: 743px) {
+  .sub {
+    line-height: var(--leading-snug);
+    white-space: normal;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

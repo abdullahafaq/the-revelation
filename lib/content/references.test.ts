@@ -66,6 +66,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       footer: { privacy: 'Privacy' },
       landing: { stat: 'Stat' },
       today: { hello: 'Hello' },
+      search: { storyTitle: 'Story', storySub: 'Sub', pageSub: 'Page' },
     },
     images: { 'scene.a': { src: '/images/a.webp', width: 1, height: 1, alt: 'A' } },
     media: { 'video.a': { src: '/video/a.mp4', type: 'video/mp4', width: 1, height: 1, note: 'n' } },
@@ -158,6 +159,13 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       seasonScene: 'scene.a',
       reflectSurah: 96,
       links: { journey: '/journey', feeling: '/feelings/{slug}' },
+    },
+    search: {
+      badges: { juzPrefix: 'J', story: '✦', page: '→' },
+      defaults: [{ id: 'story', badge: '✦', storyPart: 1, titleKey: 'storyTitle', subKey: 'storySub' }],
+      pages: [{ id: 'quran', href: '/quran', subKey: 'pageSub' }],
+      shortcuts: [],
+      aliases: {},
     },
     ...patch,
   };

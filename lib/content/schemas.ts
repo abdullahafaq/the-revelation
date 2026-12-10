@@ -390,3 +390,48 @@ export const landingSchema = z.strictObject({
 
 export type MediaEntry = z.infer<typeof mediaSchema>[string];
 export type Landing = z.infer<typeof landingSchema>;
+
+const searchCopyKey = z.string().regex(/^[a-z][a-zA-Z0-9]*$/, 'a key under "search" in copy/en.json');
+
+const searchDefaultEntrySchema = z
+  .strictObject({
+    id,
+    badge: text,
+    href: z.string().startsWith('/').optional(),
+    storyPart: z.int().min(1).optional(),
+    orders: z.literal(true).optional(),
+    titleKey: searchCopyKey,
+    subKey: searchCopyKey,
+  })
+  .refine(
+    (entry) =>
+      Number(entry.href !== undefined) +
+        Number(entry.storyPart !== undefined) +
+        Number(entry.orders === true) ===
+      1,
+    'set exactly one of href, storyPart or orders',
+  );
+
+/** content/search.json: badges, empty-query defaults, page jumps and shortcuts for the ⌘K palette and /search. */
+export const searchContentSchema = z.strictObject({
+  badges: z.strictObject({
+    juzPrefix: text,
+    story: text,
+    page: text,
+  }),
+  defaults: z.array(searchDefaultEntrySchema).min(1),
+  pages: z.array(z.strictObject({ id, href: z.string().startsWith('/'), subKey: searchCopyKey })).min(1),
+  shortcuts: z.array(
+    z.strictObject({
+      id,
+      badge: text,
+      href: z.string().startsWith('/'),
+      titleKey: searchCopyKey,
+      subKey: searchCopyKey,
+      keywords: z.array(text).min(1),
+    }),
+  ),
+  aliases: z.record(z.string().regex(/^[a-z]+$/, 'use lowercase letters only'), surahNumber),
+});
+
+export type SearchContent = z.infer<typeof searchContentSchema>;

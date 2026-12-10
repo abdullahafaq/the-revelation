@@ -17,6 +17,7 @@ import { useRecitation } from '@/lib/reader/use-recitation';
 import { useVersePages } from '@/lib/reader/use-verse-pages';
 import { ordinal } from '@/lib/text/ordinal';
 import { fill } from '@/lib/text/template';
+import { MODAL_OPEN } from '@/lib/ui/modal';
 import { AaPanel } from './AaPanel';
 import { Bismillah } from './Bismillah';
 import { LoadMore } from './LoadMore';
@@ -379,8 +380,12 @@ export function Reader({ data, t }: ReaderProps) {
         altKey: event.altKey,
       });
       if (!action || action === 'escape' || aaOpen || sheet.open || momentOpen) return;
-      // A control that already used the key (a radiogroup, the ⋯ menu) keeps it.
-      if (event.defaultPrevented || target?.closest('[role="radiogroup"], [role="menu"], [role="dialog"]'))
+      // A control that already used the key (a radiogroup, the ⋯ menu) or any open modal keeps it.
+      if (
+        event.defaultPrevented ||
+        target?.closest('[role="radiogroup"], [role="menu"], [role="dialog"]') ||
+        document.querySelector(MODAL_OPEN)
+      )
         return;
       event.preventDefault();
       const playingAyah = playingKey ? Number(playingKey.split(':')[1]) : null;
