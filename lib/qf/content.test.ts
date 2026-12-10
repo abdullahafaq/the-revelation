@@ -235,6 +235,32 @@ describe('content getters', () => {
     expect(results[0]?.text).toBe('x y');
   });
 
+  it('strips highlight tags, footnote markers and HTML entities from search results', async () => {
+    override = {
+      result: {
+        navigation: [],
+        verses: [
+          {
+            key: '2:255',
+            result_type: 'ayah',
+            name: 'He is <em class="hlt">Merciful</em> &amp; &quot;Forgiving&quot;&#39;s<sup foot_note="1">1</sup> grace.',
+            arabic: '<span>اللَّهُ</span>',
+          },
+        ],
+      },
+    };
+    const { search } = await load();
+    const results = await search('merciful');
+    expect(results).toEqual([
+      {
+        key: '2:255',
+        type: 'ayah',
+        text: 'He is Merciful & "Forgiving"\'s grace.',
+        arabic: 'اللَّهُ',
+      },
+    ]);
+  });
+
   it('refuses chapter audio from a host the CSP does not allow', async () => {
     const raw = fixture('audio-174-68') as { audio_file: { audio_url: string } };
     raw.audio_file.audio_url = 'https://elsewhere.test/68.mp3';
