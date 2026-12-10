@@ -346,3 +346,15 @@ It is offered once per account per device (`rv:v1:sync:<account key>`, the key a
 **Stop your own `pnpm dev` first.** Playwright reuses a server already on port 3000, which would have no mock origins. `auth.spec.ts` therefore asserts the login redirect goes to `localhost:4010` and fails with "stop your own pnpm dev and rerun" if it doesn't.
 
 **Rejected:** testing against real Quran ID (a real account's password, rate limits, and no way to force an expired token); a mock inside the app (test code in production); `msw` (a new dependency, and it can't stand in for the authorize redirect). **Revisit when:** QF offers a sandbox or test client, or the project moves e2e to CI.
+
+### D-065 · 2026-12-10 · Search: ⌘K palette on live QF names, `/api/search` outside KV, and `/search` fallback
+
+**Decision:** the ⌘K command palette (`components/search/`) runs in the `(app)` layout and opens from the nav's search link, `⌘K`/`Ctrl+K`, or `/` outside inputs. Surah names, Arabic names and meanings are fetched once per browser session from `GET /api/search/chapters` (`force-dynamic`, `Cache-Control: public, max-age=86400`), prefetched on hover/focus of the search button; `lib/quran/meta.json` still holds no names (D-023), and numbers, verse keys (`2:255`) and juz queries resolve immediately from `meta.json` even before chapters arrive or when QF Search is down.
+
+**Word search** calls `GET /api/search?q=` (`force-dynamic`, `Cache-Control: public, max-age=300`, never KV, never per user) after a 250 ms debounce for text queries of 3–100 characters. `lib/qf/content.search()` strips highlight HTML and entities via `htmlToText` on the server; `filterAyahSearchResults` keeps up to 10 valid ayah matches. The palette shows at most 5 under an "In the Quran" label with full, wrapped translation text (DESIGN.md §1: never truncate Quran text), 2 skeleton rows while loading, and a quiet error + Try again that leaves local matches intact.
+
+**`/search?q=`** (`app/(search)/search/page.tsx`, `force-dynamic`, `noindex`) is the plain no-JS fallback page with the same `buildLocalResults` + QF word results (up to 10) in one ivory card, no painted hero. It lives in its own `(search)` route group reusing `(app)`'s layout without a `loading.tsx`, because a `loading.tsx` Suspense boundary streams a skeleton that cannot swap in when JavaScript is disabled. The nav's search button stays an `<a href="/search">` that prevents default and opens the palette when JS is active.
+
+**Left off the board:** "Turn on Kids mode" (removed in PRD) and the app-wide theme switch (only the reader has Night). "Tonight · Juz n" appears only during Ramadan or `?preview=ramadan`, matching Today.
+
+**Rejected:** putting surah names into `meta.json` (breaks D-023) or fetching them in the `(app)` layout (would call QF during builds, breaking D-034); caching `/api/search` in KV (unbounded query keys); highlighting matched words with `dangerouslySetInnerHTML` (breaks SECURITY.md rule 3). **Revisit when:** QF exposes a stable per-term offset array for safe React highlighting, or Feelings/Duas add per-feeling search rows.
