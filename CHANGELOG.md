@@ -4,6 +4,11 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Changed
+
+- Moving between pages now feels smoother: the page you leave fades out and the new one rises gently into place, while the nav bar stays still. Less motion is used for anyone who asks for it (D-106).
+- Signing in on your profile now uses Quran Foundation's own "Sign in with Quran ID" button (D-106).
+
 ### Added
 
 - **Welcome** (D-101 to D-104). A first visit's Open the app and Begin reading on the landing page now go through `/welcome`: one full-screen question over the dawn painting, "How would you like to start?", with three starts (cards on desktop, one panel of rows on phones).
