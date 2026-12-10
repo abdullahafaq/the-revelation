@@ -362,3 +362,17 @@ It is offered once per account per device (`rv:v1:sync:<account key>`, the key a
 **Draft feelings show the draft label** in the story section. A feeling whose `dua.link` names a missing dua already fails `pnpm content:check`. The dua step's link to `/duas` comes with the Duas page.
 
 **Rejected:** the step in the URL (a second cached entry per step, or a per-visit render); saving the ayah's text into a note (rule 2); fixed bottom actions on a phone (they would sit over the footer at the end of the page, so they are sticky inside the page instead). **Revisit when:** QF's content terms change, or the owner wants a shareable link to one card.
+
+### D-047 · 2026-12-10 · /duas: one cached page, a dua is a fragment, "Save" is a bookmark
+
+**Decision:** `/duas` is a hidden cached route like `/feelings` (`cached/duas/[view]`, `HIDDEN_PAGES.duas`), one entry re-rendered every 6 days. It loads every dua's ayahs from QF by verse key (`getVerseRange`, 4 at a time) and `/chapters` for surah names, and any `QfError` throws, so a failure is an uncached error page (D-031, D-037). `pnpm warm` visits it with the other hidden pages.
+
+**One dua is `/duas#<id>`**, the reading card shown client-side, so nothing per dua or per user is a second cache entry (the reader's `#story` works the same way). The page reads the fragment with `useSyncExternalStore` on `hashchange`, so a pasted link, the card, "Next dua" and the browser's Back all go through one path; an unknown id shows the list. "All duas" and Escape clear the fragment and return the list to the scroll position it was left at; they never call `history.back()`, since a dua reached from a feeling's link would otherwise leave the page. "Next dua" follows the order of the view you are in (the prophets: each person's duas, then their `also`, once each; by need: the needs in order), wrapping round; a dua that isn't in that view (a needs-only dua reached from a link) follows the other view's order. The view itself is client state, not in the URL.
+
+**"Save" bookmarks the dua's first ayah** through the progress store, as the reader does (`setBookmark(key, wantOn)`, never a blind toggle, optimistic with a rollback), so it works signed out (this device) and signed in (Quran ID). The bookmarks are read client-side only once a dua is open, and again if the store changes; the button waits for them. Nothing per user is in the cached HTML.
+
+**Feelings' dua step** gets a gold text link, "See it with the prophets' duas", to `duaHref(dua.link)`, only when the feeling's dua has a `link`.
+
+**Off the board, on purpose:** a card is a link whose name is its own text, not an `aria-label` (the board's label left out the visible Arabic and English, which axe fails under WCAG 2.5.3); the people's names are `h2` like the needs', since the board's `h3` straight after the page's `h1` skips a level; people cards show the whole translation, as the board's cut at the first full stop or semicolon is not a clean sentence split; the hero's switch is the shared `SegmentedControl` (a little larger than the board's); the board's card-grows-from-the-tap and scroll-reveal motion are left out (the reading card fades in as a feeling's does).
+
+**Rejected:** a route per dua (a cache entry each); the open dua in client state only (no Back, no link to share); `history.back()` for "All duas". **Revisit when:** the owner wants the by-need view in the URL, or the grow-from-the-tap motion.
