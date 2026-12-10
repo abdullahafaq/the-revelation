@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { PREF_LIMITS } from '@/lib/progress/local-store';
-import type { AmbientBackground } from '@/lib/progress/types';
+import type { AmbientBackdrop, AmbientBackground } from '@/lib/progress/types';
 import type { Reciter, Verse } from '@/lib/qf/types';
 import {
   AMBIENT_IDLE_MS,
@@ -42,6 +42,8 @@ interface AmbientPlayerProps {
   calmReciterIds: number[];
   reciterId: number;
   background: AmbientBackground;
+  backdrop: AmbientBackdrop;
+  showTranslation: boolean;
   arabicSize: number;
   translationSize: number;
   nextSurah: SurahLink | null;
@@ -51,6 +53,8 @@ interface AmbientPlayerProps {
   onStep(dir: 1 | -1): void;
   onReciter(id: number): void;
   onBackground(bg: AmbientBackground): void;
+  onBackdrop(backdrop: AmbientBackdrop): void;
+  onShowTranslation(show: boolean): void;
   onTextSize(dir: 1 | -1): void;
   onSetVolume(level: number): void;
   onContinueNext(surah: SurahLink): void;
@@ -73,6 +77,8 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     calmReciterIds,
     reciterId,
     background,
+    backdrop,
+    showTranslation,
     arabicSize,
     translationSize,
     nextSurah,
@@ -82,6 +88,8 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     onStep,
     onReciter,
     onBackground,
+    onBackdrop,
+    onShowTranslation,
     onTextSize,
     onSetVolume,
     onContinueNext,
@@ -101,6 +109,8 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
   const [sleepEndAt, setSleepEndAt] = useState<number | null>(null);
   const [remainingMs, setRemainingMs] = useState(0);
   const [announcement, setAnnouncement] = useState('');
+  const [displayOpen, setDisplayOpen] = useState(false);
+  const displayRef = useRef<HTMLDivElement>(null);
 
   const calmSet = useMemo(() => new Set(calmReciterIds), [calmReciterIds]);
   const verse = useMemo(() => verses.find((v) => v.number === ayahNumber) ?? null, [verses, ayahNumber]);
@@ -112,7 +122,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
       ? verse.words.map((w) => w.text).join(' ')
       : verse.text
     : '';
-  const translationText = verse?.translation ?? '';
+  const translationText = showTranslation ? (verse?.translation ?? '') : '';
   const fit = ambientFontFit(arabicText.length, translationText.length, arabicSize, translationSize);
 
   const handleExit = useCallback(() => {
@@ -172,14 +182,14 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
   const wakeControls = useCallback(() => {
     setControlsHidden(false);
     window.clearTimeout(idleTimer.current);
-    if (controlsFocused || surahEnded) return;
+    if (controlsFocused || surahEnded || displayOpen) return;
     idleTimer.current = window.setTimeout(() => {
       setControlsHidden(true);
     }, AMBIENT_IDLE_MS);
-  }, [controlsFocused, surahEnded]);
+  }, [controlsFocused, surahEnded, displayOpen]);
 
   useEffect(() => {
-    if (controlsFocused || surahEnded) {
+    if (controlsFocused || surahEnded || displayOpen) {
       window.clearTimeout(idleTimer.current);
       setControlsHidden(false);
       return;
@@ -188,7 +198,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
       setControlsHidden(true);
     }, AMBIENT_IDLE_MS);
     return () => window.clearTimeout(idleTimer.current);
-  }, [controlsFocused, surahEnded]);
+  }, [controlsFocused, surahEnded, displayOpen]);
 
   // Sleep timer countdown and 10 s volume fade-out.
   useEffect(() => {
@@ -262,6 +272,11 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
+      // The display options close first; a second Escape leaves ambient.
+      if (displayOpen) {
+        setDisplayOpen(false);
+        return;
+      }
       handleExit();
       return;
     }
@@ -343,12 +358,20 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
       className={styles.overlay}
       data-bg={background}
       data-idle={controlsHidden || undefined}
+      data-backdrop={backdrop}
       onCancel={(event) => {
         event.preventDefault();
+        if (displayOpen) {
+          setDisplayOpen(false);
+          return;
+        }
         handleExit();
       }}
       onPointerMove={wakeControls}
-      onPointerDown={wakeControls}
+      onPointerDown={(event) => {
+        wakeControls();
+        if (displayOpen && !displayRef.current?.contains(event.target as Node)) setDisplayOpen(false);
+      }}
       onKeyDown={onKeyDown}
     >
       {background === 'painting' ? (
@@ -372,6 +395,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
           </div>
           <div className={styles.dim} />
           <div className={styles.glow} />
+          {backdrop === 'clear' ? null : <div className={styles.veil} />}
         </div>
       ) : null}
 
@@ -436,7 +460,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
                   <p lang="ar" dir="rtl" className={styles.arabic}>
                     {arabicText}
                   </p>
-                  <p className={styles.translation}>{translationText}</p>
+                  {translationText ? <p className={styles.translation}>{translationText}</p> : null}
                 </div>
               ) : (
                 <p className={styles.loading}>{t.ambientLoading}</p>
@@ -491,78 +515,148 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
           </button>
         </div>
 
-        <div className={styles.group}>
-          <label className={styles.selectWrap}>
-            <select
-              className={styles.select}
-              aria-label={t.playerReciterAria}
-              value={reciterId}
-              onChange={(e) => onReciter(Number(e.target.value))}
-            >
-              {reciters.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {calmSet.has(r.id) ? fill(t.ambientCalmReciter, { name: r.name }) : r.name}
-                </option>
-              ))}
-            </select>
-            <Icon name="down" size={12} className={styles.chevron} />
-          </label>
+        <span className={styles.divider} aria-hidden="true" />
 
-          <fieldset className={styles.seg} aria-label={t.ambientBackgroundAria}>
-            <button
-              type="button"
-              className={styles.segBtn}
-              aria-pressed={background === 'painting'}
-              onClick={() => onBackground('painting')}
-            >
-              {t.ambientBgPainting}
-            </button>
-            <button
-              type="button"
-              className={styles.segBtn}
-              aria-pressed={background === 'plain'}
-              onClick={() => onBackground('plain')}
-            >
-              {t.ambientBgPlain}
-            </button>
-          </fieldset>
+        <label className={styles.selectWrap}>
+          <select
+            className={styles.select}
+            aria-label={t.playerReciterAria}
+            value={reciterId}
+            onChange={(e) => onReciter(Number(e.target.value))}
+          >
+            {reciters.map((r) => (
+              <option key={r.id} value={r.id}>
+                {calmSet.has(r.id) ? fill(t.ambientCalmReciter, { name: r.name }) : r.name}
+              </option>
+            ))}
+          </select>
+          <Icon name="down" size={12} className={styles.chevron} />
+        </label>
 
-          <div className={styles.sizeGroup}>
-            <button
-              type="button"
-              className={styles.sizeBtn}
-              onClick={() => onTextSize(-1)}
-              disabled={atMinSize}
-              aria-label={t.ambientSizeSmallerAria}
-            >
-              {t.ambientSizeSmaller}
-            </button>
-            <button
-              type="button"
-              className={styles.sizeBtn}
-              onClick={() => onTextSize(1)}
-              disabled={atMaxSize}
-              aria-label={t.ambientSizeLargerAria}
-            >
-              {t.ambientSizeLarger}
-            </button>
-          </div>
+        <label className={`${styles.selectWrap} ${styles.sleepWrap}`} data-on={sleepMinutes > 0 || undefined}>
+          <Icon name="moon" size={15} className={styles.leading} />
+          <select
+            className={`${styles.select} ${styles.withLeading}`}
+            aria-label={t.ambientSleepAria}
+            value={sleepMinutes}
+            onChange={(e) => handleSleepChange(Number(e.target.value) as SleepOption)}
+          >
+            {SLEEP_OPTIONS.map((m) => (
+              <option key={m} value={m}>
+                {m === 0 ? t.ambientSleepOff : fill(t.ambientSleepMinutes, { n: m })}
+              </option>
+            ))}
+          </select>
+        </label>
 
-          <label className={styles.selectWrap}>
-            <select
-              className={styles.select}
-              aria-label={t.ambientSleepAria}
-              value={sleepMinutes}
-              onChange={(e) => handleSleepChange(Number(e.target.value) as SleepOption)}
-            >
-              {SLEEP_OPTIONS.map((m) => (
-                <option key={m} value={m}>
-                  {m === 0 ? t.ambientSleepOff : fill(t.ambientSleepMinutes, { n: m })}
-                </option>
-              ))}
-            </select>
-            <Icon name="down" size={12} className={styles.chevron} />
-          </label>
+        <div className={styles.displayWrap} ref={displayRef}>
+          <button
+            type="button"
+            className={styles.displayBtn}
+            aria-expanded={displayOpen}
+            aria-controls="ambient-display"
+            aria-label={t.ambientDisplayAria}
+            onClick={() => setDisplayOpen((open) => !open)}
+          >
+            <Icon name="sliders" size={16} />
+            <span className={styles.displayLabel}>{t.ambientDisplay}</span>
+          </button>
+          {displayOpen ? (
+            <div id="ambient-display" className={styles.display}>
+              <div className={styles.option}>
+                <span className={styles.optionLabel}>{t.ambientBackgroundLabel}</span>
+                <fieldset className={styles.seg} aria-label={t.ambientBackgroundAria}>
+                  <button
+                    type="button"
+                    className={styles.segBtn}
+                    aria-pressed={background === 'painting'}
+                    onClick={() => onBackground('painting')}
+                  >
+                    {t.ambientBgPainting}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.segBtn}
+                    aria-pressed={background === 'plain'}
+                    onClick={() => onBackground('plain')}
+                  >
+                    {t.ambientBgPlain}
+                  </button>
+                </fieldset>
+              </div>
+
+              {background === 'painting' ? (
+                <div className={styles.option}>
+                  <span className={styles.optionLabel}>{t.ambientBackdropLabel}</span>
+                  <fieldset className={styles.seg} aria-label={t.ambientBackdropAria}>
+                    {(
+                      [
+                        ['veil', t.ambientBackdropVeil],
+                        ['blur', t.ambientBackdropBlur],
+                        ['clear', t.ambientBackdropClear],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        className={styles.segBtn}
+                        aria-pressed={backdrop === value}
+                        onClick={() => onBackdrop(value)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </fieldset>
+                </div>
+              ) : null}
+
+              <div className={styles.option}>
+                <span className={styles.optionLabel}>{t.ambientTranslationLabel}</span>
+                <fieldset className={styles.seg} aria-label={t.ambientTranslationAria}>
+                  <button
+                    type="button"
+                    className={styles.segBtn}
+                    aria-pressed={showTranslation}
+                    onClick={() => onShowTranslation(true)}
+                  >
+                    {t.ambientShow}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.segBtn}
+                    aria-pressed={!showTranslation}
+                    onClick={() => onShowTranslation(false)}
+                  >
+                    {t.ambientHide}
+                  </button>
+                </fieldset>
+              </div>
+
+              <div className={styles.option}>
+                <span className={styles.optionLabel}>{t.ambientTextSizeLabel}</span>
+                <div className={styles.seg}>
+                  <button
+                    type="button"
+                    className={styles.segBtn}
+                    onClick={() => onTextSize(-1)}
+                    disabled={atMinSize}
+                    aria-label={t.ambientSizeSmallerAria}
+                  >
+                    {t.ambientSizeSmaller}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.segBtn}
+                    onClick={() => onTextSize(1)}
+                    disabled={atMaxSize}
+                    aria-label={t.ambientSizeLargerAria}
+                  >
+                    {t.ambientSizeLarger}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
 
