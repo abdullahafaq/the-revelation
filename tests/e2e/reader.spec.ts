@@ -223,6 +223,8 @@ test.describe('Reader deep links', () => {
     await expect(line).not.toBeEmpty();
     const before = (await line.textContent()) ?? '';
 
+    // The reader bar (and its Aa button) slides in once the intro scrolls away.
+    await page.locator('main #ayah-3').scrollIntoViewIfNeeded();
     await page.getByRole('button', { name: 'Reading settings' }).click();
     const settings = page.getByRole('dialog', { name: 'Reading settings' });
     await settings.getByRole('combobox', { name: 'Translation' }).selectOption({ label: 'Abdel Haleem' });
