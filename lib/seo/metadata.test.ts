@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { getSite } from '../content/site.ts';
 import { pageMetadata, parseKeywords, surahMetaDescription, surahMetaTitle } from './metadata.ts';
 
 describe('pageMetadata', () => {
-  it('sets title, description, canonical and matching OpenGraph url', () => {
+  const siteName = getSite().name;
+
+  it('sets title, description, canonical and full OpenGraph fields including siteName, type and locale', () => {
     expect(
       pageMetadata({
         title: 'Al-Alaq · Surah 96',
@@ -14,6 +17,9 @@ describe('pageMetadata', () => {
       description: 'Makkan surah, revealed 1st.',
       alternates: { canonical: '/quran/96' },
       openGraph: {
+        siteName,
+        type: 'website',
+        locale: 'en',
         title: 'Al-Alaq · Surah 96',
         description: 'Makkan surah, revealed 1st.',
         url: '/quran/96',
@@ -24,7 +30,7 @@ describe('pageMetadata', () => {
   it('supports omitting title on landing while keeping og:title, and optional robots', () => {
     expect(
       pageMetadata({
-        ogTitle: 'The Revelation',
+        ogTitle: siteName,
         description: 'Every surah has a story.',
         path: '/',
       }),
@@ -32,7 +38,10 @@ describe('pageMetadata', () => {
       description: 'Every surah has a story.',
       alternates: { canonical: '/' },
       openGraph: {
-        title: 'The Revelation',
+        siteName,
+        type: 'website',
+        locale: 'en',
+        title: siteName,
         description: 'Every surah has a story.',
         url: '/',
       },

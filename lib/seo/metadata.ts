@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getSite } from '../content/site.ts';
 import { ordinal } from '../text/ordinal.ts';
 import { fill } from '../text/template.ts';
 
@@ -12,7 +13,10 @@ export interface PageMetadataInput {
   robots?: Metadata['robots'];
 }
 
-/** Builds per-page metadata with matching canonical URL and OpenGraph fields. */
+/**
+ * Builds per-page metadata with matching canonical URL and OpenGraph fields.
+ * Next.js shallow-merges `openGraph` per route, so `siteName`, `type` and `locale` are set here too.
+ */
 export function pageMetadata({ title, ogTitle, description, path, robots }: PageMetadataInput): Metadata {
   const openGraphTitle = title ?? ogTitle;
   return {
@@ -20,6 +24,9 @@ export function pageMetadata({ title, ogTitle, description, path, robots }: Page
     description,
     alternates: { canonical: path },
     openGraph: {
+      siteName: getSite().name,
+      type: 'website',
+      locale: 'en',
       ...(openGraphTitle === undefined ? {} : { title: openGraphTitle }),
       description,
       url: path,
