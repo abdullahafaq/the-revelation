@@ -46,3 +46,12 @@
   line-height: 1.5;
   color: var(--on-art-2);
 }
+
+/* Out-ranks the glass button's own on-art values (`.glass.art`), whatever order the sheets load in. */
+.row .signOut:is(a, button) {
+  --bg: var(--profile-sign-out-bg);
+  --hover: var(--profile-sign-out-hover);
+  --edge: var(--profile-sign-out-edge);
+  color: var(--on-art);
+  text-shadow: none;
+}

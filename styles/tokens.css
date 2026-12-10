@@ -1012,6 +1012,10 @@
   --profile-badge-drop: drop-shadow(0 10px 22px rgb(0 0 0 / 0.45));
   --profile-badge-inner: rgb(42 28 5 / 0.35);
   --profile-hero-text-min: 200px;
+  /* Sign out on the dawn painting: the board's navy glass, so it reads on a light sky. */
+  --profile-sign-out-bg: var(--glass-navy);
+  --profile-sign-out-hover: rgb(18 20 43 / 0.84);
+  --profile-sign-out-edge: rgb(245 239 228 / 0.16);
   --profile-tab-on-shadow: 0 1px 4px rgb(27 26 46 / 0.14);
   --profile-skeleton-name-w: 9ch;
   --profile-skeleton-line-w: 26ch;

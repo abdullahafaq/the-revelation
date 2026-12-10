@@ -85,7 +85,13 @@ export function ProfileHero({ copy, signOutCopy, signInHref, chapters }: Profile
             <p className={styles.line}>{signedIn ? copy.signedInLine : copy.signedOutLine}</p>
           </div>
           {signedIn ? (
-            <Button variant="glass" tone="art" onClick={() => void leave()} loading={leaving}>
+            <Button
+              variant="glass"
+              tone="art"
+              className={styles.signOut}
+              onClick={() => void leave()}
+              loading={leaving}
+            >
               {copy.signOutButton}
             </Button>
           ) : (
