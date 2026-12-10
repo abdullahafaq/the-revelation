@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { AccountRow } from '@/components/account/AccountRow';
 import { PaintedHero } from '@/components/layout/PaintedHero';
+import { GoalSetting } from '@/components/profile/GoalSetting';
 import { ProfileHero } from '@/components/profile/ProfileHero';
 import { ProfilePage } from '@/components/profile/ProfilePage';
 import { copy, copyGroup, pageCopy } from '@/lib/content/copy';
@@ -57,14 +58,42 @@ export default async function Page() {
         overview: null,
         journal: null,
         bookmarks: null,
-        // The account row moves into the Settings panel proper with the rest of Settings.
+        // The goal and account rows move into the Settings panel proper with the rest of Settings.
         settings: (
-          <AccountRow
-            copy={account}
-            loadingLabel={copy('common.loading')}
-            signInHref={signInHref}
-            credit={{ label: copy('account.dataCredit'), href: site.quranFoundationUrl }}
-          />
+          <>
+            <GoalSetting
+              copy={{
+                settingReadingGoal: profile.settingReadingGoal,
+                goalOptionSurah: profile.goalOptionSurah,
+                goalOptionJuz: profile.goalOptionJuz,
+                goalOptionMonths: profile.goalOptionMonths,
+                goalOptionMonthsOne: profile.goalOptionMonthsOne,
+                goalOptionOwn: profile.goalOptionOwn,
+                goalFromQuranId: profile.goalFromQuranId,
+                goalReplaceConfirm: profile.goalReplaceConfirm,
+                goalReplaceButton: profile.goalReplaceButton,
+                goalRemoveConfirm: profile.goalRemoveConfirm,
+                goalRemoveButton: profile.goalRemoveButton,
+                goalKeepButton: profile.goalKeepButton,
+                goalSavedQuranId: profile.goalSavedQuranId,
+                goalSavedDevice: profile.goalSavedDevice,
+                goalSaveFailed: profile.goalSaveFailed,
+                goalConflict: profile.goalConflict,
+                goalTryAgain: profile.goalTryAgain,
+                goalMonthsValue: profile.goalMonthsValue,
+                goalMonthsValueOne: profile.goalMonthsValueOne,
+                goalMonthsLess: profile.goalMonthsLess,
+                goalMonthsMore: profile.goalMonthsMore,
+              }}
+              loadingLabel={copy('common.loading')}
+            />
+            <AccountRow
+              copy={account}
+              loadingLabel={copy('common.loading')}
+              signInHref={signInHref}
+              credit={{ label: copy('account.dataCredit'), href: site.quranFoundationUrl }}
+            />
+          </>
         ),
       }}
     />

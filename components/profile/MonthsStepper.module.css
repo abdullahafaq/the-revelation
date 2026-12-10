@@ -1,0 +1,33 @@
+/* Under the goal row when months is picked: − value +, the buttons full 44 px targets on the row's chip. */
+
+.stepper {
+  display: inline-flex;
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--profile-seg-inset);
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+}
+
+.button {
+  color: var(--ink);
+}
+
+.stepper .button[aria-disabled="true"] {
+  opacity: 0.45;
+  color: var(--ink);
+  background: transparent;
+  transform: none;
+  cursor: default;
+}
+
+.value {
+  min-width: 10ch;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

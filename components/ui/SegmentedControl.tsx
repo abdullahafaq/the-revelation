@@ -14,11 +14,15 @@ interface SegmentedOption {
 export interface SegmentedControlProps {
   label: string;
   options: SegmentedOption[];
-  value: string;
+  /** Null checks no option (a choice not made yet); the first option then takes the focus. */
+  value: string | null;
   onChange: (value: string) => void;
   tone?: 'light' | 'art';
-  /** The board's toolbar size (40px options, 15px text); `fill` also stretches the options below 744px. */
-  size?: 'md' | 'toolbar';
+  /**
+   * The board's toolbar size (40px options, 15px text), or its settings rows' (34px options, 13px
+   * text); `fill` also stretches the options below 744px.
+   */
+  size?: 'md' | 'toolbar' | 'row';
   fill?: boolean;
 }
 
@@ -33,10 +37,9 @@ export function SegmentedControl({
 }: SegmentedControlProps) {
   const pillId = useId();
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
-  const selectedIndex = Math.max(
-    0,
-    options.findIndex((option) => option.value === value),
-  );
+  const checkedIndex = options.findIndex((option) => option.value === value);
+  const selectedIndex = value === null ? -1 : Math.max(0, checkedIndex);
+  const focusIndex = Math.max(0, selectedIndex);
 
   function move(to: number) {
     const target = options[(to + options.length) % options.length];
@@ -69,6 +72,7 @@ export function SegmentedControl({
           styles.group,
           tone === 'art' ? styles.art : '',
           size === 'toolbar' ? styles.toolbar : '',
+          size === 'row' ? styles.row : '',
           fill ? styles.fill : '',
         ].join(' ')}
       >
@@ -84,7 +88,7 @@ export function SegmentedControl({
               type="button"
               role="radio"
               aria-checked={selected}
-              tabIndex={selected ? 0 : -1}
+              tabIndex={index === focusIndex ? 0 : -1}
               className={[styles.option, selected ? styles.selected : ''].join(' ')}
               onClick={() => onChange(option.value)}
               onKeyDown={(event) => onKeyDown(event, index)}

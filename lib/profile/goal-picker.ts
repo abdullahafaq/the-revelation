@@ -1,0 +1,271 @@
+import type { SharedGoal } from '@/lib/goals/qf-goal';
+import { GoalConflict, type QuranIdStore } from '@/lib/progress/quran-id-store';
+import type { Goal, ProgressStore } from '@/lib/progress/types';
+import {
+  clampMonths,
+  GOAL_MONTHS_DEFAULT,
+  type GoalRowState,
+  goalConfirm,
+  showsQuranIdGoal,
+} from './goal-flow.ts';
+
+/** Long enough for a reader to finish stepping, so Quran ID gets one write, not one per press. */
+const SAVE_DELAY_MS = 800;
+
+type Choice = SharedGoal | { kind: 'own' };
+type Confirm = 'replace' | 'remove';
+type AccountWrite = { kind: 'save'; goal: SharedGoal } | { kind: 'remove' } | { kind: 'skip' };
+
+/** The last save's outcome; null before any, and while one is on its way. */
+type GoalStatus = 'saved-account' | 'saved-device' | 'failed' | 'conflict' | null;
+
+export interface GoalPickerView {
+  /** This device's choice has been read. */
+  loaded: boolean;
+  checked: Goal['kind'] | null;
+  months: number;
+  /** The months stepper shows under the row. */
+  stepper: boolean;
+  /** "A goal from Quran ID": a goal there this device has no choice for. */
+  fromQuranId: boolean;
+  confirm: Confirm | null;
+  status: GoalStatus;
+}
+
+export interface GoalPicker {
+  /** The same object until something changes, for `useSyncExternalStore`. */
+  view(): GoalPickerView;
+  subscribe(listener: () => void): () => void;
+  pick(kind: Goal['kind']): void;
+  /** Saved once the reader stops stepping, not on every press. */
+  setMonths(months: number): void;
+  confirm(): void;
+  keep(): void;
+  /** Sends the latest choice to Quran ID again after a failed save. */
+  retry(): void;
+  /** Writes a choice still waiting out the pause at once; the row is going away. */
+  dispose(): void;
+}
+
+interface Options {
+  store: Pick<ProgressStore, 'getGoal' | 'setGoal'>;
+  /** Null when signed out: then Quran ID is never asked or written. */
+  account: Pick<QuranIdStore, 'hasAccountGoal' | 'saveAccountGoal' | 'removeAccountGoal'> | null;
+}
+
+interface Write {
+  seq: number;
+  goal: Goal;
+  account: AccountWrite;
+}
+
+/**
+ * The reading goal row's flow: each choice is the reader's, so it lands on this device first and
+ * stays there whatever Quran ID says; Quran ID then gets the newest choice, one write at a time.
+ */
+export function createGoalPicker({ store, account }: Options): GoalPicker {
+  const signedIn = account !== null;
+  const listeners = new Set<() => void>();
+  let loaded = false;
+  let device: Goal | null = null;
+  let accountHasGoal: boolean | null = null;
+  let months = GOAL_MONTHS_DEFAULT;
+  // A pick waiting on the reader's confirm, or on Quran ID saying whether it holds a goal (null confirm).
+  let pending: { choice: Choice; confirm: Confirm | null } | null = null;
+  let status: GoalStatus = null;
+  let seq = 0;
+  let latest: Write | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let accountBusy = false;
+  let accountNext: Write | null = null;
+  let disposed = false;
+  let snapshot = build();
+
+  function row(): GoalRowState {
+    return { device, accountHasGoal, signedIn };
+  }
+
+  function build(): GoalPickerView {
+    return {
+      loaded,
+      checked: pending?.choice.kind ?? device?.kind ?? null,
+      months,
+      stepper: pending === null && device?.kind === 'months',
+      fromQuranId: pending === null && showsQuranIdGoal(row()),
+      confirm: pending?.confirm ?? null,
+      status,
+    };
+  }
+
+  function emit() {
+    if (disposed) return;
+    snapshot = build();
+    for (const listener of listeners) listener();
+  }
+
+  function settle(write: Write, outcome: Exclude<GoalStatus, null>) {
+    // An older write finishing says nothing about the choice on screen.
+    if (write.seq === seq) status = outcome;
+    emit();
+  }
+
+  function sendAccount(write: Write) {
+    accountNext = write;
+    if (accountBusy || account === null) return;
+    accountBusy = true;
+    void (async () => {
+      // A newer choice made while one is in flight replaces any waiting behind it, so a stale
+      // choice never reaches Quran ID after a newer one.
+      while (accountNext) {
+        const job = accountNext;
+        accountNext = null;
+        try {
+          if (job.account.kind === 'save') await account.saveAccountGoal(job.account.goal);
+          else await account.removeAccountGoal();
+          accountHasGoal = job.account.kind === 'save';
+          settle(job, 'saved-account');
+        } catch (error) {
+          settle(job, error instanceof GoalConflict ? 'conflict' : 'failed');
+        }
+      }
+      accountBusy = false;
+    })();
+  }
+
+  function write(job: Write) {
+    // This device's store keeps what it can and never rejects; Quran ID goes either way.
+    void store
+      .setGoal(job.goal)
+      .catch(() => undefined)
+      .then(() => {
+        if (job.seq !== seq) return;
+        if (job.account.kind === 'skip') {
+          accountNext = null;
+          settle(job, 'saved-device');
+          return;
+        }
+        sendAccount(job);
+      });
+  }
+
+  function flush() {
+    timer = null;
+    if (latest) write(latest);
+  }
+
+  function commit(choice: Choice, accountWrite: AccountWrite, debounce: boolean) {
+    pending = null;
+    if (choice.kind === 'months') months = choice.months;
+    device = { ...choice, createdAt: new Date().toISOString() };
+    status = null;
+    seq += 1;
+    latest = { seq, goal: device, account: accountWrite };
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    if (debounce) timer = setTimeout(flush, SAVE_DELAY_MS);
+    else write(latest);
+    emit();
+  }
+
+  function saveTo(choice: Choice): AccountWrite {
+    return signedIn && choice.kind !== 'own' ? { kind: 'save', goal: choice } : { kind: 'skip' };
+  }
+
+  function decide(choice: Choice) {
+    const confirm = goalConfirm(row(), choice.kind);
+    if (confirm) {
+      pending = { choice, confirm };
+      emit();
+      return;
+    }
+    commit(choice, saveTo(choice), false);
+  }
+
+  void store
+    .getGoal()
+    .catch(() => null)
+    .then((goal) => {
+      device = goal;
+      if (goal?.kind === 'months') months = goal.months;
+      loaded = true;
+      emit();
+    });
+
+  if (account) {
+    void account
+      .hasAccountGoal()
+      // Unknown counts as none: a confirm only ever holds back a save, and saving is never blocked.
+      .catch(() => false)
+      .then((has) => {
+        if (accountHasGoal === null) accountHasGoal = has;
+        const held = pending;
+        if (held && held.confirm === null) {
+          pending = null;
+          decide(held.choice);
+        }
+        emit();
+      });
+  }
+
+  return {
+    view: () => snapshot,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    pick(kind) {
+      if (!loaded) return;
+      if (kind === (pending?.choice.kind ?? device?.kind)) return;
+      // Back to what this device already holds: drop the waiting pick, nothing to save.
+      if (pending && kind === device?.kind) {
+        pending = null;
+        emit();
+        return;
+      }
+      const choice: Choice = kind === 'months' ? { kind, months } : { kind };
+      if (signedIn && accountHasGoal === null) {
+        pending = { choice, confirm: null };
+        emit();
+        return;
+      }
+      decide(choice);
+    },
+    setMonths(value) {
+      if (pending !== null || device?.kind !== 'months') return;
+      const next = clampMonths(value);
+      if (next === device.months) return;
+      const choice = { kind: 'months', months: next } as const;
+      commit(choice, saveTo(choice), true);
+    },
+    confirm() {
+      if (!pending?.confirm) return;
+      const { choice, confirm } = pending;
+      commit(choice, confirm === 'remove' ? { kind: 'remove' } : saveTo(choice), false);
+    },
+    keep() {
+      if (!pending?.confirm) return;
+      // Keeping the goal on Quran ID still sets own pace here; keeping it instead of a replace saves nothing.
+      if (pending.confirm === 'remove') commit(pending.choice, { kind: 'skip' }, false);
+      else {
+        pending = null;
+        emit();
+      }
+    },
+    retry() {
+      if (status !== 'failed' || latest === null || latest.account.kind === 'skip') return;
+      status = null;
+      emit();
+      sendAccount(latest);
+    },
+    dispose() {
+      if (timer !== null) {
+        clearTimeout(timer);
+        flush();
+      }
+      disposed = true;
+      listeners.clear();
+    },
+  };
+}

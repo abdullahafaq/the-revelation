@@ -1018,6 +1018,16 @@
   --profile-skeleton-stat-h: 132px;
   --profile-skeleton-block-h: 260px;
 
+  /* Profile board §11, the settings rows' segmented pills (segRows), and #goal's scroll and gold flash. */
+  --profile-seg-h: 34px;
+  --profile-seg-pad-x: 13px;
+  --profile-seg-inset: 3px;
+  --profile-seg-on-shadow: 0 1px 3px rgb(27 26 46 / 0.14);
+  --profile-goal-flash: rgb(217 164 65 / 0.14);
+  /* The board fades the gold in over 1200 ms, holds it to 1600 ms, then fades it out over 1200 ms. */
+  --dur-profile-goal-flash: 2800ms;
+  --profile-goal-scroll-margin: 160px;
+
   /* Feelings (Comfort board): the grid of feelings, and one feeling's reading card. Phone values below. */
   --feel-title: 60px;
   --feel-lead: 18px;

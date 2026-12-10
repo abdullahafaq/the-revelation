@@ -1,0 +1,113 @@
+/* Profile board §11, the "set-goal" segRow: label left, pills right, wrapping; below it the months
+   stepper, the confirm or save line, and its buttons, all in the row's gold flash. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+}
+
+.goal {
+  scroll-margin-top: var(--profile-goal-scroll-margin);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2-5) var(--space-3);
+  min-height: var(--account-row-h);
+  padding: var(--space-2-5) var(--account-row-pad);
+  box-sizing: border-box;
+}
+
+/* `#goal`: the board's gold wash, in and out. */
+.goal[data-flash] {
+  animation: goal-flash var(--dur-profile-goal-flash) ease;
+}
+
+@keyframes goal-flash {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+
+  43%,
+  57% {
+    background-color: var(--profile-goal-flash);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal[data-flash] {
+    animation-name: goal-flash-still;
+    animation-timing-function: linear;
+  }
+}
+
+/* Reduced motion: the gold is there, then gone, with no fade. */
+@keyframes goal-flash-still {
+  from,
+  to {
+    background-color: var(--profile-goal-flash);
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.label {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.sub,
+.line {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/* The live line stays in the page even when it has nothing to say, so what it says next is read out. */
+.extras {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2-5);
+  padding: 0 var(--account-row-pad);
+}
+
+.extras:has(> :not(.line:empty)) {
+  padding-bottom: var(--space-4);
+}
+
+.line {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The loading row: the real pills laid out but unseen, under a shimmer of their size. */
+.ghost {
+  position: relative;
+  display: flex;
+}
+
+.unseen {
+  visibility: hidden;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+}
