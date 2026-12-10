@@ -37,12 +37,14 @@ export function DuasSwitch({ list, dua }: DuasSwitchProps) {
       return;
     }
     window.scrollTo(0, openId === null ? listScroll.current : 0);
-    if (document.activeElement !== document.body) return;
+    // Focus is lost when it fell to the page or to the start we parked it at on the way in.
+    const main = document.getElementById('main');
+    if (document.activeElement !== document.body && document.activeElement !== main) return;
     const card =
       openId === null && closed !== null
         ? document.querySelector<HTMLElement>(`a[href="${duaHref(closed)}"]`)
         : null;
-    (card ?? document.getElementById('main'))?.focus({ preventScroll: true });
+    (card ?? main)?.focus({ preventScroll: true });
   }, [openId, listScroll]);
 
   useEffect(() => {
