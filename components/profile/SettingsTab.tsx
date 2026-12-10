@@ -15,6 +15,8 @@ interface SettingsTabProps {
   };
   preview: { heading: string; links: { label: string; href: string }[] };
   deleteData: DeleteDataCopy;
+  /** Locale for the numbers the delete sheet writes, from content. */
+  locale: string;
   /** The reading goal row (GoalSetting), placed inside the settings card. */
   goal: ReactNode;
   /** The account row (AccountRow): ID line, sign in or out, the sync row and QF's credit. */
@@ -32,6 +34,7 @@ export function SettingsTab({
   prefs,
   preview,
   deleteData,
+  locale,
   goal,
   account,
   loadingLabel,
@@ -43,7 +46,7 @@ export function SettingsTab({
       <PrefsCard {...prefs} goal={goal} loadingLabel={loadingLabel} error={error} />
       <PreviewLinks heading={preview.heading} links={preview.links} />
       {account}
-      <DeleteDataRow copy={deleteData} loadingLabel={loadingLabel} />
+      <DeleteDataRow copy={deleteData} locale={locale} loadingLabel={loadingLabel} />
     </>
   );
 }

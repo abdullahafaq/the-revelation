@@ -163,7 +163,13 @@ describe('countsText', () => {
   };
 
   it('fills each count, with the one-form for exactly one', () => {
-    expect(countsText({ surahs: 12, notes: 1, bookmarks: 0 }, copy)).toBe('12 S|one N|0 B');
-    expect(countsText({ surahs: 1, notes: 3, bookmarks: 1 }, copy)).toBe('one S|3 N|one B');
+    expect(countsText({ surahs: 12, notes: 1, bookmarks: 0 }, copy, 'en')).toBe('12 S|one N|0 B');
+    expect(countsText({ surahs: 1, notes: 3, bookmarks: 1 }, copy, 'en')).toBe('one S|3 N|one B');
+  });
+
+  it('writes large counts with the locale separators', () => {
+    expect(countsText({ surahs: 114, notes: 1284, bookmarks: 12000 }, copy, 'en')).toBe(
+      '114 S|1,284 N|12,000 B',
+    );
   });
 });

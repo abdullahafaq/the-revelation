@@ -23,6 +23,8 @@ interface DeleteDataSheetProps {
   failed: boolean;
   signedIn: boolean;
   copy: DeleteDataSheetCopy;
+  /** Locale the counts are written in, from content. */
+  locale: string;
   loadingLabel: string;
   onKeep(): void;
   onDelete(): void;
@@ -39,6 +41,7 @@ export function DeleteDataSheet({
   failed,
   signedIn,
   copy,
+  locale,
   loadingLabel,
   onKeep,
   onDelete,
@@ -70,7 +73,7 @@ export function DeleteDataSheet({
     >
       <p className={styles.line} aria-busy={counting}>
         {counts ? (
-          countsText(counts, copy)
+          countsText(counts, copy, locale)
         ) : failed ? (
           copy.sub
         ) : (

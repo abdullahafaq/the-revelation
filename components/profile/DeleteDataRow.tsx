@@ -15,6 +15,8 @@ export interface DeleteDataCopy extends DeleteDataSheetCopy {
 
 interface DeleteDataRowProps {
   copy: DeleteDataCopy;
+  /** Locale the sheet's counts are written in, from content. */
+  locale: string;
   loadingLabel: string;
 }
 
@@ -22,7 +24,7 @@ interface DeleteDataRowProps {
  * Settings' last row: deletes what this device holds (even while signed in, when Quran ID keeps its
  * own) after a confirm, then says so once the sheet has gone and the focus is back on this row.
  */
-export function DeleteDataRow({ copy, loadingLabel }: DeleteDataRowProps) {
+export function DeleteDataRow({ copy, locale, loadingLabel }: DeleteDataRowProps) {
   const { status } = useAccount();
   const { local } = useSyncStores();
   const forget = useForgetDevice();
@@ -56,6 +58,7 @@ export function DeleteDataRow({ copy, loadingLabel }: DeleteDataRowProps) {
         failed={view.failed}
         signedIn={status === 'signed-in'}
         copy={copy}
+        locale={locale}
         loadingLabel={loadingLabel}
         onKeep={flow.keep}
         onDelete={flow.confirm}

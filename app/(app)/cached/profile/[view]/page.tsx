@@ -238,6 +238,7 @@ export default async function Page({ params }: Props) {
               close: copy('common.close'),
               done: profile.deleteDataDone,
             }}
+            locale={getToday().dateLocale}
             goal={
               <GoalSetting
                 copy={{

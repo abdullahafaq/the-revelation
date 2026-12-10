@@ -94,15 +94,15 @@ export interface CountsCopy {
   bookmarksOne: string;
 }
 
-function count(n: number, many: string, one: string): string {
-  return n === 1 ? one : fill(many, { n });
+function count(n: number, many: string, one: string, locale: string): string {
+  return n === 1 ? one : fill(many, { n: n.toLocaleString(locale) });
 }
 
 /** "12 read surahs, 1 note, 5 bookmarks on this device", from the content copy. */
-export function countsText(counts: DeviceCounts, copy: CountsCopy): string {
+export function countsText(counts: DeviceCounts, copy: CountsCopy, locale: string): string {
   return fill(copy.counts, {
-    surahs: count(counts.surahs, copy.surahs, copy.surahsOne),
-    notes: count(counts.notes, copy.notes, copy.notesOne),
-    bookmarks: count(counts.bookmarks, copy.bookmarks, copy.bookmarksOne),
+    surahs: count(counts.surahs, copy.surahs, copy.surahsOne, locale),
+    notes: count(counts.notes, copy.notes, copy.notesOne, locale),
+    bookmarks: count(counts.bookmarks, copy.bookmarks, copy.bookmarksOne, locale),
   });
 }
