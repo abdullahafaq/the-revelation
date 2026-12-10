@@ -1,4 +1,5 @@
 import type { IndexChapter, IndexJuz, IndexSurah, JuzRange, QuranIndexData, QuranOrder } from './index-types';
+import { latinDigits, normaliseLatin, stripArabicMarks } from './normalise.ts';
 
 export interface IndexFilters {
   era?: 'makkah' | 'madinah';
@@ -69,29 +70,6 @@ const SHORT_BELOW = 30;
 const LONG_FROM = 100;
 const MIN_PCT = 4;
 const MAX_RANGES_SHOWN = 3;
-
-const LATIN_NOISE = /[\s\-'’‘`ʿʾ]/gu;
-// Tashkeel, tatweel and Quranic marks; the range stops short of the Arabic-Indic digits (U+0660–0669).
-const ARABIC_MARKS = /[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/gu;
-const ARABIC_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/gu;
-
-/** "١٨" and "۱۸" (Arabic-Indic and Persian digits) read as 18. */
-function latinDigits(text: string): string {
-  return text.replace(ARABIC_DIGITS, (d) => String((d.codePointAt(0) ?? 0) & 0xf));
-}
-
-function normaliseLatin(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(LATIN_NOISE, '');
-}
-
-function stripArabicMarks(text: string): string {
-  // Alef wasla and the hamzated alefs are typed as a plain alef.
-  return text
-    .normalize('NFC')
-    .replace(ARABIC_MARKS, '')
-    .replace(/[\u0671\u0622\u0623\u0625]/gu, '\u0627')
-    .trim();
-}
 
 function matchesQuery(surah: IndexSurah, query: string): boolean {
   const trimmed = query.trim();

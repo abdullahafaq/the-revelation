@@ -1,0 +1,55 @@
+{
+  "badges": {
+    "juzPrefix": "J",
+    "story": "✦",
+    "page": "→"
+  },
+  "defaults": [
+    {
+      "id": "story",
+      "badge": "✦",
+      "storyPart": 1,
+      "titleKey": "storyOfRevelationTitle",
+      "subKey": "storyOfRevelationSub"
+    },
+    {
+      "id": "feelings",
+      "badge": "♡",
+      "href": "/feelings",
+      "titleKey": "feelingsTitle",
+      "subKey": "feelingsSub"
+    },
+    {
+      "id": "duas",
+      "badge": "✧",
+      "href": "/duas",
+      "titleKey": "duasTitle",
+      "subKey": "duasSub"
+    },
+    {
+      "id": "orders",
+      "badge": "⇅",
+      "orders": true,
+      "titleKey": "twoOrdersTitle",
+      "subKey": "twoOrdersSub"
+    }
+  ],
+  "pages": [
+    { "id": "today", "href": "/today", "subKey": "pageSubToday" },
+    { "id": "quran", "href": "/quran", "subKey": "pageSubQuran" },
+    { "id": "journey", "href": "/journey", "subKey": "pageSubJourney" },
+    { "id": "feelings", "href": "/feelings", "subKey": "pageSubFeelings" },
+    { "id": "duas", "href": "/duas", "subKey": "pageSubDuas" },
+    { "id": "profile", "href": "/profile", "subKey": "pageSubProfile" }
+  ],
+  "shortcuts": [
+    {
+      "id": "journal",
+      "badge": "✎",
+      "href": "/profile",
+      "titleKey": "journalBookmarksTitle",
+      "subKey": "journalBookmarksSub",
+      "keywords": ["journal", "reflections", "bookmarks"]
+    }
+  ]
+}

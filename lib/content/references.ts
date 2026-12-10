@@ -7,6 +7,7 @@ import type {
   JuzName,
   Landing,
   MediaEntry,
+  SearchContent,
   Site,
   StageEntry,
   StoryPart,
@@ -34,6 +35,7 @@ export interface ContentBundle {
   feelings: Map<string, Feeling>;
   duas: DuasFile;
   today: TodayContent;
+  search: SearchContent;
 }
 
 export interface CheckOptions {
@@ -265,6 +267,7 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
   for (const key of Object.values(content.site.heroes)) image('site.json', key);
   checkLanding(content, { error, image, verse });
   checkToday(content, { error, image, verse });
+  checkSearch(content, error);
 
   return problems;
 }
@@ -351,5 +354,30 @@ function checkToday(content: ContentBundle, { error, image }: Reporters): void {
   }
   for (const slug of today.feelings) {
     if (!content.feelingsIndex.includes(slug)) error(file, `feeling "${slug}" is not in feelings/index.json`);
+  }
+}
+
+function checkSearch(content: ContentBundle, error: (file: string, message: string) => void): void {
+  const file = 'search.json';
+  const searchCopy = content.copy.search ?? {};
+  const partIds = new Set(content.storyParts.map((p) => p.part));
+  const checkKey = (key: string) => {
+    if (!searchCopy[key]) error(file, `"${key}" needs a label at search.${key} in copy/en.json`);
+  };
+  for (const entry of content.search.defaults) {
+    checkKey(entry.titleKey);
+    checkKey(entry.subKey);
+    if (entry.storyPart !== undefined && !partIds.has(entry.storyPart)) {
+      error(file, `default "${entry.id}" points at story part ${entry.storyPart}, which doesn't exist`);
+    }
+  }
+  const navIds = new Set(content.site.nav.map((item) => item.id));
+  for (const page of content.search.pages) {
+    if (!navIds.has(page.id)) error(file, `page "${page.id}" is not in site.json nav`);
+    checkKey(page.subKey);
+  }
+  for (const shortcut of content.search.shortcuts) {
+    checkKey(shortcut.titleKey);
+    checkKey(shortcut.subKey);
   }
 }
