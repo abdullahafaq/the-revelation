@@ -43,6 +43,8 @@ const PATHS = {
   // The landing page (Landing board): the hero's scroll cue, the menu, and the four promises.
   scroll: 'M12 5v14M6 13l6 6 6-6',
   menu: 'M4 8h16M4 16h16',
+  sliders: 'M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4',
+  moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
   verbatim: 'M4 5.5C6.5 4.5 9 4.5 12 6.5c3-2 5.5-2 8-1v13c-2.5-1-5-1-8 1-3-2-5.5-2-8-1z M12 6.5v13',
   cited: 'M6 4h9l4 4v12H6z M15 4v4h4 M9 12h7 M9 16h5',
   reviewed: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z M9 12l2 2 4-4',

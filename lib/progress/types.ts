@@ -2,6 +2,8 @@ import type { JourneyMode } from '../journey/layout-types.ts';
 
 export type ReaderTheme = 'ivory' | 'night';
 export type AmbientBackground = 'painting' | 'plain';
+/** How the painting sits behind ambient's words: a soft blurred veil, blurred all over, or untouched. */
+export type AmbientBackdrop = 'veil' | 'blur' | 'clear';
 
 export interface ReaderPrefs {
   theme: ReaderTheme;
@@ -20,6 +22,9 @@ export interface ReaderPrefs {
   followAlong: boolean;
   /** Ambient mode backdrop: the surah's painting or a calm dark plain surface. */
   ambientBackground: AmbientBackground;
+  ambientBackdrop: AmbientBackdrop;
+  /** Whether ambient shows the translation under the Arabic. */
+  ambientTranslation: boolean;
 }
 
 export interface ReadingSession {

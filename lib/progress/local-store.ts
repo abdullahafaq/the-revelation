@@ -18,6 +18,8 @@ export const DEFAULT_PREFS: ReaderPrefs = {
   roadOrder: 'rev',
   followAlong: false,
   ambientBackground: 'painting',
+  ambientBackdrop: 'veil',
+  ambientTranslation: true,
 };
 
 /** The sizes a reader can pick, in px: the reader's Aa panel and Profile's Settings both offer these. */
@@ -57,6 +59,8 @@ const prefsSchema = z.object({
   roadOrder: z.enum(['rev', 'juz']).catch(DEFAULT_PREFS.roadOrder),
   followAlong: z.boolean().catch(DEFAULT_PREFS.followAlong),
   ambientBackground: z.enum(['painting', 'plain']).catch(DEFAULT_PREFS.ambientBackground),
+  ambientBackdrop: z.enum(['veil', 'blur', 'clear']).catch(DEFAULT_PREFS.ambientBackdrop),
+  ambientTranslation: z.boolean().catch(DEFAULT_PREFS.ambientTranslation),
 });
 
 const verseKey = z.string().refine((key) => parseVerseKey(key) !== null);
