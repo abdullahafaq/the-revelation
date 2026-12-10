@@ -2,6 +2,8 @@
 
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { type ProfileTab, panelId, tabId } from '@/lib/profile/tab';
+import { useReducedMotion } from '@/lib/ui/motion';
+import { revealScroll } from '@/lib/ui/reveal-scroll';
 import styles from './ProfileTabs.module.css';
 
 interface ProfileTabItem {
@@ -30,8 +32,10 @@ function targetIndex(key: string, from: number, count: number): number | null {
 export function ProfileTabs({ tabs, selected, onSelect, label }: ProfileTabsProps) {
   const sentinel = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const [stuck, setStuck] = useState(false);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const mark = sentinel.current;
@@ -46,6 +50,19 @@ export function ProfileTabs({ tabs, selected, onSelect, label }: ProfileTabsProp
     observer.observe(mark);
     return () => observer.disconnect();
   }, []);
+
+  // On a phone the chips scroll sideways, and the open one (Settings from `#goal`) can start out of view.
+  const open = tabs.findIndex((item) => item.id === selected);
+  useEffect(() => {
+    const row = list.current;
+    const tab = buttons.current[open];
+    if (!row || !tab) return;
+    const left = revealScroll(
+      { scroll: row.scrollLeft, width: row.clientWidth },
+      { start: tab.offsetLeft, end: tab.offsetLeft + tab.offsetWidth },
+    );
+    if (left !== null) row.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
+  }, [open, reduced]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const from = tabs.findIndex((tab) => tab.id === selected);
@@ -62,7 +79,7 @@ export function ProfileTabs({ tabs, selected, onSelect, label }: ProfileTabsProp
       <div ref={sentinel} className={styles.sentinel} aria-hidden="true" />
       <div ref={bar} className={styles.bar} data-stuck={stuck || undefined}>
         <div className={styles.band} aria-hidden="true" />
-        <div role="tablist" aria-label={label} className={styles.list} onKeyDown={onKeyDown}>
+        <div ref={list} role="tablist" aria-label={label} className={styles.list} onKeyDown={onKeyDown}>
           {tabs.map((tab, index) => (
             <button
               key={tab.id}
