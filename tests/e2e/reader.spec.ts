@@ -376,8 +376,11 @@ test.describe('Ambient mode', () => {
       // The controls tuck away after 3 s without input (the axe scan takes longer); a mouse move brings them back.
       const wake = () => page.mouse.move(viewport.width / 2, viewport.height / 2 + 7);
 
-      // Switch to Plain and back to Painting.
+      // The Display options: switch to Plain and back, try a backdrop, hide and show the translation.
       await wake();
+      const displayBtn = dialog.getByRole('button', { name: 'Display options' });
+      await displayBtn.click();
+      await expect(displayBtn).toHaveAttribute('aria-expanded', 'true');
       const plainBtn = dialog.getByRole('button', { name: 'Plain', exact: true });
       const paintingBtn = dialog.getByRole('button', { name: 'Painting', exact: true });
       await plainBtn.click();
@@ -385,10 +388,20 @@ test.describe('Ambient mode', () => {
       await expect(dialog.locator('img')).toHaveCount(0);
       await axe(page);
 
-      await wake();
       await paintingBtn.click();
       await expect(dialog).toHaveAttribute('data-bg', 'painting');
       await expect(dialog.locator('img')).toBeVisible();
+      await dialog.getByRole('button', { name: 'Blurred', exact: true }).click();
+      await expect(dialog).toHaveAttribute('data-backdrop', 'blur');
+      await dialog.getByRole('button', { name: 'Hide', exact: true }).click();
+      await expect(dialog.locator('p[lang="ar"] + p')).toHaveCount(0);
+      await dialog.getByRole('button', { name: 'Show', exact: true }).click();
+      await expect(dialog.locator('p[lang="ar"] + p')).toHaveCount(1);
+
+      // Escape closes the options first and leaves ambient open.
+      await page.keyboard.press('Escape');
+      await expect(displayBtn).toHaveAttribute('aria-expanded', 'false');
+      await expect(dialog).toBeVisible();
 
       // Step to the next ayah.
       const beforeAyah = (await dialog.locator('p[lang="ar"]').textContent()) ?? '';
