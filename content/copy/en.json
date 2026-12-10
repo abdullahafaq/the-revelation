@@ -805,7 +805,6 @@
     "reminderCustomTimeLabel": "Custom time",
     "settingsHeading": "Settings",
     "settingTranslation": "Translation",
-    "settingTranslationValue": "Saheeh International",
     "settingReciter": "Reciter",
     "settingArabicSize": "Arabic text size",
     "settingArabicSizeValue": "{n} px",
@@ -1089,5 +1088,10 @@
     "sourcesLinkLabel": "How we source stories",
     "quranFoundationLinkLabel": "Quran Foundation",
     "reportLinkLabel": "Report an error"
+  },
+  "translations": {
+    "loading": "Loading {name}. {fallback} is shown until it arrives.",
+    "error": "{name} couldn't load from Quran Foundation, so this is {fallback}.",
+    "settingSub": "Used in the surah reader"
   }
 }

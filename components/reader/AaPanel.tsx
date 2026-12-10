@@ -15,7 +15,9 @@ interface AaPanelProps {
   prefs: ReaderPrefs;
   /** A word from the surah's first ayah, to preview the Arabic size. */
   previewWord: string;
-  translationName: string;
+  /** The translations the reader offers (D-086) and the one in use. */
+  translations: { id: number; name: string }[];
+  translationId: number;
   reciters: Reciter[];
   reciterId: number;
   closeLabel: string;
@@ -23,12 +25,13 @@ interface AaPanelProps {
   onClose(): void;
 }
 
-/** Board §7: Arabic and translation size, reciter, word by word and the Ivory | Night theme. */
+/** Board §7: Arabic and translation size, translation, reciter, word by word and the Ivory | Night theme. */
 export function AaPanel({
   t,
   prefs,
   previewWord,
-  translationName,
+  translations,
+  translationId,
   reciters,
   reciterId,
   closeLabel,
@@ -120,10 +123,20 @@ export function AaPanel({
             className={styles.range}
           />
         </div>
-        <div className={styles.field}>
+        <label className={styles.field}>
           <span className={styles.label}>{t.aaTranslation}</span>
-          <span className={styles.fixed}>{translationName}</span>
-        </div>
+          <select
+            className={styles.select}
+            value={translationId}
+            onChange={(e) => onChange({ translationId: Number(e.target.value) })}
+          >
+            {translations.map((translation) => (
+              <option key={translation.id} value={translation.id}>
+                {translation.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className={styles.field}>
           <span className={styles.label}>{t.aaReciter}</span>
           <select

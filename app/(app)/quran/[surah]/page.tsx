@@ -56,6 +56,7 @@ const readerCopy: ReaderCopy = {
   nav: copyGroup('nav'),
   toasts: copyGroup('toasts'),
   common: copyGroup('common'),
+  translations: copyGroup('translations'),
 };
 
 export default async function SurahPage({ params }: Props) {

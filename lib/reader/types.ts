@@ -11,6 +11,7 @@ export interface ReaderCopy {
   nav: Copy['nav'];
   toasts: Copy['toasts'];
   common: Copy['common'];
+  translations: Copy['translations'];
 }
 
 export interface ReaderImage {
@@ -67,7 +68,11 @@ export interface ReaderData {
   firstPage: VersePage;
   reciters: Reciter[];
   defaultReciterId: number;
+  /** The default translation's name, shown while it is the one on the page. */
   translationName: string;
+  /** The translations the reader offers (D-086), and the default among them. */
+  translations: { id: number; name: string }[];
+  defaultTranslationId: number;
   info: ChapterInfo | null;
   story: {
     draft: boolean;

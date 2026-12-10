@@ -90,7 +90,8 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Feelings: the Comfort board's breathing horizon glow and scroll parallax on the hero (D-046); a static glow could be a `PaintedHero` option
 - [ ] Button `sm` is 40 px tall across the app (the boards' `rv-sm`), under the 44 px target rule; fix once in `components/ui/Button`
 - [x] Reader: recitations whose timings don't fit QF's file play unhighlighted; default reciter al-Afasy (7); Ali Jabir (158) hidden (D-033)
-- [ ] Reader: a translation picker (QF English translations), Tier 3
+- [x] Reader: a translation picker (QF English translations), Tier 3: six offered in Aa and Profile → Settings, surah reader only (D-086)
+- [ ] Reader: Tajweed colours, deferred: QF's tajweed text breaks in our QPC Hafs font; likely route is a tajweed colour font (D-087)
 - [ ] Reader: a tafsir picker in the sheet (the board offers Ibn Kathir, Ma'arif al-Qur'an and Tazkirul Quran; M3 ships Ibn Kathir only, D-035), Tier 3
 - [ ] Reader: Saheeh International footnotes (QF `foot_notes`), left out in M3
 - [x] Today: "Change goal" opens Profile's goal picker at `/profile#goal` (D-056)

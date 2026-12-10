@@ -213,6 +213,44 @@ test.describe('Reader deep links', () => {
     await expect(sheet.getByRole('textbox')).toBeInViewport();
   });
 
+  test('picking another translation in Aa changes the text, and it stays after a reload', async ({ page }) => {
+    test.slow();
+    await page.goto('/quran/2');
+    // The translation line of an ayah is its paragraph that isn't the Arabic.
+    const line = page.locator('main #ayah-2 p:not([lang])');
+    await expect(line).not.toBeEmpty();
+    const before = await line.innerText();
+
+    await page.getByRole('button', { name: 'Reading settings' }).click();
+    const settings = page.getByRole('dialog', { name: 'Reading settings' });
+    await settings.getByRole('combobox', { name: 'Translation' }).selectOption({ label: 'Abdel Haleem' });
+    await expect(line).not.toHaveText(before, { timeout: 15_000 });
+    await expect(page.getByRole('status').filter({ hasText: 'Abdel Haleem' })).toHaveCount(0);
+    await axe(page);
+
+    await page.reload();
+    await expect(line).not.toHaveText(before, { timeout: 15_000 });
+  });
+
+  test('a chosen translation that fails keeps the default text, and Try again recovers', async ({ page }) => {
+    await page.goto('/quran/2');
+    const line = page.locator('main #ayah-2 p:not([lang])');
+    await expect(line).not.toBeEmpty();
+    const fallback = await line.innerText();
+
+    await page.route('**/api/translation/**', (route) => route.fulfill({ status: 503, body: '' }));
+    await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ translationId: 85 })), PREFS);
+    await page.reload();
+    const retry = page.getByRole('alert').getByRole('button', { name: 'Try again' });
+    await expect(retry).toBeVisible({ timeout: 15_000 });
+    await expect(line).toHaveText(fallback);
+
+    await page.unroute('**/api/translation/**');
+    await retry.click();
+    await expect(line).not.toHaveText(fallback, { timeout: 15_000 });
+    await expect(retry).toHaveCount(0);
+  });
+
   test('#story on a surah with no story just opens the reader', async ({ page }) => {
     await page.goto('/quran/2#story');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

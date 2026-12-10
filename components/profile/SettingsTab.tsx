@@ -11,6 +11,8 @@ interface SettingsTabProps {
     copy: PrefsCardCopy;
     reciters: Reciter[];
     defaultReciterId: number;
+    translations: { id: number; name: string }[];
+    defaultTranslationId: number;
     arabicSample: string;
   };
   preview: { heading: string; links: { label: string; href: string }[] };
