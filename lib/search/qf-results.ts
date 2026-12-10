@@ -1,6 +1,6 @@
 import { mapLimit } from '@/lib/async/map-limit';
 import { QfError } from '@/lib/qf/errors';
-import type { SearchResult, Verse } from '@/lib/qf/types';
+import type { SearchResult } from '@/lib/qf/types';
 import { getChapterMeta } from '@/lib/quran/chapters';
 import { parseRouteInt } from '@/lib/quran/route-params';
 import { SURAH_COUNT } from '@/lib/quran/verse-key';
@@ -52,7 +52,7 @@ export function extractAyahSearchKeys(
  */
 export async function resolveWordMatches(
   results: readonly SearchResult[],
-  fetchVerse: (key: string) => Promise<Pick<Verse, 'translation'>>,
+  fetchVerse: (key: string) => Promise<{ translation?: string | null | undefined }>,
   limit = MAX_WORD_RESULTS_API,
 ): Promise<WordMatch[]> {
   const keys = extractAyahSearchKeys(results, limit);
