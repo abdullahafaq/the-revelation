@@ -55,13 +55,16 @@ export function StatCard({ label, value, of, line, percent, ring, pending }: Sta
         {ring !== undefined ? (
           <svg aria-hidden="true" className={styles.ring} viewBox="0 0 40 40">
             <circle className={styles.ringTrack} cx="20" cy="20" r="16" />
-            <circle
-              className={styles.ringFill}
-              cx="20"
-              cy="20"
-              r="16"
-              strokeDasharray={`${((ring / 100) * RING_LENGTH).toFixed(1)} ${RING_LENGTH}`}
-            />
+            {/* At nothing read a zero-length dash would still draw its round cap as a gold dot. */}
+            {ring > 0 ? (
+              <circle
+                className={styles.ringFill}
+                cx="20"
+                cy="20"
+                r="16"
+                strokeDasharray={`${((ring / 100) * RING_LENGTH).toFixed(1)} ${RING_LENGTH}`}
+              />
+            ) : null}
           </svg>
         ) : null}
       </span>
