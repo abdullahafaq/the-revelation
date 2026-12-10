@@ -17,5 +17,8 @@
     margin: 0 calc(-1 * var(--gutter));
     padding: var(--space-6) var(--space-4) var(--space-3);
     background: var(--feel-pin-fade);
+    /* Solid, not glass: text scrolling under the bar must never show through a button. */
+    --glass-pill-bg: var(--feel-pin-bg);
+    --glass-pill-hover: var(--feel-pin-bg);
   }
 }
