@@ -59,6 +59,25 @@
   font-size: var(--text-md);
 }
 
+/* The dua's own page, when it has one: a quiet gold link under who said it. */
+.duaLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--gold-ink);
+  font-size: var(--text-md);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--dur-base) ease;
+}
+
+@media (hover: hover) {
+  .duaLink:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 .hair {
   align-self: stretch;
   height: 1px;
