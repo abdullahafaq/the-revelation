@@ -10,6 +10,8 @@ import {
   parseRouteInt,
   readerHref,
   storyHref,
+  tafsirFromHash,
+  tafsirHref,
 } from './route-params.ts';
 
 describe('parseRouteInt', () => {
@@ -70,6 +72,31 @@ describe('noteHref / noteFromHash', () => {
   it('rejects other fragments and ayahs past the end', () => {
     for (const hash of ['', '#note-', '#note-0', '#note-8', '#note-02', '#story', '#ayah-3', 'note-3']) {
       expect(noteFromHash(hash, 7)).toBeNull();
+    }
+  });
+});
+
+describe('tafsirHref / tafsirFromHash', () => {
+  it('round-trips an ayah within the surah', () => {
+    const hash = tafsirHref(2, 189).replace('/quran/2', '');
+    expect(tafsirHref(2, 189)).toBe('/quran/2#tafsir-189');
+    expect(tafsirFromHash(hash, 286)).toBe(189);
+    expect(tafsirFromHash('#tafsir-1', 7)).toBe(1);
+  });
+
+  it('rejects other fragments and ayahs past the end', () => {
+    for (const hash of [
+      '',
+      '#tafsir-',
+      '#tafsir-0',
+      '#tafsir-8',
+      '#tafsir-02',
+      '#story',
+      '#note-3',
+      '#ayah-3',
+      'tafsir-3',
+    ]) {
+      expect(tafsirFromHash(hash, 7)).toBeNull();
     }
   });
 });
