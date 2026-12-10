@@ -8,6 +8,7 @@ import { useSync } from '@/lib/account/SyncProvider';
 import { type AccountCopy, offerLine } from '@/lib/account/sync-text';
 import { AccountCardSkeleton } from './AccountCardSkeleton';
 import styles from './AccountRow.module.css';
+import { type QuranIdArt, QuranIdButton } from './QuranIdButton';
 import { useSignOut } from './use-sign-out';
 
 interface AccountRowProps {
@@ -16,6 +17,8 @@ interface AccountRowProps {
   loadingLabel: string;
   /** `/api/auth/login`, coming back here. */
   signInHref: string;
+  /** The partner kit's Dark button: the card is a light surface where green would compete. */
+  quranIdArt: QuranIdArt;
   credit: { label: string; href: string };
 }
 
@@ -24,7 +27,7 @@ interface AccountRowProps {
  * progress across" while this device has something the account lacks, and the credit Quran
  * Foundation asks for in settings.
  */
-export function AccountRow({ copy, loadingLabel, signInHref, credit }: AccountRowProps) {
+export function AccountRow({ copy, loadingLabel, signInHref, quranIdArt, credit }: AccountRowProps) {
   const { status } = useAccount();
   const { plan, wantPlan, openSheet } = useSync();
   const { leave, leaving } = useSignOut(copy);
@@ -45,9 +48,7 @@ export function AccountRow({ copy, loadingLabel, signInHref, credit }: AccountRo
                 {copy.signOutButton}
               </Button>
             ) : (
-              <Button href={signInHref} native>
-                {copy.signInButton}
-              </Button>
+              <QuranIdButton href={signInHref} label={copy.signInButton} art={quranIdArt} surface="light" />
             )}
           </div>
           {signedIn && plan ? (

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { type QuranIdArt, QuranIdButton } from '@/components/account/QuranIdButton';
 import { useSignOut } from '@/components/account/use-sign-out';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -30,6 +31,8 @@ interface ProfileHeroProps {
   signOutCopy: { toastSignedOut: string; signOutFailed: string };
   /** `/api/auth/login`, coming back here. */
   signInHref: string;
+  /** The partner kit's White button: the hero sits on a painting. */
+  quranIdArt: QuranIdArt;
   /** The road's chapters, to say which one the reader is in. */
   chapters: readonly ChapterSurahs[];
 }
@@ -62,7 +65,7 @@ function useKicker(copy: ProfileHeroCopy, chapters: readonly ChapterSurahs[]): s
 }
 
 /** The Profile board's hero text: the badge, the name, the Quran ID line and Sign in or Sign out. */
-export function ProfileHero({ copy, signOutCopy, signInHref, chapters }: ProfileHeroProps) {
+export function ProfileHero({ copy, signOutCopy, signInHref, quranIdArt, chapters }: ProfileHeroProps) {
   const { status, firstName } = useAccount();
   const { leave, leaving } = useSignOut(signOutCopy);
   const kicker = useKicker(copy, chapters);
@@ -95,9 +98,7 @@ export function ProfileHero({ copy, signOutCopy, signInHref, chapters }: Profile
               {copy.signOutButton}
             </Button>
           ) : (
-            <Button href={signInHref} native>
-              {copy.signInButton}
-            </Button>
+            <QuranIdButton href={signInHref} label={copy.signInButton} art={quranIdArt} surface="dark" />
           )}
         </>
       )}

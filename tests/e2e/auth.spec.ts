@@ -99,7 +99,7 @@ function profileLink(page: Page): Locator {
 
 /** The box the icon and the initials share, so a swap between them never moves the nav. */
 function badge(page: Page): Locator {
-  return profileLink(page).locator('[style*="--badge-size"]');
+  return profileLink(page).locator('[data-size]').first();
 }
 
 /** Bookmarks a verse on the reader. The click needs the page hydrated, so it is retried until it takes. */

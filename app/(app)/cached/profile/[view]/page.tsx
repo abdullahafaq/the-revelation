@@ -10,6 +10,7 @@ import { ProfileOverview } from '@/components/profile/ProfileOverview';
 import { ProfilePage } from '@/components/profile/ProfilePage';
 import { SettingsTab } from '@/components/profile/SettingsTab';
 import { copy, copyGroup, pageCopy } from '@/lib/content/copy';
+import { getImage } from '@/lib/content/images';
 import { getLanding } from '@/lib/content/landing';
 import { getSite } from '@/lib/content/site';
 import { getToday } from '@/lib/content/today';
@@ -89,6 +90,7 @@ export default async function Page({ params }: Props) {
             }}
             signOutCopy={{ toastSignedOut: account.toastSignedOut, signOutFailed: account.signOutFailed }}
             signInHref={signInHref}
+            quranIdArt={buttonArt('brand.quran-id-button-white')}
             chapters={chapters}
           />
         </PaintedHero>
@@ -309,6 +311,7 @@ export default async function Page({ params }: Props) {
                 copy={account}
                 loadingLabel={copy('common.loading')}
                 signInHref={signInHref}
+                quranIdArt={buttonArt('brand.quran-id-button-dark')}
                 credit={{ label: copy('account.dataCredit'), href: site.quranFoundationUrl }}
               />
             }
@@ -319,4 +322,10 @@ export default async function Page({ params }: Props) {
       }}
     />
   );
+}
+
+/** Only what the button needs, so the images list never reaches the browser. */
+function buttonArt(key: string) {
+  const { src, width, height } = getImage(key);
+  return { src, width, height };
 }
