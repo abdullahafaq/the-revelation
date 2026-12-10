@@ -62,7 +62,10 @@ test.beforeEach(async ({ page }) => {
 
 test('loads on Overview with no accessibility violations, and Settings has none either', async ({ page }) => {
   await page.goto('/profile');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.profile.guestName);
+  // The first render makes three Quran Foundation calls; a cold dev server can take longer than 5 s.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.profile.guestName, {
+    timeout: 15_000,
+  });
   await expect(tab(page, copy.profile.tabOverview)).toHaveAttribute('aria-selected', 'true');
   await settled(page);
   await axe(page);
