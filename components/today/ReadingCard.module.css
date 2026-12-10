@@ -66,6 +66,10 @@
   gap: var(--space-1);
 }
 
+.changeGoal {
+  font-size: var(--text-today-change-goal);
+}
+
 @media (max-width: 743px) {
   .card,
   .tall {

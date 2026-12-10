@@ -28,6 +28,8 @@ export interface JourneyProgressInput {
   groups: readonly { id: number; items: readonly number[] }[];
   juzs: readonly JuzMeta[];
   season: TodaySeason;
+  /** Juz the reader marked as read themselves; the juz road counts them as done beside the surahs read. */
+  juzRead?: Readonly<Record<number, string>>;
 }
 
 /** Read, current and per-group counts for the road, as the board's curId, isRead and gInfo. */
@@ -38,6 +40,7 @@ export function journeyProgress({
   groups,
   juzs,
   season,
+  juzRead = {},
 }: JourneyProgressInput): JourneyProgress {
   let current: number | null;
   let tag: JourneyProgress['tag'] = null;
@@ -49,6 +52,7 @@ export function journeyProgress({
     isRead = (id) => Boolean(read[id]);
   } else {
     const done = juzDone(read, juzs);
+    for (const key of Object.keys(juzRead)) done.add(Number(key));
     // Tonight's juz counts as not done, as on Today's road, so it stays the one to read.
     const tonight = season.kind === 'ramadan' ? season.night : null;
     current = tonight ?? juzs.find((j) => !done.has(j.number))?.number ?? null;

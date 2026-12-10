@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { surahNameFont } from '@/components/ui/surah-name-font';
+import { useToast } from '@/components/ui/Toast';
 import { cardPlace, coversHeader } from '@/lib/journey/card-place';
 import { applyEdgeFades, type EdgeFades } from '@/lib/journey/edge-fades';
 import { type LabelMeasure, measuredLabelWidth, measuredSignWidth } from '@/lib/journey/label-width';
@@ -13,6 +14,7 @@ import { stripSeekX } from '@/lib/journey/road-input';
 import { cardText, headAction, hintText, reachedValue, roadModel } from '@/lib/journey/road-model';
 import { type ChapterPick, pickHolds, type RoadView, roadView, sameView } from '@/lib/journey/road-view';
 import { groupStartX, nearestStopAt } from '@/lib/journey/scroll';
+import { stopMark } from '@/lib/journey/stop-mark';
 import { stripFraction, stripWindow } from '@/lib/journey/strip';
 import type { JourneyCopy, JourneyData } from '@/lib/journey/types';
 import { type RoadAnchor, type RoadPlaced, useRoadArrival } from '@/lib/journey/use-road-arrival';
@@ -23,6 +25,7 @@ import { useRoadOrder } from '@/lib/journey/use-road-order';
 import { useStageSize } from '@/lib/journey/use-stage-size';
 import { useStopCard } from '@/lib/journey/use-stop-card';
 import { useProgress } from '@/lib/progress/ProgressProvider';
+import { useJuzRead } from '@/lib/progress/use-juz-read';
 import { useReducedMotion } from '@/lib/ui/motion';
 import { ChapterPanel } from './ChapterPanel';
 import { JourneyBackdrop, type JourneyScene } from './JourneyBackdrop';
@@ -61,6 +64,9 @@ interface JourneyPageProps {
  */
 export function JourneyPage({ data, t }: JourneyPageProps) {
   const store = useProgress();
+  const toast = useToast();
+  const markFailed = t.journey.popMarkFailed;
+  const juz = useJuzRead(useCallback(() => toast({ message: markFailed }), [toast, markFailed]));
   const reduced = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -110,9 +116,10 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
             groups: model.groups,
             juzs: data.juzs,
             season,
+            ...(juz.read ? { juzRead: juz.read } : {}),
           })
         : null,
-    [mode, read, data.order, data.juzs, model.groups, season],
+    [mode, read, juz.read, data.order, data.juzs, model.groups, season],
   );
   const current = progress?.current ?? null;
 
@@ -377,6 +384,7 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
                     id={CARD_ID}
                     card={open}
                     place={place}
+                    mark={stopMark(mode, card.open, juz)}
                     t={t}
                     cardRef={cardRef}
                   />
@@ -400,6 +408,7 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
           group={group}
           anchor={anchor}
           reduced={reduced}
+          juz={juz}
           onView={showView}
           orderSwitch={orderSwitch('sheet')}
         />

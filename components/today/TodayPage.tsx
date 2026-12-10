@@ -113,6 +113,7 @@ export function TodayPage({ data, t }: TodayPageProps) {
           tall={hasContinue}
           storyLabel={t.today.readingStoryLink}
           startLabel={t.today.startReadingButton}
+          changeGoalLabel={t.today.changeGoalLink}
         />
         {continueView ? (
           <ContinueCard
@@ -132,7 +133,7 @@ export function TodayPage({ data, t }: TodayPageProps) {
       {day === null ? (
         <div className={styles.seasonSpace} aria-hidden="true" />
       ) : day.season ? (
-        <SeasonCard view={day.season} image={data.seasonImage} />
+        <SeasonCard view={day.season} image={data.seasonImage} t={t.today} />
       ) : null}
 
       <StoryOfDay

@@ -23,10 +23,12 @@ import { stopKey } from '@/lib/journey/road-input';
 import { cardText, headAction, type RoadModel } from '@/lib/journey/road-model';
 import type { RoadView } from '@/lib/journey/road-view';
 import { chapterTop } from '@/lib/journey/scroll';
+import { stopMark } from '@/lib/journey/stop-mark';
 import type { JourneyCopy, JourneyData } from '@/lib/journey/types';
 import { useMobileRoad } from '@/lib/journey/use-mobile-road';
 import type { RoadAnchor } from '@/lib/journey/use-road-arrival';
 import { useStopCard } from '@/lib/journey/use-stop-card';
+import type { JuzRead } from '@/lib/progress/use-juz-read';
 import { MODAL_OPEN } from '@/lib/ui/modal';
 import { ChapterChip } from './ChapterChip';
 import page from './JourneyPage.module.css';
@@ -57,6 +59,8 @@ interface MobileRoadProps {
   group: number;
   anchor: RefObject<RoadAnchor | null>;
   reduced: boolean;
+  /** The reader's juz marked as read, for the juz card's button. */
+  juz: JuzRead;
   onView: (view: RoadView) => void;
   /** Revelation | Mushaf, at the top of the chapter sheet. */
   orderSwitch: ReactNode;
@@ -78,6 +82,7 @@ export function MobileRoad({
   group,
   anchor,
   reduced,
+  juz,
   onView,
   orderSwitch,
 }: MobileRoadProps) {
@@ -327,6 +332,7 @@ export function MobileRoad({
                 id={CARD_ID}
                 card={open}
                 onClose={closeCard}
+                mark={stopMark(mode, card.open, juz)}
                 t={t}
                 cardRef={cardRef}
               />

@@ -106,3 +106,23 @@ describe('hintFor and groupAt', () => {
     expect(groupAt(layout.trackW + 500, layout)).toBe(8);
   });
 });
+
+describe('journeyProgress (juz marked as read)', () => {
+  const juzBase = { ...base, mode: 'juz' as const, groups: juzGroups };
+
+  it('counts a juz marked as read as done, without any surah read', () => {
+    const p = journeyProgress({ ...juzBase, juzRead: { 2: 'x' } });
+    expect(p.isRead(2)).toBe(true);
+    expect(p.isRead(1)).toBe(false);
+    expect(p.current).toBe(1);
+    expect(p.groups[0]).toMatchObject({ read: 1, total: 5 });
+  });
+
+  it('moves up next past a marked juz', () => {
+    expect(journeyProgress({ ...juzBase, juzRead: { 1: 'x' } }).current).toBe(2);
+  });
+
+  it('leaves the revelation road to surahs read', () => {
+    expect(journeyProgress({ ...base, juzRead: { 1: 'x' } }).isRead(96)).toBe(false);
+  });
+});
