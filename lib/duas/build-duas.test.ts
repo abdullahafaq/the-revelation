@@ -139,17 +139,17 @@ describe('nextDuaId', () => {
   const orders = { prophets: ['a', 'b', 'e'], need: ['d', 'a', 'b'] };
 
   it('follows the order of the view', () => {
-    expect(nextDuaId(orders, 'prophets', 'a')).toBe('b');
-    expect(nextDuaId(orders, 'need', 'a')).toBe('b');
+    expect(nextDuaId(orders, 'prophets', 'a')).toEqual({ id: 'b', view: 'prophets' });
+    expect(nextDuaId(orders, 'need', 'a')).toEqual({ id: 'b', view: 'need' });
   });
 
   it('wraps from the last dua to the first', () => {
-    expect(nextDuaId(orders, 'prophets', 'e')).toBe('a');
-    expect(nextDuaId(orders, 'need', 'b')).toBe('d');
+    expect(nextDuaId(orders, 'prophets', 'e')).toEqual({ id: 'a', view: 'prophets' });
+    expect(nextDuaId(orders, 'need', 'b')).toEqual({ id: 'd', view: 'need' });
   });
 
-  it("follows the other view when the dua isn't in this one", () => {
-    expect(nextDuaId(orders, 'prophets', 'd')).toBe('a');
+  it("uses the other view's order, and says so, when the dua isn't in this one", () => {
+    expect(nextDuaId(orders, 'prophets', 'd')).toEqual({ id: 'a', view: 'need' });
   });
 
   it('is null for a dua in neither', () => {

@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { nextDuaId } from '@/lib/duas/build-duas';
-import { openDua } from '@/lib/duas/hash-nav';
+import { switchDua } from '@/lib/duas/hash-nav';
 import { readerHref } from '@/lib/quran/route-params';
 import { fill } from '@/lib/text/template';
 import styles from './DuaActions.module.css';
@@ -14,11 +14,11 @@ import { useDuasSession } from './DuasSession';
  * above the tab bar on a phone.
  */
 export function DuaActions({ id }: { id: string }) {
-  const { data, t, view, saved } = useDuasSession();
+  const { data, t, view, setView, saved } = useDuasSession();
   const dua = data.duas[id];
   if (!dua) return null;
-  const nextId = nextDuaId(data.orders, view, id);
-  const next = nextId ? data.duas[nextId] : undefined;
+  const following = nextDuaId(data.orders, view, id);
+  const next = following ? data.duas[following.id] : undefined;
   const isSaved = saved.has(dua.firstKey);
   return (
     <div className={styles.actions}>
@@ -33,11 +33,14 @@ export function DuaActions({ id }: { id: string }) {
       >
         {isSaved ? t.duas.savedButton : t.duas.saveButton}
       </Button>
-      {next && nextId ? (
+      {next && following ? (
         <Button
           variant="link"
           aria-label={fill(t.duas.nextDuaAria, { title: next.title })}
-          onClick={() => openDua(nextId)}
+          onClick={() => {
+            setView(following.view);
+            switchDua(following.id);
+          }}
         >
           {t.duas.nextDuaButton}
         </Button>

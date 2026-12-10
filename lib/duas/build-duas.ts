@@ -29,20 +29,21 @@ function peopleOrder(duas: DuasFile): string[] {
 }
 
 /**
- * The dua "Next dua" opens after `id`, wrapping from the last to the first. It follows the view
- * you are in, unless the dua isn't listed there (a needs-only dua reached from a link), when it
- * follows the other view's order. Null for an id in neither.
+ * The dua "Next dua" opens after `id`, wrapping from the last to the first, and the view whose
+ * order it used. That is the view you are in, unless the dua isn't listed there (a needs-only dua
+ * reached from a link), when it is the other view: the page then switches to it, so every next
+ * keeps to one order and the list you return to is the dua's own. Null for an id in neither.
  */
 export function nextDuaId(
   orders: Readonly<Record<DuasViewName, readonly string[]>>,
   view: DuasViewName,
   id: string,
-): string | null {
-  const other = view === 'prophets' ? 'need' : 'prophets';
-  const order = orders[view].includes(id) ? orders[view] : orders[other];
+): { id: string; view: DuasViewName } | null {
+  const used: DuasViewName = orders[view].includes(id) ? view : view === 'prophets' ? 'need' : 'prophets';
+  const order = orders[used];
   const at = order.indexOf(id);
-  if (at === -1) return null;
-  return order[(at + 1) % order.length] ?? null;
+  const next = at === -1 ? undefined : order[(at + 1) % order.length];
+  return next === undefined ? null : { id: next, view: used };
 }
 
 /** The people, the needs and every dua from our content and QF's names and ayahs (pure). */
