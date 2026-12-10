@@ -1,3 +1,5 @@
+import { HIDDEN_PAGES } from '../routes/hidden-pages.ts';
+
 export const PROFILE_TABS = ['overview', 'journal', 'bookmarks', 'settings'] as const;
 
 export type ProfileTab = (typeof PROFILE_TABS)[number];
@@ -18,7 +20,7 @@ export function tabFromHash(hash: string): TabFromHash {
 
 /** The Profile URL for a tab, or for the reading-goal row in Settings. */
 export function profileHref(target: ProfileTab | 'goal'): string {
-  return `/profile#${target}`;
+  return `${HIDDEN_PAGES.profile}#${target}`;
 }
 
 export function tabId(tab: ProfileTab): string {
