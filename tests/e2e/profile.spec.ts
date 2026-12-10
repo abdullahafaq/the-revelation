@@ -21,7 +21,9 @@ const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', impor
     | 'deleteDataSurahs'
     | 'deleteDataKeep'
     | 'deleteDataButton'
-    | 'deleteDataDone',
+    | 'deleteDataDone'
+    | 'selectedDayAyahs'
+    | 'selectedDayCloseAria',
     string
   >;
   today: Record<'ramadanMarkRead' | 'ramadanMarkedReadUndo', string>;
@@ -201,4 +203,38 @@ test('Journal and Bookmarks show what this device holds, with no accessibility v
   await expect(page.getByRole('tabpanel').locator('[lang="ar"]')).toHaveCount(2, { timeout: 15_000 });
   await settled(page);
   await axe(page);
+});
+
+test("the year's heatmap opens a day with a click and walks the days with the keys", async ({ page }) => {
+  await page.goto('/profile');
+  await page.evaluate(
+    ([key, count]) => {
+      const now = new Date().toISOString();
+      const read: Record<string, string> = {};
+      for (let n = 1; n <= Number(count); n++) read[String(n)] = now;
+      localStorage.setItem(String(key), JSON.stringify(read));
+    },
+    [READ_KEY, READ_COUNT],
+  );
+  await page.reload();
+  await settled(page);
+
+  const grid = page.getByRole('grid');
+  const today = grid.locator('[data-today]');
+  await expect(today).toHaveAttribute('tabindex', '0');
+  await today.click();
+  await expect(today).toHaveAttribute('aria-selected', 'true');
+  // The day's line, its number left free so no count is typed here.
+  const [before, after] = copy.profile.selectedDayAyahs.split('{ayahs}');
+  await expect(page.getByText(new RegExp(`^${before}[\\d,]+${after}$`))).toBeVisible();
+  await axe(page);
+
+  await page.keyboard.press('Home');
+  await expect(today).toHaveAttribute('tabindex', '-1');
+  await expect(grid.locator('[role="gridcell"][tabindex="0"]')).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(today).toBeFocused();
+
+  await page.getByRole('button', { name: copy.profile.selectedDayCloseAria }).click();
+  await expect(today).toHaveAttribute('aria-selected', 'false');
 });

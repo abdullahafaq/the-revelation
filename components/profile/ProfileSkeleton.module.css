@@ -28,6 +28,12 @@
   border-radius: var(--radius-md);
 }
 
+.year {
+  grid-column: 1 / -1;
+  height: var(--profile-skeleton-year-h);
+  border-radius: var(--profile-card-radius);
+}
+
 .chapters {
   grid-column: span 7;
   height: var(--profile-skeleton-block-h);
