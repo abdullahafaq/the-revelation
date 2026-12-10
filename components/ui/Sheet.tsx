@@ -2,6 +2,7 @@
 
 import { motion, type PanInfo, useDragControls, type Variants } from 'motion/react';
 import {
+  type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
@@ -29,12 +30,16 @@ interface SheetProps {
   closeLabel: string;
   /** Stays above the scrolling body, under the title (tabs). */
   toolbar?: ReactNode;
+  /** Optional control placed beside the close button in the header. */
+  headerAction?: ReactNode;
   /** Stays below the scrolling body (previous / next). */
   footer?: ReactNode;
   /** When this changes the body scrolls back to the top (a new verse or tab in the same sheet). */
   scrollKey?: string;
   /** The width (px) from which it slides in from the side; below it rises from the bottom. */
   sideFrom?: number;
+  /** Opens non-modally (`dialog.show()`) docked to the right edge with no backdrop or scroll lock. */
+  docked?: boolean;
   children: ReactNode;
 }
 
@@ -79,9 +84,11 @@ export function Sheet({
   description,
   closeLabel,
   toolbar,
+  headerAction,
   footer,
   scrollKey,
   sideFrom = SIDE_FROM,
+  docked = false,
   children,
 }: SheetProps) {
   const sideQuery = `(min-width: ${sideFrom}px)`;
@@ -101,9 +108,11 @@ export function Sheet({
   const titleId = useId();
   const descriptionId = useId();
   const pressedBackdrop = useRef(false);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const openedAsDocked = useRef<boolean | null>(null);
   // Layout follows the viewport; reduced motion only swaps the slide for a fade.
   const mode: Mode = reduced ? 'fade' : isSide ? 'side' : 'bottom';
-  const locked = phase !== 'closed';
+  const locked = phase !== 'closed' && !docked;
 
   // Escape, the backdrop and the close button can race while the exit runs; close once.
   function requestClose() {
@@ -114,12 +123,31 @@ export function Sheet({
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open) {
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        if (docked) {
+          previousFocus.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          dialog.show();
+          panelRef.current?.focus({ preventScroll: true });
+        } else {
+          dialog.showModal();
+        }
+        openedAsDocked.current = docked;
+      } else if (openedAsDocked.current !== docked) {
+        dialog.close();
+        if (docked) {
+          dialog.show();
+          panelRef.current?.focus({ preventScroll: true });
+        } else {
+          dialog.showModal();
+        }
+        openedAsDocked.current = docked;
+      }
       setPhase('open');
     } else {
       setPhase((current) => (current === 'open' ? 'closing' : current));
     }
-  }, [open]);
+  }, [open, docked]);
 
   // showModal makes the page inert but does not stop it scrolling behind the sheet.
   useEffect(() => {
@@ -138,13 +166,24 @@ export function Sheet({
     requestClose();
   }
 
+  function handleKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
+    // Non-modal dialogs do not fire native `cancel` on Escape; close only when focus is inside.
+    if (docked && event.key === 'Escape' && phase === 'open') {
+      event.preventDefault();
+      event.stopPropagation();
+      requestClose();
+    }
+  }
+
   // A text selection that starts in the panel and ends over the backdrop still fires a click on
   // the dialog, so only a press that both starts and ends on the backdrop closes it.
   function handleBackdropPointerDown(event: PointerEvent<HTMLDialogElement>) {
+    if (docked) return;
     pressedBackdrop.current = event.target === event.currentTarget;
   }
 
   function handleBackdropClick(event: MouseEvent<HTMLDialogElement>) {
+    if (docked) return;
     if (pressedBackdrop.current && event.target === event.currentTarget) requestClose();
     pressedBackdrop.current = false;
   }
@@ -153,8 +192,15 @@ export function Sheet({
     // Only a real close finishes here: the mount-time "closed" completion can land after an open
     // that happened on arrival (the reader's #story), and must not shut that sheet.
     if (definition !== 'closed' || phase !== 'closing') return;
+    const wasDocked = openedAsDocked.current === true;
+    openedAsDocked.current = null;
     dialogRef.current?.close();
     setPhase('closed');
+    if (wasDocked) {
+      const trigger = previousFocus.current;
+      previousFocus.current = null;
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    }
     onClosed?.();
   }
 
@@ -164,19 +210,21 @@ export function Sheet({
   }
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape is handled by the native cancel event; the click only dismisses on the backdrop.
     <dialog
       ref={dialogRef}
       className={styles.dialog}
       data-phase={phase}
+      data-docked={docked ? '' : undefined}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={handleCancel}
+      onKeyDown={handleKeyDown}
       onPointerDown={handleBackdropPointerDown}
       onClick={handleBackdropClick}
     >
       <motion.div
         ref={panelRef}
+        tabIndex={docked ? -1 : undefined}
         className={`${styles.panel} ${isSide ? styles.side : styles.bottom}`}
         custom={mode}
         variants={variants}
@@ -207,9 +255,12 @@ export function Sheet({
               </p>
             ) : null}
           </div>
-          <button type="button" className={styles.close} aria-label={closeLabel} onClick={requestClose}>
-            <Icon name="close" size={16} />
-          </button>
+          <div className={styles.headerActions}>
+            {headerAction}
+            <button type="button" className={styles.close} aria-label={closeLabel} onClick={requestClose}>
+              <Icon name="close" size={16} />
+            </button>
+          </div>
         </header>
         {toolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
         <div ref={bodyRef} className={styles.body}>

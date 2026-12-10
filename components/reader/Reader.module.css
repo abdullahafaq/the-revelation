@@ -22,6 +22,12 @@
   margin: 0 auto;
 }
 
+@media (min-width: 1024px) {
+  .reader[data-study-panel] .page {
+    padding-right: calc(40px + var(--study-panel-w));
+  }
+}
+
 @media (max-width: 743px) {
   /* The player sits above the floating tab bar on phones. */
   .reader {

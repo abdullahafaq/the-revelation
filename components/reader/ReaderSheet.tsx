@@ -12,6 +12,7 @@ import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { ReflectFeed, ReflectKind, Tafsir, Verse } from '@/lib/qf/types';
 import { type NoteLoad, noteBox } from '@/lib/reader/note-box';
 import { coveredRange, isReflectFeed, isTafsir, type SheetTab, sheetUrl } from '@/lib/reader/sheet-data';
+import { type StudyPanelView, stepVerse } from '@/lib/reader/study-panel';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { type SheetData, useSheetData } from '@/lib/reader/use-sheet-data';
 import { ordinal } from '@/lib/text/ordinal';
@@ -22,20 +23,14 @@ import { SheetTabs } from './SheetTabs';
 
 const PANEL_ID = 'reader-sheet-panel';
 
-export type SheetView =
-  | { kind: 'story' }
-  | { kind: 'verse-story'; index: number }
-  | { kind: 'info' }
-  /** `toNote`: arrived from a #note-N link ("Write about this ayah"), so bring the note box into view. */
-  | { kind: 'verse'; ayah: number; tab: SheetTab; toNote?: boolean };
-
 interface ReaderSheetProps {
-  view: SheetView | null;
+  view: StudyPanelView | null;
   open: boolean;
+  docked: boolean;
   data: ReaderData;
   t: ReaderCopy;
   verses: Verse[];
-  onView(view: SheetView): void;
+  onView(view: StudyPanelView): void;
   onClose(): void;
   onReplayMoment: (() => void) | null;
   /** Loads more verses when the note moves past the ones on screen. */
@@ -49,6 +44,7 @@ interface ReaderSheetProps {
 export function ReaderSheet({
   view,
   open,
+  docked,
   data,
   t,
   verses,
@@ -89,10 +85,10 @@ export function ReaderSheet({
       { value: 'reflections', label: s.sheetTabReflections },
     ];
     const step = (dir: 1 | -1) => {
-      const next = ayah + dir;
-      if (next < 1 || next > surah.versesCount) return;
-      void ensureLoaded(next);
-      onView({ kind: 'verse', ayah: next, tab });
+      const next = stepVerse(view, dir, surah.versesCount);
+      if (!next) return;
+      void ensureLoaded(next.ayah);
+      onView(next);
     };
     title = fill(
       tab === 'tafsir'
@@ -183,6 +179,7 @@ export function ReaderSheet({
       closeLabel={t.common.close}
       toolbar={toolbar}
       footer={footer}
+      docked={docked}
       scrollKey={
         view?.kind === 'verse'
           ? `${view.ayah}:${view.tab}`

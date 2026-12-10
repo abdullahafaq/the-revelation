@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useToast } from '@/components/ui/Toast';
 import { DEFAULT_PREFS } from '@/lib/progress/local-store';
@@ -12,6 +12,14 @@ import { parseVerseKey } from '@/lib/quran/verse-key';
 import { type BookmarkHome, intentsToReplay, mergeLoaded, withBookmark } from '@/lib/reader/bookmarks';
 import { readerKeyAction } from '@/lib/reader/keys';
 import { chosenReciterId } from '@/lib/reader/reciter';
+import {
+  DESKTOP_DOCK_MIN,
+  isDockedPanel,
+  isVerseView,
+  openVerseTab,
+  type StudyPanelState,
+  type StudyPanelView,
+} from '@/lib/reader/study-panel';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
 import { useRecitation } from '@/lib/reader/use-recitation';
@@ -27,7 +35,7 @@ import { Player } from './Player';
 import styles from './Reader.module.css';
 import { ReaderBar } from './ReaderBar';
 import { ReaderHero } from './ReaderHero';
-import { ReaderSheet, type SheetView } from './ReaderSheet';
+import { ReaderSheet } from './ReaderSheet';
 import { ReadingView } from './ReadingView';
 import { SurahEnd } from './SurahEnd';
 import { type VerseActions, VerseRow } from './VerseRow';
@@ -60,6 +68,15 @@ const FOLLOW_PAUSE_MS = 2000;
 
 const withKey = (verse: Verse) => `${verse.text} (${verse.key})`;
 const withTranslation = (verse: Verse) => `${verse.text}\n\n${verse.translation} (${verse.key})`;
+
+const WIDE_QUERY = `(min-width: ${DESKTOP_DOCK_MIN}px)`;
+function subscribeWide(onChange: () => void) {
+  const list = window.matchMedia(WIDE_QUERY);
+  list.addEventListener('change', onChange);
+  return () => list.removeEventListener('change', onChange);
+}
+const readWide = () => window.matchMedia(WIDE_QUERY).matches;
+const serverWide = () => false;
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,9 +114,12 @@ export function Reader({ data, t }: ReaderProps) {
   const [flash, setFlash] = useState<{ key: string; position: number } | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [aaOpen, setAaOpen] = useState(false);
-  const [sheet, setSheet] = useState<{ view: SheetView | null; open: boolean }>({ view: null, open: false });
+  const [sheet, setSheet] = useState<StudyPanelState>({ view: null, open: false });
   const [momentOpen, setMomentOpen] = useState(false);
-  const openSheet = useCallback((view: SheetView) => {
+  const wide = useSyncExternalStore(subscribeWide, readWide, serverWide);
+  const docked = isDockedPanel(sheet.view, sheet.open, wide);
+  const dockedMode = wide && isVerseView(sheet.view);
+  const openSheet = useCallback((view: StudyPanelView) => {
     setAaOpen(false);
     setSheet({ view, open: true });
   }, []);
@@ -338,7 +358,10 @@ export function Reader({ data, t }: ReaderProps) {
         void copyText(text, fill(t.toasts.copiedWithTranslation, { key: verse.key }));
       }
     },
-    sheet: (key, tab) => openSheet({ kind: 'verse', ayah: Number(key.split(':')[1]), tab }),
+    sheet: (key, tab) => {
+      setAaOpen(false);
+      setSheet(openVerseTab(Number(key.split(':')[1]), tab));
+    },
     story: (index) => openSheet({ kind: 'verse-story', index }),
     word: (verse, position) => {
       const url = verse.words.find((w) => w.position === position)?.audioUrl;
@@ -378,7 +401,7 @@ export function Reader({ data, t }: ReaderProps) {
         ctrlKey: event.ctrlKey,
         altKey: event.altKey,
       });
-      if (!action || action === 'escape' || aaOpen || sheet.open || momentOpen) return;
+      if (!action || action === 'escape' || aaOpen || (sheet.open && !docked) || momentOpen) return;
       // A control that already used the key (a radiogroup, the ⋯ menu) or any open modal keeps it.
       if (
         event.defaultPrevented ||
@@ -413,6 +436,7 @@ export function Reader({ data, t }: ReaderProps) {
     surah.versesCount,
     aaOpen,
     sheet.open,
+    docked,
     momentOpen,
   ]);
 
@@ -486,6 +510,7 @@ export function Reader({ data, t }: ReaderProps) {
       className={`${styles.reader} ${surahNameFont.variable}`}
       data-reader=""
       data-player={recitation.state === 'off' ? undefined : ''}
+      data-study-panel={docked ? '' : undefined}
     >
       <ReaderHero
         image={data.image}
@@ -620,6 +645,7 @@ export function Reader({ data, t }: ReaderProps) {
       <ReaderSheet
         view={sheet.view}
         open={sheet.open}
+        docked={dockedMode}
         data={data}
         t={t}
         verses={pages.verses}
