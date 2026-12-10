@@ -40,7 +40,11 @@ function refusesItem(status: number): boolean {
   return status >= 400 && status < 500 && !NOT_ABOUT_THE_ITEM.has(status);
 }
 
-/** The sync's writes: they only ever add, so nothing on the account is removed or written over. */
+/**
+ * Quran ID's own calls beyond `ProgressStore`. The sync's two writes only ever add, so it never removes or
+ * writes over anything on the account. The goal's three are Profile's: they find, replace or remove
+ * the account's one reading goal, behind the goal picker's confirm (D-056).
+ */
 export interface QuranIdStore extends ProgressStore {
   /** A POST whatever the account holds: never a remove, even if the verse appeared there meanwhile. */
   addBookmark(key: string): Promise<void>;
@@ -52,7 +56,7 @@ export interface QuranIdStore extends ProgressStore {
 }
 
 interface Options {
-  /** Where everything Quran ID has no model for stays: read surahs, moments, prefs and goal. */
+  /** Where everything Quran ID has no model for stays: read surahs, juz read, moments, prefs and goal. */
   local: ProgressStore;
   fetch?: Fetch;
   /** The session is gone for good: the provider signs out and swaps back to `local`. */
