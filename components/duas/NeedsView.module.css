@@ -99,6 +99,10 @@
   scroll-margin-top: calc(var(--duas-chip-top) + var(--duas-jump-gap));
 }
 
+.need:focus {
+  outline: none;
+}
+
 .header {
   display: flex;
   flex-direction: column;

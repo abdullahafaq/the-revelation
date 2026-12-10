@@ -60,6 +60,8 @@ export function NeedsView() {
     lockedUntil.current = performance.now() + (reduced ? 0 : JUMP_MS);
     setActive(index);
     section.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    // The jump is also for keyboard users: the next Tab continues from the need they chose.
+    section.focus({ preventScroll: true });
   };
 
   return (
@@ -90,6 +92,7 @@ export function NeedsView() {
                 sections.current[i] = el;
               }}
               className={styles.need}
+              tabIndex={-1}
               aria-labelledby={headingId}
             >
               <header className={styles.header}>

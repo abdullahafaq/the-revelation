@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { closeDua } from '@/lib/duas/hash-nav';
+import { duaHref } from '@/lib/quran/route-params';
 import { MODAL_OPEN } from '@/lib/ui/modal';
 import { useDuasSession } from './DuasSession';
 
@@ -23,17 +24,25 @@ function isTyping(target: EventTarget | null): boolean {
 export function DuasSwitch({ list, dua }: DuasSwitchProps) {
   const { openId, listScroll } = useDuasSession();
   const arrived = useRef(false);
+  const previous = useRef<string | null>(null);
 
   // A new dua starts at the top; the list comes back to where it was left. The control that was
-  // followed is gone, so keyboard focus resumes at the start of the page rather than at the end.
+  // followed is gone, so keyboard focus returns to the card that opened the dua, or else to the
+  // start of the page rather than to its end.
   useLayoutEffect(() => {
+    const closed = previous.current;
+    previous.current = openId;
     if (!arrived.current) {
       arrived.current = true;
       return;
     }
     window.scrollTo(0, openId === null ? listScroll.current : 0);
-    if (document.activeElement === document.body)
-      document.getElementById('main')?.focus({ preventScroll: true });
+    if (document.activeElement !== document.body) return;
+    const card =
+      openId === null && closed !== null
+        ? document.querySelector<HTMLElement>(`a[href="${duaHref(closed)}"]`)
+        : null;
+    (card ?? document.getElementById('main'))?.focus({ preventScroll: true });
   }, [openId, listScroll]);
 
   useEffect(() => {
