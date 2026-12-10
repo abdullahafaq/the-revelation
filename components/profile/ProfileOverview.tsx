@@ -1,6 +1,7 @@
 'use client';
 
 import { ErrorState } from '@/components/ui/ErrorState';
+import { doneJuz } from '@/lib/journey/progress';
 import { currentChapter, type RoadChapter } from '@/lib/profile/chapter';
 import { latestNote } from '@/lib/profile/latest-note';
 import type { OverviewData } from '@/lib/profile/load-overview';
@@ -131,7 +132,8 @@ export function ProfileOverview({
   const { readSurahs, readJuz, notes } = progress;
   const name = (surah: number) => data.names[surah] ?? '';
   const readCount = Object.keys(readSurahs).length;
-  const juzCount = Object.keys(readJuz).length;
+  // As Journey's juz road counts them: marked read, or every surah it touches read.
+  const juzCount = doneJuz(readSurahs, data.juzs, readJuz).size;
   const next = nextUnread(readSurahs, data.order);
   const ayahs = ayahsRead(readSurahs, data.ayahCounts);
   const ayahTotal = data.ayahCounts.reduce((sum, count) => sum + count, 0);

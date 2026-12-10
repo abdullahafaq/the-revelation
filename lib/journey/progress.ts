@@ -32,6 +32,17 @@ export interface JourneyProgressInput {
   juzRead?: Readonly<Record<number, string>>;
 }
 
+/** The juz the juz road counts as done: those whose surahs are all read, and those marked read (D-057). */
+export function doneJuz(
+  read: Readonly<Record<number, string>>,
+  juzs: readonly JuzMeta[],
+  juzRead: Readonly<Record<number, string>>,
+): Set<number> {
+  const done = juzDone(read, juzs);
+  for (const key of Object.keys(juzRead)) done.add(Number(key));
+  return done;
+}
+
 /** Read, current and per-group counts for the road, as the board's curId, isRead and gInfo. */
 export function journeyProgress({
   mode,
@@ -51,8 +62,7 @@ export function journeyProgress({
     if (current !== null) tag = 'upNext';
     isRead = (id) => Boolean(read[id]);
   } else {
-    const done = juzDone(read, juzs);
-    for (const key of Object.keys(juzRead)) done.add(Number(key));
+    const done = doneJuz(read, juzs, juzRead);
     // Tonight's juz counts as not done, as on Today's road, so it stays the one to read.
     const tonight = season.kind === 'ramadan' ? season.night : null;
     current = tonight ?? juzs.find((j) => !done.has(j.number))?.number ?? null;

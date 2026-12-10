@@ -1,7 +1,8 @@
 import 'server-only';
 import { getRevelationOrder } from '../content/revelation-order.ts';
 import { getChapters } from '../qf/content.ts';
-import { getChapterMeta } from '../quran/chapters.ts';
+import { getChapterMeta, getJuzMeta } from '../quran/chapters.ts';
+import type { JuzMeta } from '../quran/meta.ts';
 
 /** What the Overview needs about the 114 surahs, worked out once when the page renders (D-037). */
 export interface OverviewData {
@@ -13,6 +14,8 @@ export interface OverviewData {
   ayahCounts: number[];
   /** The Madani surahs; every other one is Makkan. */
   madani: number[];
+  /** The 30 juz and the ayahs each spans, so the Juz stat counts juz done as Journey does. */
+  juzs: JuzMeta[];
 }
 
 /** One QF call for the names; a QfError is left to throw, as Today does. */
@@ -23,5 +26,6 @@ export async function loadOverviewData(): Promise<OverviewData> {
     order: [...getRevelationOrder()],
     ayahCounts: meta.map((chapter) => chapter.versesCount),
     madani: meta.filter((chapter) => chapter.revelationPlace === 'madinah').map((chapter) => chapter.number),
+    juzs: [...getJuzMeta()],
   };
 }

@@ -3,7 +3,7 @@ import type { JuzMeta } from '../quran/meta.ts';
 import type { TodaySeason } from '../today/season.ts';
 import { nineGroups } from './__fixtures__/groups.ts';
 import { deskLayout } from './layout-desk.ts';
-import { groupAt, hintFor, journeyProgress } from './progress.ts';
+import { doneJuz, groupAt, hintFor, journeyProgress } from './progress.ts';
 
 const none: TodaySeason = { kind: 'none' };
 const order = [96, ...Array.from({ length: 113 }, (_, i) => (i >= 95 ? i + 2 : i + 1))];
@@ -124,5 +124,16 @@ describe('journeyProgress (juz marked as read)', () => {
 
   it('leaves the revelation road to surahs read', () => {
     expect(journeyProgress({ ...base, juzRead: { 1: 'x' } }).isRead(96)).toBe(false);
+  });
+});
+
+describe('doneJuz', () => {
+  it('is the juz whose surahs are all read together with the juz marked read, each once', () => {
+    const done = doneJuz({ 1: 'x', 3: 'x' }, juzs, { 3: 'x', 7: 'x' });
+    expect([...done].sort((a, b) => a - b)).toEqual([1, 3, 7]);
+  });
+
+  it('is empty with nothing read or marked', () => {
+    expect(doneJuz({}, juzs, {}).size).toBe(0);
   });
 });
