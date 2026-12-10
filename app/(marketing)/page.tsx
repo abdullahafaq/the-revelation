@@ -97,7 +97,7 @@ export default async function LandingPage() {
     <>
       <JsonLd data={landingJsonLd(site)} />
       <LandingNav
-        logo={<Logo name={site.name} mark={copy('shell.logoMark')} tone="light" size={32} />}
+        logo={<Logo name={site.name} tone="light" size={32} />}
         logoLabel={copy('landing.logoAria')}
         navLabel={copy('landing.navAria')}
         menuLabel={copy('landing.menuAria')}

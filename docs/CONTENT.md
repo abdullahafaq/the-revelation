@@ -17,9 +17,9 @@ Everything a reader sees that isn't Quran text lives in `content/` as JSON, or i
 | Site details (name, nav with icons, footer links) | `content/site.json`                                     | name, tagline, nav, footer links, `signIn` (shows Sign in links), `quran` (QF translation, tafsir and default reciter ids, and `hiddenReciters`, D-033)                                                                                                                                                                                                                                                          |
 | Revelation order                                  | `content/revelation-order.json`                         | the Tanzil order. Edit only with a source.                                                                                                                                                                                                                                                                                                                                                                       |
 | Juz names (30)                                    | `content/juz.json`                                      | `{ "juz", "nameFrom": "2:142", "word", "words"?, "transliteration" }`: points at the words of the ayah that name the juz (Quran text is never stored here; the page fetches it from QF). Traditional names follow the older juz division, so a few (juz 4, 7, 11, 20, 21, 23) point a few ayahs outside QF's ranges; that's expected                                                                             |
-| The landing page                                  | `content/landing.json`                                  | link targets, hero images and videos, the story surah and its title, the reader ayah key, feeling slugs, Wrapped slides, the five 23-years stops, stats, demo numbers                                                                                                                                                                                                                                            |
+| The landing page                                  | `content/landing.json`                                  | link targets, hero still and calligraphy, the story surah and its title, the reader ayah key, feeling slugs, Wrapped slides, the five 23-years stops, stats, demo numbers                                                                                                                                                                                                                                        |
 | Today                                             | `content/today.json`                                    | `dateLocale`; `periods` (`id`, `from` "HH:MM", `scene`, `ink`: the hero's text colour on it); `greetings` (`from`, a `copy` key in `today`); `countdownDays`; `fridaySurah`; `countdownSurah`; `storyOfDay` (surahs in pick order, each needs a moment, a short line and a story behind it); `feelings` (chip slugs); `seasonScene`; `reflectSurah`; `links`                                                     |
-| Videos                                            | `content/media.json`                                    | key → `{ "src", "type", "width", "height", "note" }` (the hero intro and loop, muted, no audio track)                                                                                                                                                                                                                                                                                                            |
+| Videos                                            | `content/media.json`                                    | key → `{ "src", "type", "width", "height", "note" }` (currently empty `{}`; the landing hero uses a still painting, D-071)                                                                                                                                                                                                                                                                                       |
 
 The surah, chapter, story, feeling and dua drafts were imported from the design boards on 8 Dec (M1), so nothing had to be retyped.
 
@@ -27,7 +27,7 @@ The surah, chapter, story, feeling and dua drafts were imported from the design 
 
 ## The status flag
 
-Every surah story, Journey chapter, Story part, feeling and dua has `"status": "draft" | "reviewed"`. A `draft` shows the "Draft · needs scholar review" label. Only the owner changes it to `reviewed`.
+Every surah story, Journey chapter, Story part, feeling and dua has `"status": "draft" | "reviewed"` for internal tracking (no draft pill is shown in the UI, D-074). Only the owner changes it to `reviewed`.
 
 ## Common changes
 
@@ -35,8 +35,8 @@ Every surah story, Journey chapter, Story part, feeling and dua has `"status": "
 
 **Swap a picture:**
 
-1. Put the new file in `public/images/<group>/` (WebP, 16:9 at 2400px wide plus 9:16 at 1200px wide for heroes; name it in kebab-case).
-2. Point the image's key in `content/images.json` at it and update its `alt`.
+1. Put the new file in `public/images/scenes/` (WebP quality ~82, 16:9 at 2000×1125 plus 9:16 at 1125×2000 for scenes; single-colour SVG masks in `public/images/calligraphy/` for calligraphy; name in kebab-case).
+2. Point the image's key in `content/images.json` at it, sample its top-sky `base` hex, and update its `alt`.
 3. If only one surah should change, give that surah a new image key instead of editing a shared one.
 
 **Change any heading or button text:** find it in `content/copy/en.json`.

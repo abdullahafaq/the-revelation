@@ -115,7 +115,6 @@
   transform: scale(var(--press-scale));
 }
 
-/* The board's Profile button on the night painting (dark theme's gold-soft and gold text). */
 .avatar {
   display: inline-flex;
   flex: none;
@@ -124,8 +123,6 @@
   width: var(--tap);
   height: var(--tap);
   border-radius: 50%;
-  background: var(--account-avatar-bg-on-art);
-  color: var(--account-avatar-ink-on-art);
 }
 
 .slot > [data-off] {

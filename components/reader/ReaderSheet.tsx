@@ -73,7 +73,6 @@ export function ReaderSheet({
     title = fill(s.sheetTitleStory, { key: paragraph?.verses ?? surah.name });
     body = paragraph ? (
       <>
-        {data.story.draft ? <span className={styles.badge}>{s.draftBadge}</span> : null}
         <p className={styles.lead}>{paragraph.text}</p>
         <SourceLine text={fill(s.sourceStory, { source: paragraph.source })} t={s} href={data.reportHref} />
       </>
@@ -219,7 +218,6 @@ function SurahStory({
 }) {
   return (
     <>
-      {data.story.draft ? <span className={styles.badge}>{t.draftBadge}</span> : null}
       {data.story.behind.map((paragraph) => (
         <div key={paragraph.text} className={styles.paragraph}>
           {paragraph.verses ? <span className={styles.key}>{paragraph.verses}</span> : null}

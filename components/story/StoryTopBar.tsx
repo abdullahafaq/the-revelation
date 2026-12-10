@@ -1,6 +1,5 @@
 import type { MouseEvent } from 'react';
 import { Button } from '@/components/ui/Button';
-import { DraftLabel } from '@/components/ui/DraftLabel';
 import { Icon } from '@/components/ui/Icon';
 import type { StoryCopy, StoryPartView } from '@/lib/story/types';
 import { fill } from '@/lib/text/template';
@@ -27,12 +26,6 @@ export function StoryTopBar({ part, total, t, closeHref, onClose }: StoryTopBarP
         <span className={styles.title}>{part.title}</span>
       </h1>
       <div className={styles.actions}>
-        {part.draft ? (
-          <DraftLabel tone="art">
-            <span className={styles.long}>{t.common.draftLabel}</span>
-            <span className={styles.short}>{t.story.draftBadgeShort}</span>
-          </DraftLabel>
-        ) : null}
         {part.link ? (
           <a className={styles.sources} href={part.link} target="_blank" rel="noopener noreferrer">
             {t.story.sourcesLink}

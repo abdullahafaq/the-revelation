@@ -87,7 +87,7 @@ test.describe('Today', () => {
     const { paintings, periods } = await recorded(page);
     expect(paintings.length).toBeGreaterThan(0);
     expect(periods.every((p) => p === 'dawn')).toBe(true);
-    expect(paintings.every((p) => p.includes('makkah-predawn'))).toBe(true);
+    expect(paintings.every((p) => p.includes('today-fajr'))).toBe(true);
     expect(warnings).toEqual([]);
     // 4 Nov has no season card, so the night painting is on no <img>: every scene fetched that no
     // <img> shows is the hero's, and the only one allowed is dawn.
@@ -100,7 +100,7 @@ test.describe('Today', () => {
         .map((name) => name.split('/').pop());
     });
     expect(heroFetches.length).toBeLessThanOrEqual(1);
-    expect(heroFetches.every((name) => name?.startsWith('makkah-predawn'))).toBe(true);
+    expect(heroFetches.every((name) => name?.startsWith('today-fajr'))).toBe(true);
   });
 
   test('arriving by client navigation shows dawn with no night frame', async ({ page }) => {
@@ -118,7 +118,7 @@ test.describe('Today', () => {
     await expect(greeting(page)).toHaveAccessibleName('Good morning');
     const { paintings } = await recorded(page);
     expect(paintings.length).toBeGreaterThan(0);
-    expect(paintings.every((p) => p.includes('makkah-predawn'))).toBe(true);
+    expect(paintings.every((p) => p.includes('today-fajr'))).toBe(true);
     expect(warnings).toEqual([]);
   });
 

@@ -1,6 +1,5 @@
 import type { Ref } from 'react';
 import { Button } from '@/components/ui/Button';
-import { DraftLabel } from '@/components/ui/DraftLabel';
 import { Icon } from '@/components/ui/Icon';
 import type { ProgressGroup } from '@/lib/journey/progress';
 import type { HeadAction, HeadText } from '@/lib/journey/road-model';
@@ -45,12 +44,15 @@ export function MobileChapterHead({
       aria-label={head.aria}
     >
       {head.mark.kind === 'image' ? (
-        <img
-          src={head.mark.src}
-          alt={head.mark.alt}
+        <span
+          role="img"
+          aria-label={head.mark.alt}
           className={styles.calligraphy}
-          decoding="async"
-          loading="lazy"
+          style={{
+            maskImage: `url(${head.mark.src})`,
+            WebkitMaskImage: `url(${head.mark.src})`,
+            aspectRatio: `${head.mark.width} / ${head.mark.height}`,
+          }}
         />
       ) : (
         <p lang="ar" dir="rtl" className={styles.numerals} aria-hidden="true">
@@ -60,15 +62,7 @@ export function MobileChapterHead({
       <p className={styles.kicker}>{head.kicker}</p>
       <h2 className={styles.title}>{head.title}</h2>
       {head.sub ? <p className={styles.sub}>{head.sub}</p> : null}
-      <p className={styles.line}>
-        {head.line}
-        {head.draft ? (
-          <>
-            {' '}
-            <DraftLabel tone="art">{t.common.draftLabel}</DraftLabel>
-          </>
-        ) : null}
-      </p>
+      <p className={styles.line}>{head.line}</p>
       <div className={styles.progress}>
         <span className={progress ? styles.count : `${styles.count} ${styles.pending}`}>
           {fill(t.journey.progress, { read, total })}

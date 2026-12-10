@@ -1,6 +1,5 @@
 import type { CSSProperties, Ref } from 'react';
 import { Button } from '@/components/ui/Button';
-import { DraftLabel } from '@/components/ui/DraftLabel';
 import { Icon } from '@/components/ui/Icon';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { CardPlace } from '@/lib/journey/card-place';
@@ -71,17 +70,7 @@ export function StopCard({ id, card, place, onClose, mark, t, cardRef }: StopCar
         ) : null}
       </p>
       <p className={styles.meta}>{card.meta}</p>
-      {card.line ? (
-        <p className={styles.line}>
-          {card.line}
-          {card.lineDraft ? (
-            <>
-              {' '}
-              <DraftLabel>{t.common.draftLabel}</DraftLabel>
-            </>
-          ) : null}
-        </p>
-      ) : null}
+      {card.line ? <p className={styles.line}>{card.line}</p> : null}
       <div className={styles.actions}>
         <Button
           size="sm"

@@ -39,10 +39,6 @@
   gap: var(--space-1);
 }
 
-.short {
-  display: none;
-}
-
 .sources {
   display: flex;
   align-items: center;
@@ -80,13 +76,8 @@
     font-size: var(--story-kicker-narrow);
   }
 
-  .dot,
-  .long {
+  .dot {
     display: none;
-  }
-
-  .short {
-    display: inline;
   }
 
   .title {

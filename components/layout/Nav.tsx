@@ -13,15 +13,14 @@ export function Nav() {
     label: pageCopy('nav', item.id),
     icon: isIconName(item.icon) ? item.icon : 'story',
   }));
-  const mark = copy('shell.logoMark');
   return (
     <NavBar
       items={items}
       search={{ href: site.search.href, label: copy('search.openAria') }}
       mainLabel={copy('shell.mainNavLabel')}
       tabsLabel={copy('shell.tabNavLabel')}
-      logoFull={<Logo name={site.name} mark={mark} variant="full" size={36} />}
-      logoMark={<Logo name={site.name} mark={mark} variant="mark" size={32} />}
+      logoFull={<Logo name={site.name} variant="full" size={36} />}
+      logoMark={<Logo name={site.name} variant="mark" size={32} />}
       siteName={site.name}
     />
   );

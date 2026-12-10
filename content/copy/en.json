@@ -3,8 +3,7 @@
     "skipToContent": "Skip to content",
     "mainNavLabel": "Main",
     "tabNavLabel": "Sections",
-    "footerNavLabel": "Footer",
-    "logoMark": "اقرأ"
+    "footerNavLabel": "Footer"
   },
   "nav": {
     "today": "Today",
@@ -24,13 +23,12 @@
     "report": "Report an error",
     "privacy": "Privacy and Terms",
     "backToTop": "Back to top",
-    "credit": "Quran text and translation from Quran Foundation · Translation: {translation}{recitation} · Revelation order: Tanzil · Built for BuildGood 2026",
+    "credit": "Quran text and translation from Quran Foundation · Translation: {translation}{recitation} · Revelation order: Tanzil",
     "fontsCredit": "Quran fonts provided by Quran Foundation",
     "creditRecitation": " · Recitation: {recitation}",
     "defaultTranslation": "Saheeh International"
   },
   "common": {
-    "draftLabel": "Draft · needs scholar review",
     "loading": "Loading",
     "errorTitle": "Something went wrong",
     "errorBody": "This page couldn't load. Check your connection, then try again.",
@@ -109,7 +107,7 @@
     "scrollCueAria": "Scroll to what's inside",
     "pauseMotion": "Pause the animation",
     "playMotion": "Play the animation",
-    "heroTitle": "Every surah has a story.",
+    "heroTitle": "The Quran, as it unfolded.",
     "insideEyebrow": "WHAT'S INSIDE",
     "insideHeading": "The Quran, and the twenty-three years",
     "insideHeadingEmphasis": "around it.",
@@ -179,8 +177,8 @@
     "trustVerbatimText": "Arabic and translations come word for word from Quran Foundation. Nothing is paraphrased.",
     "trustCitedTitle": "Every story is cited",
     "trustCitedText": "Each occasion of revelation names its classical source, like Sahih al-Bukhari or Jami' at-Tirmidhi.",
-    "trustReviewedTitle": "Reviewed by scholars",
-    "trustReviewedText": "Stories are checked by qualified scholars before release. Drafts are labelled as drafts.",
+    "trustReviewedTitle": "Open to correction",
+    "trustReviewedText": "Every story names its source. If you spot a mistake, report it and we'll fix it.",
     "trustCalmTitle": "No points, no pressure",
     "trustCalmText": "No streaks, no badges, no rankings. Read at your own pace, and come back when you can.",
     "reportPrompt": "Spotted a mistake?",
@@ -404,8 +402,6 @@
     "goalSurahSub": "Your goal: a surah a day",
     "adjustGoalLink": "Adjust goal",
     "credits": "Quran text, translation and audio: Quran Foundation · {translation} · {reciter}",
-    "draftBadge": "Draft · needs scholar review",
-    "draftNote": "applies to our story text on this page",
     "reportErrorLink": "Report an error",
     "playerAria": "Audio player",
     "playerPreviousVerseAria": "Previous verse",
@@ -596,7 +592,6 @@
     "kickerPart": "Part {n} of {parts}",
     "kickerExplainer": "Explainer",
     "ordersTitle": "Two orders, one Quran",
-    "draftBadgeShort": "Draft",
     "sourcesLink": "Sources",
     "openKicker": "Part {n} of {parts} · {years} · {place}",
     "keyAyahLabel": "Key ayah",
@@ -664,7 +659,6 @@
     "storyHeadSurah": "About this surah",
     "storySource": "Source: {source}",
     "duaSource": "From the surah itself.",
-    "draftBadge": "Draft · needs scholar review",
     "nextAyahButton": "Next ayah",
     "backToAllButton": "Back to all feelings",
     "writeAboutAyahButton": "Write about this ayah",
@@ -686,7 +680,6 @@
     "whenItWasSaidEyebrow": "When it was said",
     "whenItWasSaidAria": "When it was said",
     "storySource": "From the surah itself.",
-    "draftBadge": "Draft · needs scholar review",
     "readInSurahButton": "Read it in the surah",
     "saveButton": "Save",
     "savedButton": "Saved",
@@ -1053,7 +1046,8 @@
     "surahTitle": "{name} · Surah {n}",
     "surahDescription": "{era} surah, revealed {ordinal}. {line}",
     "surahDescriptionNoLine": "{era} surah, revealed {ordinal}.",
-    "breadcrumbHome": "Home"
+    "breadcrumbHome": "Home",
+    "shareImageAlt": "The Revelation — an eight-pointed star containing the Arabic calligraphy الوحي over Mount Hira under the Milky Way at night."
   },
   "sources": {
     "metaTitle": "How we source stories",

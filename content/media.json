@@ -1,16 +1,1 @@
-{
-  "video.hero-intro": {
-    "src": "/video/hero-intro.mp4",
-    "type": "video/mp4",
-    "width": 1280,
-    "height": 720,
-    "note": "The first 5 s of Assets/video/hero-intro-desert-night.mp4: a glide over the dunes. Re-encoded without sound."
-  },
-  "video.hero-loop": {
-    "src": "/video/hero-loop.mp4",
-    "type": "video/mp4",
-    "width": 1280,
-    "height": 720,
-    "note": "Assets/video/hero-loop-desert-night.mp4, re-encoded without sound. Plays once, then the still takes over."
-  }
-}
+{}

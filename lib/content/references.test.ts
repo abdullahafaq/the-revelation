@@ -15,7 +15,7 @@ const moment: SurahStory['moment'] = {
 
 const landing = (): Landing => ({
   links: { openApp: '/today', beginReading: '/quran', walkYears: '/journey', signIn: '/api/auth/login' },
-  hero: { still: 'scene.a', word: 'scene.a', bismillah: 'scene.a', intro: 'video.a', loop: 'video.a' },
+  hero: { still: 'scene.a', word: 'scene.a', bismillah: 'scene.a' },
   story: { surah: 96, title: 't · {year}', image: 'scene.a' },
   reader: { verse: '96:1' },
   feelings: ['sad'],
@@ -329,13 +329,11 @@ describe('checkReferences', () => {
   it('checks what the landing page points at', () => {
     const content = bundle();
     content.landing.feelings.push('lost');
-    content.landing.hero.intro = 'video.nope';
     content.landing.wrapped[0] = { value: '1', line: 'missing', image: 'scene.a' };
     content.landing.years[1] = { ...content.landing.years[1], year: 600 } as Landing['years'][number];
     content.surahs.set(96, surah(96));
     const found = messages(content);
     expect(found).toContain('feeling "lost" has no feelings/lost.json');
-    expect(found).toContain('video "video.nope" is not in media.json');
     expect(found).toContain('"missing" needs a label at landing.missing in copy/en.json');
     expect(found).toContain('years must go up, stop by stop');
     expect(found).toContain('story surah 96 needs a "moment" in its surah file');

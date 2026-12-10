@@ -38,9 +38,7 @@
   inset: 0;
 }
 
-.still,
-.intro,
-.loop {
+.still {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -62,69 +60,6 @@
 
   50% {
     transform: scale(1.04);
-  }
-}
-
-.loop {
-  opacity: 0;
-  transition: opacity 1500ms ease-in-out;
-}
-
-.hero[data-video="both"] .loop,
-.hero[data-video="loop"] .loop {
-  opacity: 1;
-}
-
-.hero[data-video="loop"] .intro,
-.hero[data-video="fading"] .intro {
-  opacity: 0;
-}
-
-.hero[data-video="fading"] .loop {
-  opacity: 0;
-  transition-duration: 1200ms;
-}
-
-.grain {
-  position: absolute;
-  top: -10%;
-  left: -10%;
-  width: 120%;
-  height: 120%;
-  mix-blend-mode: overlay;
-  pointer-events: none;
-  transition: opacity 1200ms ease;
-  animation: grain 0.9s steps(5) infinite;
-}
-
-.grain rect {
-  opacity: 0.1;
-}
-
-.hero[data-video="fading"] .grain {
-  opacity: 0;
-}
-
-@keyframes grain {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-
-  20% {
-    transform: translate(-2%, 1%);
-  }
-
-  40% {
-    transform: translate(1%, -2%);
-  }
-
-  60% {
-    transform: translate(-1%, 2%);
-  }
-
-  80% {
-    transform: translate(2%, -1%);
   }
 }
 
@@ -321,8 +256,13 @@
 
 .word {
   position: relative;
-  width: auto;
+  display: block;
   height: var(--word-h);
+  max-width: calc(100vw - 2 * var(--gutter));
+  background-color: var(--on-art);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
   filter: var(--land-word-shadow);
 }
 
@@ -375,8 +315,12 @@
 }
 
 .bismillah {
+  display: block;
   width: var(--bismillah-w);
-  height: auto;
+  background-color: var(--on-art);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
   opacity: 0.82;
 }
 
@@ -501,15 +445,15 @@
 /* Without JavaScript nothing advances the phases, so show the resting hero. The doubled
    attribute selectors outrank the phase rules above, whatever phase the page was served in. */
 @media (scripting: none) {
-  .hero[data-phase][data-video] .dark {
+  .hero[data-phase][id] .dark {
     opacity: 0;
   }
 
-  .hero[data-phase][data-video] :is(.sky, .horizon, .word, .halo, .title, .cue) {
+  .hero[data-phase][id] :is(.sky, .horizon, .word, .halo, .title, .cue) {
     opacity: 1;
   }
 
-  .hero[data-phase][data-video] .ripple {
+  .hero[data-phase][id] .ripple {
     visibility: visible;
   }
 
@@ -519,20 +463,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero[data-phase][data-video] :is(.dark, .thread) {
+  .hero[data-phase][id] :is(.dark, .thread) {
     opacity: 0;
   }
 
-  .hero[data-phase][data-video] :is(.sky, .word, .halo, .title, .cue) {
+  .hero[data-phase][id] :is(.sky, .word, .halo, .title, .cue) {
     opacity: 1;
     animation: none;
   }
 
-  .hero[data-phase][data-video] :is(.star, .horizon, .pushIn, .grain, .ripple) {
+  .hero[data-phase][id] :is(.star, .horizon, .pushIn, .ripple) {
     animation: none;
   }
 
-  .hero[data-phase][data-video] .ripple {
+  .hero[data-phase][id] .ripple {
     visibility: hidden;
   }
 
@@ -541,6 +485,6 @@
   }
 }
 
-:global(html[data-motion-paused]) .hero :is(.star, .horizon, .pushIn, .grain, .ripple) {
+:global(html[data-motion-paused]) .hero :is(.star, .horizon, .pushIn, .ripple) {
   animation-play-state: paused;
 }

@@ -50,11 +50,13 @@
 
 .calligraphy {
   display: block;
-  width: auto;
+  align-self: flex-start;
   max-width: 70%;
   height: var(--journey-cal-h);
-  object-fit: contain;
-  object-position: left center;
+  background-color: var(--on-art);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: left center;
   filter: var(--journey-cal-glow);
 }
 

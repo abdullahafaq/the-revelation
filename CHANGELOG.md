@@ -6,10 +6,29 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- 22 bespoke V3 paintings (16:9 and 9:16 WebP) mapped across the landing page, Today's four periods, Journey's nine chapters and six juz stretches, Story's six parts, site heroes, and all 114 surahs by chapter (D-070).
+- Round 11 brand mark (`public/brand/`), `app/favicon.ico`, `app/icon.svg`, `app/apple-icon.png`, PWA manifest (`app/manifest.ts`) and icons, and Open Graph / Twitter share images (`og-night.jpg`) with alt text (D-072).
+- Round 12 star avatar (`AccountBadge`) with eight-pointed star geometry, Fraunces/Noto Naskh initials, and `on-dawn`, `on-ivory`, and `on-night` surface contexts (D-074).
 - Profile "Your road" now has a Revelation order / Mushaf switch (D-075), remembered on this device: Mushaf walks surahs 1 to 114 with Journey's five-juz stretch names (`Juz 1–5` … `Juz 26–30`), and "Open Journey →" opens Journey on the same order (`?order=mushaf`).
 - SEO (D-076): OpenGraph and Twitter card defaults, per-page canonical URLs and descriptions, `<Surah name> · Surah <n>` titles with revelation place/order/story descriptions, `app/sitemap.ts` (all 114 surahs, both Journey orders, feelings, `/sources` and `/privacy`), `app/robots.ts`, `noindex` on `/profile`, `/search` and `/callback`, and JSON-LD (`WebSite` + `Organization` on `/`, `Article` + `BreadcrumbList` on surah pages, `BreadcrumbList` on feeling and journey pages).
 - GEO (D-077): `public/llms.txt` and static `/llms-full.txt` route (`app/llms-full.txt/route.ts`) built from content at build time for all 114 surahs, plus a server-rendered story section with clear When, Where and Why headings on every surah page.
 - `/sources` ("How we source stories") and `/privacy` ("Privacy and Terms") static pages (D-078), with the footer link updated to "Privacy and Terms".
+
+### Changed
+
+- The landing hero is now the still `hero-dawn` painting with the الوحي calligraphy (D-071).
+- All 13 calligraphy words now use Round 12 single-colour SVGs rendered as CSS masks across every page (D-073).
+- Updated the site tagline everywhere to "The Quran, as it unfolded." and replaced the landing scholar-review trust card with "Open to correction" (D-074).
+- Smoothed the footer dusk band (`--sunset-app` and `--sunset-landing`) into a taller, multi-stop eased gradient from `--ivory-200` into the footer navy, and strengthened hero scrims over light-sky paintings (D-070, D-074).
+
+### Removed
+
+- Removed the landing hero MP4 videos (`video.hero-intro`, `video.hero-loop`), `VideoStage`, and obsolete prototype scene files (`desert-night`, `makkah-predawn`, `morning-plain`) (D-070, D-071).
+- Removed the "Draft · needs scholar review" pills and `DraftLabel` component from the UI, and trimmed " · Built for BuildGood 2026" from the footer credit line (D-074).
+
+### Fixed
+
+- Excluded `.claude/**` from Vitest in `vitest.config.ts` so worktree copies are not scanned by unit tests.
 
 ## [0.4.0] - 2026-12-10 · Quran ID, Feelings, Duas, Search and Profile (M5)
 

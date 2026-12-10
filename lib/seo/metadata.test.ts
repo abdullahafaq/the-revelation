@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest';
+import { copy } from '../content/copy.ts';
 import { getSite } from '../content/site.ts';
 import { pageMetadata, parseKeywords, surahMetaDescription, surahMetaTitle } from './metadata.ts';
 
 describe('pageMetadata', () => {
   const siteName = getSite().name;
 
-  it('sets title, description, canonical and full OpenGraph fields including siteName, type and locale', () => {
+  const shareAlt = copy('seo.shareImageAlt');
+  const ogImage = {
+    url: '/opengraph-image.jpg',
+    width: 1200,
+    height: 630,
+    alt: shareAlt,
+  };
+  const twitterImage = {
+    url: '/twitter-image.jpg',
+    alt: shareAlt,
+  };
+
+  it('sets title, description, canonical and full OpenGraph/Twitter fields including share images', () => {
     expect(
       pageMetadata({
         title: 'Al-Alaq · Surah 96',
@@ -23,6 +36,13 @@ describe('pageMetadata', () => {
         title: 'Al-Alaq · Surah 96',
         description: 'Makkan surah, revealed 1st.',
         url: '/quran/96',
+        images: [ogImage],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: 'Al-Alaq · Surah 96',
+        description: 'Makkan surah, revealed 1st.',
+        images: [twitterImage],
       },
     });
   });
@@ -31,19 +51,26 @@ describe('pageMetadata', () => {
     expect(
       pageMetadata({
         ogTitle: siteName,
-        description: 'Every surah has a story.',
+        description: 'The Quran, as it unfolded.',
         path: '/',
       }),
     ).toEqual({
-      description: 'Every surah has a story.',
+      description: 'The Quran, as it unfolded.',
       alternates: { canonical: '/' },
       openGraph: {
         siteName,
         type: 'website',
         locale: 'en',
         title: siteName,
-        description: 'Every surah has a story.',
+        description: 'The Quran, as it unfolded.',
         url: '/',
+        images: [ogImage],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: siteName,
+        description: 'The Quran, as it unfolded.',
+        images: [twitterImage],
       },
     });
 

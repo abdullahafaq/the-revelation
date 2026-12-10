@@ -60,6 +60,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 
 ## M6 · Ship → `v1.0.0` (Sun 13)
 
+- [x] V3 paintings (22 scene pairs), Round 11 brand mark/icons/manifest/share images, Round 12 SVG calligraphy masks & star avatar, and polish pass (D-070 to D-074)
 - [ ] Onboarding (✂ down to one screen)
 - [ ] ✂ Wrapped
 - [ ] Full pass: axe, keyboard, mobile 390, reduced motion, Lighthouse
@@ -81,11 +82,11 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Reader: "Continue in Story mode →" in the surah sheet (D-032)
 - [ ] Story: the "Two orders, one Quran" explainer is not built
 - [ ] Story: on a stacked tablet map (768 px, classic scrollbars) the map card overshoots the stage by about 7 px; parked as a minor
-- [x] Landing (M2): copy `Assets/video/hero-intro` + `hero-loop` (re-encoded without sound, served from `public/video/`, so no `media-src` change)
+- [x] Landing (M2): copy `Assets/video/hero-intro` + `hero-loop` (removed in D-071; hero is now `scene.hero-dawn` still)
 - [x] Landing: the Sign in links are hidden until Quran ID sign-in lands; set `"signIn": true` in `content/site.json` in M5 (on; signed in, the nav link is the initials badge)
 - [x] Footer links need pages: "How we source stories" (`/sources`) and "Privacy and Terms" (`/privacy`) (D-078)
 - [x] Nav: the search button links to `/search` for now; it opens the ⌘K palette once Search lands (M5)
-- [ ] PaintedHero: light paintings (Madinah, the morning plain) need the board's dark-ink hero text (`heroInk`) when a page uses them
+- [x] PaintedHero: light paintings (`page-quran`, `page-profile`, `madinah-golden`, `arafat-morning`, etc.) get strengthened top scrims so hero text passes AA contrast (D-070)
 - [ ] Feelings: the Comfort board's breathing horizon glow and scroll parallax on the hero (D-046); a static glow could be a `PaintedHero` option
 - [ ] Button `sm` is 40 px tall across the app (the boards' `rv-sm`), under the 44 px target rule; fix once in `components/ui/Button`
 - [x] Reader: recitations whose timings don't fit QF's file play unhighlighted; default reciter al-Afasy (7); Ali Jabir (158) hidden (D-033)

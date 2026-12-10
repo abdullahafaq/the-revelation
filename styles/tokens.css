@@ -188,27 +188,42 @@
   --blur-nav: blur(24px) saturate(160%);
   --blur-pill: blur(16px) saturate(150%);
 
-  /* Gradients */
+  /* Gradients: eased multi-stop transitions from the page's --ivory-200 into the footer navy. */
   --sunset-app: linear-gradient(
     180deg,
     var(--ivory-200) 0%,
-    #efddbe 22%,
-    var(--amber-400) 44%,
-    #6c4f60 68%,
-    var(--navy-500) 86%,
+    #f3ead9 10%,
+    #eedec2 22%,
+    #e2c49c 36%,
+    var(--amber-400) 48%,
+    #a1746b 60%,
+    #684c5e 72%,
+    #39304d 83%,
+    #1e1e39 91%,
+    #13152c 96%,
     var(--navy-800) 100%
   );
   --sunset-landing: linear-gradient(
     180deg,
     var(--ivory-200) 0%,
-    #efddbe 18%,
-    #ddb284 36%,
-    #b98363 50%,
-    #6c4f60 66%,
-    var(--navy-500) 83%,
+    #f3ead9 10%,
+    #eeddc0 21%,
+    #e0bc8f 33%,
+    #c9966e 45%,
+    #9c6e67 57%,
+    #684c5e 68%,
+    #3b314e 79%,
+    #20203a 88%,
+    #13152b 95%,
     var(--navy-900) 100%
   );
-  --hero-scrim: linear-gradient(180deg, rgb(8 10 24 / 0.45) 0%, rgb(8 10 24 / 0.1) 30%, rgb(8 10 24 / 0) 50%);
+  --hero-scrim: linear-gradient(
+    180deg,
+    rgb(8 10 24 / 0.56) 0%,
+    rgb(8 10 24 / 0.44) 36%,
+    rgb(8 10 24 / 0.2) 62%,
+    rgb(8 10 24 / 0) 84%
+  );
   --hero-mist-rgb: 236 220 196;
   --divider-gold: linear-gradient(
     90deg,
@@ -271,7 +286,9 @@
     rgb(255 172 96 / 0.12) 45%,
     rgb(120 110 170 / 0.1) 100%
   );
-  --land-vignette: radial-gradient(120% 95% at 50% 42%, rgb(5 6 15 / 0) 55%, rgb(5 6 15 / 0.62) 100%);
+  --land-vignette:
+    radial-gradient(56% 22% at 50% 53%, rgb(8 10 24 / 0.38) 0%, rgb(8 10 24 / 0) 100%),
+    radial-gradient(120% 95% at 50% 42%, rgb(5 6 15 / 0) 55%, rgb(5 6 15 / 0.62) 100%);
   --land-hero-blend: linear-gradient(
     180deg,
     rgb(11 13 30 / 0) 0%,
@@ -290,7 +307,7 @@
   --land-word-shadow: drop-shadow(0 0 26px rgb(255 214 160 / 0.28));
   --land-wahy-halo: radial-gradient(circle, rgb(255 200 140 / 0.22) 0%, rgb(255 200 140 / 0) 65%);
   --land-wahy-shadow: drop-shadow(0 0 22px rgb(255 214 160 / 0.25));
-  --land-text-shadow: 0 2px 20px rgb(5 6 15 / 0.8);
+  --land-text-shadow: 0 1px 10px rgb(5 6 15 / 0.9), 0 2px 28px rgb(5 6 15 / 0.85);
   --land-caption-shadow: 0 2px 24px rgb(5 6 15 / 0.65);
   /* DESIGN.md §1 (gold only) over the board's blue glow; navy with a breath of gold instead. */
   --land-bento-glow: radial-gradient(
@@ -396,10 +413,10 @@
   --reader-bg: var(--ivory-200);
   --reader-hero-scrim: linear-gradient(
     180deg,
-    rgb(8 10 24 / 0.5) 0%,
-    rgb(8 10 24 / 0.22) 34%,
-    rgb(8 10 24 / 0.12) 52%,
-    rgb(8 10 24 / 0) 70%
+    rgb(8 10 24 / 0.58) 0%,
+    rgb(8 10 24 / 0.42) 38%,
+    rgb(8 10 24 / 0.2) 58%,
+    rgb(8 10 24 / 0) 76%
   );
   --reader-ink: var(--ink);
   --reader-ar: #14183a;
@@ -645,7 +662,7 @@
   --story-end-more: rgb(245 239 228 / 0.72);
   --story-end-teaser-ink: rgb(245 239 228 / 0.78);
   --story-end-teaser-size: 17px;
-  --story-ivory-bg: rgb(251 246 236 / 0.8);
+  --story-ivory-bg: rgb(251 246 236 / 0.9);
   --story-ivory-blur: blur(20px) saturate(130%);
   --story-ivory-radius: 28px;
   --story-ivory-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65), 0 30px 70px -34px rgb(40 28 8 / 0.45);
@@ -728,13 +745,19 @@
   --journey-road-box-h-mobile: 100svh;
   /* The paintings' dim, per scene (JR_DIM), named after the scene's key in content/images.json. */
   --journey-dim-bg: #070814;
-  --journey-dim: 0.1;
-  --journey-dim-scene-hira-night: 0.06;
-  --journey-dim-scene-makkah-predawn: 0.1;
-  --journey-dim-scene-hijrah-dusk: 0.14;
-  --journey-dim-scene-madinah-golden: 0.3;
-  --journey-dim-scene-morning-plain: 0.32;
-  --journey-dim-scene-desert-night: 0.04;
+  --journey-dim: 0.14;
+  --journey-dim-scene-hira-night: 0.1;
+  --journey-dim-scene-makkah-night: 0.08;
+  --journey-dim-scene-safa-sunrise: 0.34;
+  --journey-dim-scene-hijr-dusk: 0.36;
+  --journey-dim-scene-shib-night: 0.08;
+  --journey-dim-scene-taif-dusk: 0.2;
+  --journey-dim-scene-hijrah-dusk: 0.18;
+  --journey-dim-scene-madinah-golden: 0.34;
+  --journey-dim-scene-arafat-morning: 0.38;
+  --journey-dim-scene-ramadan-night: 0.08;
+  --journey-dim-scene-today-fajr: 0.16;
+  --journey-dim-scene-quba-morning: 0.36;
   --dur-journey-scene: 800ms;
   --dur-journey-scene-zoom: 1600ms;
   --journey-scene-zoom: 1.02;
@@ -982,17 +1005,21 @@
   --dur-breathe: 3.2s;
   --dur-hero-ink: 1200ms;
 
-  /* Quran ID. The signed-in nav avatar (Main board, the Profile button): initials, 14 px / 600, in
-     gold text on the gold-soft circle, scaled by size/38 where the circle is smaller than the board's. */
-  --account-initials-size: 14px;
-  --account-initials-ratio: calc(14 / 38);
-  /* The scaled initials never drop below this: in the 23 px tab-bar disc the ratio alone gives 8.5 px. */
-  --account-initials-min: 11px;
-  --account-avatar-bg: var(--gold-soft);
-  --account-avatar-ink: var(--gold-700);
-  /* On the landing's night painting: the board's dark theme (goldSoft 0.18, goldText #E8BE6A). */
-  --account-avatar-bg-on-art: rgb(217 164 65 / 0.18);
-  --account-avatar-ink-on-art: var(--gold-400);
+  /* Round 12 star avatar: eight-pointed star with Fraunces 600 (Latin) or Noto Naskh 600 (Arabic) initials. */
+  --avatar-midnight: #15124f;
+  --avatar-midnight-hover: #221d6e;
+  --avatar-gold: #f4c15d;
+  --avatar-gold-hover: #f8d488;
+  --avatar-ivory: #fbf6ec;
+  --avatar-size-24: 24px;
+  --avatar-size-32: 32px;
+  --avatar-size-40: 40px;
+  --avatar-size-96: 96px;
+  --avatar-line-24: 1.25px;
+  --avatar-line-32: 1.5px;
+  --avatar-line-40: 1.75px;
+  --avatar-line-96: 2.5px;
+  --avatar-star-stroke-width: 5;
   /* The settings rows that hold the account (Profile board §11). */
   --account-page-max: 1120px;
   --account-row-h: 64px;
@@ -1267,7 +1294,7 @@
   --reader-bar-h: 56px;
   /* The band the reader bar leaves for the site nav above it (board navBand). */
   --reader-nav-band: 76px;
-  --dusk-h: 140px;
+  --dusk-h: 200px;
   --tap: 44px;
   --focus-ring: 2px solid var(--gold-500);
   --focus-offset: 3px;
@@ -1343,7 +1370,7 @@
     --nav-pad: var(--space-2);
     --nav-reserve: 76px;
     --reader-nav-band: 70px;
-    --dusk-h: 110px;
+    --dusk-h: 150px;
     --feel-title: 40px;
     --feel-lead: 16px;
     --feel-grid-overlap: 40px;

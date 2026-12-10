@@ -1,51 +1,42 @@
 import type { CSSProperties } from 'react';
-import { starPath } from '@/lib/ui/star';
 import styles from './Logo.module.css';
 
-const OUTER = starPath(24, 26, 20.5);
-const INNER = starPath(24, 26, 17.2);
+const MIN_MARK_SIZE = 24;
 
 interface LogoProps {
   /** The site's name: the wordmark text and the accessible name. */
   name: string;
-  /** The mark is اقرأ in the star; it isn't translated, it is the logo. */
-  mark: string;
   variant?: 'full' | 'mark';
   tone?: 'ink' | 'light';
+  /** Mark height in pixels (minimum 24). Wordmark size and gap scale from it per the brand spec. */
   size?: number;
   className?: string | undefined;
 }
 
-/** The star with اقرأ and the wordmark (Logo board). Decorative text is hidden; the name is the label. */
-export function Logo({ name, mark, variant = 'full', tone = 'ink', size = 36, className }: LogoProps) {
-  const style = {
-    '--logo-size': `${size}px`,
-    '--logo-word': `${Math.round(size * 0.5)}px`,
-    '--logo-gap': `${Math.round(size * 0.28)}px`,
-  } as CSSProperties;
+/** The Round 11 eight-pointed star mark with الوحي, paired with the HTML Fraunces wordmark. */
+export function Logo({ name, variant = 'full', tone = 'ink', size = 36, className }: LogoProps) {
+  const markSize = Math.max(MIN_MARK_SIZE, size);
+  const src = tone === 'light' ? '/brand/logo-mark-knockout-ivory.svg' : '/brand/logo-mark.svg';
+  const style = { '--logo-size': `${markSize}px` } as CSSProperties;
+
   return (
     <span
-      role="img"
-      aria-label={name}
       className={[styles.logo, tone === 'light' ? styles.light : '', className ?? '']
         .filter(Boolean)
         .join(' ')}
       style={style}
     >
-      <svg aria-hidden="true" viewBox="0 0 48 48" className={styles.mark} data-thin={size >= 30 || undefined}>
-        <path d={OUTER} className={styles.star} />
-        <path d={INNER} className={styles.inner} />
-        <text x="24" y="31.6" lang="ar" direction="rtl" className={styles.word}>
-          {mark}
-        </text>
-        <circle cx="24" cy="1.6" r="4.2" className={styles.halo} />
-        <circle cx="24" cy="1.6" r="2.1" className={styles.dot} />
-      </svg>
-      {variant === 'full' ? (
-        <span aria-hidden="true" className={styles.wordmark}>
-          {name}
-        </span>
-      ) : null}
+      {/* Rendered via <img> (never inlined) because every brand SVG shares the same internal mask id. */}
+      {/* biome-ignore lint/performance/noImgElement: brand SVGs are served directly from public/brand/. */}
+      <img
+        src={src}
+        alt={variant === 'mark' ? name : ''}
+        width={markSize}
+        height={markSize}
+        className={styles.mark}
+        decoding="async"
+      />
+      {variant === 'full' ? <span className={styles.wordmark}>{name}</span> : null}
     </span>
   );
 }

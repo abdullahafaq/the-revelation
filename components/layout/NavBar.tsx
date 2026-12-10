@@ -99,7 +99,7 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
             aria-label={profile.label}
             aria-current={isCurrent(pathname, profile.href) ? 'page' : undefined}
           >
-            <AccountBadge icon={profile.icon} size={18} />
+            <AccountBadge context="on-ivory" size={32} />
           </Link>
         ) : null}
       </header>
@@ -115,7 +115,7 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
             >
               <span className={styles.tabbarIcon}>
                 {item.id === PROFILE_ID ? (
-                  <AccountBadge icon={item.icon} size={23} disc />
+                  <AccountBadge context="on-night" size={24} signedOutIcon={item.icon} />
                 ) : (
                   <Icon name={item.icon} size={23} />
                 )}

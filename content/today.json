@@ -4,25 +4,25 @@
     {
       "id": "dawn",
       "from": "03:00",
-      "scene": "scene.makkah-predawn",
+      "scene": "scene.today-fajr",
       "ink": "light"
     },
     {
       "id": "day",
       "from": "06:00",
-      "scene": "scene.morning-plain",
+      "scene": "scene.today-day",
       "ink": "dark"
     },
     {
       "id": "evening",
       "from": "16:00",
-      "scene": "scene.hijrah-dusk",
+      "scene": "scene.today-evening",
       "ink": "light"
     },
     {
       "id": "night",
       "from": "19:30",
-      "scene": "scene.desert-night",
+      "scene": "scene.today-night",
       "ink": "light"
     }
   ],
@@ -49,7 +49,7 @@
   "countdownSurah": 1,
   "storyOfDay": [96, 74, 93, 111, 80, 12, 18, 19, 17, 8, 48, 110],
   "feelings": ["anxious", "sad", "lonely", "grateful", "hopeful", "overwhelmed"],
-  "seasonScene": "scene.desert-night",
+  "seasonScene": "scene.ramadan-night",
   "reflectSurah": 96,
   "links": {
     "journey": "/journey",

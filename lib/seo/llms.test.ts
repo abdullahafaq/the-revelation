@@ -28,7 +28,7 @@ describe('buildLlmsFull', () => {
       site: {
         name: 'The Revelation',
         url: 'https://quranrevelation.org/',
-        description: 'Every surah has a story.',
+        description: 'The Quran, as it unfolded.',
       },
       surahs: [
         { number: 1, line: 'The Opening, recited in every prayer.' },

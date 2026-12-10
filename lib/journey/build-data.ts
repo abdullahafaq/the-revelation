@@ -65,7 +65,12 @@ export function buildJourneyData(input: JourneyInput): JourneyData {
       end: c.end,
       line: c.line,
       draft: c.status === 'draft',
-      calligraphy: { src: calligraphy.src, alt: calligraphy.alt },
+      calligraphy: {
+        src: calligraphy.src,
+        alt: calligraphy.alt,
+        width: calligraphy.width,
+        height: calligraphy.height,
+      },
       scene: toTodayImage(input.images(c.scene)),
       sceneKey: c.scene,
       storyPart: c.storyPart,

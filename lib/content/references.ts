@@ -282,9 +282,6 @@ function checkLanding(content: ContentBundle, { error, image, verse }: Reporters
   const file = 'landing.json';
   const { landing } = content;
   const landingCopy = content.copy.landing ?? {};
-  const media = (key: string) => {
-    if (!(key in content.media)) error(file, `video "${key}" is not in media.json`);
-  };
   const label = (key: string) => {
     if (!landingCopy[key]) error(file, `"${key}" needs a label at landing.${key} in copy/en.json`);
   };
@@ -292,8 +289,6 @@ function checkLanding(content: ContentBundle, { error, image, verse }: Reporters
   for (const key of [landing.hero.still, landing.hero.word, landing.hero.bismillah, landing.story.image])
     image(file, key);
   for (const key of [landing.footer.painting, landing.footer.word]) image(file, key);
-  media(landing.hero.intro);
-  media(landing.hero.loop);
   if (!content.surahs.get(landing.story.surah)?.moment) {
     error(file, `story surah ${landing.story.surah} needs a "moment" in its surah file`);
   }
