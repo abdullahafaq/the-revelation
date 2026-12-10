@@ -70,7 +70,7 @@ function line(view: GoalPickerView, copy: GoalSettingCopy): string {
 
 function GoalRowSkeleton({ copy, loadingLabel }: GoalSettingProps) {
   return (
-    <div className={styles.card} role="status" aria-busy="true">
+    <div role="status" aria-busy="true">
       <span className="visually-hidden">{loadingLabel}</span>
       <div className={styles.row} aria-hidden="true">
         <span className={styles.label}>{copy.settingReadingGoal}</span>
@@ -122,58 +122,56 @@ function GoalRow({ picker, copy, loadingLabel }: GoalSettingProps & { picker: Go
 
   const said = line(view, copy);
   return (
-    <div className={styles.card}>
-      <div ref={goal} id="set-goal" className={styles.goal} data-flash={focus === 'goal' || undefined}>
-        <div className={styles.row}>
-          <span className={styles.text}>
-            <span className={styles.label}>{copy.settingReadingGoal}</span>
-            {view.fromQuranId ? <span className={styles.sub}>{copy.goalFromQuranId}</span> : null}
-          </span>
-          <SegmentedControl
-            size="row"
-            activation="manual"
-            label={copy.settingReadingGoal}
-            value={view.checked}
-            options={options(copy, view.months)}
-            onChange={(value) => {
-              const kind = KINDS.find((k) => k === value);
-              if (kind) picker.pick(kind);
+    <div ref={goal} id="set-goal" className={styles.goal} data-flash={focus === 'goal' || undefined}>
+      <div className={styles.row}>
+        <span className={styles.text}>
+          <span className={styles.label}>{copy.settingReadingGoal}</span>
+          {view.fromQuranId ? <span className={styles.sub}>{copy.goalFromQuranId}</span> : null}
+        </span>
+        <SegmentedControl
+          size="row"
+          activation="manual"
+          label={copy.settingReadingGoal}
+          value={view.checked}
+          options={options(copy, view.months)}
+          onChange={(value) => {
+            const kind = KINDS.find((k) => k === value);
+            if (kind) picker.pick(kind);
+          }}
+        />
+      </div>
+      <div className={styles.extras}>
+        {view.stepper ? (
+          <MonthsStepper
+            months={view.months}
+            onChange={picker.setMonths}
+            copy={{
+              label: copy.settingReadingGoal,
+              value: copy.goalMonthsValue,
+              valueOne: copy.goalMonthsValueOne,
+              less: copy.goalMonthsLess,
+              more: copy.goalMonthsMore,
             }}
           />
-        </div>
-        <div className={styles.extras}>
-          {view.stepper ? (
-            <MonthsStepper
-              months={view.months}
-              onChange={picker.setMonths}
-              copy={{
-                label: copy.settingReadingGoal,
-                value: copy.goalMonthsValue,
-                valueOne: copy.goalMonthsValueOne,
-                less: copy.goalMonthsLess,
-                more: copy.goalMonthsMore,
-              }}
-            />
-          ) : null}
-          <p className={styles.line} role="status">
-            {said}
-          </p>
-          {view.confirm ? (
-            <div className={styles.actions}>
-              <Button size="sm" onClick={act(picker.confirm)}>
-                {view.confirm === 'replace' ? copy.goalReplaceButton : copy.goalRemoveButton}
-              </Button>
-              <Button size="sm" variant="glass" onClick={act(picker.keep)}>
-                {copy.goalKeepButton}
-              </Button>
-            </div>
-          ) : null}
-          {view.canRetry ? (
-            <Button variant="link" size="sm" onClick={act(picker.retry)}>
-              {copy.goalTryAgain}
+        ) : null}
+        <p className={styles.line} role="status">
+          {said}
+        </p>
+        {view.confirm ? (
+          <div className={styles.actions}>
+            <Button size="sm" onClick={act(picker.confirm)}>
+              {view.confirm === 'replace' ? copy.goalReplaceButton : copy.goalRemoveButton}
             </Button>
-          ) : null}
-        </div>
+            <Button size="sm" variant="glass" onClick={act(picker.keep)}>
+              {copy.goalKeepButton}
+            </Button>
+          </div>
+        ) : null}
+        {view.canRetry ? (
+          <Button variant="link" size="sm" onClick={act(picker.retry)}>
+            {copy.goalTryAgain}
+          </Button>
+        ) : null}
       </div>
     </div>
   );

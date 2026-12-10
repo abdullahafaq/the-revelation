@@ -1,14 +1,6 @@
-/* Profile board §11, the "set-goal" segRow: label left, pills right, wrapping; below it the months
-   stepper, the confirm or save line, and its buttons, all in the row's gold flash. */
-
-.card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: var(--radius-md);
-  background: var(--ivory-50);
-  box-shadow: var(--shadow-card);
-}
+/* Profile board §11, the "set-goal" segRow, one row of Settings' card (PrefsCard): label left, pills
+   right, wrapping; below it the months stepper, the confirm or save line, and its buttons, all in
+   the row's gold flash. */
 
 .goal {
   scroll-margin-top: var(--profile-goal-scroll-margin);

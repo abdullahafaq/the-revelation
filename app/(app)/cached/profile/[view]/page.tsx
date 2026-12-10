@@ -8,6 +8,7 @@ import { JournalTab } from '@/components/profile/JournalTab';
 import { ProfileHero } from '@/components/profile/ProfileHero';
 import { ProfileOverview } from '@/components/profile/ProfileOverview';
 import { ProfilePage } from '@/components/profile/ProfilePage';
+import { SettingsTab } from '@/components/profile/SettingsTab';
 import { copy, copyGroup, pageCopy } from '@/lib/content/copy';
 import { getLanding } from '@/lib/content/landing';
 import { getSite } from '@/lib/content/site';
@@ -15,7 +16,9 @@ import { getToday } from '@/lib/content/today';
 import { loadChapterSurahs } from '@/lib/profile/load-chapters';
 import { loadJournalImages } from '@/lib/profile/load-journal-images';
 import { loadOverviewData } from '@/lib/profile/load-overview';
+import { loadSettingsData } from '@/lib/profile/load-settings';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
+import { PREVIEW_PARAM } from '@/lib/today/preview';
 
 // Reached only through the /profile rewrite; proxy.ts 404s this path when asked for directly (D-037).
 // Surah names come from QF, which may be kept a week at most: re-render every 6 days (D-023).
@@ -44,12 +47,19 @@ export default async function Page({ params }: Props) {
   const account = copyGroup('account');
   const here = site.nav.find((item) => item.id === 'profile')?.href ?? '/';
   const quranHref = site.nav.find((item) => item.id === 'quran')?.href ?? '/';
+  const todayHref = site.nav.find((item) => item.id === 'today')?.href ?? '/';
   const signInHref = `${getLanding().links.signIn}?next=${encodeURIComponent(here)}`;
-  const [chapters, overview, journalImages] = await Promise.all([
+  const [chapters, overview, journalImages, settings] = await Promise.all([
     loadChapterSurahs(),
     loadOverviewData(),
     loadJournalImages(),
+    loadSettingsData(),
   ]);
+  const error = {
+    title: copy('common.errorTitle'),
+    body: copy('common.errorBody'),
+    retry: copy('common.tryAgain'),
+  };
 
   return (
     <ProfilePage
@@ -134,11 +144,7 @@ export default async function Page({ params }: Props) {
             chapters={chapters}
             dateLocale={getToday().dateLocale}
             loadingLabel={copy('common.loading')}
-            error={{
-              title: copy('common.errorTitle'),
-              body: copy('common.errorBody'),
-              retry: copy('common.tryAgain'),
-            }}
+            error={error}
           />
         ),
         journal: (
@@ -160,11 +166,7 @@ export default async function Page({ params }: Props) {
             order={overview.order}
             images={journalImages}
             loadingLabel={copy('common.loading')}
-            error={{
-              title: copy('common.errorTitle'),
-              body: copy('common.errorBody'),
-              retry: copy('common.tryAgain'),
-            }}
+            error={error}
           />
         ),
         bookmarks: (
@@ -183,49 +185,95 @@ export default async function Page({ params }: Props) {
             names={overview.names}
             quranHref={quranHref}
             loadingLabel={copy('common.loading')}
-            error={{
-              title: copy('common.errorTitle'),
-              body: copy('common.errorBody'),
-              retry: copy('common.tryAgain'),
-            }}
+            error={error}
           />
         ),
-        // The goal and account rows move into the Settings panel proper with the rest of Settings.
         settings: (
-          <>
-            <GoalSetting
-              copy={{
-                settingReadingGoal: profile.settingReadingGoal,
-                goalOptionSurah: profile.goalOptionSurah,
-                goalOptionJuz: profile.goalOptionJuz,
-                goalOptionMonths: profile.goalOptionMonths,
-                goalOptionMonthsOne: profile.goalOptionMonthsOne,
-                goalOptionOwn: profile.goalOptionOwn,
-                goalFromQuranId: profile.goalFromQuranId,
-                goalReplaceConfirm: profile.goalReplaceConfirm,
-                goalReplaceButton: profile.goalReplaceButton,
-                goalRemoveConfirm: profile.goalRemoveConfirm,
-                goalRemoveButton: profile.goalRemoveButton,
-                goalKeepButton: profile.goalKeepButton,
-                goalSavedQuranId: profile.goalSavedQuranId,
-                goalSavedDevice: profile.goalSavedDevice,
-                goalSaveFailed: profile.goalSaveFailed,
-                goalConflict: profile.goalConflict,
-                goalTryAgain: profile.goalTryAgain,
-                goalMonthsValue: profile.goalMonthsValue,
-                goalMonthsValueOne: profile.goalMonthsValueOne,
-                goalMonthsLess: profile.goalMonthsLess,
-                goalMonthsMore: profile.goalMonthsMore,
-              }}
-              loadingLabel={copy('common.loading')}
-            />
-            <AccountRow
-              copy={account}
-              loadingLabel={copy('common.loading')}
-              signInHref={signInHref}
-              credit={{ label: copy('account.dataCredit'), href: site.quranFoundationUrl }}
-            />
-          </>
+          <SettingsTab
+            heading={profile.settingsHeading}
+            prefs={{
+              copy: {
+                translation: profile.settingTranslation,
+                translationValue: profile.settingTranslationValue,
+                reciter: profile.settingReciter,
+                arabicSize: profile.settingArabicSize,
+                arabicSizeValue: profile.settingArabicSizeValue,
+                translationSize: profile.settingTranslationSize,
+                translationSizeValue: profile.settingTranslationSizeValue,
+                wordByWord: profile.settingWordByWord,
+                wordByWordSub: profile.settingWordByWordSub,
+                readingTheme: profile.settingReadingTheme,
+                readingThemeSub: profile.settingReadingThemeSub,
+                themeIvory: profile.readingThemeIvory,
+                themeNight: profile.readingThemeNight,
+              },
+              reciters: settings.reciters,
+              defaultReciterId: settings.defaultReciterId,
+              arabicSample: settings.arabicSample,
+            }}
+            preview={{
+              heading: profile.previewHeading,
+              links: [
+                { label: profile.previewRamadanLink, href: `${todayHref}?${PREVIEW_PARAM}=ramadan` },
+                { label: profile.previewTimeLink, href: `${todayHref}?${PREVIEW_PARAM}=predawn` },
+              ],
+            }}
+            deleteData={{
+              row: profile.deleteDataRow,
+              sub: profile.deleteDataSub,
+              title: profile.deleteDataTitle,
+              counts: profile.deleteDataCounts,
+              surahs: profile.deleteDataSurahs,
+              surahsOne: profile.deleteDataSurahsOne,
+              notes: profile.deleteDataNotes,
+              notesOne: profile.deleteDataNotesOne,
+              bookmarks: profile.deleteDataBookmarks,
+              bookmarksOne: profile.deleteDataBookmarksOne,
+              quranIdLine: profile.deleteDataQuranIdLine,
+              deleteButton: profile.deleteDataButton,
+              keepButton: profile.deleteDataKeep,
+              close: copy('common.close'),
+              done: profile.deleteDataDone,
+            }}
+            goal={
+              <GoalSetting
+                copy={{
+                  settingReadingGoal: profile.settingReadingGoal,
+                  goalOptionSurah: profile.goalOptionSurah,
+                  goalOptionJuz: profile.goalOptionJuz,
+                  goalOptionMonths: profile.goalOptionMonths,
+                  goalOptionMonthsOne: profile.goalOptionMonthsOne,
+                  goalOptionOwn: profile.goalOptionOwn,
+                  goalFromQuranId: profile.goalFromQuranId,
+                  goalReplaceConfirm: profile.goalReplaceConfirm,
+                  goalReplaceButton: profile.goalReplaceButton,
+                  goalRemoveConfirm: profile.goalRemoveConfirm,
+                  goalRemoveButton: profile.goalRemoveButton,
+                  goalKeepButton: profile.goalKeepButton,
+                  goalSavedQuranId: profile.goalSavedQuranId,
+                  goalSavedDevice: profile.goalSavedDevice,
+                  goalSaveFailed: profile.goalSaveFailed,
+                  goalConflict: profile.goalConflict,
+                  goalTryAgain: profile.goalTryAgain,
+                  goalMonthsValue: profile.goalMonthsValue,
+                  goalMonthsValueOne: profile.goalMonthsValueOne,
+                  goalMonthsLess: profile.goalMonthsLess,
+                  goalMonthsMore: profile.goalMonthsMore,
+                }}
+                loadingLabel={copy('common.loading')}
+              />
+            }
+            account={
+              <AccountRow
+                copy={account}
+                loadingLabel={copy('common.loading')}
+                signInHref={signInHref}
+                credit={{ label: copy('account.dataCredit'), href: site.quranFoundationUrl }}
+              />
+            }
+            loadingLabel={copy('common.loading')}
+            error={error}
+          />
         ),
       }}
     />

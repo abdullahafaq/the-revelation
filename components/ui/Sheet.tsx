@@ -22,6 +22,8 @@ import styles from './Sheet.module.css';
 interface SheetProps {
   open: boolean;
   onClose(): void;
+  /** Once it has finished leaving and the focus is back on the page, where a live line is heard again. */
+  onClosed?(): void;
   title: string;
   description?: string;
   closeLabel: string;
@@ -72,6 +74,7 @@ const FADE = { duration: 0.2, ease: 'easeOut' } as const;
 export function Sheet({
   open,
   onClose,
+  onClosed,
   title,
   description,
   closeLabel,
@@ -152,6 +155,7 @@ export function Sheet({
     if (definition !== 'closed' || phase !== 'closing') return;
     dialogRef.current?.close();
     setPhase('closed');
+    onClosed?.();
   }
 
   function handleDragEnd(_event: unknown, info: PanInfo) {
