@@ -27,6 +27,8 @@ interface ReaderSheetProps {
   view: StudyPanelView | null;
   open: boolean;
   docked: boolean;
+  followAlong: boolean;
+  onFollowAlong(on: boolean): void;
   data: ReaderData;
   t: ReaderCopy;
   verses: Verse[];
@@ -45,6 +47,8 @@ export function ReaderSheet({
   view,
   open,
   docked,
+  followAlong,
+  onFollowAlong,
   data,
   t,
   verses,
@@ -60,6 +64,7 @@ export function ReaderSheet({
   let title = '';
   let body: ReactNode = null;
   let toolbar: ReactNode = null;
+  let headerAction: ReactNode = null;
   let footer: ReactNode = null;
   if (view?.kind === 'story') {
     title = fill(s.sheetTitleSurahStory, { surah: surah.name });
@@ -98,6 +103,19 @@ export function ReaderSheet({
           : s.sheetTitleReflections,
       { key },
     );
+    if (docked) {
+      headerAction = (
+        <button
+          type="button"
+          className={styles.follow}
+          aria-pressed={followAlong}
+          onClick={() => onFollowAlong(!followAlong)}
+        >
+          <span className={styles.followDot} aria-hidden="true" />
+          {s.sheetFollowAlong}
+        </button>
+      );
+    }
     toolbar = (
       <SheetTabs
         label={s.sheetTabsAria}
@@ -178,6 +196,7 @@ export function ReaderSheet({
       title={title}
       closeLabel={t.common.close}
       toolbar={toolbar}
+      headerAction={headerAction}
       footer={footer}
       docked={docked}
       scrollKey={

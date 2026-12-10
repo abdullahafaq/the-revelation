@@ -13,7 +13,10 @@ import { type BookmarkHome, intentsToReplay, mergeLoaded, withBookmark } from '@
 import { readerKeyAction } from '@/lib/reader/keys';
 import { chosenReciterId } from '@/lib/reader/reciter';
 import {
+  applyFollowAyah,
   DESKTOP_DOCK_MIN,
+  FOLLOW_DEBOUNCE_MS,
+  followTargetAyah,
   isDockedPanel,
   isVerseView,
   openVerseTab,
@@ -495,6 +498,33 @@ export function Reader({ data, t }: ReaderProps) {
     if (at !== null) void scrollToAyah(at);
   };
   const litAyah = litKey ? Number(litKey.split(':')[1]) : null;
+  const followTarget = docked
+    ? followTargetAyah({
+        followAlong: prefs.followAlong,
+        playingAyah: recitation.state === 'playing' ? litAyah : null,
+        currentAyah: current,
+      })
+    : null;
+  const followAyah = followTarget?.ayah ?? null;
+  const followImmediate = followTarget?.immediate ?? false;
+  const lastFollowed = useRef<number | null>(null);
+  useEffect(() => {
+    if (followAyah === null) {
+      lastFollowed.current = null;
+      return;
+    }
+    if (followAyah === lastFollowed.current) return;
+    if (followImmediate) {
+      lastFollowed.current = followAyah;
+      setSheet((was) => applyFollowAyah(was, followAyah));
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      lastFollowed.current = followAyah;
+      setSheet((was) => applyFollowAyah(was, followAyah));
+    }, FOLLOW_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [followAyah, followImmediate]);
 
   const resumeAyah =
     lastSession &&
@@ -646,6 +676,8 @@ export function Reader({ data, t }: ReaderProps) {
         view={sheet.view}
         open={sheet.open}
         docked={dockedMode}
+        followAlong={prefs.followAlong}
+        onFollowAlong={(followAlong) => updatePrefs({ followAlong })}
         data={data}
         t={t}
         verses={pages.verses}

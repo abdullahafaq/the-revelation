@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isDockedPanel, isVerseView, openVerseTab, stepVerse } from './study-panel.ts';
+import {
+  applyFollowAyah,
+  followTargetAyah,
+  isDockedPanel,
+  isVerseView,
+  openVerseTab,
+  stepVerse,
+} from './study-panel.ts';
 
 describe('study-panel', () => {
   it('docks only when open, on desktop width, and showing a verse view', () => {
@@ -38,5 +45,34 @@ describe('study-panel', () => {
       ayah: 6,
       tab: 'reflections',
     });
+  });
+
+  it('Follow along picks playing ayah over scrolled ayah, and returns null when off', () => {
+    expect(followTargetAyah({ followAlong: false, playingAyah: 3, currentAyah: 5 })).toBeNull();
+    expect(followTargetAyah({ followAlong: true, playingAyah: 3, currentAyah: 5 })).toEqual({
+      ayah: 3,
+      immediate: true,
+    });
+    expect(followTargetAyah({ followAlong: true, playingAyah: null, currentAyah: 5 })).toEqual({
+      ayah: 5,
+      immediate: false,
+    });
+    expect(followTargetAyah({ followAlong: true, playingAyah: null, currentAyah: null })).toBeNull();
+  });
+
+  it('applyFollowAyah updates only an open verse panel to a different ayah', () => {
+    const open = { open: true, view: { kind: 'verse' as const, ayah: 4, tab: 'tafsir' as const } };
+    expect(applyFollowAyah(open, 7)).toEqual({
+      open: true,
+      view: { kind: 'verse', ayah: 7, tab: 'tafsir' },
+    });
+    expect(applyFollowAyah(open, 4)).toBe(open);
+    expect(applyFollowAyah(open, null)).toBe(open);
+
+    const closed = { open: false, view: open.view };
+    expect(applyFollowAyah(closed, 7)).toBe(closed);
+
+    const story = { open: true, view: { kind: 'story' as const } };
+    expect(applyFollowAyah(story, 7)).toBe(story);
   });
 });

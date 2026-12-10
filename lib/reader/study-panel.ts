@@ -2,6 +2,8 @@ import type { SheetTab } from './sheet-data.ts';
 
 /** Viewport width (px) from which the verse sheet docks non-modally beside the reader. */
 export const DESKTOP_DOCK_MIN = 1024;
+/** Debounce for scroll-driven Follow along updates so tafsir requests don't fire on every tick. */
+export const FOLLOW_DEBOUNCE_MS = 300;
 
 export type StudyPanelView =
   | { kind: 'story' }
@@ -37,4 +39,35 @@ export function stepVerse(
   const next = view.ayah + dir;
   if (next < 1 || next > versesCount) return null;
   return { kind: 'verse', ayah: next, tab: view.tab };
+}
+
+export interface FollowInput {
+  followAlong: boolean;
+  /** Currently playing ayah when recitation is active, else null. */
+  playingAyah: number | null;
+  /** Ayah nearest the top of the reading area from IntersectionObserver, else null. */
+  currentAyah: number | null;
+}
+
+/**
+ * Picks which ayah Follow along should track: the currently playing ayah takes precedence over
+ * the scrolled-to ayah, and audio updates apply immediately while scroll updates are debounced.
+ */
+export function followTargetAyah({
+  followAlong,
+  playingAyah,
+  currentAyah,
+}: FollowInput): { ayah: number; immediate: boolean } | null {
+  if (!followAlong) return null;
+  if (playingAyah !== null) return { ayah: playingAyah, immediate: true };
+  if (currentAyah !== null) return { ayah: currentAyah, immediate: false };
+  return null;
+}
+
+/** Moves an open verse panel to `targetAyah`, keeping its active tab. */
+export function applyFollowAyah(state: StudyPanelState, targetAyah: number | null): StudyPanelState {
+  if (!state.open || state.view?.kind !== 'verse' || targetAyah === null || state.view.ayah === targetAyah) {
+    return state;
+  }
+  return { open: true, view: { kind: 'verse', ayah: targetAyah, tab: state.view.tab } };
 }
