@@ -6,7 +6,7 @@ import type { Note } from '@/lib/progress/types';
 import { loadPart, type Part } from './load-part';
 
 /** This device's records: read surahs and juz marked read stay here even signed in (D-057). */
-export interface DeviceReads {
+interface DeviceReads {
   readSurahs: Record<number, string>;
   readJuz: Record<number, string>;
 }
