@@ -356,6 +356,9 @@ test.describe('Ambient mode', () => {
 
       const dialog = page.getByRole('dialog', { name: /Ambient mode, Al-Qalam/ });
       await expect(dialog).toBeVisible();
+      // The page behind ambient must be inert / out of the accessibility tree while open.
+      await expect(page.getByRole('button', { name: 'Play 68:1', exact: true })).toHaveCount(0);
+      await expect(page.getByRole('region', { name: 'Audio player' })).toHaveCount(0);
       // Pause right away so the 1.5 s silence fixture does not end and auto-advance mid-test.
       const pauseBtn = dialog.getByRole('button', { name: 'Pause' });
       await expect(pauseBtn).toBeVisible();

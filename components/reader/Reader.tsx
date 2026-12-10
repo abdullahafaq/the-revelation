@@ -942,23 +942,25 @@ export function Reader({ data, t }: ReaderProps) {
           onExit={exitAmbient}
         />
       ) : null}
-      <Player
-        t={t.surah}
-        surahName={surah.name}
-        state={recitation.state}
-        verseKey={playingKey}
-        progress={recitation.progress}
-        speed={recitation.speed}
-        repeat={recitation.repeat}
-        reciters={data.reciters}
-        reciterId={reciterId}
-        onToggle={() => recitation.toggle(firstKey)}
-        onStep={recitation.step}
-        onSpeed={recitation.cycleSpeed}
-        onRepeat={recitation.toggleRepeat}
-        onStop={recitation.stop}
-        onReciter={(id) => updatePrefs({ reciterId: id })}
-      />
+      {ambientOpen ? null : (
+        <Player
+          t={t.surah}
+          surahName={surah.name}
+          state={recitation.state}
+          verseKey={playingKey}
+          progress={recitation.progress}
+          speed={recitation.speed}
+          repeat={recitation.repeat}
+          reciters={data.reciters}
+          reciterId={reciterId}
+          onToggle={() => recitation.toggle(firstKey)}
+          onStep={recitation.step}
+          onSpeed={recitation.cycleSpeed}
+          onRepeat={recitation.toggleRepeat}
+          onStop={recitation.stop}
+          onReciter={(id) => updatePrefs({ reciterId: id })}
+        />
+      )}
     </div>
   );
 }

@@ -89,7 +89,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     onExit,
   } = props;
 
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const idleTimer = useRef(0);
   const enteredFullscreen = useRef(false);
@@ -125,11 +125,13 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     onExit();
   }, [onExit, onSetVolume]);
 
-  // Body scroll lock, initial focus inside the modal, and Fullscreen API with fixed-viewport fallback.
+  // Native showModal() puts ambient in the top layer and makes the reader & site nav behind it inert.
   useEffect(() => {
+    const dialog = dialogRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    dialogRef.current?.focus();
+    if (dialog && !dialog.open) dialog.showModal();
+    dialog?.focus();
 
     if (document.fullscreenEnabled && !document.fullscreenElement) {
       void document.documentElement
@@ -154,6 +156,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     document.addEventListener('fullscreenchange', onFullscreenChange);
 
     return () => {
+      if (dialog?.open) dialog.close();
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('fullscreenchange', onFullscreenChange);
       onSetVolume(1);
@@ -254,7 +257,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     }
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     wakeControls();
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -332,15 +335,18 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
   } as CSSProperties;
 
   return (
-    <div
+    <dialog
       ref={dialogRef}
-      role="dialog"
       aria-modal="true"
       aria-label={fill(t.ambientDialogAria, { surah: surah.name })}
       tabIndex={-1}
       className={styles.overlay}
       data-bg={background}
       data-idle={controlsHidden || undefined}
+      onCancel={(event) => {
+        event.preventDefault();
+        handleExit();
+      }}
       onPointerMove={wakeControls}
       onPointerDown={wakeControls}
       onKeyDown={onKeyDown}
@@ -563,6 +569,6 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
       <span className={styles.srOnly} aria-live="polite" aria-atomic="true">
         {announcement}
       </span>
-    </div>
+    </dialog>
   );
 }
