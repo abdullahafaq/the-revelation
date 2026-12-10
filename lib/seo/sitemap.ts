@@ -12,7 +12,7 @@ interface SitemapInput {
 
 /**
  * Every indexable route of the site. Excludes per-reader and utility routes (`/profile`, `/search`,
- * `/callback`, `/styleguide`, `/api/*`).
+ * `/callback`, `/styleguide`, `/welcome`, `/api/*`).
  */
 export function buildSitemapEntries({
   siteUrl,

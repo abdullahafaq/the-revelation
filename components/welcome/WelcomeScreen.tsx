@@ -72,12 +72,15 @@ export function WelcomeScreen(props: WelcomeScreenProps) {
   const { status } = useAccount();
   const [chosen, setChosen] = useState<string | null>(null);
   const [ramadan, setRamadan] = useState(false);
+  // Marks the page once its handlers are live; until then the cards are plain links (tests wait on it).
+  const [ready, setReady] = useState(false);
   const leaving = useRef(false);
   const { starts, skip } = props;
 
   // Read in the browser, so the page stays one static, cached entry (Today's previews work the same way).
   useEffect(() => {
     setRamadan(welcomeLead(new Date(), window.location.search) === 'ramadan');
+    setReady(true);
   }, []);
 
   // Coming Back from the reader restores this page; it should be ready to choose again.
@@ -137,13 +140,15 @@ export function WelcomeScreen(props: WelcomeScreenProps) {
   const signedIn = status === 'signed-in';
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-ready={ready || undefined}>
       <header className={styles.top}>{props.logo}</header>
 
       <div className={styles.main}>
         <div className={styles.intro}>
           <h1 className={styles.heading}>{props.heading}</h1>
-          <p className={styles.lead}>{ramadan ? props.leadRamadan : props.lead}</p>
+          <p className={styles.lead} data-lead={ramadan ? 'ramadan' : 'normal'}>
+            {ramadan ? props.leadRamadan : props.lead}
+          </p>
         </div>
 
         <section className={styles.choose} aria-labelledby="welcome-question">
