@@ -143,6 +143,31 @@ export default async function Page({ params }: Props) {
               reflectionMeta: profile.reflectionMeta,
               reflectionQuote: profile.reflectionQuote,
             }}
+            yearCopy={{
+              yearHeading: profile.yearHeading,
+              yearAria: profile.yearAria,
+              previousYearAria: profile.previousYearAria,
+              nextYearAria: profile.nextYearAria,
+              yearLine: profile.yearLine,
+              yearLineOneDay: profile.yearLineOneDay,
+              heatmapAria: profile.heatmapAria,
+              heatmapHint: profile.heatmapHint,
+              heatmapLess: profile.heatmapLess,
+              heatmapMore: profile.heatmapMore,
+              heatmapTipRead: profile.heatmapTipRead,
+              heatmapTipYouRead: profile.heatmapTipYouRead,
+              heatmapTipNone: profile.heatmapTipNone,
+              heatmapTipAyahs: profile.heatmapTipAyahs,
+              heatmapTipMinutes: profile.heatmapTipMinutes,
+              heatmapFailed: profile.heatmapFailed,
+              selectedDayRead: profile.selectedDayRead,
+              selectedDayYouRead: profile.selectedDayYouRead,
+              selectedDayNone: profile.selectedDayNone,
+              selectedDayAyahs: profile.selectedDayAyahs,
+              selectedDayMinutes: profile.selectedDayMinutes,
+              selectedDaySurah: profile.selectedDaySurah,
+              selectedDayCloseAria: profile.selectedDayCloseAria,
+            }}
             data={overview}
             chapters={chapters}
             dateLocale={getToday().dateLocale}

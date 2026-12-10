@@ -1,0 +1,293 @@
+/* Profile board §4: a calendar year of days in five golds, the full width of the Overview. */
+
+.card {
+  composes: card from "./OverviewCard.module.css";
+  grid-column: 1 / -1;
+  gap: var(--space-3-5);
+  padding: var(--profile-card-pad);
+  border-radius: var(--profile-card-radius);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2-5) var(--space-5);
+}
+
+.titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3-5);
+}
+
+.line {
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.years {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+}
+
+.step[aria-disabled="true"] {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.year {
+  min-width: var(--tap);
+  font-size: var(--text-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.scroll {
+  padding: var(--space-1) var(--space-0-5) var(--space-1-5);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.map {
+  --weeks: 53;
+  --heat-columns: auto repeat(var(--weeks), var(--profile-heat-cell));
+  position: relative;
+  display: flex;
+  width: max-content;
+  flex-direction: column;
+  gap: var(--profile-heat-gap);
+}
+
+.months,
+.row {
+  display: grid;
+  grid-template-columns: var(--heat-columns);
+  column-gap: var(--profile-heat-gap);
+}
+
+.months {
+  height: var(--profile-heat-month-h);
+}
+
+.month {
+  grid-row: 1;
+  font-size: var(--profile-heat-label);
+  line-height: var(--profile-heat-month-h);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--profile-heat-gap);
+}
+
+.weekday {
+  grid-column: 1;
+  min-width: 3ch;
+  padding-right: var(--space-1-5);
+  font-size: var(--profile-heat-label);
+  line-height: var(--profile-heat-cell);
+  color: var(--ink-muted);
+}
+
+.months::before {
+  content: "";
+  grid-column: 1;
+  min-width: 3ch;
+  padding-right: var(--space-1-5);
+}
+
+.cell,
+.blank,
+.future,
+.swatch {
+  width: var(--profile-heat-cell);
+  height: var(--profile-heat-cell);
+  box-sizing: border-box;
+  border-radius: var(--profile-heat-r);
+}
+
+.cell {
+  cursor: pointer;
+  outline-offset: 1px;
+}
+
+.future {
+  background: var(--profile-heat-future);
+}
+
+.l0 {
+  background: var(--heat-0);
+}
+
+.l1 {
+  background: var(--heat-1);
+}
+
+.l2 {
+  background: var(--heat-2);
+}
+
+.l3 {
+  background: var(--heat-3);
+}
+
+.l4 {
+  background: var(--heat-4);
+}
+
+.today {
+  box-shadow: var(--profile-heat-today);
+}
+
+.selected {
+  box-shadow: var(--profile-heat-selected);
+}
+
+.tip {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  z-index: 3;
+  padding: var(--profile-heat-tip-pad);
+  border-radius: var(--profile-heat-tip-r);
+  background: var(--ivory-50);
+  box-shadow: var(--profile-heat-tip-shadow);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - var(--space-1-5)));
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.hint {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--profile-heat-gap);
+  font-size: var(--text-2xs);
+  color: var(--ink-muted);
+}
+
+.swatch:first-of-type {
+  margin-left: var(--space-1);
+}
+
+.swatch:last-of-type {
+  margin-right: var(--space-1);
+}
+
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.loading {
+  display: block;
+}
+
+.skeleton {
+  height: var(--profile-skeleton-heat-h);
+  border-radius: var(--radius-sm);
+}
+
+.detail {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--profile-heat-detail-pad);
+  border-radius: var(--profile-heat-detail-r);
+  background: var(--chip);
+}
+
+/* The close stays at the end of the first line however the day's surahs wrap. */
+.detailBody {
+  display: flex;
+  min-width: 0;
+  min-height: var(--tap);
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+
+.detailTitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.detailLine {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.detailGap {
+  flex: 1;
+}
+
+.close {
+  flex: none;
+}
+
+.surah {
+  display: inline-flex;
+  min-height: var(--tap);
+  align-items: center;
+  padding: 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--gold-ink);
+  text-decoration: none;
+}
+
+.surah:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cell,
+  .future,
+  .blank {
+    animation: heat-in var(--dur-slow) var(--ease-out) both;
+    animation-delay: calc(var(--w, 0) * var(--profile-heat-week-delay) + var(--dur-base));
+  }
+
+  .cell {
+    transition: transform var(--dur-instant) var(--ease-out);
+  }
+
+  .cell:hover {
+    transform: scale(var(--profile-heat-hover-scale));
+  }
+
+  .detail {
+    animation: heat-in var(--dur-base) var(--ease-out);
+  }
+}
+
+@keyframes heat-in {
+  from {
+    opacity: 0;
+  }
+}

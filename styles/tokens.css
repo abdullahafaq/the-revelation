@@ -1096,6 +1096,24 @@
   --profile-reflection-clamp: 5;
   --profile-reflection-quote: 21px;
   --profile-reflection-pad: 26px 28px;
+  /* Profile board §4, Your year with the Quran: 12 px days 3 px apart, the board's tooltip and day card. */
+  --profile-heat-cell: 12px;
+  --profile-heat-gap: 3px;
+  --profile-heat-r: 3px;
+  --profile-heat-label: 10px;
+  --profile-heat-month-h: 15px;
+  --profile-heat-future: rgb(27 26 46 / 0.025);
+  --profile-heat-today: inset 0 0 0 1.5px var(--ink);
+  --profile-heat-selected: 0 0 0 2px var(--gold-550);
+  --profile-heat-tip-pad: 7px 11px;
+  --profile-heat-tip-r: 10px;
+  --profile-heat-tip-shadow: 0 0 0 1px var(--hairline), 0 14px 28px -16px rgb(27 26 46 / 0.5);
+  --profile-heat-hover-scale: 1.25;
+  --profile-heat-week-delay: 14ms;
+  --profile-heat-detail-r: 16px;
+  --profile-heat-detail-pad: 12px 16px;
+  --profile-skeleton-heat-h: 132px;
+  --profile-skeleton-year-h: 260px;
 
   /* Profile board §10, Bookmarks: a card per surah, its ayahs' text clamped with a fade past the board's lengths. */
   --profile-bookmark-pad: 6px 22px;

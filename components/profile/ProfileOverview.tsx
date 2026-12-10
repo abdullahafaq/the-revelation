@@ -31,6 +31,7 @@ import { ProfileRoad, type RoadSign } from './ProfileRoad';
 import { OverviewSkeleton } from './ProfileSkeleton';
 import { StatCard } from './StatCard';
 import { WeekCard } from './WeekCard';
+import { YearCard, type YearCardCopy } from './YearCard';
 
 interface OverviewCopy {
   roadEyebrow: string;
@@ -85,6 +86,7 @@ interface OverviewCopy {
 
 interface ProfileOverviewProps {
   copy: OverviewCopy;
+  yearCopy: YearCardCopy;
   data: OverviewData;
   chapters: readonly RoadChapter[];
   /** Locale for dates and numbers, from content. */
@@ -101,9 +103,10 @@ function minutesLabel(copy: OverviewCopy, total: number): string {
     : fill(copy.roadTimeHours, { h: hours, m: minutes });
 }
 
-/** The Overview tab (board §2 to §6): the road, four stats, the chapters, this week and the latest reflection. */
+/** The Overview tab (board §2 to §6): the road, four stats, the year, the chapters, this week and the latest reflection. */
 export function ProfileOverview({
   copy,
+  yearCopy,
   data,
   chapters,
   dateLocale,
@@ -265,6 +268,15 @@ export function ProfileOverview({
         value={notes.status === 'ready' ? notes.value.length.toLocaleString(dateLocale) : ''}
         line={notesPending && notesPending !== 'loading' ? notesPending.line : copy.statReflectionsLine}
         pending={notesPending}
+      />
+      <YearCard
+        copy={yearCopy}
+        readSurahs={readSurahs}
+        ayahCounts={data.ayahCounts}
+        names={data.names}
+        dateLocale={dateLocale}
+        loadingLabel={loadingLabel}
+        retryLabel={error.retry}
       />
       <ChaptersCard heading={copy.chaptersHeading} rows={rows} note={balanceNote} />
       <WeekCard

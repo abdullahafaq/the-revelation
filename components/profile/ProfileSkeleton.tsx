@@ -23,6 +23,7 @@ export function OverviewSkeleton() {
       {STAT_SLOTS.map((slot) => (
         <Skeleton key={slot} className={styles.stat} />
       ))}
+      <Skeleton className={styles.year} />
       <Skeleton className={styles.chapters} />
       <Skeleton className={styles.week} />
       <Skeleton className={styles.reflection} />
