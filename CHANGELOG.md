@@ -4,6 +4,8 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10 · New paintings, brand, SEO and polish
+
 ### Added
 
 - 22 bespoke V3 paintings (16:9 and 9:16 WebP) mapped across the landing page, Today's four periods, Journey's nine chapters and six juz stretches, Story's six parts, site heroes, and all 114 surahs by chapter (D-070).
