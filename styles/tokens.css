@@ -1043,6 +1043,7 @@
   --profile-road-pad-x: 28px;
   --profile-road-pad: 26px var(--profile-road-pad-x) 14px;
   --profile-road-title: 28px;
+  --profile-road-text-gap: 5px;
   --profile-road-h: 150px;
   --profile-road-fade: 7%;
   --profile-road-stop: 24px;
@@ -1088,6 +1089,7 @@
   --profile-week-chart-min: 150px;
   --profile-reflection-clamp: 5;
   --profile-reflection-quote: 21px;
+  --profile-reflection-pad: 26px 28px;
 
   /* Profile board §10, Bookmarks: a card per surah, its ayahs' text clamped with a fade past the board's lengths. */
   --profile-bookmark-pad: 6px 22px;
@@ -1302,9 +1304,6 @@
     --profile-tab-pad: 0px;
     --profile-tab-gap: var(--space-1-5);
     --profile-grid-gap: var(--space-3);
-    --profile-card-pad: 20px 20px;
-    --profile-road-pad-x: 20px;
-    --profile-road-pad: 22px var(--profile-road-pad-x) 12px;
     --profile-road-title: 24px;
     --profile-road-h: 130px;
     --profile-stat-pad: 16px 16px 18px;

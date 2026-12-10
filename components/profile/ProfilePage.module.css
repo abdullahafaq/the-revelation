@@ -6,7 +6,7 @@
   box-sizing: border-box;
   max-width: var(--account-page-max);
   margin: 0 auto;
-  padding: var(--space-4) var(--gutter) var(--space-12);
+  padding: var(--space-4) var(--gutter) var(--space-11);
 }
 
 .panel {
