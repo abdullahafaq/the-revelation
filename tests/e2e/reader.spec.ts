@@ -213,13 +213,15 @@ test.describe('Reader deep links', () => {
     await expect(sheet.getByRole('textbox')).toBeInViewport();
   });
 
-  test('picking another translation in Aa changes the text, and it stays after a reload', async ({ page }) => {
+  test('picking another translation in Aa changes the text, and it stays after a reload', async ({
+    page,
+  }) => {
     test.slow();
     await page.goto('/quran/2');
     // The translation line of an ayah is its paragraph that isn't the Arabic.
     const line = page.locator('main #ayah-2 p:not([lang])');
     await expect(line).not.toBeEmpty();
-    const before = await line.innerText();
+    const before = (await line.textContent()) ?? '';
 
     await page.getByRole('button', { name: 'Reading settings' }).click();
     const settings = page.getByRole('dialog', { name: 'Reading settings' });
@@ -236,7 +238,7 @@ test.describe('Reader deep links', () => {
     await page.goto('/quran/2');
     const line = page.locator('main #ayah-2 p:not([lang])');
     await expect(line).not.toBeEmpty();
-    const fallback = await line.innerText();
+    const fallback = (await line.textContent()) ?? '';
 
     await page.route('**/api/translation/**', (route) => route.fulfill({ status: 503, body: '' }));
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ translationId: 85 })), PREFS);
