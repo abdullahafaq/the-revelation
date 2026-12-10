@@ -25,8 +25,14 @@ export const DEFAULT_PREFS: ReaderPrefs = {
   readingTab: 'arabic',
 };
 
-const ARABIC_SIZE = { min: 26, max: 48, step: 2 };
-const TRANSLATION_SIZE = { min: 15, max: 26 };
+/** The sizes a reader can pick, in px: the reader's Aa panel and Profile's Settings both offer these. */
+export const PREF_LIMITS = {
+  arabicSize: { min: 26, max: 48, step: 2 },
+  translationSize: { min: 15, max: 26, step: 1 },
+} as const;
+
+const ARABIC_SIZE = PREF_LIMITS.arabicSize;
+const TRANSLATION_SIZE = PREF_LIMITS.translationSize;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -77,33 +83,49 @@ function unique<T>(items: readonly T[]): T[] {
   return [...new Set(items)];
 }
 
-/** Forgets what this device holds of the reader's progress; sync and account keys stay. */
-export function clearDeviceProgress(storage: Storage | null): void {
-  if (!storage) return;
-  for (const key of Object.values(PROGRESS_KEYS)) {
-    try {
-      storage.removeItem(key);
-    } catch {
-      // Storage that won't take a removal has nothing more we can do.
-    }
+/** Whether the key is gone from storage (no storage holds nothing). */
+function removeRaw(storage: Storage | null, key: string): boolean {
+  try {
+    storage?.removeItem(key);
+    return true;
+  } catch {
+    return false;
   }
 }
 
+/** Forgets what this device holds of the reader's progress; sync and account keys stay. */
+export function clearDeviceProgress(storage: Storage | null): void {
+  for (const key of Object.values(PROGRESS_KEYS)) removeRaw(storage, key);
+}
+
 type StorageSource = Storage | null | (() => Storage | null);
+
+function storageOf(source: StorageSource): () => Storage | null {
+  return typeof source === 'function' ? source : () => source;
+}
+
+/**
+ * Clears this device's progress and hands back a new store to read it through: the old store's
+ * values held in memory (when storage refused them) go with it, which clearing storage alone can't reach.
+ */
+export function forgetDevice(source: StorageSource): ProgressStore {
+  clearDeviceProgress(storageOf(source)());
+  return createLocalStore(source);
+}
 
 /**
  * A getter is looked up on every call, so a store created before `window` exists (server render,
  * before children's effects) still reaches localStorage as soon as it is there.
  */
 export function createLocalStore(source: StorageSource): ProgressStore {
-  const getStorage = typeof source === 'function' ? source : () => source;
+  const getStorage = storageOf(source);
 
-  // Holds a value only when storage couldn't take it (private mode, quota), so the session still works.
-  const fallback = new Map<string, string>();
+  // Holds a value only when storage couldn't take it (private mode, quota), so the session still
+  // works; null marks a removal storage refused, so the old value doesn't come back this session.
+  const fallback = new Map<string, string | null>();
 
   function readRaw(key: string): string | null {
-    const held = fallback.get(key);
-    if (held !== undefined) return held;
+    if (fallback.has(key)) return fallback.get(key) ?? null;
     try {
       return getStorage()?.getItem(key) ?? null;
     } catch {
@@ -237,12 +259,8 @@ export function createLocalStore(source: StorageSource): ProgressStore {
     },
     async setGoal(goal) {
       if (goal === null) {
-        fallback.delete(PROGRESS_KEYS.goal);
-        try {
-          getStorage()?.removeItem(PROGRESS_KEYS.goal);
-        } catch {
-          // Nothing more to do if storage won't take the removal.
-        }
+        if (removeRaw(getStorage(), PROGRESS_KEYS.goal)) fallback.delete(PROGRESS_KEYS.goal);
+        else fallback.set(PROGRESS_KEYS.goal, null);
         return;
       }
       const parsed = goalSchema.safeParse(goal);
