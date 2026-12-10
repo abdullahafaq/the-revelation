@@ -84,9 +84,7 @@ test.describe('Search palette', () => {
     });
     await input.fill('kahf');
     await expect(dialog.getByRole('option').first()).toContainText(/Al-Kahf/);
-    await expect(dialog.getByRole('status', { name: /Searching the Quran/ })).toBeVisible({
-      timeout: 10_000,
-    });
+    await expect(dialog.getByText(/Searching the Quran/)).toHaveCount(1, { timeout: 10_000 });
     await axe(page);
 
     // Error state shows quiet message + Try again outside the listbox, keeps local matches and passes axe.

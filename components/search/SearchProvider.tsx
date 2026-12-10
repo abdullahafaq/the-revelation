@@ -91,7 +91,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.code === 'KeyK') {
+      if ((event.metaKey || event.ctrlKey) && (event.code === 'KeyK' || event.key.toLowerCase() === 'k')) {
         if (!isOpen && document.querySelector(MODAL_OPEN)) return;
         event.preventDefault();
         if (isOpen) close();

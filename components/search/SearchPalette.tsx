@@ -351,12 +351,7 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
               <div className={localItems.length > 0 ? styles.wordGroup : styles.wordGroupOnly}>
                 <p className={styles.sectionLabel}>{copy.wordsHeading}</p>
                 {wordState.status === 'loading' ? (
-                  <div
-                    className={styles.skeletons}
-                    role="status"
-                    aria-busy="true"
-                    aria-label={copy.wordsLoading}
-                  >
+                  <div className={styles.skeletons} aria-hidden="true">
                     <div className={styles.skeletonRow}>
                       <Skeleton width={48} height={36} shape="pill" />
                       <div className={styles.skeletonText}>
