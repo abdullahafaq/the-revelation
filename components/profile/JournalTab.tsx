@@ -97,7 +97,7 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
   const name = (surah: number) => names[surah] ?? '';
   const newHref = readerHref(nextUnread(state.readSurahs, order) ?? 1);
 
-  async function handleDelete(key: string) {
+  async function handleDelete(key: string, button: HTMLElement) {
     if (deletingKey !== null) return;
     const after = focusAfterRemove(
       entries.map((note) => note.key),
@@ -106,6 +106,9 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
     setDeletingKey(key);
     const gone = await remove(key);
     setDeletingKey(null);
+    // Closed either way: on a failure the error line under the entry must not sit behind the menu.
+    const menu = button.closest<HTMLElement>('[popover]');
+    if (menu?.isConnected && menu.matches(':popover-open')) menu.hidePopover();
     setFailedKey(gone ? null : key);
     if (gone) setFocusTarget({ key: after });
   }
@@ -148,7 +151,7 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
                     className={styles.menuItem}
                     aria-disabled={deletingKey === note.key || undefined}
                     aria-busy={deletingKey === note.key || undefined}
-                    onClick={() => handleDelete(note.key)}
+                    onClick={(event) => handleDelete(note.key, event.currentTarget)}
                   >
                     {copy.menuDelete}
                   </button>
