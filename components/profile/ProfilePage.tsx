@@ -5,6 +5,7 @@ import { PROFILE_TABS, type ProfileTab, profileHref, tabFromHash } from '@/lib/p
 import { ProfileFocusProvider } from './ProfileFocus';
 import styles from './ProfilePage.module.css';
 import { ProfilePanel } from './ProfilePanel';
+import { OverviewSkeleton } from './ProfileSkeleton';
 import { ProfileTabs } from './ProfileTabs';
 
 interface ProfilePageCopy {
@@ -67,6 +68,8 @@ export function ProfilePage({ copy, hero, panels }: ProfilePageProps) {
         label={copy.pageAria}
       />
       <div className={styles.body}>
+        {/* Until the hash is read no panel is open; the cached HTML shows the shape loading.tsx does. */}
+        {ready ? null : <OverviewSkeleton />}
         {PROFILE_TABS.map((id) => (
           <ProfilePanel key={id} tab={id} selected={ready && open.tab === id}>
             {panels[id]}
