@@ -12,6 +12,8 @@ test('the hidden routes are not public URLs', async ({ request }) => {
     '/cached/story/all',
     '/cached/feelings/all',
     '/cached/duas/all',
+    '/cached/explore/all',
+    '/cached/they-ask/all',
     '/cached/profile/all',
   ]) {
     const response = await request.get(path);
@@ -25,7 +27,17 @@ test('/quran, /today, /journey, /story, /feelings, /duas and /profile are served
 }) => {
   // Each page compiles on its first request under `pnpm dev`; seven of them in a row outlast the default 30 s.
   test.slow();
-  for (const path of ['/quran', '/today', '/journey', '/story', '/feelings', '/duas', '/profile']) {
+  for (const path of [
+    '/quran',
+    '/today',
+    '/journey',
+    '/story',
+    '/feelings',
+    '/duas',
+    '/explore',
+    '/they-ask',
+    '/profile',
+  ]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
   }
