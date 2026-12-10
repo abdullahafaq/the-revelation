@@ -82,9 +82,12 @@ export function DuasSession({ data, t, reciterId, children }: DuasSessionProps) 
     () => true,
     () => false,
   );
+  // Only once this render has the dua the address names, so a render that still shows the list never unhides it.
   useEffect(() => {
-    if (hydrated) document.documentElement.removeAttribute(DUAS_PENDING_ATTRIBUTE);
-  }, [hydrated]);
+    if (hydrated && duaFromHash(window.location.hash, ids) === openId) {
+      document.documentElement.removeAttribute(DUAS_PENDING_ATTRIBUTE);
+    }
+  }, [hydrated, ids, openId]);
 
   // A recitation belongs to the dua it was started on.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the open dua changes.
