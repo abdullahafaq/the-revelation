@@ -42,6 +42,7 @@
 .of {
   font-size: var(--text-md);
   color: var(--ink-2);
+  white-space: nowrap;
 }
 
 .numberSkeleton {
@@ -102,5 +103,12 @@
 @media (max-width: 743px) {
   .card {
     grid-column: span 1;
+  }
+}
+
+/* "of 30" stays whole, so the decorative ring (the bar says the same) steps aside on narrow phones. */
+@media (max-width: 359px) {
+  .ring {
+    display: none;
   }
 }
