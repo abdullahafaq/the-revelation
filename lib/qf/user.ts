@@ -452,6 +452,10 @@ export async function activityDays(
 export interface PreferencesView {
   theme?: string | undefined;
   readingOrder?: 'revelation' | 'mushaf' | undefined;
+  /** quran.com's chapter-reciter id, the same id space as ours. */
+  reciterId?: number | undefined;
+  /** In the reader's order on quran.com; the first is the one they read. */
+  translationIds?: number[] | undefined;
 }
 
 export async function preferences(token: string): Promise<PreferencesView> {
@@ -460,5 +464,37 @@ export async function preferences(token: string): Promise<PreferencesView> {
   return {
     theme: data.theme?.type,
     readingOrder: byRevelation === undefined ? undefined : byRevelation ? 'revelation' : 'mushaf',
+    reciterId: data.audio?.reciter,
+    translationIds: data.translations?.selectedTranslations,
   };
+}
+
+/** The reciter quran.com plays, in the group and key quran.com itself writes. */
+export async function saveReciter(token: string, reciterId: number): Promise<void> {
+  await call(token, {
+    method: 'POST',
+    path: '/preferences',
+    body: { group: 'audio', key: 'reciter', value: reciterId },
+    schema: anyResponse,
+  });
+}
+
+/**
+ * Puts the translation first in the account's list. The others stay: quran.com shows several at
+ * once, and dropping the ones the reader chose there would undo their choices (the owner's rule: add,
+ * never replace).
+ */
+export async function saveFirstTranslation(token: string, translationId: number): Promise<void> {
+  const current = (await preferences(token)).translationIds ?? [];
+  if (current[0] === translationId) return;
+  await call(token, {
+    method: 'POST',
+    path: '/preferences',
+    body: {
+      group: 'translations',
+      key: 'selectedTranslations',
+      value: [translationId, ...current.filter((id) => id !== translationId)],
+    },
+    schema: anyResponse,
+  });
 }

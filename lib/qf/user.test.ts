@@ -283,6 +283,42 @@ describe('notes', () => {
   });
 });
 
+describe('saving reciter and translation', () => {
+  it("writes the reciter in quran.com's own group and key", async () => {
+    replies = [json({ success: true })];
+    const { saveReciter } = await load();
+    await saveReciter('t', 9);
+    expect(sent[0]?.method).toBe('POST');
+    expect(sent[0]?.url.pathname.endsWith('/preferences')).toBe(true);
+    expect(sent[0]?.body).toEqual({ group: 'audio', key: 'reciter', value: 9 });
+  });
+
+  it('puts the translation first and keeps the rest of the list', async () => {
+    replies = [json(fixture('preferences')), json({ success: true })];
+    const { saveFirstTranslation } = await load();
+    await saveFirstTranslation('t', 20);
+    expect(sent[1]?.body).toEqual({ group: 'translations', key: 'selectedTranslations', value: [20, 131] });
+  });
+
+  it('writes nothing when the translation is already first', async () => {
+    replies = [json(fixture('preferences'))];
+    const { saveFirstTranslation } = await load();
+    await saveFirstTranslation('t', 131);
+    expect(sent).toHaveLength(1);
+  });
+
+  it('reads a group in a shape it does not know as unset', async () => {
+    replies = [json({ data: { audio: { reciter: 'abc' }, translations: 'x', theme: { type: 'dark' } } })];
+    const { preferences } = await load();
+    expect(await preferences('t')).toEqual({
+      theme: 'dark',
+      readingOrder: undefined,
+      reciterId: undefined,
+      translationIds: undefined,
+    });
+  });
+});
+
 describe('goal, activity and preferences', () => {
   it('returns slim views', async () => {
     replies = [json(fixture('goal')), json(fixture('activity-days')), json(fixture('preferences'))];
@@ -294,7 +330,12 @@ describe('goal, activity and preferences', () => {
     ]);
     expect(sent[1]?.url.searchParams.get('type')).toBe('QURAN');
     expect(sent[1]?.url.searchParams.get('from')).toBe('2023-09-01');
-    expect(await preferences('t')).toEqual({ theme: 'sepia', readingOrder: 'revelation' });
+    expect(await preferences('t')).toEqual({
+      theme: 'sepia',
+      readingOrder: 'revelation',
+      reciterId: 7,
+      translationIds: [131, 20],
+    });
   });
 
   it('reads activity days whose counts are null as missing', async () => {

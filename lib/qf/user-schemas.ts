@@ -66,9 +66,18 @@ export const activityPage = page(
   }),
 );
 
+// A group QF holds in another shape (an id as a string, say) reads as unset rather than failing the
+// whole answer: preferences only ever fill in defaults.
+const reciterId = z.coerce.number().int().positive().optional().catch(undefined);
+
 export const preferencesResponse = envelope(
   z.object({
-    theme: z.object({ type: z.string() }).optional(),
-    reading: z.object({ isReadingByRevelationOrder: z.boolean().optional() }).optional(),
+    theme: z.object({ type: z.string() }).optional().catch(undefined),
+    reading: z.object({ isReadingByRevelationOrder: z.boolean().optional() }).optional().catch(undefined),
+    audio: z.object({ reciter: reciterId }).optional().catch(undefined),
+    translations: z
+      .object({ selectedTranslations: z.array(z.coerce.number().int().positive()).optional() })
+      .optional()
+      .catch(undefined),
   }),
 );

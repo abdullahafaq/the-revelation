@@ -43,3 +43,8 @@ export const goalBody = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('juz') }),
   z.object({ kind: z.literal('months'), months: z.int().min(GOAL_MONTHS_MIN).max(GOAL_MONTHS_MAX) }),
 ]);
+
+/** One reciter or translation chosen in the reader; the route checks the site offers it. */
+export const preferenceBody = z
+  .object({ reciterId: z.int().positive().optional(), translationId: z.int().positive().optional() })
+  .refine(({ reciterId, translationId }) => reciterId !== undefined || translationId !== undefined);

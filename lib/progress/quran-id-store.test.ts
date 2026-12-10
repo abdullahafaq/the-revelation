@@ -289,7 +289,7 @@ describe('reads', () => {
   });
 
   it('keeps read surahs, moments, prefs and goal on this device', async () => {
-    const { fetch } = fakeFetch();
+    const { fetch, sent } = fakeFetch(json({ preferences: { reciterId: null, translationId: null } }));
     const device = local();
     const store = createQuranIdStore({ local: device, fetch, onExpired: vi.fn() });
     await store.markSurahRead(68);
@@ -302,6 +302,66 @@ describe('reads', () => {
     expect(await store.getGoal()).toBeNull();
     await store.unmarkSurahRead(68);
     expect(await device.getReadSurahs()).toEqual({});
+    // Only the account's reciter and translation are asked for.
+    expect(sent.map((s) => s.url)).toEqual(['/api/user/preferences']);
+  });
+});
+
+describe('reciter and translation from the account', () => {
+  const account = (reciterId: number | null, translationId: number | null) =>
+    json({ preferences: { reciterId, translationId } });
+
+  it("fills in what this device hasn't chosen, asking the account once", async () => {
+    const { fetch, sent } = fakeFetch(account(9, 85));
+    const device = local();
+    const store = createQuranIdStore({ local: device, fetch, onExpired: vi.fn() });
+    expect((await store.getPrefs()).reciterId).toBe(9);
+    expect((await store.getPrefs()).translationId).toBe(85);
+    expect((await device.getPrefs()).reciterId).toBe(9);
+    expect(sent).toHaveLength(1);
+  });
+
+  it('never overrides a choice made on this device', async () => {
+    const { fetch } = fakeFetch(account(9, 85));
+    const device = local();
+    await device.setPrefs({ reciterId: 4 });
+    const store = createQuranIdStore({ local: device, fetch, onExpired: vi.fn() });
+    const prefs = await store.getPrefs();
+    expect(prefs.reciterId).toBe(4);
+    expect(prefs.translationId).toBe(85);
+  });
+
+  it('keeps a choice made while the account was still answering', async () => {
+    const answer = deferred();
+    const { fetch } = fakeFetch(() => answer.promise, new Response(null, { status: 204 }));
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    const reading = store.getPrefs();
+    await store.setPrefs({ reciterId: 4 });
+    answer.resolve(account(9, null));
+    expect((await reading).reciterId).toBe(4);
+  });
+
+  it('reads the device as it is when the account call fails', async () => {
+    const { fetch } = fakeFetch(json({ error: 'qf_unavailable' }, 502));
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    expect((await store.getPrefs()).reciterId).toBeNull();
+  });
+
+  it('saves a reciter or translation chosen here to the account, and nothing else', async () => {
+    const { fetch, sent } = fakeFetch(new Response(null, { status: 204 }));
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    await store.setPrefs({ theme: 'night' });
+    await store.setPrefs({ reciterId: 4, translationSize: 18 });
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]?.method).toBe('POST');
+    expect(sent[0]?.url).toBe('/api/user/preferences');
+    expect(sent[0]?.body).toEqual({ reciterId: 4 });
+  });
+
+  it('does not send a return to the site default', async () => {
+    const { fetch } = fakeFetch();
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    await store.setPrefs({ translationId: null });
     expect(fetch).not.toHaveBeenCalled();
   });
 });

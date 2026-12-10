@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { SharedGoal } from '@/lib/goals/qf-goal';
 import { fitsQuranId } from './note-limits.ts';
-import type { Note, ProgressStore, ReadingSession } from './types.ts';
+import type { Note, ProgressStore, ReaderPrefs, ReadingSession } from './types.ts';
 
 /** Long enough for another tab's refresh to land its rotated cookie, short enough to go unnoticed (D-038). */
 const RETRY_AFTER_REFRESH_MS = 500;
@@ -25,6 +25,12 @@ const activityAnswer = z.object({
   ),
 });
 const errorAnswer = z.object({ error: z.string() });
+const accountPrefsAnswer = z.object({
+  preferences: z.object({ reciterId: z.number().nullable(), translationId: z.number().nullable() }),
+});
+
+/** The reader settings quran.com also keeps. */
+const ACCOUNT_PREFS = ['reciterId', 'translationId'] as const;
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -105,6 +111,9 @@ export function createQuranIdStore({
   // The reading place still waiting its turn: a newer one takes its slot instead of queueing behind
   // it, so a reader scrolling fast sends one POST for where they stopped, not one per verse.
   let waitingSession: { session: ReadingSession; sent: Promise<void> } | null = null;
+  let accountPrefs: Promise<void> | null = null;
+  // Chosen here since this store began: a slower answer from the account never undoes them.
+  const chosenHere = new Set<keyof ReaderPrefs>();
 
   function enqueue<T>(task: () => Promise<T>): Promise<T> {
     const run = tail.then(task);
@@ -251,8 +260,38 @@ export function createQuranIdStore({
       const range = `?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
       return (await call(`/api/user/activity-days${range}`, activityAnswer)).days;
     },
-    getPrefs: () => local.getPrefs(),
-    setPrefs: (patch) => local.setPrefs(patch),
+    // quran.com's reciter and translation fill in what the reader hasn't chosen on this device: an
+    // account that only holds quran.com's defaults never overrides a choice made here (D-108).
+    async getPrefs() {
+      accountPrefs ??= call('/api/user/preferences', accountPrefsAnswer)
+        .then(async ({ preferences }) => {
+          const saved = await local.getPrefs();
+          const patch: Partial<ReaderPrefs> = {};
+          for (const name of ACCOUNT_PREFS) {
+            const value = preferences[name];
+            if (value !== null && saved[name] === null && !chosenHere.has(name)) patch[name] = value;
+          }
+          if (Object.keys(patch).length > 0) await local.setPrefs(patch);
+        })
+        .catch(() => undefined);
+      await accountPrefs;
+      return local.getPrefs();
+    },
+    async setPrefs(patch) {
+      const next = await local.setPrefs(patch);
+      const update: { reciterId?: number; translationId?: number } = {};
+      for (const name of ACCOUNT_PREFS) {
+        if (patch[name] === undefined) continue;
+        chosenHere.add(name);
+        const value = patch[name];
+        if (value !== null) update[name] = value;
+      }
+      // Saved to the account in the background: a failure leaves quran.com as it was, never the reader.
+      if (Object.keys(update).length > 0) {
+        void callEmpty('/api/user/preferences', { method: 'POST', ...body(update) }).catch(() => undefined);
+      }
+      return next;
+    },
     getSeenMoments: () => local.getSeenMoments(),
     markMomentSeen: (surah) => local.markMomentSeen(surah),
   };

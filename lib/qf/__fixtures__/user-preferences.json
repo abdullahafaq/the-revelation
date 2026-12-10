@@ -1,7 +1,9 @@
 {
   "success": true,
   "data": {
-    "theme": { "type": "sepia" },
+    "theme": {
+      "type": "sepia"
+    },
     "reading": {
       "readingPreference": "translation",
       "selectedWordByWordLocale": "en",
@@ -9,6 +11,16 @@
       "selectedReadingTranslation": "131",
       "isReadingByRevelationOrder": true
     },
-    "quranReaderStyles": { "tafsirFontScale": 3 }
+    "quranReaderStyles": {
+      "tafsirFontScale": 3
+    },
+    "audio": {
+      "reciter": 7,
+      "playbackRate": 1
+    },
+    "translations": {
+      "selectedTranslations": [131, 20],
+      "isUsingDefaultTranslations": false
+    }
   }
 }
