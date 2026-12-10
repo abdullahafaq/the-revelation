@@ -4,6 +4,12 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Fixed
+
+- Pages no longer load unstyled on a phone after a deploy. Browsers were showing a copy saved before the deploy; they now check for the current page on every visit, and a page that still arrives without its styles reloads itself once (D-105).
+- Reflections: an ayah with no note of yours no longer shows "note didn't load".
+- Explore: the cards fit a 320 px screen instead of scrolling sideways.
+
 ## [0.7.0] - 2026-12-10 · Ambient mode, Explore and They Ask You
 
 ### Added
