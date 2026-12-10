@@ -225,6 +225,33 @@ test.describe('surah reader', () => {
     await expect(page.locator('dialog[open]')).toHaveCount(0);
   });
 
+  test('at 1440, Follow along respects a manual pick until the scrolled ayah changes', async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/quran/2');
+    await page.getByRole('button', { name: 'Tafsirs on 2:1', exact: true }).click();
+    const panel = page.locator('dialog[open][data-docked]');
+    await expect(panel).toBeVisible();
+
+    // Turn Follow along on, then close the panel.
+    const follow = panel.getByRole('button', { name: 'Follow along' });
+    await follow.click();
+    await expect(follow).toHaveAttribute('aria-pressed', 'true');
+    await panel.getByRole('button', { name: 'Close' }).click();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+
+    // Scroll so 2:6 is at the top of the reading area, then manually open 2:8.
+    await page.locator('#ayah-6').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(150);
+    await page.getByRole('button', { name: 'Tafsirs on 2:8', exact: true }).click();
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveAccessibleName(/2:8/);
+
+    // Wait past the 300 ms debounce: the manual pick (2:8) must not be overridden by 2:6.
+    await page.waitForTimeout(500);
+    await expect(panel).toHaveAccessibleName(/2:8/);
+  });
+
   test('at 390, the verse sheet stays a modal bottom sheet that opens and closes', async ({ page }) => {
     test.slow();
     await page.setViewportSize({ width: 390, height: 844 });

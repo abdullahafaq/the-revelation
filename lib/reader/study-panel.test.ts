@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyFollowAyah,
+  type FollowBaseline,
   followTargetAyah,
   isDockedPanel,
   isHighlightedWord,
   isVerseView,
   openVerseTab,
+  resolveFollowUpdate,
   stepVerse,
   tapWordInReader,
 } from './study-panel.ts';
@@ -93,5 +95,36 @@ describe('study-panel', () => {
     expect(isHighlightedWord(3, 3)).toBe(true);
     expect(isHighlightedWord(2, 3)).toBe(false);
     expect(isHighlightedWord(3, null)).toBe(false);
+  });
+
+  it('Follow along respects manual picks until the followed ayah changes, and jumps when toggled on', () => {
+    // Open on 8 while current scrolled ayah is 6 (manual pick records baseline = 6) -> stays on 8.
+    let state = openVerseTab(8, 'tafsir');
+    let baseline: FollowBaseline = 6;
+    const atSix = followTargetAyah({ followAlong: true, playingAyah: null, currentAyah: 6 });
+    expect(resolveFollowUpdate(atSix, baseline)).toBeNull();
+    expect(state.view).toEqual({ kind: 'verse', ayah: 8, tab: 'tafsir' });
+
+    // Scroll so current becomes 7 -> moves to 7 and updates baseline to 7.
+    const atSeven = followTargetAyah({ followAlong: true, playingAyah: null, currentAyah: 7 });
+    const moveToSeven = resolveFollowUpdate(atSeven, baseline);
+    expect(moveToSeven).toEqual({ ayah: 7, immediate: false });
+    baseline = moveToSeven?.ayah ?? baseline;
+    state = applyFollowAyah(state, moveToSeven?.ayah ?? null);
+    expect(state.view).toEqual({ kind: 'verse', ayah: 7, tab: 'tafsir' });
+
+    // Previous/Next steps to 8 (manual pick records baseline = 7) -> stays on 8 while current is still 7.
+    const nextView = state.view?.kind === 'verse' ? stepVerse(state.view, 1, 286) : null;
+    state = { open: true, view: nextView };
+    baseline = 7;
+    expect(resolveFollowUpdate(atSeven, baseline)).toBeNull();
+    expect(state.view).toEqual({ kind: 'verse', ayah: 8, tab: 'tafsir' });
+
+    // Toggling Follow along on sets baseline = 'jump' -> jumps immediately to current (7).
+    baseline = 'jump';
+    const jump = resolveFollowUpdate(atSeven, baseline);
+    expect(jump).toEqual({ ayah: 7, immediate: true });
+    state = applyFollowAyah(state, jump?.ayah ?? null);
+    expect(state.view).toEqual({ kind: 'verse', ayah: 7, tab: 'tafsir' });
   });
 });

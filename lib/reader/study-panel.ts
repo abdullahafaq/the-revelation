@@ -49,6 +49,19 @@ export interface FollowInput {
   currentAyah: number | null;
 }
 
+export interface FollowTarget {
+  ayah: number;
+  immediate: boolean;
+}
+
+/**
+ * The followed ayah recorded at the last manual pick or applied follow.
+ * - `'jump'`: Follow along was just turned on, so jump immediately to the current target.
+ * - `number | null`: the followed ayah at the last manual pick or applied follow; only act once
+ *   the followed ayah changes to a different number.
+ */
+export type FollowBaseline = 'jump' | number | null;
+
 /**
  * Picks which ayah Follow along should track: the currently playing ayah takes precedence over
  * the scrolled-to ayah, and audio updates apply immediately while scroll updates are debounced.
@@ -57,11 +70,27 @@ export function followTargetAyah({
   followAlong,
   playingAyah,
   currentAyah,
-}: FollowInput): { ayah: number; immediate: boolean } | null {
+}: FollowInput): FollowTarget | null {
   if (!followAlong) return null;
   if (playingAyah !== null) return { ayah: playingAyah, immediate: true };
   if (currentAyah !== null) return { ayah: currentAyah, immediate: false };
   return null;
+}
+
+/**
+ * Decides whether Follow along should move the panel to `target` given `baseline`.
+ * A manual pick records the current followed ayah as `baseline` so it wins until the followed
+ * ayah actually changes; turning Follow along on sets `baseline` to `'jump'` so it moves straight
+ * to the current ayah.
+ */
+export function resolveFollowUpdate(
+  target: FollowTarget | null,
+  baseline: FollowBaseline,
+): FollowTarget | null {
+  if (!target) return null;
+  if (baseline === 'jump') return { ayah: target.ayah, immediate: true };
+  if (baseline !== null && target.ayah === baseline) return null;
+  return target;
 }
 
 /** Moves an open verse panel to `targetAyah`, keeping its active tab. */

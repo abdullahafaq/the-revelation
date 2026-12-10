@@ -16,10 +16,12 @@ import {
   applyFollowAyah,
   DESKTOP_DOCK_MIN,
   FOLLOW_DEBOUNCE_MS,
+  type FollowBaseline,
   followTargetAyah,
   isDockedPanel,
   isVerseView,
   openVerseTab,
+  resolveFollowUpdate,
   type StudyPanelState,
   type StudyPanelView,
   tapWordInReader,
@@ -123,10 +125,24 @@ export function Reader({ data, t }: ReaderProps) {
   const wide = useSyncExternalStore(subscribeWide, readWide, serverWide);
   const docked = isDockedPanel(sheet.view, sheet.open, wide);
   const dockedMode = wide && isVerseView(sheet.view);
-  const openSheet = useCallback((view: StudyPanelView) => {
-    setAaOpen(false);
-    setSheet({ view, open: true });
+  const followBaseline = useRef<FollowBaseline>(null);
+  const followTimer = useRef(0);
+  const manualPickUntil = useRef(0);
+  const liveFollowAyah = useRef<number | null>(null);
+  const recordManualPick = useCallback(() => {
+    window.clearTimeout(followTimer.current);
+    followBaseline.current = liveFollowAyah.current;
+    // Absorb any IntersectionObserver settle callback from clicking/opening the panel itself.
+    manualPickUntil.current = performance.now() + 150;
   }, []);
+  const openSheet = useCallback(
+    (view: StudyPanelView) => {
+      recordManualPick();
+      setAaOpen(false);
+      setSheet({ view, open: true });
+    },
+    [recordManualPick],
+  );
 
   const updatePrefs = useCallback(
     (patch: Partial<ReaderPrefs>) => {
@@ -378,13 +394,17 @@ export function Reader({ data, t }: ReaderProps) {
       }
     },
     sheet: (key, tab) => {
+      recordManualPick();
       setAaOpen(false);
       setSheet(openVerseTab(Number(key.split(':')[1]), tab));
     },
     story: (index) => openSheet({ kind: 'verse-story', index }),
     word: (verse, position) => {
       playWord(verse, position);
-      if (docked) setSheet((was) => tapWordInReader(was, verse.number, position, true));
+      if (docked) {
+        recordManualPick();
+        setSheet((was) => tapWordInReader(was, verse.number, position, true));
+      }
     },
   };
   const latest = useRef(handlers);
@@ -507,32 +527,41 @@ export function Reader({ data, t }: ReaderProps) {
     if (at !== null) void scrollToAyah(at);
   };
   const litAyah = litKey ? Number(litKey.split(':')[1]) : null;
+  const playingAyah = recitation.state === 'playing' ? litAyah : null;
+  liveFollowAyah.current = playingAyah ?? current;
   const followTarget = docked
     ? followTargetAyah({
         followAlong: prefs.followAlong,
-        playingAyah: recitation.state === 'playing' ? litAyah : null,
+        playingAyah,
         currentAyah: current,
       })
     : null;
   const followAyah = followTarget?.ayah ?? null;
   const followImmediate = followTarget?.immediate ?? false;
-  const lastFollowed = useRef<number | null>(null);
   useEffect(() => {
-    if (followAyah === null) {
-      lastFollowed.current = null;
+    window.clearTimeout(followTimer.current);
+    const target = followAyah === null ? null : { ayah: followAyah, immediate: followImmediate };
+    if (
+      target &&
+      !target.immediate &&
+      followBaseline.current !== 'jump' &&
+      performance.now() < manualPickUntil.current
+    ) {
+      followBaseline.current = target.ayah;
       return;
     }
-    if (followAyah === lastFollowed.current) return;
-    if (followImmediate) {
-      lastFollowed.current = followAyah;
-      setSheet((was) => applyFollowAyah(was, followAyah));
+    const update = resolveFollowUpdate(target, followBaseline.current);
+    if (!update) return;
+    if (update.immediate) {
+      followBaseline.current = update.ayah;
+      setSheet((was) => applyFollowAyah(was, update.ayah));
       return;
     }
-    const timer = window.setTimeout(() => {
-      lastFollowed.current = followAyah;
-      setSheet((was) => applyFollowAyah(was, followAyah));
+    followTimer.current = window.setTimeout(() => {
+      followBaseline.current = update.ayah;
+      setSheet((was) => applyFollowAyah(was, update.ayah));
     }, FOLLOW_DEBOUNCE_MS);
-    return () => window.clearTimeout(timer);
+    return () => window.clearTimeout(followTimer.current);
   }, [followAyah, followImmediate]);
 
   const resumeAyah =
@@ -686,13 +715,21 @@ export function Reader({ data, t }: ReaderProps) {
         open={sheet.open}
         docked={dockedMode}
         followAlong={prefs.followAlong}
-        onFollowAlong={(followAlong) => updatePrefs({ followAlong })}
+        onFollowAlong={(followAlong) => {
+          window.clearTimeout(followTimer.current);
+          manualPickUntil.current = 0;
+          followBaseline.current = followAlong ? 'jump' : null;
+          updatePrefs({ followAlong });
+        }}
         activeWord={flash}
         onPlayWord={playWord}
         data={data}
         t={t}
         verses={pages.verses}
-        onView={(view) => setSheet({ view, open: true })}
+        onView={(view) => {
+          recordManualPick();
+          setSheet({ view, open: true });
+        }}
         onClose={() => setSheet((was) => ({ ...was, open: false }))}
         onReplayMoment={
           hasMoment
