@@ -2,13 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '@/components/ui/Icon';
 import { copy } from '@/lib/content/copy';
-import { getSite } from '@/lib/content/site';
-import { search } from '@/lib/qf/content';
 import { QfError } from '@/lib/qf/errors';
 import { loadSearchChapters } from '@/lib/search/load-chapters';
-import { filterAyahSearchResults, MAX_WORD_RESULTS_API } from '@/lib/search/qf-results';
-import { MAX_SEARCH_QUERY, parseQuery, shouldSearchWords } from '@/lib/search/query';
+import { MAX_WORD_RESULTS_API } from '@/lib/search/qf-results';
+import { MAX_SEARCH_QUERY, parseQuery, searchQuerySchema, shouldSearchWords } from '@/lib/search/query';
 import { buildLocalResults, buildWordResults } from '@/lib/search/results';
+import { searchQuranWords } from '@/lib/search/search-words';
 import { getSearchCopy, getSearchStaticData } from '@/lib/search/static-data';
 import type { SearchChapter, SearchResultItem, WordMatch } from '@/lib/search/types';
 import { seasonFor } from '@/lib/season/hijri';
@@ -51,7 +50,8 @@ function renderRow(item: SearchResultItem) {
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const params = await searchParams;
   const rawParam = Array.isArray(params.q) ? (params.q[0] ?? '') : (params.q ?? '');
-  const query = rawParam.slice(0, MAX_SEARCH_QUERY);
+  const validated = searchQuerySchema.safeParse(rawParam);
+  const query = validated.success ? validated.data : '';
   const parsed = parseQuery(query);
   const wantsWords = shouldSearchWords(parsed);
   const wordQuery = parsed.kind === 'text' ? parsed.raw : '';
@@ -73,9 +73,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     });
 
   const wordsPromise = wantsWords
-    ? search(wordQuery, { translationId: getSite().quran.translationId })
-        .then((raw) => {
-          words = filterAyahSearchResults(raw, MAX_WORD_RESULTS_API);
+    ? searchQuranWords(wordQuery, MAX_WORD_RESULTS_API)
+        .then((list) => {
+          words = list;
         })
         .catch((error) => {
           if (!(error instanceof QfError)) throw error;

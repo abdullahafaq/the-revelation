@@ -257,6 +257,7 @@ describe('content getters', () => {
         type: 'ayah',
         text: 'He is Merciful & "Forgiving"\'s grace.',
         arabic: 'اللَّهُ',
+        isTransliteration: false,
       },
     ]);
   });

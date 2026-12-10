@@ -1,26 +1,35 @@
-import type { SearchResult } from '@/lib/qf/types';
+import { mapLimit } from '@/lib/async/map-limit';
+import { QfError } from '@/lib/qf/errors';
+import type { SearchResult, Verse } from '@/lib/qf/types';
 import { getChapterMeta } from '@/lib/quran/chapters';
 import { parseRouteInt } from '@/lib/quran/route-params';
 import { SURAH_COUNT } from '@/lib/quran/verse-key';
 import type { WordMatch } from './types';
 
 export const MAX_WORD_RESULTS_API = 10;
+const VERSE_FETCH_CONCURRENCY = 5;
 
 const AYAH_COUNTS = new Map(getChapterMeta().map((c) => [c.number, c.versesCount]));
 
+export interface AyahKey {
+  key: string;
+  surah: number;
+  ayah: number;
+}
+
 /**
- * Keeps only real ayah matches with plain-text translations from QF Search, dropping chapter/juz
- * navigation hits (which we resolve locally) and malformed or out-of-range keys.
+ * Extracts up to `limit` valid, non-transliteration ayah keys from QF Search results, dropping
+ * chapter/juz navigation hits, transliteration-only matches and out-of-range keys.
  */
-export function filterAyahSearchResults(
+export function extractAyahSearchKeys(
   results: readonly SearchResult[],
   limit = MAX_WORD_RESULTS_API,
-): WordMatch[] {
-  const out: WordMatch[] = [];
+): AyahKey[] {
+  const out: AyahKey[] = [];
+  const seen = new Set<string>();
   for (const item of results) {
     if (out.length >= limit) break;
-    const text = item.text?.trim() ?? '';
-    if (text === '') continue;
+    if (item.isTransliteration === true) continue;
     const parts = item.key.split(':');
     if (parts.length !== 2) continue;
     const surah = parseRouteInt(parts[0] ?? '', 1, SURAH_COUNT);
@@ -28,7 +37,46 @@ export function filterAyahSearchResults(
     const maxAyah = AYAH_COUNTS.get(surah) ?? 0;
     const ayah = parseRouteInt(parts[1] ?? '', 1, maxAyah);
     if (ayah === null) continue;
-    out.push({ key: `${surah}:${ayah}`, surah, ayah, text });
+    const canonical = `${surah}:${ayah}`;
+    if (seen.has(canonical)) continue;
+    seen.add(canonical);
+    out.push({ key: canonical, surah, ayah });
   }
   return out;
+}
+
+/**
+ * Resolves each matched ayah key to the site's own translation via `fetchVerse` in one bounded
+ * server-side batch, dropping any verse that has no translation text. QF Search's `item.name`
+ * mixes translations and transliteration, so it is never shown directly.
+ */
+export async function resolveWordMatches(
+  results: readonly SearchResult[],
+  fetchVerse: (key: string) => Promise<Pick<Verse, 'translation'>>,
+  limit = MAX_WORD_RESULTS_API,
+): Promise<WordMatch[]> {
+  const keys = extractAyahSearchKeys(results, limit);
+  if (keys.length === 0) return [];
+
+  let firstQfError: QfError | null = null;
+  let qfFailures = 0;
+
+  const fetched = await mapLimit(keys, VERSE_FETCH_CONCURRENCY, async (entry) => {
+    try {
+      const verse = await fetchVerse(entry.key);
+      const text = verse.translation?.trim() ?? '';
+      return text === '' ? null : { ...entry, text };
+    } catch (error) {
+      if (!(error instanceof QfError)) throw error;
+      qfFailures++;
+      if (firstQfError === null) firstQfError = error;
+      return null;
+    }
+  });
+
+  if (qfFailures === keys.length && firstQfError !== null) {
+    throw firstQfError;
+  }
+
+  return fetched.filter((match): match is WordMatch => match !== null);
 }

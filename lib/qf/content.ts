@@ -312,6 +312,7 @@ export async function search(
       type: item.result_type,
       text: item.name ? htmlToText(item.name) : null,
       arabic: item.arabic ? htmlToText(item.arabic) : null,
+      isTransliteration: item.isTransliteration ?? false,
     });
   }
   return [...results.values()];

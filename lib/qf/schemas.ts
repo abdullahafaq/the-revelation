@@ -113,6 +113,7 @@ const searchItem = z.object({
   // The matched text with <em> highlights (with get_text=1).
   name: z.string().nullish(),
   arabic: z.string().nullish(),
+  isTransliteration: z.boolean().optional(),
 });
 
 export const searchResponse = z.object({

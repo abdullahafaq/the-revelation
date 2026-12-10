@@ -107,6 +107,8 @@ export interface SearchResult {
   /** Plain text of the match (translation or name), highlight markup removed. */
   text: string | null;
   arabic: string | null;
+  /** True when QF matched a transliteration rather than Arabic or translation text. */
+  isTransliteration?: boolean;
 }
 
 export interface Juz {

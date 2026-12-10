@@ -1,9 +1,13 @@
+import { z } from 'zod';
 import { latinDigits } from '@/lib/quran/normalise';
 import { SURAH_COUNT } from '@/lib/quran/verse-key';
 
 const JUZ_COUNT = 30;
 const MIN_WORD_QUERY = 3;
 export const MAX_SEARCH_QUERY = 100;
+
+/** Shared zod schema for `/api/search?q=` and `/search?q=`. */
+export const searchQuerySchema = z.string().trim().min(1).max(MAX_SEARCH_QUERY);
 
 const JUZ_RE = /^(?:juz|j|para)\s*(\d{1,2})$/i;
 const VERSE_RE = /^(\d{1,3})\s*[:\s]\s*(\d{1,3})$/;
