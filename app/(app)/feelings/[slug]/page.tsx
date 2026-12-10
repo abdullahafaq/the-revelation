@@ -56,7 +56,7 @@ export default async function FeelingPage({ params }: Props) {
           arabic={view.arabic}
           copy={{ back: copy('feelings.allFeelingsLink'), heading: copy('feelings.whenYouFeelHeading') }}
         />
-        <FeelingReading draft={view.draft} duaLink={view.duaLink}>
+        <FeelingReading duaLink={view.duaLink}>
           <FeelingsNote
             text={copy('feelings.safetyNote')}
             reportLabel={copy('feelings.reportErrorLink')}

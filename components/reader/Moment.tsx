@@ -117,7 +117,7 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
           ))}
         </div>
         <div className={styles.topRow}>
-          {data.story.draft ? <span className={styles.badge}>{t.common.draftLabel}</span> : <span />}
+          <span />
           <button type="button" className={styles.skip} onClick={onClose}>
             {s.momentSkip}
           </button>

@@ -6,19 +6,6 @@
   color: var(--reader-ink);
 }
 
-.badge {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: var(--radius-pill);
-  box-shadow: inset 0 0 0 1px var(--reader-tag-ring);
-  color: var(--reader-gold-ink);
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-semibold);
-}
-
 .paragraph {
   display: flex;
   flex-direction: column;

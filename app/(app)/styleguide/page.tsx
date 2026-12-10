@@ -19,7 +19,6 @@ import { CalligraphyTitle } from '@/components/ui/CalligraphyTitle';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { Divider } from '@/components/ui/Divider';
-import { DraftLabel } from '@/components/ui/DraftLabel';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { GlassPanel } from '@/components/ui/GlassPanel';
@@ -52,7 +51,7 @@ export default async function StyleguidePage() {
 
   return (
     <>
-      <PaintedHero imageKey="scene.desert-night" size="short" priority>
+      <PaintedHero imageKey="scene.hira-night" size="short" priority>
         <h1 className={styles.heroTitle}>{copy('styleguide.title')}</h1>
         <p className={styles.heroLead}>{copy('styleguide.intro')}</p>
       </PaintedHero>
@@ -220,7 +219,6 @@ export default async function StyleguidePage() {
               <Card interactive>
                 <div className={styles.cardHead}>
                   <VerseKey number={sample.number} label={copy('common.verse', { n: sample.number })} />
-                  <DraftLabel>{copy('common.draftLabel')}</DraftLabel>
                 </div>
                 <p className={styles.cardLine}>{sample.line}</p>
               </Card>

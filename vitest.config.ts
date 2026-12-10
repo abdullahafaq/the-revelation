@@ -11,7 +11,7 @@ export default defineConfig({
   },
   test: {
     include: ['**/*.test.ts', '**/*.test.tsx'],
-    exclude: ['node_modules/**', '.next/**', '.open-next/**', 'tests/e2e/**'],
+    exclude: ['node_modules/**', '.next/**', '.open-next/**', '.claude/**', 'tests/e2e/**'],
     passWithNoTests: true,
   },
 });

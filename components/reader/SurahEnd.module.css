@@ -189,18 +189,6 @@
   gap: 6px 10px;
 }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 8px;
-  border-radius: var(--radius-pill);
-  box-shadow: inset 0 0 0 1px var(--reader-tag-ring);
-  color: var(--reader-gold-ink);
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-semibold);
-}
-
 .report {
   color: var(--reader-gold-ink);
   text-decoration: underline;

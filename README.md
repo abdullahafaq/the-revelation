@@ -2,7 +2,7 @@
 
 # The Revelation
 
-**Every surah has a story.**
+**The Quran, as it unfolded.**
 
 [![CI](https://github.com/abdullahafaq/the-revelation/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullahafaq/the-revelation/actions/workflows/ci.yml)
 

@@ -4,7 +4,6 @@ import { FeelingsNote } from '@/components/feelings/FeelingsNote';
 import { AyahText } from '@/components/story/AyahText';
 import { PlayAyah } from '@/components/story/PlayAyah';
 import { Divider } from '@/components/ui/Divider';
-import { DraftLabel } from '@/components/ui/DraftLabel';
 import { fill } from '@/lib/text/template';
 import { DuaActions } from './DuaActions';
 import styles from './DuaReading.module.css';
@@ -48,7 +47,6 @@ export function DuaReading({ reportHref }: DuaReadingProps) {
             <p className={styles.storyText}>{dua.note}</p>
             <p className={styles.source}>
               <span>{t.duas.storySource}</span>
-              {dua.draft ? <DraftLabel>{t.duas.draftBadge}</DraftLabel> : null}
             </p>
           </section>
         </div>

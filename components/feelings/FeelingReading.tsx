@@ -8,7 +8,6 @@ import { useFeelingSession } from './FeelingSession';
 import { FeelingStepCard } from './FeelingStepCard';
 
 interface FeelingReadingProps {
-  draft: boolean;
   /** The dua's id in duas.json, when it has a page of its own. */
   duaLink: string | null;
   /** Rendered under the actions: the note about these ayahs. */
@@ -16,7 +15,7 @@ interface FeelingReadingProps {
 }
 
 /** The card and its actions, rising out of the painting; a swipe across them turns the card. */
-export function FeelingReading({ draft, duaLink, children }: FeelingReadingProps) {
+export function FeelingReading({ duaLink, children }: FeelingReadingProps) {
   const { move } = useFeelingSession();
   const start = useRef<{ x: number; y: number } | null>(null);
 
@@ -35,7 +34,7 @@ export function FeelingReading({ draft, duaLink, children }: FeelingReadingProps
 
   return (
     <div className={styles.reading} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <FeelingStepCard draft={draft} duaLink={duaLink} />
+      <FeelingStepCard duaLink={duaLink} />
       <FeelingActions />
       {children}
     </div>

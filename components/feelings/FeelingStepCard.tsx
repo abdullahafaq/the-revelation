@@ -5,7 +5,6 @@ import { useEffect, useRef } from 'react';
 import { AyahText } from '@/components/story/AyahText';
 import { PlayAyah } from '@/components/story/PlayAyah';
 import { Divider } from '@/components/ui/Divider';
-import { DraftLabel } from '@/components/ui/DraftLabel';
 import { duaHref } from '@/lib/quran/route-params';
 import { fill } from '@/lib/text/template';
 import { useFeelingSession } from './FeelingSession';
@@ -24,7 +23,7 @@ function occasionCopy(
 }
 
 /** The ivory reading card (Comfort board): one ayah, its recitation, and the story of when it came down. */
-export function FeelingStepCard({ draft, duaLink }: { draft: boolean; duaLink: string | null }) {
+export function FeelingStepCard({ duaLink }: { duaLink: string | null }) {
   const { cards, index, clip, t } = useFeelingSession();
   const card = cards[index];
   const ref = useRef<HTMLElement>(null);
@@ -86,7 +85,6 @@ export function FeelingStepCard({ draft, duaLink }: { draft: boolean; duaLink: s
           <p className={styles.storyText}>{occasion.text}</p>
           <p className={styles.source}>
             <span>{story.source}</span>
-            {draft ? <DraftLabel>{t.feelings.draftBadge}</DraftLabel> : null}
           </p>
         </section>
       </div>
