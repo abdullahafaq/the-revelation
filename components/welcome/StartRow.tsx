@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { type CSSProperties, type MouseEvent, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
-import styles from './StartCard.module.css';
+import styles from './StartRow.module.css';
 
 export interface StartThumb {
   src: string;
@@ -13,16 +13,18 @@ export interface StartThumb {
   focal: string | null;
 }
 
-export interface StartCardProps {
+export interface StartRowProps {
   href: string;
   title: string;
   sub: string;
-  startsAt: string;
+  /** "Starts at Al-'Alaq, the first surah revealed". */
   starts: string;
-  /** The small gold tag, on the start the site recommends. */
+  /** QF's Arabic surah name, set in Aref Ruqaa at the row's end; null for Explore or when QF is down. */
+  arabic: string | null;
+  /** Plain gold text beside the title, on the start the site recommends. */
   recommended: string | null;
   thumb: StartThumb;
-  /** 1-based, for the stagger and the keyboard hint. */
+  /** 1-based: the row's keyboard shortcut and its place in the entrance. */
   position: number;
   chosen: boolean;
   /** Called for every click; a plain left click is the caller's to navigate (it prevents the default). */
@@ -30,7 +32,7 @@ export interface StartCardProps {
 }
 
 /** One of /welcome's three starts: a real link, so it still works before (or without) JavaScript. */
-export function StartCard(props: StartCardProps) {
+export function StartRow(props: StartRowProps) {
   // Set on pointer-down, so the press shows at once on touch screens too, where :active can lag.
   const [pressed, setPressed] = useState(false);
   const { thumb } = props;
@@ -43,7 +45,7 @@ export function StartCard(props: StartCardProps) {
     <li className={styles.item} style={style}>
       <Link
         href={props.href}
-        className={styles.card}
+        className={styles.row}
         data-pressed={pressed || undefined}
         data-chosen={props.chosen || undefined}
         aria-current={props.chosen ? 'true' : undefined}
@@ -66,18 +68,24 @@ export function StartCard(props: StartCardProps) {
             decoding="async"
           />
         </picture>
-        <span className={styles.body}>
-          <span className={styles.titleRow}>
+        <span className={styles.text}>
+          <span className={styles.titleLine}>
             <span className={styles.title}>{props.title}</span>
-            {props.recommended ? <span className={styles.tag}>{props.recommended}</span> : null}
+            {props.recommended ? <span className={styles.recommended}>{props.recommended}</span> : null}
           </span>
           <span className={styles.sub}>{props.sub}</span>
-          <span className={styles.starts}>
-            <span className={styles.startsAt}>{props.startsAt}</span> {props.starts}
-          </span>
+          <span className={styles.starts}>{props.starts}</span>
         </span>
-        <span className={styles.arrow} aria-hidden="true">
-          <Icon name="arrow" size={18} />
+        <span className={styles.end} aria-hidden="true">
+          {props.arabic ? (
+            <span lang="ar" dir="rtl" className={styles.arabic}>
+              {props.arabic}
+            </span>
+          ) : null}
+          <span className={styles.cue}>
+            <kbd className={styles.key}>{props.position}</kbd>
+            <Icon name="arrow" size={16} className={styles.arrow} />
+          </span>
         </span>
       </Link>
     </li>

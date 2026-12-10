@@ -6,7 +6,7 @@
   flex-direction: column;
   min-height: 100dvh;
   padding: max(var(--space-5), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
-    max(var(--space-5), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+    max(var(--space-6), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
   color: var(--on-art);
 }
 
@@ -15,24 +15,25 @@
   justify-content: center;
 }
 
+/* Phones and tablets: one column, read top to bottom. */
 .main {
   box-sizing: border-box;
   display: flex;
   flex: 1;
   flex-direction: column;
   justify-content: center;
-  gap: var(--space-8);
+  gap: var(--space-7);
   width: 100%;
-  max-width: var(--welcome-max);
+  max-width: 640px;
   margin: 0 auto;
-  padding-top: var(--space-6);
+  padding-top: var(--space-5);
 }
 
 .intro {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3-5);
+  gap: var(--space-3);
   text-align: center;
   text-shadow: var(--welcome-text-shadow);
   animation: rise var(--welcome-enter) var(--ease-out) both;
@@ -48,79 +49,66 @@
 .heading {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-5xl);
+  font-size: var(--welcome-heading);
   font-weight: var(--weight-light);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
 
+.emphasis {
+  color: var(--gold-word);
+  font-style: italic;
+  font-weight: var(--weight-light);
+}
+
 .lead {
-  max-width: 52ch;
+  max-width: 40ch;
   margin: 0;
   color: var(--on-art-2);
   font-size: var(--text-lg);
   line-height: var(--leading-relaxed);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .choose {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-}
-
-.questionRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
   animation: rise var(--welcome-enter) var(--ease-out) both;
   animation-delay: var(--welcome-stagger);
 }
 
 .question {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-snug);
-  text-shadow: var(--welcome-text-shadow);
+  margin: 0 var(--space-1);
+  color: var(--on-dark-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-normal);
 }
 
-/* Only where there is a keyboard to press them on. */
-.keys {
-  display: none;
-  margin: 0;
-  color: var(--on-dark-muted);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-caps);
-}
-
-@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-  .keys {
-    display: block;
-  }
-}
-
+/* One frosted navy panel on the painting (DESIGN.md §1), the three starts inside it. */
 .starts {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-2-5);
+  display: flex;
+  flex-direction: column;
   margin: 0;
-  padding: 0;
+  padding: var(--space-1-5);
+  border-radius: var(--radius-md);
+  background: var(--glass-navy);
+  box-shadow: var(--welcome-panel-edge);
   list-style: none;
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
 }
 
 .quiet {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   text-align: center;
   animation: rise var(--welcome-enter) var(--ease-out) both;
-  animation-delay: calc(var(--welcome-stagger) * 5);
+  animation-delay: calc(var(--welcome-stagger) * 6);
 }
 
 .quietRow {
@@ -128,26 +116,22 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2) var(--space-6);
+  gap: var(--space-3) var(--space-6);
 }
 
-.signIn {
+/* Quran Foundation's artwork as supplied: no shadow, outline or recolour; their hover and press. */
+.quranId {
   display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding: 0 var(--space-5);
   border-radius: var(--radius-pill);
-  background: var(--glass-pill-bg-on-art);
-  box-shadow: inset 0 0 0 1px var(--glass-pill-edge-on-art);
-  color: var(--on-art);
-  font-size: var(--text-md);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
-  backdrop-filter: var(--blur-pill);
-  -webkit-backdrop-filter: var(--blur-pill);
   transition:
-    background-color var(--dur-base) var(--ease-out),
+    filter var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
+}
+
+.quranIdArt {
+  display: block;
+  width: auto;
+  height: 48px;
 }
 
 .skip,
@@ -173,21 +157,22 @@
   font-weight: var(--weight-medium);
 }
 
-.signIn:focus-visible,
+.quranId:focus-visible,
 .skip:focus-visible,
 .privacy:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
 
-.signIn:active,
-.skip:active {
-  transform: scale(var(--press-scale));
+.quranId:active {
+  filter: var(--welcome-qid-press);
+  transform: scale(var(--welcome-press-scale));
 }
 
 @media (hover: hover) {
-  .signIn:hover {
-    background: var(--glass-pill-hover-on-art);
+  .quranId:hover {
+    filter: var(--welcome-qid-hover);
+    transform: scale(var(--welcome-press-scale));
   }
 
   .skip:hover,
@@ -202,6 +187,7 @@
   color: var(--on-dark-2);
   font-size: var(--text-xs);
   line-height: var(--leading-normal);
+  text-wrap: balance;
 }
 
 .footnote {
@@ -210,81 +196,104 @@
 
 /* Signed in: the invitation goes, but keeps its place, so nothing below it moves. The pre-paint
    script marks a device last seen signed in, so it never flashes in first. */
-.signIn[data-off],
+.quranId[data-off],
 .note[data-off],
-:global(html[data-account="in"]) .signIn,
+:global(html[data-account="in"]) .quranId,
 :global(html[data-account="in"]) .note {
   visibility: hidden;
 }
 
-@media (min-width: 768px) {
-  .starts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-5);
+/* Wide screens: the words on the painting's dark side, the starts beside them, toward the dawn. */
+@media (min-width: 1024px) {
+  .top {
+    justify-content: flex-start;
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas:
+      "intro choose"
+      "quiet choose";
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: var(--space-8) clamp(var(--space-10), 5vw, var(--space-12));
+    max-width: var(--welcome-max);
+    padding-top: 0;
+  }
+
+  .intro {
+    grid-area: intro;
+    align-items: flex-start;
+    align-self: end;
+    text-align: left;
+  }
+
+  .lead {
+    max-width: 34ch;
+  }
+
+  .choose {
+    grid-area: choose;
+    align-self: center;
+  }
+
+  .quiet {
+    grid-area: quiet;
+    align-items: flex-start;
+    align-self: start;
+    text-align: left;
+  }
+
+  .quietRow {
+    justify-content: flex-start;
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 599px) {
   .screen {
     padding-top: max(var(--space-4), env(safe-area-inset-top));
     padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
   }
 
   .main {
-    gap: var(--space-5);
-    padding-top: var(--space-3);
+    gap: var(--space-4);
+    padding-top: var(--space-1);
   }
 
   .intro {
     gap: var(--space-2);
   }
 
-  .choose {
-    gap: var(--space-3);
-  }
-
   .lead {
+    font-size: var(--text-base);
     line-height: var(--leading-normal);
   }
 
-  .heading {
-    font-size: var(--text-4xl);
+  .starts {
+    padding: var(--space-1);
   }
 
-  .lead {
-    font-size: var(--text-base);
-  }
-
-  .questionRow {
-    justify-content: center;
-  }
-
-  .question {
-    font-size: var(--text-lg);
-  }
-}
-
-/* Short screens (landscape phones): tighter, and the page may scroll. */
-@media (max-height: 700px) and (min-width: 768px) {
-  .main {
-    gap: var(--space-5);
-  }
-
-  .heading {
-    font-size: var(--text-4xl);
+  .quietRow {
+    gap: var(--space-2) var(--space-5);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .intro,
-  .questionRow,
+  .choose,
   .quiet {
     animation: none;
   }
 
-  .signIn,
+  .quranId,
   .skip,
   .privacy {
     transition: none;
+  }
+
+  .quranId:hover,
+  .quranId:active {
+    transform: none;
   }
 }

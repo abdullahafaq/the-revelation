@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type MouseEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useAccount } from '@/lib/account/AccountProvider';
 import type { JourneyMode } from '@/lib/journey/layout-types';
 import { markCoachTip } from '@/lib/onboarding/coach-tip';
@@ -10,7 +11,7 @@ import { welcomeLead } from '@/lib/onboarding/lead';
 import { welcomeShortcut } from '@/lib/onboarding/shortcuts';
 import { setWelcomed } from '@/lib/onboarding/welcomed';
 import { useProgress } from '@/lib/progress/ProgressProvider';
-import { StartCard, type StartThumb } from './StartCard';
+import { StartRow, type StartThumb } from './StartRow';
 import styles from './WelcomeScreen.module.css';
 
 export interface WelcomeStart {
@@ -19,6 +20,8 @@ export interface WelcomeStart {
   title: string;
   sub: string;
   starts: string;
+  /** QF's Arabic surah name, or null for Explore and when QF is down. */
+  arabic: string | null;
   recommended: boolean;
   /** The road order this start sets; null leaves the reader's prefs alone. */
   order: JourneyMode | null;
@@ -30,16 +33,21 @@ export interface WelcomeStart {
 export interface WelcomeScreenProps {
   logo: ReactNode;
   heading: string;
+  /** The heading's second half, set in italic. */
+  emphasis: string;
   lead: string;
   leadRamadan: string;
   question: string;
   startsAria: string;
-  startsAt: string;
   recommended: string;
-  keysHint: string;
   starts: readonly WelcomeStart[];
-  /** Null when sign-in is off (site.json → signIn). */
-  signIn: { label: string; href: string; note: string } | null;
+  /** Null when sign-in is off (site.json → signIn). The button is Quran Foundation's own artwork. */
+  signIn: {
+    label: string;
+    href: string;
+    note: string;
+    button: { src: string; width: number; height: number };
+  } | null;
   privacy: { label: string; href: string };
   skip: { label: string; href: string };
   footnote: string;
@@ -72,7 +80,7 @@ export function WelcomeScreen(props: WelcomeScreenProps) {
   const { status } = useAccount();
   const [chosen, setChosen] = useState<string | null>(null);
   const [ramadan, setRamadan] = useState(false);
-  // Marks the page once its handlers are live; until then the cards are plain links (tests wait on it).
+  // Marks the page once its handlers are live; until then the starts are plain links (tests wait on it).
   const [ready, setReady] = useState(false);
   const leaving = useRef(false);
   const { starts, skip } = props;
@@ -142,35 +150,32 @@ export function WelcomeScreen(props: WelcomeScreenProps) {
   const signedIn = status === 'signed-in';
 
   return (
-    <div className={styles.screen} data-ready={ready || undefined}>
+    <div className={`${styles.screen} ${surahNameFont.variable}`} data-ready={ready || undefined}>
       <header className={styles.top}>{props.logo}</header>
 
       <div className={styles.main}>
         <div className={styles.intro}>
-          <h1 className={styles.heading}>{props.heading}</h1>
+          <h1 className={styles.heading}>
+            {props.heading} <em className={styles.emphasis}>{props.emphasis}</em>
+          </h1>
           <p className={styles.lead} data-lead={ramadan ? 'ramadan' : 'normal'}>
             {ramadan ? props.leadRamadan : props.lead}
           </p>
         </div>
 
         <section className={styles.choose} aria-labelledby="welcome-question">
-          <div className={styles.questionRow}>
-            <h2 id="welcome-question" className={styles.question}>
-              {props.question}
-            </h2>
-            <p className={styles.keys} aria-hidden="true">
-              {props.keysHint}
-            </p>
-          </div>
+          <h2 id="welcome-question" className={styles.question}>
+            {props.question}
+          </h2>
           <ul className={styles.starts} aria-label={props.startsAria}>
             {starts.map((start, i) => (
-              <StartCard
+              <StartRow
                 key={start.id}
                 href={start.href}
                 title={start.title}
                 sub={start.sub}
-                startsAt={props.startsAt}
                 starts={start.starts}
+                arabic={start.arabic}
                 recommended={start.recommended ? props.recommended : null}
                 thumb={start.thumb}
                 position={i + 1}
@@ -192,14 +197,22 @@ export function WelcomeScreen(props: WelcomeScreenProps) {
         <div className={styles.quiet}>
           <div className={styles.quietRow}>
             {props.signIn ? (
-              // Sign-in is an API route that redirects to Quran ID, so a plain link, not client navigation.
+              // Sign-in is an API route that redirects to Quran ID, so a plain link. The artwork is
+              // Quran Foundation's button, used as supplied (never redrawn, recoloured or outlined).
               <a
                 href={props.signIn.href}
-                className={styles.signIn}
+                className={styles.quranId}
                 data-off={signedIn || undefined}
                 onClick={leave}
               >
-                {props.signIn.label}
+                {/* biome-ignore lint/performance/noImgElement: Quran Foundation's button SVG, served as supplied from public/images/brand. */}
+                <img
+                  src={props.signIn.button.src}
+                  width={props.signIn.button.width}
+                  height={props.signIn.button.height}
+                  alt={props.signIn.label}
+                  className={styles.quranIdArt}
+                />
               </a>
             ) : null}
             <Link href={skip.href} className={styles.skip} onClick={leave} aria-keyshortcuts="S">

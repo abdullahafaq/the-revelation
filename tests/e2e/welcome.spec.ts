@@ -14,7 +14,7 @@ const WELCOMED = 'rv:v1:welcomed';
 
 async function openWelcome(page: Page, path = '/welcome') {
   await page.goto(path);
-  // The cards are plain links until hydration; the choice's pref is set only once it is live.
+  // The starts are plain links until hydration; the choice's pref is set only once it is live.
   await expect(page.locator('[data-ready]')).toBeAttached();
 }
 

@@ -1,71 +1,98 @@
 .stage {
-  box-sizing: border-box;
-  min-height: 100dvh;
-  padding: var(--space-5) var(--gutter);
-  background: var(--story-base);
   /* The skeleton primitive reads these two; on the dark stage they are light veils. */
   --skeleton-base: var(--story-skeleton);
   --skeleton-shine: var(--story-skeleton-shine);
-}
 
-.inner {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-8);
-  max-width: var(--welcome-max);
+  min-height: 100dvh;
+  padding: var(--space-5) var(--gutter) var(--space-6);
+  background: var(--story-base);
+}
+
+.top {
+  display: flex;
+  justify-content: center;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-7);
+  width: 100%;
+  max-width: 640px;
   margin: 0 auto;
 }
 
-.logo {
-  margin-bottom: var(--space-6);
-}
-
-.intro {
+.intro,
+.quiet {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3-5);
-  width: 100%;
+  gap: var(--space-3);
 }
 
 .heading {
-  width: min(640px, 90%);
-  height: var(--text-5xl);
+  width: min(420px, 80%);
+  height: calc(var(--welcome-heading) * 0.9);
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-5);
-  width: 100%;
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  padding: var(--space-1-5);
+  border-radius: var(--radius-md);
+  background: var(--glass-navy);
 }
 
-.card {
-  height: 300px;
-  border-radius: var(--radius-lg);
+.row {
+  height: 104px;
+  border-radius: var(--radius-sm);
 }
 
-.quiet {
-  margin-top: var(--space-2);
-}
-
-@media (max-width: 767px) {
-  .inner {
-    gap: var(--space-6);
+@media (min-width: 1024px) {
+  .top {
+    justify-content: flex-start;
   }
 
-  .heading {
-    height: var(--text-4xl);
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas:
+      "intro panel"
+      "quiet panel";
+    align-content: center;
+    gap: var(--space-8) clamp(var(--space-10), 5vw, var(--space-12));
+    max-width: var(--welcome-max);
   }
 
-  .cards {
-    grid-template-columns: 1fr;
-    gap: var(--space-2-5);
+  .intro {
+    grid-area: intro;
+    align-items: flex-start;
+    align-self: end;
   }
 
-  .card {
-    height: 108px;
-    border-radius: var(--radius-md);
+  .panel {
+    grid-area: panel;
+    align-self: center;
+  }
+
+  .quiet {
+    grid-area: quiet;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 599px) {
+  .main {
+    gap: var(--space-4);
+  }
+
+  .row {
+    height: 96px;
   }
 }

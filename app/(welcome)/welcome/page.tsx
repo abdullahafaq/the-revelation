@@ -48,9 +48,12 @@ export default async function WelcomePage() {
   const site = getSite();
   const landing = getLanding();
   const backdrop = getImage(BACKDROP);
+  // White is the kit's style for dark or busy surfaces, which the painting is.
+  const quranIdButton = getImage('brand.quran-id-button-white');
   const firstRevealed = getRevelationOrder()[0] ?? 1;
   const names = await loadStartNames([firstRevealed, MUSHAF_FIRST]);
-  const name = (n: number) => names.get(n) ?? null;
+  const name = (n: number) => names.get(n)?.name ?? null;
+  const arabic = (n: number) => names.get(n)?.arabic ?? null;
 
   if (backdrop.portrait) {
     preload(backdrop.src, { as: 'image', fetchPriority: 'high', media: '(min-width: 744px)' });
@@ -70,6 +73,7 @@ export default async function WelcomePage() {
       starts: storyName
         ? copy('onboarding.storyStarts', { name: storyName, n: firstRevealed })
         : copy('onboarding.storyStartsNoName', { n: firstRevealed }),
+      arabic: arabic(firstRevealed),
       recommended: true,
       order: 'rev',
       surah: firstRevealed,
@@ -83,6 +87,7 @@ export default async function WelcomePage() {
       starts: mushafName
         ? copy('onboarding.mushafStarts', { name: mushafName, n: MUSHAF_FIRST })
         : copy('onboarding.mushafStartsNoName', { n: MUSHAF_FIRST }),
+      arabic: arabic(MUSHAF_FIRST),
       recommended: false,
       order: 'juz',
       surah: MUSHAF_FIRST,
@@ -94,6 +99,7 @@ export default async function WelcomePage() {
       title: copy('onboarding.exploreTitle'),
       sub: copy('onboarding.exploreSub'),
       starts: copy('onboarding.exploreStarts'),
+      arabic: null,
       recommended: false,
       order: null,
       surah: null,
@@ -112,13 +118,12 @@ export default async function WelcomePage() {
       <WelcomeScreen
         logo={<Logo name={site.name} tone="light" size={32} />}
         heading={copy('onboarding.welcomeHeading')}
+        emphasis={copy('onboarding.welcomeHeadingEmphasis')}
         lead={copy('onboarding.welcomeText')}
         leadRamadan={copy('onboarding.welcomeTextRamadan')}
         question={copy('onboarding.question')}
         startsAria={copy('onboarding.startsAria')}
-        startsAt={copy('onboarding.startsAt')}
         recommended={copy('onboarding.recommended')}
-        keysHint={copy('onboarding.keysHint')}
         starts={starts}
         signIn={
           site.signIn
@@ -126,6 +131,11 @@ export default async function WelcomePage() {
                 label: copy('onboarding.signInButton'),
                 href: `${landing.links.signIn}?next=${landing.links.openApp}`,
                 note: copy('onboarding.signInNote'),
+                button: {
+                  src: quranIdButton.src,
+                  width: quranIdButton.width,
+                  height: quranIdButton.height,
+                },
               }
             : null
         }
