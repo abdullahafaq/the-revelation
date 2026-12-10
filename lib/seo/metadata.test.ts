@@ -1,19 +1,21 @@
 import { describe, expect, it } from 'vitest';
+import { copy } from '../content/copy.ts';
 import { getSite } from '../content/site.ts';
 import { pageMetadata, parseKeywords, surahMetaDescription, surahMetaTitle } from './metadata.ts';
 
 describe('pageMetadata', () => {
   const siteName = getSite().name;
 
+  const shareAlt = copy('seo.shareImageAlt');
   const ogImage = {
     url: '/opengraph-image.jpg',
     width: 1200,
     height: 630,
-    alt: 'The Revelation — an eight-pointed star containing the Arabic calligraphy الوحي over Mount Hira under the Milky Way at night.',
+    alt: shareAlt,
   };
   const twitterImage = {
     url: '/twitter-image.jpg',
-    alt: ogImage.alt,
+    alt: shareAlt,
   };
 
   it('sets title, description, canonical and full OpenGraph/Twitter fields including share images', () => {

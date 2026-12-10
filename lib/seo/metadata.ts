@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { copy } from '../content/copy.ts';
 import { getSite } from '../content/site.ts';
 import { ordinal } from '../text/ordinal.ts';
 import { fill } from '../text/template.ts';
@@ -13,17 +14,13 @@ export interface PageMetadataInput {
   robots?: Metadata['robots'];
 }
 
-const SHARE_IMAGE_ALT =
-  'The Revelation — an eight-pointed star containing the Arabic calligraphy الوحي over Mount Hira under the Milky Way at night.';
-const OG_IMAGE = { url: '/opengraph-image.jpg', width: 1200, height: 630, alt: SHARE_IMAGE_ALT };
-const TWITTER_IMAGE = { url: '/twitter-image.jpg', alt: SHARE_IMAGE_ALT };
-
 /**
  * Builds per-page metadata with matching canonical URL, OpenGraph and Twitter fields.
  * Next.js shallow-merges `openGraph` per route, so `siteName`, `type`, `locale` and `images` are set here too.
  */
 export function pageMetadata({ title, ogTitle, description, path, robots }: PageMetadataInput): Metadata {
   const openGraphTitle = title ?? ogTitle;
+  const shareAlt = copy('seo.shareImageAlt');
   return {
     ...(title === undefined ? {} : { title }),
     description,
@@ -35,13 +32,13 @@ export function pageMetadata({ title, ogTitle, description, path, robots }: Page
       ...(openGraphTitle === undefined ? {} : { title: openGraphTitle }),
       description,
       url: path,
-      images: [OG_IMAGE],
+      images: [{ url: '/opengraph-image.jpg', width: 1200, height: 630, alt: shareAlt }],
     },
     twitter: {
       card: 'summary_large_image',
       ...(openGraphTitle === undefined ? {} : { title: openGraphTitle }),
       description,
-      images: [TWITTER_IMAGE],
+      images: [{ url: '/twitter-image.jpg', alt: shareAlt }],
     },
     ...(robots === undefined ? {} : { robots }),
   };

@@ -1046,7 +1046,8 @@
     "surahTitle": "{name} · Surah {n}",
     "surahDescription": "{era} surah, revealed {ordinal}. {line}",
     "surahDescriptionNoLine": "{era} surah, revealed {ordinal}.",
-    "breadcrumbHome": "Home"
+    "breadcrumbHome": "Home",
+    "shareImageAlt": "The Revelation — an eight-pointed star containing the Arabic calligraphy الوحي over Mount Hira under the Milky Way at night."
   },
   "sources": {
     "metaTitle": "How we source stories",
