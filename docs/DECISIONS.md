@@ -512,6 +512,14 @@ It is offered once per account per device (`rv:v1:sync:<account key>`, the key a
 
 **Rejected:** claiming scholar review before review happens; adding painted heroes to static doc pages (keeps them fast, minimal, and avoids touching scene keys). **Revisit when:** scholar review starts or privacy requirements change.
 
+### D-080 · 2026-12-10 · Google Tag Manager (GA4) for visit counts
+
+**Decision:** The owner added Google Tag Manager container `GTM-PSSF4LJ2`, which carries a GA4 tag. The id lives in `content/site.json` as `googleTagId`, checked by the schema against `^GTM-[A-Z0-9]+$`. Remove it and no analytics load at all. `app/layout.tsx` loads Google's bootstrap and `gtm.js` with `next/script` `afterInteractive`, so analytics never delays the first paint. Consent Mode defaults deny `ad_storage`, `ad_user_data` and `ad_personalization` and grant `analytics_storage`. The CSP adds Google's GTM and GA4 hosts to `script-src`, `img-src` and `connect-src` (`lib/security/google-tag.ts`). `/privacy` now says what Google Analytics collects; D-078's "zero analytics" no longer holds.
+
+**Trade-off:** anyone with publish access to the GTM container can run script on the site, within what the CSP allows. The container must stay owner-only. GTM Preview mode is not in the CSP; add `tagmanager.google.com` if it's ever needed.
+
+**Revisit when:** we serve EU readers at scale, which would need a consent banner, or Cloudflare Web Analytics covers what we need.
+
 ### D-081 · 2026-12-10 · Desktop study panel: non-modal docked verse sheet with Follow along
 
 **Decision:** at 1024 px and wider (`DESKTOP_DOCK_MIN` in `lib/reader/study-panel.ts`), the reader's verse sheet opens non-modally via `dialog.show()` with `data-docked`, no backdrop, and no page scroll lock. `MODAL_OPEN` (`lib/ui/modal.ts`) excludes `dialog[open][data-docked]` so page scrolling, playback, bookmarking, and reader shortcuts outside the panel remain active. While docked, the reader reserves `--study-panel-w: clamp(360px, 32vw, 440px)` on the right of `.page`, `ReaderBar`, and `Player`, and animates only `transform` and `opacity` (respecting reduced motion). Focus moves into the panel on open without trapping and returns to the trigger on close; Escape closes only when focus is inside the panel. A **Follow along** toggle in the docked header (off by default, saved in `ReaderPrefs.followAlong`) tracks the currently playing ayah immediately, or else the scrolled-to ayah from `useCurrentVerse` debounced by 300 ms; manual Previous/Next stepping keeps Follow along on. Story and Surah info sheets remain modal, and below 1024 px the mobile modal bottom sheet with drag-to-close is unchanged.

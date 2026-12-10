@@ -9,7 +9,7 @@ interface CspOptions {
   /** `next dev` needs eval for React's debugging and Fast Refresh; production never gets it. */
   dev: boolean;
   /** Extra origins per directive, e.g. the Quran Foundation hosts from M2. */
-  allow?: Partial<Record<'connect-src' | 'img-src' | 'media-src', readonly string[]>>;
+  allow?: Partial<Record<'script-src' | 'connect-src' | 'img-src' | 'media-src', readonly string[]>>;
 }
 
 /**
@@ -19,7 +19,12 @@ interface CspOptions {
 export function contentSecurityPolicy({ dev, allow = {} }: CspOptions): string {
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : [])],
+    'script-src': [
+      "'self'",
+      "'unsafe-inline'",
+      ...(dev ? ["'unsafe-eval'"] : []),
+      ...(allow['script-src'] ?? []),
+    ],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', ...(allow['img-src'] ?? [])],
     'font-src': ["'self'"],

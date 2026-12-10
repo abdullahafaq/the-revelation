@@ -41,3 +41,5 @@ Please use GitHub's **private vulnerability reporting** (Security tab → "Repor
 ## Known trade-off
 
 The CSP allows `'unsafe-inline'` for scripts, because per-request nonces force dynamic rendering and would turn off caching of the surah pages. Everything else in the CSP is strict. See D-012 in `docs/DECISIONS.md`.
+
+Google Tag Manager (D-080) adds Google's tag and analytics hosts to `script-src`, `img-src` and `connect-src`. Publish access to the GTM container is publish access to script on the site, so the container stays owner-only.
