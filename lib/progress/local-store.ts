@@ -26,6 +26,7 @@ export const DEFAULT_PREFS: ReaderPrefs = {
   readingTab: 'arabic',
   roadOrder: 'rev',
   followAlong: false,
+  ambientBackground: 'painting',
 };
 
 /** The sizes a reader can pick, in px: the reader's Aa panel and Profile's Settings both offer these. */
@@ -64,6 +65,7 @@ const prefsSchema = z.object({
   readingTab: z.enum(['arabic', 'translation']).catch(DEFAULT_PREFS.readingTab),
   roadOrder: z.enum(['rev', 'juz']).catch(DEFAULT_PREFS.roadOrder),
   followAlong: z.boolean().catch(DEFAULT_PREFS.followAlong),
+  ambientBackground: z.enum(['painting', 'plain']).catch(DEFAULT_PREFS.ambientBackground),
 });
 
 const verseKey = z.string().refine((key) => parseVerseKey(key) !== null);

@@ -72,6 +72,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         tafsirId: 1,
         defaultReciterId: 1,
         hiddenReciters: [],
+        calmReciters: [],
       },
     },
     copy: {

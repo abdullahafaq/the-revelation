@@ -109,6 +109,38 @@
   color: var(--reader-ink);
 }
 
+.ambient {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  min-width: var(--tap);
+  height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--reader-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.ambient:hover {
+  background: var(--gold-tint);
+  color: var(--gold-600);
+}
+
+.ambient[data-on] {
+  background: var(--reader-seg);
+  color: var(--reader-ink);
+}
+
 @media (min-width: 1024px) {
   :global([data-study-panel]) .bar {
     right: var(--study-panel-w);
@@ -121,8 +153,13 @@
   }
 
   .page,
-  .mode {
+  .mode,
+  .ambientLabel {
     display: none;
+  }
+
+  .ambient {
+    padding: 0;
   }
 }
 

@@ -1,6 +1,7 @@
 import type { JourneyMode } from '../journey/layout-types.ts';
 
 export type ReaderTheme = 'ivory' | 'night';
+export type AmbientBackground = 'painting' | 'plain';
 
 export interface ReaderPrefs {
   theme: ReaderTheme;
@@ -17,6 +18,8 @@ export interface ReaderPrefs {
   roadOrder: JourneyMode;
   /** Whether the desktop study panel follows the playing or scrolled-to ayah. */
   followAlong: boolean;
+  /** Ambient mode backdrop: the surah's painting or a calm dark plain surface. */
+  ambientBackground: AmbientBackground;
 }
 
 export interface ReadingSession {

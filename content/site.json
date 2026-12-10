@@ -99,6 +99,7 @@
     ],
     "tafsirId": 169,
     "defaultReciterId": 7,
-    "hiddenReciters": [158]
+    "hiddenReciters": [158],
+    "calmReciters": [6, 9, 4]
   }
 }

@@ -85,6 +85,7 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
     firstPage,
     reciters,
     defaultReciterId: site.quran.defaultReciterId,
+    calmReciterIds: site.quran.calmReciters,
     translationName: copy('footer.defaultTranslation'),
     translations: site.quran.translations,
     defaultTranslationId: site.quran.translationId,

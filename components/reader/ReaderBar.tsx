@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { type RefObject, useEffect, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { ReaderCopy } from '@/lib/reader/types';
 import { fill } from '@/lib/text/template';
@@ -20,6 +20,9 @@ interface ReaderBarProps {
   onMode(mode: Mode): void;
   aaOpen: boolean;
   onAa(): void;
+  ambientOpen: boolean;
+  onAmbient(): void;
+  ambientRef: RefObject<HTMLButtonElement | null>;
   /** Keep the bar out even at the top while Aa is open (board: barOn while aa). */
   pinned: boolean;
 }
@@ -91,6 +94,17 @@ export function ReaderBar(props: ReaderBarProps) {
               ]}
             />
           </div>
+          <button
+            ref={props.ambientRef}
+            type="button"
+            className={styles.ambient}
+            data-on={props.ambientOpen || undefined}
+            onClick={props.onAmbient}
+            aria-label={t.ambientButtonAria}
+          >
+            <Icon name="ambient" size={18} />
+            <span className={styles.ambientLabel}>{t.ambientButton}</span>
+          </button>
           <button
             type="button"
             className={styles.icon}
