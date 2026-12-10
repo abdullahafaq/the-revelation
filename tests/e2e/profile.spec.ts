@@ -63,10 +63,19 @@ test('loads on Overview with no accessibility violations, and Settings has none 
   await axe(page);
 });
 
-test('#goal opens Settings with the reading goal in view', async ({ page }) => {
+test('#goal opens Settings with the reading goal in view, gold for a moment under reduced motion', async ({
+  page,
+}) => {
   await page.goto('/profile#goal');
   await expect(tab(page, copy.profile.tabSettings)).toHaveAttribute('aria-selected', 'true');
   await expect(goalRow(page)).toBeInViewport();
+  // Whether the row's background has no alpha: "transparent" may compute as any colour at 0.
+  const clear = () =>
+    page
+      .locator('#set-goal')
+      .evaluate((row) => /^rgba\(.+, 0\)$/.test(getComputedStyle(row).backgroundColor));
+  await expect.poll(clear).toBe(false);
+  await expect.poll(clear, { timeout: 10_000 }).toBe(true);
 });
 
 test('a goal picked here is still picked after a reload', async ({ page }) => {
