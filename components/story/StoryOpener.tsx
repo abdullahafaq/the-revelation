@@ -9,14 +9,15 @@ export function StoryOpener({ part, total, t }: StoryScreenProps<'open'>) {
   const { calligraphy } = part;
   return (
     <StoryScroll className={styles.inner}>
-      {/* biome-ignore lint/performance/noImgElement: images are served unoptimised by design (next.config). */}
-      <img
+      <span
+        role="img"
+        aria-label={calligraphy.alt}
         className={`${styles.calligraphy} ${entrance.calligraphy}`}
-        src={calligraphy.src}
-        alt={calligraphy.alt}
-        width={calligraphy.width}
-        height={calligraphy.height}
-        decoding="async"
+        style={{
+          maskImage: `url(${calligraphy.src})`,
+          WebkitMaskImage: `url(${calligraphy.src})`,
+          aspectRatio: `${calligraphy.width} / ${calligraphy.height}`,
+        }}
       />
       <div className={`${styles.panel} ${entrance.panel}`}>
         <p className={styles.eyebrow}>

@@ -73,15 +73,15 @@ export function LandingFooter({ id, painting, word, name, heading, cta, stars }:
         <section className={styles.centre} aria-labelledby={id}>
           <div className={[styles.wordWrap, reveal.reveal].join(' ')} style={delay(0)}>
             <span className={styles.halo} aria-hidden="true" />
-            {/* biome-ignore lint/performance/noImgElement: images are served unoptimised by design (next.config). */}
-            <img
+            <span
+              role="img"
+              aria-label={word.alt}
               className={styles.word}
-              src={word.src}
-              width={word.width}
-              height={word.height}
-              alt={word.alt}
-              loading="lazy"
-              decoding="async"
+              style={{
+                maskImage: `url(${word.src})`,
+                WebkitMaskImage: `url(${word.src})`,
+                aspectRatio: `${word.width} / ${word.height}`,
+              }}
             />
           </div>
           <p className={[styles.name, reveal.reveal].join(' ')} style={delay(1)}>

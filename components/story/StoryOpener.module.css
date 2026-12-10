@@ -13,10 +13,12 @@
 .calligraphy {
   display: block;
   flex: none;
-  width: auto;
   height: var(--story-cal-h);
   max-width: 92%;
-  object-fit: contain;
+  background-color: var(--on-art);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
   filter: var(--story-cal-glow);
 }
 

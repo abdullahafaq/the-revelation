@@ -7,8 +7,12 @@
 
 .call {
   display: block;
-  width: auto;
   height: var(--duas-call-h);
+  max-width: 100%;
+  background-color: var(--on-art);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
   filter: var(--duas-call-shadow);
 }
 

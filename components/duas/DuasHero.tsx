@@ -14,16 +14,14 @@ export function DuasHero({ imageKey, calligraphy, title, lead }: DuasHeroProps) 
   return (
     <PaintedHero imageKey={imageKey} size="tall" pad="snug" priority>
       <div className={styles.head}>
-        {/* biome-ignore lint/performance/noImgElement: images are served unoptimised by design (next.config). */}
-        <img
-          src={calligraphy.src}
-          width={calligraphy.width}
-          height={calligraphy.height}
-          alt=""
+        <span
           aria-hidden="true"
           className={styles.call}
-          fetchPriority="high"
-          decoding="async"
+          style={{
+            maskImage: `url(${calligraphy.src})`,
+            WebkitMaskImage: `url(${calligraphy.src})`,
+            aspectRatio: `${calligraphy.width} / ${calligraphy.height}`,
+          }}
         />
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.lead}>{lead}</p>

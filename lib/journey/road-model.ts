@@ -29,7 +29,9 @@ export interface StopText {
 export interface HeadText {
   id: number;
   /** The chapter's calligraphy, or the stretch's numerals ("١ – ٥": digits, not Quran text). */
-  mark: { kind: 'image'; src: string; alt: string } | { kind: 'numerals'; text: string };
+  mark:
+    | { kind: 'image'; src: string; alt: string; width: number; height: number }
+    | { kind: 'numerals'; text: string };
   kicker: string;
   title: string;
   /** The stretch's "Al-Fatihah to An-Nisa". */
@@ -104,7 +106,13 @@ function revModel(data: JourneyData, t: JourneyCopy): RoadModel {
     const total = c.surahs.length;
     return {
       id: c.id,
-      mark: { kind: 'image', src: c.calligraphy.src, alt: c.calligraphy.alt },
+      mark: {
+        kind: 'image',
+        src: c.calligraphy.src,
+        alt: c.calligraphy.alt,
+        width: c.calligraphy.width,
+        height: c.calligraphy.height,
+      },
       kicker: fill(total === 1 ? j.chapterKickerOne : j.chapterKicker, {
         id: c.id,
         years: c.years,

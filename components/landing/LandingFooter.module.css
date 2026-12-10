@@ -133,8 +133,13 @@
 
 .word {
   position: relative;
-  width: auto;
+  display: block;
   height: 24svh;
+  max-width: calc(100vw - 2 * var(--gutter));
+  background-color: var(--on-art);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
   filter: var(--land-wahy-shadow);
 }
 

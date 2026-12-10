@@ -28,7 +28,7 @@ export interface JourneyChapter {
   end: number;
   line: string;
   draft: boolean;
-  calligraphy: { src: string; alt: string };
+  calligraphy: { src: string; alt: string; width: number; height: number };
   scene: TodayImage;
   /** The painting's key in content/images.json, which names its dim token (`--journey-dim-…`). */
   sceneKey: string;

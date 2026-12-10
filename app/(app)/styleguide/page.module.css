@@ -214,8 +214,7 @@
   line-height: var(--leading-snug);
 }
 
-.calligraphy img {
-  width: auto;
+.calligraphy span {
   height: 120px;
 }
 
