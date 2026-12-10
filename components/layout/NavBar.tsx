@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type MouseEvent, type ReactNode, useEffect, useState } from 'react';
 import { AccountBadge } from '@/components/account/AccountBadge';
+import { useSearch } from '@/components/search/SearchProvider';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import styles from './NavBar.module.css';
 
@@ -33,7 +34,15 @@ function isCurrent(pathname: string, href: string): boolean {
 
 export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark, siteName }: NavBarProps) {
   const pathname = usePathname();
+  const searchControl = useSearch();
   const [scrolled, setScrolled] = useState(false);
+
+  function handleSearchClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (!searchControl) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    searchControl.open();
+  }
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 8);
@@ -72,7 +81,14 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
             );
           })}
         </nav>
-        <Link href={search.href} className={styles.search} aria-label={search.label}>
+        <Link
+          href={search.href}
+          className={styles.search}
+          aria-label={search.label}
+          onClick={handleSearchClick}
+          onPointerEnter={searchControl?.prefetchChapters}
+          onFocus={searchControl?.prefetchChapters}
+        >
           <Icon name="search" size={19} />
         </Link>
         {profile ? (
