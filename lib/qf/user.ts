@@ -271,12 +271,13 @@ async function exactNotes(token: string, key: string): Promise<RawNote[]> {
   if (!range || !wanted) throw new QfError('bad_request', '/notes/by-verse', undefined, 'not a verse key');
   const verseKey = `${range.surah}:${range.from}`;
   // The spec declares verseKey as a query parameter although the route has it in the path.
-  const { data } = await call(token, {
+  // QF answers 404 for a verse with no notes; that is "none yet", not a failure.
+  const page = await callOrMissing(token, {
     path: `/notes/by-verse/${verseKey}`,
     query: { verseKey },
     schema: notesPage,
   });
-  return data
+  return (page?.data ?? [])
     .filter((entry) => entry.ranges?.length === 1 && entry.ranges[0] === wanted)
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
 }
