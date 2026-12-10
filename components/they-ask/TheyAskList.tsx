@@ -194,7 +194,9 @@ export function TheyAskList({
                   {q.question}
                 </h2>
                 <p className={styles.asker}>
-                  <span>{fill(t.theyAsk.askedBy ?? '', { asker: q.asker })}</span>
+                  <span>
+                    <span className={styles.askedLabel}>{t.theyAsk.askedBy}</span> {q.asker}
+                  </span>
                   <span className={styles.dot} aria-hidden="true">
                     ·
                   </span>
