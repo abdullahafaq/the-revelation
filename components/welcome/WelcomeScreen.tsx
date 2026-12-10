@@ -83,12 +83,14 @@ export function WelcomeScreen(props: WelcomeScreenProps) {
     setReady(true);
   }, []);
 
-  // Coming Back from the reader restores this page; it should be ready to choose again.
+  // Coming Back from the reader shows this page again (a kept client page re-runs its effects; the
+  // back-forward cache fires pageshow); either way it should be ready to choose again.
   useEffect(() => {
     const onShow = () => {
       leaving.current = false;
       setChosen(null);
     };
+    onShow();
     window.addEventListener('pageshow', onShow);
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
