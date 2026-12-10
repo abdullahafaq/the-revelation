@@ -8,7 +8,13 @@ import { DEFAULT_PREFS } from '@/lib/progress/local-store';
 import { useProgress, useSyncStores } from '@/lib/progress/ProgressProvider';
 import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
-import { ayahFromHash, isStoryHash, noteFromHash, readerHref, tafsirFromHash } from '@/lib/quran/route-params';
+import {
+  ayahFromHash,
+  isStoryHash,
+  noteFromHash,
+  readerHref,
+  tafsirFromHash,
+} from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
 import {
   consumeAmbientContinue,
