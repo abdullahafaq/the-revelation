@@ -1,7 +1,7 @@
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { ACCOUNT_SEEN_KEY } from '../account/seen.ts';
-import { PROGRESS_KEYS } from '../progress/local-store.ts';
+import { PROGRESS_KEYS } from '../progress/keys.ts';
 import { PREPAINT_SCRIPT } from './script.ts';
 
 function run(

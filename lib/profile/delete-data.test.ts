@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createLocalStore, forgetDevice, PROGRESS_KEYS } from '@/lib/progress/local-store';
+import { setWelcomed, WELCOMED_KEY } from '@/lib/onboarding/welcomed';
+import { PROGRESS_KEYS } from '@/lib/progress/keys';
+import { createLocalStore, forgetDevice } from '@/lib/progress/local-store';
 import type { ProgressStore } from '@/lib/progress/types';
 import { countsText, createDeleteData, type DeleteData } from './delete-data.ts';
 
@@ -45,6 +47,7 @@ async function device() {
   storage.failWrites = true;
   await store.setBookmark('68:4', true);
   storage.failWrites = false;
+  setWelcomed(storage);
   const forget = vi.fn(() => {
     store = forgetDevice(storage);
   });
@@ -75,10 +78,11 @@ describe('createDeleteData', () => {
     expect(flow.view()).toMatchObject({ open: false, done: false });
     expect(forget).not.toHaveBeenCalled();
     expect(storage.data.has(PROGRESS_KEYS.read)).toBe(true);
+    expect(storage.data.has(WELCOMED_KEY)).toBe(true);
     expect(await current().getBookmarks()).toHaveLength(3);
   });
 
-  it('forgets storage and memory alike on Delete, and says it is done', async () => {
+  it('forgets storage, memory and the welcome alike on Delete, and says it is done', async () => {
     const { storage, forget, current } = await device();
     const flow = createDeleteData({ forget });
     await opened(flow, current());
@@ -86,6 +90,8 @@ describe('createDeleteData', () => {
     expect(forget).toHaveBeenCalledOnce();
     expect(flow.view()).toMatchObject({ open: false, done: true });
     for (const key of Object.values(PROGRESS_KEYS)) expect(storage.data.has(key)).toBe(false);
+    // The device starts fresh, so the landing page offers /welcome again (D-102).
+    expect(storage.data.has(WELCOMED_KEY)).toBe(false);
     expect(await current().getBookmarks()).toEqual([]);
     expect(await current().getReadSurahs()).toEqual({});
     expect(await current().getAllNotes()).toEqual([]);
