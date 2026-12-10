@@ -89,12 +89,14 @@
     margin-top: var(--space-3);
   }
 
+  /* Group headings read as headings: a hairline above, a larger label, and the questions indented under them. */
   .groupLabel {
     display: block;
-    margin: 0;
-    padding: 0 var(--space-2);
+    margin: var(--space-3) 0 var(--space-1);
+    padding: var(--space-4) var(--space-2) 0;
+    border-top: 1px solid var(--hairline);
     color: var(--gold-700);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
@@ -109,6 +111,11 @@
   .topics .chip {
     justify-content: flex-start;
     width: 100%;
+    min-height: 36px;
+    padding-inline: var(--space-4) var(--space-3);
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
     border-color: transparent;
     background: transparent;
     box-shadow: none;
@@ -554,5 +561,25 @@
 
   .main > :last-child {
     margin-top: var(--space-6);
+  }
+}
+
+/* The question being read, as the page scrolls. */
+.chip[aria-current="location"]:not([aria-pressed="true"]) {
+  border-color: var(--gold-500);
+  color: var(--ink);
+}
+
+@media (min-width: 1100px) {
+  .topics .chip[aria-current="location"]:not([aria-pressed="true"]) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--gold-soft) 45%, transparent);
+    box-shadow: inset 3px 0 0 var(--gold-500);
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  .topics .chip[aria-pressed="true"] {
+    font-weight: var(--weight-semibold);
   }
 }

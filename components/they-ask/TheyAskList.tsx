@@ -71,7 +71,9 @@ export function TheyAskList({
   const [retriedVerses, setRetriedVerses] = useState<Readonly<Record<string, StoryAyah>>>({});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
+  const [reading, setReading] = useState<string | null>(null);
   const listTop = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLElement>(null);
 
   // A shared link (#new-moons) opens with that question first.
   useEffect(() => {
@@ -93,6 +95,37 @@ export function TheyAskList({
     const first = data.questions.find((q) => q.id === chosen);
     return first ? [first, ...data.questions.filter((q) => q.id !== chosen)] : data.questions;
   }, [data.questions, chosen]);
+
+  // The question being read is the one crossing a line a third of the way down the screen; the
+  // menu marks it and scrolls to keep it in view, so the menu follows the page as you scroll.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `ordered` changes when the cards are re-rendered in a new order; the observer must watch the new nodes.
+  useEffect(() => {
+    const cards = listTop.current?.querySelectorAll<HTMLElement>('article[id]');
+    if (!cards?.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) setReading(entry.target.id);
+      },
+      { rootMargin: '-30% 0px -65% 0px' },
+    );
+    for (const card of cards) observer.observe(card);
+    return () => observer.disconnect();
+  }, [ordered]);
+
+  useEffect(() => {
+    const nav = menu.current;
+    const item = reading ? nav?.querySelector<HTMLElement>(`[data-question="${reading}"]`) : null;
+    if (!nav || !item) return;
+    const box = nav.getBoundingClientRect();
+    const at = item.getBoundingClientRect();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior = reduce ? 'auto' : 'smooth';
+    if (nav.scrollHeight > nav.clientHeight && (at.top < box.top || at.bottom > box.bottom)) {
+      nav.scrollTo({ top: nav.scrollTop + at.top - box.top - box.height / 3, behavior });
+    } else if (nav.scrollWidth > nav.clientWidth && (at.left < box.left || at.right > box.right)) {
+      nav.scrollTo({ left: nav.scrollLeft + at.left - box.left - box.width / 3, behavior });
+    }
+  }, [reading]);
 
   const groups = useMemo(
     () =>
@@ -185,7 +218,7 @@ export function TheyAskList({
 
   return (
     <div className={styles.body}>
-      <nav aria-label={t.theyAsk.topicsAria} className={styles.topics}>
+      <nav aria-label={t.theyAsk.topicsAria} className={styles.topics} ref={menu}>
         <p className={styles.topicsHeading}>{t.theyAsk.topicsHeading}</p>
         <button
           type="button"
@@ -205,6 +238,8 @@ export function TheyAskList({
                     type="button"
                     className={styles.chip}
                     aria-pressed={chosen === q.id}
+                    aria-current={reading === q.id ? 'location' : undefined}
+                    data-question={q.id}
                     onClick={() => choose(q.id)}
                   >
                     {q.topic}
