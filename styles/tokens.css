@@ -1026,7 +1026,9 @@
   --profile-skeleton-road-h: 300px;
   --profile-skeleton-reflection-h: 170px;
   --profile-skeleton-entry-h: 132px;
-  --profile-journal-rail: 22px;
+  /* The journal's list stands this far in; its 1 px line runs this far from the list's edge. */
+  --profile-journal-rail: 30px;
+  --profile-journal-rail-x: 10px;
   --profile-journal-thumb-w: 92px;
   --profile-journal-thumb-h: 92px;
   --profile-journal-thumb-r: 16px;
@@ -1297,6 +1299,8 @@
     --profile-badge: 68px;
     --profile-journal-thumb-w: 64px;
     --profile-journal-thumb-h: 80px;
+    --profile-journal-rail: 20px;
+    --profile-journal-rail-x: 4px;
     --profile-badge-gap: 14px;
     --profile-badge-initial: 28px;
     --profile-name: 40px;

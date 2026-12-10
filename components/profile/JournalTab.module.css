@@ -68,7 +68,7 @@
   position: absolute;
   top: var(--space-2);
   bottom: var(--space-2);
-  left: 0;
+  left: var(--profile-journal-rail-x);
   width: 1px;
   background: var(--profile-journal-rail-line);
 }
@@ -82,7 +82,8 @@
   position: absolute;
   top: var(--space-6);
   /* Centred on the 1 px rail. */
-  left: calc(-1 * var(--profile-journal-rail) - var(--profile-journal-dot) / 2 + 0.5px);
+  left: calc(var(--profile-journal-rail-x) - var(--profile-journal-rail));
+  margin-left: calc(var(--profile-journal-dot) / -2 + 0.5px);
   width: var(--profile-journal-dot);
   height: var(--profile-journal-dot);
   border-radius: 50%;
