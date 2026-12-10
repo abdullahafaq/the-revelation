@@ -4,6 +4,25 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-10 · Ambient mode, Explore and They Ask You
+
+### Added
+
+- **Ambient mode** (D-091 to D-093). An Ambient button in the reader bar turns the surah into a calm full-screen player: the surah's painting breathes slowly behind a frosted reading panel, and each ayah's Arabic and translation fade in time with the recitation.
+  - **Controls:** a Painting or Plain background, text size, the reciter (with Al-Husary, Al-Minshawi and Al-Shatri marked "Calm"), and a 15, 30 or 60 minute sleep timer that fades out.
+  - **Keeps going:** at the end of a surah it moves on to the next one in your revelation or mushaf order.
+  - **On phones:** the screen stays awake, and lock-screen and headphone controls work.
+  - **Accessibility:** it's a real modal (`showModal`), so the page behind it is inert. Space, ← and → work, and Esc exits with the recitation still playing.
+  - **The audio is never processed:** recitation plays exactly as Quran Foundation serves it.
+- **Explore** (D-096). A new `/explore` page of painted cards for Feelings, Duas, Story mode and They Ask You. The nav is now Today · Quran · Journey · Explore, plus Profile, which brings the phone tab bar down to five tabs. New sections become one entry in `content/explore.json`.
+- **They Ask You… (يسألونك)** (D-097). The 16 questions people brought to the Prophet ﷺ that an ayah answers with "They ask you…", in revelation order. Each card has who asked, the ayah in your chosen translation with recitation, the context summarised from Ibn Kathir's tafsir as served by Quran Foundation, and a "Read the tafsir" link to the reader's Tafsir sheet on that ayah.
+- **Reader deep link** `#tafsir-N`: it opens the Tafsir sheet on that ayah.
+
+### Changed
+
+- Feelings, Duas and Story mode moved under Explore in the nav. Their URLs are unchanged.
+- Sources names Ibn Kathir as the source for They Ask You. The sitemap and `llms.txt` list the new pages.
+
 ## [0.6.0] - 2026-12-10 · Study panel, Words tab, translations and analytics
 
 ### Added
