@@ -768,6 +768,7 @@
     "reflectEmptyText": "A line or two after you read is enough. Only you can see it.",
     "reflectFirstButton": "Write your first reflection",
     "reflectionMeta": "{surah} · {key} · {date}",
+    "reflectionQuote": "“{text}”",
     "journalHeading": "Journal",
     "journalFilterAria": "Filter by surah",
     "journalFilterAll": "All surahs",

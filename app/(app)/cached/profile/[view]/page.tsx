@@ -140,6 +140,7 @@ export default async function Page({ params }: Props) {
               reflectEmptyText: profile.reflectEmptyText,
               reflectFirstButton: profile.reflectFirstButton,
               reflectionMeta: profile.reflectionMeta,
+              reflectionQuote: profile.reflectionQuote,
             }}
             data={overview}
             chapters={chapters}

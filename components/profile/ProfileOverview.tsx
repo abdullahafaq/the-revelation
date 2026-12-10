@@ -80,13 +80,14 @@ interface OverviewCopy {
   reflectEmptyText: string;
   reflectFirstButton: string;
   reflectionMeta: string;
+  reflectionQuote: string;
 }
 
 interface ProfileOverviewProps {
   copy: OverviewCopy;
   data: OverviewData;
   chapters: readonly RoadChapter[];
-  /** Locale for the reflection's date, from content. */
+  /** Locale for dates and numbers, from content. */
   dateLocale: string;
   loadingLabel: string;
   error: { title: string; body: string; retry: string };
@@ -159,7 +160,7 @@ export function ProfileOverview({
     if (before && chapter && chapterOf.get(before.surah) !== chapter) {
       signs.push({
         index,
-        text: fill(copy.roadSign, { chapter: chapter.title, year: chapter.years.split('–')[0] ?? '' }),
+        text: fill(copy.roadSign, { chapter: chapter.title, year: chapter.startYear }),
       });
     }
   });
@@ -255,13 +256,13 @@ export function ProfileOverview({
       />
       <StatCard
         label={copy.statAyahsLabel}
-        value={ayahs.toLocaleString('en')}
+        value={ayahs.toLocaleString(dateLocale)}
         line={copy.statAyahsLine}
         percent={percent(ayahs, ayahTotal)}
       />
       <StatCard
         label={copy.statReflectionsLabel}
-        value={notes.status === 'ready' ? notes.value.length.toLocaleString('en') : ''}
+        value={notes.status === 'ready' ? notes.value.length.toLocaleString(dateLocale) : ''}
         line={notesPending && notesPending !== 'loading' ? notesPending.line : copy.statReflectionsLine}
         pending={notesPending}
       />
@@ -285,7 +286,7 @@ export function ProfileOverview({
         note={
           latest
             ? {
-                text: latest.note.text,
+                text: fill(copy.reflectionQuote, { text: latest.note.text }),
                 meta: fill(copy.reflectionMeta, {
                   surah: name(latest.surah),
                   key: latest.note.key,

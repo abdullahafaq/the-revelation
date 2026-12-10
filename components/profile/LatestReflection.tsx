@@ -6,7 +6,7 @@ import styles from './OverviewCard.module.css';
 
 interface LatestReflectionProps {
   eyebrow: string;
-  /** The reader's own newest note; null shows the invitation instead. */
+  /** The reader's own newest note, its text already in quotes; null shows the invitation instead. */
   note: { text: string; meta: string; href: string } | null;
   allLink: { label: string; href: string };
   empty: { text: string; label: string; href: string };
@@ -40,7 +40,7 @@ export function LatestReflection({ eyebrow, note, allLink, empty, pending }: Lat
         <>
           <p className={reflection.quote} dir="auto">
             <Link href={note.href} className={reflection.quoteLink} dir="auto">
-              {`“${note.text}”`}
+              {note.text}
             </Link>
           </p>
           <span className={reflection.foot}>
