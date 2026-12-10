@@ -83,7 +83,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Story: on a stacked tablet map (768 px, classic scrollbars) the map card overshoots the stage by about 7 px; parked as a minor
 - [x] Landing (M2): copy `Assets/video/hero-intro` + `hero-loop` (re-encoded without sound, served from `public/video/`, so no `media-src` change)
 - [x] Landing: the Sign in links are hidden until Quran ID sign-in lands; set `"signIn": true` in `content/site.json` in M5 (on; signed in, the nav link is the initials badge)
-- [ ] Footer links need pages: "How we source stories" (`/sources`) and "Privacy" (`/privacy`)
+- [x] Footer links need pages: "How we source stories" (`/sources`) and "Privacy and Terms" (`/privacy`) (D-078)
 - [x] Nav: the search button links to `/search` for now; it opens the ⌘K palette once Search lands (M5)
 - [ ] PaintedHero: light paintings (Madinah, the morning plain) need the board's dark-ink hero text (`heroInk`) when a page uses them
 - [ ] Feelings: the Comfort board's breathing horizon glow and scroll parallax on the hero (D-046); a static glow could be a `PaintedHero` option
