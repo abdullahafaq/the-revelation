@@ -5,10 +5,21 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: var(--ambient-plain-bg);
   color: var(--ambient-ink);
   overflow: hidden;
   outline: none;
+}
+
+.overlay::backdrop {
+  background: transparent;
 }
 
 .overlay[data-idle] {
@@ -210,7 +221,7 @@
   margin: 0;
   color: var(--ambient-ink);
   font-family: var(--font-quran);
-  font-size: var(--ambient-ar-px, var(--reader-ar-size));
+  font-size: calc(var(--ambient-ar-px, var(--reader-ar-size)) + var(--ambient-ar-boost, 0px));
   font-weight: var(--weight-regular);
   line-height: var(--leading-quran);
   text-shadow: var(--ambient-text-shadow);
@@ -222,10 +233,18 @@
   margin: 0;
   color: var(--ambient-tr-ink);
   font-family: var(--font-display);
-  font-size: var(--ambient-tr-px, var(--reader-tr-size));
+  font-size: calc(var(--ambient-tr-px, var(--reader-tr-size)) + var(--ambient-tr-boost, 0px));
   font-weight: var(--weight-light);
   line-height: var(--leading-relaxed);
   text-shadow: var(--ambient-text-shadow);
+}
+
+.ayahScroll[data-long] .arabic {
+  font-size: calc(var(--ambient-ar-px, var(--reader-ar-size)) + var(--ambient-ar-boost-long, 0px));
+}
+
+.ayahScroll[data-long] .translation {
+  font-size: calc(var(--ambient-tr-px, var(--reader-tr-size)) + var(--ambient-tr-boost-long, 0px));
 }
 
 .loading {

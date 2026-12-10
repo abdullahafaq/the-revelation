@@ -1315,7 +1315,11 @@
   --ambient-panel-shadow: 0 28px 64px -24px rgb(4 5 14 / 0.72);
   --ambient-panel-blur: blur(22px) saturate(145%);
   --ambient-panel-radius: var(--radius-lg);
-  --ambient-panel-max: 780px;
+  --ambient-panel-max: clamp(780px, 64vw, 940px);
+  --ambient-ar-boost: clamp(6px, 1.1vw, 16px);
+  --ambient-tr-boost: clamp(2px, 0.35vw, 5px);
+  --ambient-ar-boost-long: clamp(2px, 0.4vw, 6px);
+  --ambient-tr-boost-long: clamp(1px, 0.2vw, 3px);
   --ambient-bar-bg: rgb(11 13 30 / 0.84);
   --ambient-bar-edge: rgb(245 239 228 / 0.18);
   --ambient-bar-hover: rgb(245 239 228 / 0.12);
@@ -1494,6 +1498,10 @@
     --story-final-heading: 24px;
     --story-final-ar-whole: 20px;
     --story-final-en-whole: 15px;
+    --ambient-ar-boost: 0px;
+    --ambient-tr-boost: 0px;
+    --ambient-ar-boost-long: 0px;
+    --ambient-tr-boost-long: 0px;
   }
 }
 
