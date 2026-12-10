@@ -355,6 +355,10 @@ It is offered once per account per device (`rv:v1:sync:<account key>`, the key a
 
 **"Save to journal" became "Write about this ayah"** (owner, 10 Dec): a link to `/quran/<surah>#note-<ayah>`, which opens the reader's Reflections sheet on that ayah (`noteHref`, `noteFromHash`), the way `#story` opens the story sheet. No Quran text is ever copied into a note.
 
+**Arriving and leaving.** A `#note-N` arrival also scrolls the sheet to the note box once it is laid out (the ayah can fill a phone's sheet), and only on arrival: stepping verse or tab leaves the scroll alone. "All feelings", "Back to all feelings" and Escape always go to the grid, never `history.back()`, since every one of them names the grid and a reader who came from a Today chip would otherwise land on Today. Keys are ignored while a sheet or dialog is open (`MODAL_OPEN`), so Escape closing the sync sheet doesn't also leave the feeling.
+
+**Off the board, on purpose:** a feeling's name that can't sit beside its Arabic word on a phone (Overwhelmed at 390) lets the Arabic word wrap under it, right-aligned, where the board's one line would run them together. Left out: the hero's breathing horizon glow and scroll parallax (`PaintedHero` has neither; the painting carries the warmth). The Arabic words use the reader's Aref Ruqaa 400 (`--font-surah-name`), the board's weight.
+
 **Draft feelings show the draft label** in the story section. A feeling whose `dua.link` names a missing dua already fails `pnpm content:check`. The dua step's link to `/duas` comes with the Duas page.
 
 **Rejected:** the step in the URL (a second cached entry per step, or a per-visit render); saving the ayah's text into a note (rule 2); fixed bottom actions on a phone (they would sit over the footer at the end of the page, so they are sticky inside the page instead). **Revisit when:** QF's content terms change, or the owner wants a shareable link to one card.
