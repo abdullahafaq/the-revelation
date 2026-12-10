@@ -55,6 +55,15 @@
       "note": "Lut called his people to leave the crimes they were known for, and they threatened to drive him out of the town. He turned from them to Allah with this short prayer. He and his family were saved, except his wife, who stayed behind (26:170–171)."
     },
     {
+      "id": "yaqub",
+      "status": "draft",
+      "verses": "12:86",
+      "title": "Ya'qub, missing his son",
+      "who": "YA'QUB",
+      "when": "Years after losing Yusuf",
+      "note": "Ya'qub lost Yusuf as a boy, told by his other sons that a wolf had eaten him. Years later a second son was held back in Egypt, and his sons told him he would waste away remembering Yusuf. He answered that he complained of his grief and sorrow to Allah alone, and that he knew from Allah what they did not."
+    },
+    {
       "id": "yusuf",
       "status": "draft",
       "verses": "12:101",
@@ -89,6 +98,15 @@
       "who": "MUSA",
       "when": "Alone at the well of Madyan",
       "note": "Musa had fled Egypt with nothing. At a well in Madyan he watered the flocks of two women who were waiting their turn, then sat down in the shade. Alone and in need, he said this, and soon one of the women came back to take him to her father."
+    },
+    {
+      "id": "musa-calf",
+      "status": "draft",
+      "verses": "7:151",
+      "title": "Musa, after the golden calf",
+      "who": "MUSA",
+      "when": "After the golden calf",
+      "note": "Musa came back from his forty nights on the mountain to find his people worshipping a calf of gold. In his anger he threw down the tablets and seized his brother Harun by the head. When Harun told him the people had overpowered him and nearly killed him, Musa's anger settled, and he turned to Allah with this prayer for himself and his brother."
     },
     {
       "id": "sulayman",
@@ -232,6 +250,16 @@
       "needsOnly": true
     },
     {
+      "id": "fatihah",
+      "status": "draft",
+      "verses": "1:6",
+      "title": "Guide us, in every prayer",
+      "who": "AL-FATIHAH",
+      "when": "In every unit of every prayer",
+      "needsOnly": true,
+      "note": "Al-Fatihah is recited in every unit of every prayer. After praising Allah and declaring that it is Him alone we worship and Him alone we ask for help, the one praying asks for the thing they need most: to be guided on the straight path."
+    },
+    {
       "id": "family",
       "status": "draft",
       "verses": "25:74",
@@ -318,14 +346,14 @@
       "label": "Forgiveness",
       "chip": "Forgiveness",
       "line": "For when you've slipped and want to come back.",
-      "duas": ["godfearing", "companions", "understanding-forgive", "after", "adam"]
+      "duas": ["godfearing", "companions", "understanding-forgive", "after", "adam", "musa-calf"]
     },
     {
       "id": "guidance",
       "label": "Guidance and a steady heart",
       "chip": "Guidance",
       "line": "For a heart that keeps wavering.",
-      "duas": ["firm", "cave"]
+      "duas": ["fatihah", "firm", "cave"]
     },
     {
       "id": "family",
@@ -346,7 +374,7 @@
       "label": "Hardship",
       "chip": "Hardship",
       "line": "For when it's too much.",
-      "duas": ["baqarah", "hasbuna", "yunus", "ayyub"]
+      "duas": ["baqarah", "hasbuna", "yunus", "ayyub", "yaqub"]
     },
     {
       "id": "fire",
@@ -387,6 +415,13 @@
       "duas": ["lut"]
     },
     {
+      "id": "yaqub",
+      "name": "Ya'qub",
+      "arabic": "يعقوب",
+      "line": "Yusuf's father, patient through his grief",
+      "duas": ["yaqub"]
+    },
+    {
       "id": "yusuf",
       "name": "Yusuf",
       "arabic": "يوسف",
@@ -405,7 +440,7 @@
       "name": "Musa",
       "arabic": "موسى",
       "line": "Sent to Pharaoh, twice tested by exile",
-      "duas": ["musa-madyan", "musa"]
+      "duas": ["musa-madyan", "musa", "musa-calf"]
     },
     {
       "id": "sulayman",
