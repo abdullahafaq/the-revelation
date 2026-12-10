@@ -21,6 +21,7 @@
 
 .signIn {
   width: var(--profile-skeleton-sign-in-w);
+  height: 48px;
 }
 
 .signOut {

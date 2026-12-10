@@ -295,5 +295,11 @@
     "width": 237,
     "height": 48,
     "alt": "Sign in with Quran ID"
+  },
+  "brand.quran-id-button-dark": {
+    "src": "/images/brand/quran-id-button-dark.svg",
+    "width": 237,
+    "height": 48,
+    "alt": "Sign in with Quran ID"
   }
 }

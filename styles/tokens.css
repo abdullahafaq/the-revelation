@@ -249,6 +249,11 @@
   --dur-shimmer: 1.6s;
   /* Quran index: a view cross-fades, cards rise in a 28ms stagger, a tapped card settles fast. */
   --dur-view: 360ms;
+  /* Page entry on navigation (D-106): the old page fades fast, the new one rises in after a beat. */
+  --dur-page-exit: 120ms;
+  --dur-page-enter: 300ms;
+  --dur-page-delay: 40ms;
+  --page-rise: 8px;
   --dur-rise: 520ms;
   --stagger-step: 28ms;
   --dur-tap: 60ms;
@@ -1046,7 +1051,7 @@
   --profile-tab-on-shadow: 0 1px 4px rgb(27 26 46 / 0.14);
   --profile-skeleton-name-w: 9ch;
   --profile-skeleton-line-w: 26ch;
-  --profile-skeleton-sign-in-w: 196px;
+  --profile-skeleton-sign-in-w: 237px; /* the Quran ID button artwork */
   --profile-skeleton-sign-out-w: 112px;
   --profile-panel-gap: var(--space-5-5);
   --profile-grid-gap: var(--space-4);
@@ -1325,6 +1330,13 @@
   --welcome-key-bg: rgb(245 239 228 / 0.06);
   --welcome-key-edge: inset 0 0 0 1px rgb(245 239 228 / 0.16), inset 0 -1px 0 rgb(245 239 228 / 0.12);
   --welcome-press-scale: 0.985;
+  /* Sign in with Quran ID: the partner kit's own states and focus colours (QF branding page). */
+  --qid-hover: brightness(0.94);
+  --qid-press: brightness(0.88);
+  --qid-press-scale: 0.985;
+  --qid-focus-light: 3px solid #0b7557;
+  --qid-focus-dark: 3px solid #1bdaa5;
+  --qid-focus-offset: 3px;
   --welcome-qid-hover: brightness(0.94);
   --welcome-qid-press: brightness(0.88);
   --welcome-text-shadow: 0 1px 24px rgb(8 10 24 / 0.55);
@@ -1548,6 +1560,7 @@
     --press-scale: 1;
     --press-scale-card: 1;
     --welcome-press-scale: 1;
+    --qid-press-scale: 1;
     --lift: 0;
   }
 }

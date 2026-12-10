@@ -3,9 +3,10 @@ import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { AccountCopy } from '@/lib/account/sync-text';
 import styles from './AccountRow.module.css';
+import { QuranIdButtonGhost } from './QuranIdButton';
 
 interface AccountCardSkeletonProps {
-  copy: Pick<AccountCopy, 'signedOutLine' | 'signInButton' | 'signedInLine' | 'signOutButton'>;
+  copy: Pick<AccountCopy, 'signedOutLine' | 'signedInLine' | 'signOutButton'>;
   /** Read out while it shows; left out where the page around it already says it is loading. */
   loadingLabel?: string;
 }
@@ -49,15 +50,7 @@ export function AccountCardSkeleton({ copy, loadingLabel }: AccountCardSkeletonP
   return (
     <div className={styles.card} {...status}>
       {loadingLabel === undefined ? null : <span className="visually-hidden">{loadingLabel}</span>}
-      <GhostRow
-        line={copy.signedOutLine}
-        className={styles.ghostOut}
-        button={
-          <Button disabled tabIndex={-1} className={styles.unseen}>
-            {copy.signInButton}
-          </Button>
-        }
-      />
+      <GhostRow line={copy.signedOutLine} className={styles.ghostOut} button={<QuranIdButtonGhost />} />
       <GhostRow
         line={copy.signedInLine}
         className={styles.ghostIn}

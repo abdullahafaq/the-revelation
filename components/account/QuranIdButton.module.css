@@ -1,0 +1,45 @@
+.button {
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--radius-pill);
+  transition:
+    filter var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.art {
+  display: block;
+  width: auto;
+  height: 48px;
+}
+
+.onLight:focus-visible {
+  outline: var(--qid-focus-light);
+  outline-offset: var(--qid-focus-offset);
+}
+
+.onDark:focus-visible {
+  outline: var(--qid-focus-dark);
+  outline-offset: var(--qid-focus-offset);
+}
+
+.button:active {
+  filter: var(--qid-press);
+  transform: scale(var(--qid-press-scale));
+}
+
+@media (hover: hover) {
+  .button:hover {
+    filter: var(--qid-hover);
+    transform: scale(var(--qid-press-scale));
+  }
+}
+
+.ghost {
+  display: inline-block;
+  flex: none;
+  width: 237px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  visibility: hidden;
+}
