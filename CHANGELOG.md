@@ -6,6 +6,10 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Changed
 
+- **Ambient mode, redesigned (D-107).** The painting now softens and darkens gently behind the words instead of sitting under a dark box; Plain mode is true black; the player is one calm capsule, and a new Display button lets you choose the background, how the painting sits behind the words (soft focus, blurred or clear), whether the translation shows, and the text size.
+
+### Changed
+
 - Moving between pages now feels smoother: the page you leave fades out and the new one rises gently into place, while the nav bar stays still. Less motion is used for anyone who asks for it (D-106).
 - Signing in on your profile now uses Quran Foundation's own "Sign in with Quran ID" button (D-106).
 - Explore's cards are redesigned in the welcome screen's style: brighter daytime paintings that fill each card and turn to soft dusky glass behind the words, with a short gold line on what's inside (10 feelings, 16 questions…).

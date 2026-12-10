@@ -993,6 +993,8 @@ export function Reader({ data, t }: ReaderProps) {
           calmReciterIds={data.calmReciterIds}
           reciterId={reciterId}
           background={prefs.ambientBackground}
+          backdrop={prefs.ambientBackdrop}
+          showTranslation={prefs.ambientTranslation}
           arabicSize={prefs.arabicSize}
           translationSize={prefs.translationSize}
           nextSurah={ambientNextSurah}
@@ -1009,6 +1011,8 @@ export function Reader({ data, t }: ReaderProps) {
           onStep={stepAmbient}
           onReciter={(id) => updatePrefs({ reciterId: id })}
           onBackground={(ambientBackground) => updatePrefs({ ambientBackground })}
+          onBackdrop={(ambientBackdrop) => updatePrefs({ ambientBackdrop })}
+          onShowTranslation={(ambientTranslation) => updatePrefs({ ambientTranslation })}
           onTextSize={(dir) => updatePrefs(stepAmbientTextSize(prefs, dir))}
           onSetVolume={ambientRecitation.setVolume}
           onContinueNext={continueAmbientNext}

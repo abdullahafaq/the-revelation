@@ -1361,32 +1361,45 @@
 
   /* Ambient mode: full-screen calm player over the surah's painting or a dark plain surface. */
   --z-ambient: 60;
-  --ambient-plain-bg: var(--navy-800);
-  --ambient-painting-dim: rgb(8 10 24 / 0.42);
-  --ambient-glow: radial-gradient(
-    75% 65% at 50% 45%,
-    rgb(240 201 122 / 0.16) 0%,
-    rgb(240 201 122 / 0.05) 45%,
-    rgb(240 201 122 / 0) 75%
+  /* Plain is true black; the painting gets a soft veil, not a box (D-107). */
+  --ambient-plain-bg: #000;
+  --ambient-painting-dim: rgb(6 6 10 / 0.18);
+  --ambient-glow: radial-gradient(60% 50% at 50% 46%, rgb(240 201 122 / 0.08) 0%, rgb(240 201 122 / 0) 70%);
+  /* The veil: a blurred, darkened oval behind the words that melts into the sharp painting. */
+  --ambient-veil-blur: blur(22px) saturate(110%);
+  --ambient-veil-tint: radial-gradient(
+    ellipse 62% 58% at 50% 48%,
+    rgb(8 8 12 / 0.58) 0%,
+    rgb(8 8 12 / 0.4) 55%,
+    rgb(8 8 12 / 0) 100%
   );
-  --ambient-panel-bg: rgb(11 13 30 / 0.78);
-  --ambient-panel-edge: rgb(245 239 228 / 0.16);
-  --ambient-panel-shadow: 0 28px 64px -24px rgb(4 5 14 / 0.72);
-  --ambient-panel-blur: blur(22px) saturate(145%);
+  --ambient-veil-mask: radial-gradient(ellipse 60% 56% at 50% 48%, rgb(0 0 0) 40%, rgb(0 0 0 / 0) 100%);
+  --ambient-full-blur: blur(28px) saturate(115%);
+  --ambient-full-tint: rgb(8 8 12 / 0.42);
+  /* A low shade so the player reads over bright foregrounds. */
+  --ambient-floor: linear-gradient(180deg, rgb(0 0 0 / 0) 62%, rgb(0 0 0 / 0.45) 100%);
+  --ambient-panel-bg: rgb(14 14 20 / 0.86);
+  --ambient-panel-edge: rgb(255 255 255 / 0.12);
+  --ambient-panel-shadow: 0 28px 64px -24px rgb(0 0 0 / 0.6);
+  --ambient-panel-blur: blur(24px) saturate(140%);
   --ambient-panel-radius: var(--radius-lg);
-  --ambient-panel-max: clamp(780px, 64vw, 940px);
+  --ambient-panel-max: clamp(780px, 64vw, 960px);
   --ambient-ar-boost: clamp(6px, 1.1vw, 16px);
   --ambient-tr-boost: clamp(2px, 0.35vw, 5px);
   --ambient-ar-boost-long: clamp(2px, 0.4vw, 6px);
   --ambient-tr-boost-long: clamp(1px, 0.2vw, 3px);
-  --ambient-bar-bg: rgb(11 13 30 / 0.84);
-  --ambient-bar-edge: rgb(245 239 228 / 0.18);
-  --ambient-bar-hover: rgb(245 239 228 / 0.12);
-  --ambient-bar-active: rgb(217 164 65 / 0.24);
+  --ambient-bar-bg: rgb(16 16 22 / 0.56);
+  --ambient-bar-edge: rgb(255 255 255 / 0.12);
+  --ambient-bar-highlight: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  --ambient-bar-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
+  --ambient-bar-hover: rgb(255 255 255 / 0.1);
+  --ambient-bar-active: rgb(255 255 255 / 0.16);
+  --ambient-chip-bg: rgb(255 255 255 / 0.07);
+  --ambient-plain-bar-bg: rgb(255 255 255 / 0.06);
   --ambient-ink: var(--ivory-200);
   --ambient-tr-ink: rgb(245 239 228 / 0.92);
   --ambient-meta-ink: rgb(245 239 228 / 0.84);
-  --ambient-text-shadow: 0 1px 12px rgb(5 6 15 / 0.55);
+  --ambient-text-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 24px rgb(0 0 0 / 0.45);
   --ambient-breathe-scale: 1.04;
   --dur-ambient-breathe: 14s;
   --dur-ambient-fade: 380ms;
@@ -1601,16 +1614,20 @@
     --blur-pill: none;
     --story-glass-bg: var(--navy-700);
     --story-glass-blur: none;
-    --ambient-panel-bg: var(--navy-800);
+    --ambient-panel-bg: rgb(18 18 22);
     --ambient-panel-blur: none;
-    --ambient-bar-bg: var(--navy-800);
+    --ambient-bar-bg: rgb(18 18 22);
+    --ambient-veil-blur: none;
+    --ambient-full-blur: none;
   }
 }
 
 @media (prefers-contrast: more) {
   :root {
-    --ambient-panel-bg: var(--navy-800);
+    --ambient-panel-bg: rgb(18 18 22);
     --ambient-panel-blur: none;
-    --ambient-bar-bg: var(--navy-800);
+    --ambient-bar-bg: rgb(18 18 22);
+    --ambient-veil-blur: none;
+    --ambient-full-blur: none;
   }
 }
