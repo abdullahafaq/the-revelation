@@ -1,0 +1,8 @@
+/* The shared art tone's track is near-clear; over this painting it needs the board's dark glass. */
+.switch {
+  display: inline-flex;
+  border-radius: var(--radius-pill);
+  --glass-pill-bg-on-art: var(--duas-switch-track);
+  backdrop-filter: var(--blur-pill);
+  -webkit-backdrop-filter: var(--blur-pill);
+}

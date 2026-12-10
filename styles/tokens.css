@@ -1075,6 +1075,8 @@
   --duas-chip-justify: center;
   --duas-chip-bg: rgb(255 253 248 / 0.74);
   --duas-chip-shadow: 0 10px 24px -18px rgb(60 40 10 / 0.45);
+  /* The view switch sits over the pale part of the dawn painting: the board's dark glass track keeps "By need" readable. */
+  --duas-switch-track: color-mix(in srgb, var(--navy-700) 74%, transparent);
   --duas-chip-bg-on: rgb(250 236 206 / 0.92);
   --duas-chip-ring: rgb(27 26 46 / 0.1);
   --duas-chip-ring-on: rgb(200 146 46 / 0.55);
@@ -1295,6 +1297,7 @@
     --glass-pill-bg: var(--ivory-100);
     --glass-pill-hover: var(--ivory-50);
     --glass-pill-bg-on-art: var(--navy-600);
+    --duas-switch-track: var(--navy-700);
     --glass-pill-hover-on-art: var(--navy-500);
     --blur-glass: none;
     --blur-nav: none;
