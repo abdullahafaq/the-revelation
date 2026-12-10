@@ -47,7 +47,7 @@ const verse = z.object({
   juz_number: z.int(),
   hizb_number: z.int(),
   sajdah_number: z.int().nullish(),
-  words: z.array(word),
+  words: z.array(word).default([]),
   translations: z.array(z.object({ resource_id: z.int(), text: z.string() })).default([]),
 });
 

@@ -262,6 +262,18 @@ describe('content getters', () => {
     ]);
   });
 
+  it('fetches a translation-only verse when words: false and parses without a words array', async () => {
+    const raw = fixture('verse-96-1') as { verse: Record<string, unknown> };
+    const { words: _dropped, ...withoutWords } = raw.verse;
+    override = { verse: withoutWords };
+    const { getVerse } = await load();
+    const verse = await getVerse('96:1', { translationId: 20, words: false });
+    expect(requested[0]?.searchParams.get('words')).toBe('false');
+    expect(requested[0]?.searchParams.get('word_fields')).toBeNull();
+    expect(verse.words).toEqual([]);
+    expect(verse.translation).toBeTruthy();
+  });
+
   it('refuses chapter audio from a host the CSP does not allow', async () => {
     const raw = fixture('audio-174-68') as { audio_file: { audio_url: string } };
     raw.audio_file.audio_url = 'https://elsewhere.test/68.mp3';
