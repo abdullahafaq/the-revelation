@@ -1021,6 +1021,9 @@
   --profile-skeleton-reflection-h: 170px;
   --profile-skeleton-entry-h: 132px;
   --profile-journal-rail: 22px;
+  --profile-journal-thumb-w: 92px;
+  --profile-journal-thumb-h: 92px;
+  --profile-journal-thumb-r: 16px;
 
   /* Profile board, Overview: the road card, the four stats, the chapters and week cards, the reflection. */
   --profile-card-radius: 26px;
@@ -1242,6 +1245,8 @@
   :root {
     --gutter: 20px;
     --profile-badge: 68px;
+    --profile-journal-thumb-w: 64px;
+    --profile-journal-thumb-h: 80px;
     --profile-badge-gap: 14px;
     --profile-badge-initial: 28px;
     --profile-name: 40px;

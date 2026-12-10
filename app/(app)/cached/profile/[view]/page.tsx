@@ -12,8 +12,8 @@ import { getLanding } from '@/lib/content/landing';
 import { getSite } from '@/lib/content/site';
 import { getToday } from '@/lib/content/today';
 import { loadChapterSurahs } from '@/lib/profile/load-chapters';
+import { loadJournalImages } from '@/lib/profile/load-journal-images';
 import { loadOverviewData } from '@/lib/profile/load-overview';
-import { readerHref } from '@/lib/quran/route-params';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
 
 // Reached only through the /profile rewrite; proxy.ts 404s this path when asked for directly (D-037).
@@ -43,7 +43,11 @@ export default async function Page({ params }: Props) {
   const account = copyGroup('account');
   const here = site.nav.find((item) => item.id === 'profile')?.href ?? '/';
   const signInHref = `${getLanding().links.signIn}?next=${encodeURIComponent(here)}`;
-  const [chapters, overview] = await Promise.all([loadChapterSurahs(), loadOverviewData()]);
+  const [chapters, overview, journalImages] = await Promise.all([
+    loadChapterSurahs(),
+    loadOverviewData(),
+    loadJournalImages(),
+  ]);
 
   return (
     <ProfilePage
@@ -151,7 +155,8 @@ export default async function Page({ params }: Props) {
             }}
             names={overview.names}
             dateLocale={getToday().dateLocale}
-            newHref={readerHref(1)}
+            order={overview.order}
+            images={journalImages}
             loadingLabel={copy('common.loading')}
             error={{
               title: copy('common.errorTitle'),

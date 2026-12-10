@@ -89,8 +89,7 @@
   display: flex;
   min-width: 0;
   box-sizing: border-box;
-  flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-4-5);
   padding: var(--space-4);
   border-radius: var(--radius-md);
   background: var(--ivory-50);
@@ -178,4 +177,21 @@
 .skeleton {
   height: var(--profile-skeleton-entry-h);
   border-radius: var(--radius-md);
+}
+
+.thumb {
+  display: block;
+  flex: none;
+  width: var(--profile-journal-thumb-w);
+  height: var(--profile-journal-thumb-h);
+  border-radius: var(--profile-journal-thumb-r);
+  object-fit: cover;
+}
+
+.body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
 }

@@ -9,9 +9,11 @@ import { Icon } from '@/components/ui/Icon';
 import { Popover } from '@/components/ui/Popover';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { journalEntries, journalSurahs } from '@/lib/profile/journal';
+import type { JournalImage } from '@/lib/profile/load-journal-images';
+import { nextUnread } from '@/lib/profile/overview';
 import { useJournal } from '@/lib/profile/use-journal';
 import type { Note } from '@/lib/progress/types';
-import { noteHref } from '@/lib/quran/route-params';
+import { noteHref, readerHref } from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
 import { fill } from '@/lib/text/template';
 import styles from './JournalTab.module.css';
@@ -34,8 +36,10 @@ interface JournalTabProps {
   /** Surah number to its English name. */
   names: Record<number, string>;
   dateLocale: string;
-  /** Where "New reflection" goes: the reader, where reflections are written. */
-  newHref: string;
+  /** Surahs in revelation order: "New reflection" opens the next unread one. */
+  order: readonly number[];
+  /** Surah number to its picture; a surah without one gets no thumbnail. */
+  images: Record<number, JournalImage>;
   loadingLabel: string;
   error: { title: string; body: string; retry: string };
 }
@@ -53,7 +57,7 @@ function JournalSkeleton() {
 }
 
 /** The Journal tab (board §9): every reflection newest first, filterable by surah, each deletable from its menu. */
-export function JournalTab({ copy, names, dateLocale, newHref, loadingLabel, error }: JournalTabProps) {
+export function JournalTab({ copy, names, dateLocale, order, images, loadingLabel, error }: JournalTabProps) {
   const { state, retry, remove } = useJournal();
   const [filter, setFilter] = useState<'all' | number>('all');
   const [failedKey, setFailedKey] = useState<string | null>(null);
@@ -75,6 +79,7 @@ export function JournalTab({ copy, names, dateLocale, newHref, loadingLabel, err
   const active = filter !== 'all' && surahs.includes(filter) ? filter : 'all';
   const entries = journalEntries(state.notes, active);
   const name = (surah: number) => names[surah] ?? '';
+  const newHref = readerHref(nextUnread(state.readSurahs, order) ?? 1);
 
   async function handleDelete(key: string) {
     setFailedKey((await remove(key)) ? null : key);
@@ -84,46 +89,62 @@ export function JournalTab({ copy, names, dateLocale, newHref, loadingLabel, err
     const range = parseVerseKey(note.key);
     if (!range) return null;
     const surah = name(range.surah);
+    const image = images[range.surah];
     return (
       <li key={note.key} className={styles.item}>
         <article className={styles.entry} aria-label={`${surah} ${note.key}`}>
-          <div className={styles.head}>
-            <h3 className={styles.surah}>{surah}</h3>
-            <Popover
-              label={fill(copy.moreAria, { surah })}
-              triggerClassName={styles.more}
-              trigger={<Icon name="more" size={16} />}
-            >
-              <div className={styles.menu}>
-                <Link href={noteHref(range.surah, range.from)} className={styles.menuItem}>
-                  {copy.menuOpen}
-                </Link>
-                <button type="button" className={styles.menuItem} onClick={() => handleDelete(note.key)}>
-                  {copy.menuDelete}
-                </button>
-              </div>
-            </Popover>
-          </div>
-          <p className={styles.text}>
-            <Link href={noteHref(range.surah, range.from)} className={styles.textLink}>
-              {note.text}
-            </Link>
-          </p>
-          <span className={styles.meta}>
-            {fill(copy.meta, {
-              key: note.key,
-              date: new Date(note.updatedAt).toLocaleDateString(dateLocale, {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              }),
-            })}
-          </span>
-          {failedKey === note.key ? (
-            <p role="alert" className={styles.failed}>
-              {copy.deleteFailed}
-            </p>
+          {image ? (
+            <picture>
+              {image.portrait ? <source media="(max-width: 743px)" srcSet={image.portrait} /> : null}
+              <img
+                src={image.src}
+                alt=""
+                aria-hidden="true"
+                className={styles.thumb}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           ) : null}
+          <div className={styles.body}>
+            <div className={styles.head}>
+              <h3 className={styles.surah}>{surah}</h3>
+              <Popover
+                label={fill(copy.moreAria, { surah })}
+                triggerClassName={styles.more}
+                trigger={<Icon name="more" size={16} />}
+              >
+                <div className={styles.menu}>
+                  <Link href={noteHref(range.surah, range.from)} className={styles.menuItem}>
+                    {copy.menuOpen}
+                  </Link>
+                  <button type="button" className={styles.menuItem} onClick={() => handleDelete(note.key)}>
+                    {copy.menuDelete}
+                  </button>
+                </div>
+              </Popover>
+            </div>
+            <p className={styles.text}>
+              <Link href={noteHref(range.surah, range.from)} className={styles.textLink}>
+                {note.text}
+              </Link>
+            </p>
+            <span className={styles.meta}>
+              {fill(copy.meta, {
+                key: note.key,
+                date: new Date(note.updatedAt).toLocaleDateString(dateLocale, {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                }),
+              })}
+            </span>
+            {failedKey === note.key ? (
+              <p role="alert" className={styles.failed}>
+                {copy.deleteFailed}
+              </p>
+            ) : null}
+          </div>
         </article>
       </li>
     );

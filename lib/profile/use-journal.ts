@@ -5,7 +5,10 @@ import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { Note } from '@/lib/progress/types';
 import { withoutNote } from './journal';
 
-export type JournalState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; notes: Note[] };
+export type JournalState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; notes: Note[]; readSurahs: Record<number, string> };
 
 /** The reader's notes from the current store (this device's, or Quran ID's once signed in), and a way to delete one. */
 export function useJournal() {
@@ -18,9 +21,9 @@ export function useJournal() {
   useEffect(() => {
     let current = true;
     setState({ status: 'loading' });
-    store.getAllNotes().then(
-      (notes) => {
-        if (current) setState({ status: 'ready', notes });
+    Promise.all([store.getAllNotes(), store.getReadSurahs()]).then(
+      ([notes, readSurahs]) => {
+        if (current) setState({ status: 'ready', notes, readSurahs });
       },
       () => {
         if (current) setState({ status: 'error' });
@@ -41,9 +44,7 @@ export function useJournal() {
       } catch {
         return false;
       }
-      setState((now) =>
-        now.status === 'ready' ? { status: 'ready', notes: withoutNote(now.notes, key) } : now,
-      );
+      setState((now) => (now.status === 'ready' ? { ...now, notes: withoutNote(now.notes, key) } : now));
       return true;
     },
     [store],
