@@ -51,7 +51,7 @@ components/
   layout/                 Logo, Nav, Footer, PaintedHero, PageSkeleton, PageError
   styleguide/             demos for /styleguide only
   landing/                the landing page's sections and bento cards; StartButton (a call to action that a first visit takes through /welcome, D-103)
-  welcome/                /welcome: WelcomeScreen (the client island: starts, keys, the quiet row), StartCard, WelcomeBackdrop, skeleton (D-101)
+  welcome/                /welcome: WelcomeScreen (the client island: starts, keys, the Quran ID button and Skip), StartRow, WelcomeBackdrop, skeleton (D-101)
   reader/                 the surah reader: Reader (the client island), hero, rows, player, Aa, Reading mode, sheet, Moment, end block, the one-time CoachTip after /welcome
   quran/                  the Quran index: QuranIndex (the client island), toolbar, surah and juz tiles, chapter headings, skeleton
   today/                  Today: TodayHero (server; the painting and greeting picked by CSS from html[data-today-period]), TodayPage (the client island), the cards, MiniRoad, skeleton

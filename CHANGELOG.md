@@ -6,9 +6,9 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
-- **Welcome** (D-101 to D-104). A first visit's Open the app and Begin reading on the landing page now go through `/welcome`: one full-screen question over the dawn painting, "How would you like to start?", with three cards.
+- **Welcome** (D-101 to D-104). A first visit's Open the app and Begin reading on the landing page now go through `/welcome`: one full-screen question over the dawn painting, "How would you like to start?", with three starts in one panel.
   - **Follow the story** opens Al-Alaq and sets your road to revelation order; **Read in mushaf order** opens Al-Fatihah in mushaf order; **Just exploring** opens Explore.
-  - Sign in with Quran ID and Skip for now sit quietly below. Keys 1, 2 and 3 pick a card and S skips.
+  - Quran Foundation's own Sign in with Quran ID button and Skip for now sit below. Keys 1, 2 and 3 pick a start and S skips.
   - The surah you land on shows a one-time tip about "The story behind it" (and, on desktop, the study panel).
   - Shown once per device: anyone with reading progress or signed in never sees it, and deep links are never interrupted. Deleting this device's data in Profile shows it again.
 
