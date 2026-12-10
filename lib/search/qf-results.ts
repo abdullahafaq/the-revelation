@@ -8,6 +8,7 @@ import type { WordMatch } from './types';
 
 export const MAX_WORD_RESULTS_API = 10;
 const VERSE_FETCH_CONCURRENCY = 5;
+const HYDRATE_ATTEMPTS = 2;
 
 const AYAH_COUNTS = new Map(getChapterMeta().map((c) => [c.number, c.versesCount]));
 
@@ -15,6 +16,12 @@ export interface AyahKey {
   key: string;
   surah: number;
   ayah: number;
+}
+
+export interface ResolvedWords {
+  matches: WordMatch[];
+  /** True when at least one matched verse failed hydration after retry; callers must not cache partial results. */
+  partial: boolean;
 }
 
 /**
@@ -47,36 +54,52 @@ export function extractAyahSearchKeys(
 
 /**
  * Resolves each matched ayah key to the site's own translation via `fetchVerse` in one bounded
- * server-side batch, dropping any verse that has no translation text. QF Search's `item.name`
- * mixes translations and transliteration, so it is never shown directly.
+ * server-side batch, retrying a failed hydration once before dropping it and stopping early if
+ * `signal` is aborted. QF Search's `item.name` mixes translations and transliteration, so it is
+ * never shown directly.
  */
 export async function resolveWordMatches(
   results: readonly SearchResult[],
   fetchVerse: (key: string) => Promise<{ translation?: string | null | undefined }>,
-  limit = MAX_WORD_RESULTS_API,
-): Promise<WordMatch[]> {
+  {
+    limit = MAX_WORD_RESULTS_API,
+    signal,
+  }: { limit?: number | undefined; signal?: AbortSignal | undefined } = {},
+): Promise<ResolvedWords> {
   const keys = extractAyahSearchKeys(results, limit);
-  if (keys.length === 0) return [];
+  if (keys.length === 0) return { matches: [], partial: false };
 
   let firstQfError: QfError | null = null;
   let qfFailures = 0;
 
   const fetched = await mapLimit(keys, VERSE_FETCH_CONCURRENCY, async (entry) => {
-    try {
-      const verse = await fetchVerse(entry.key);
-      const text = verse.translation?.trim() ?? '';
-      return text === '' ? null : { ...entry, text };
-    } catch (error) {
-      if (!(error instanceof QfError)) throw error;
-      qfFailures++;
-      if (firstQfError === null) firstQfError = error;
-      return null;
+    for (let attempt = 0; attempt < HYDRATE_ATTEMPTS; attempt++) {
+      if (signal?.aborted) {
+        qfFailures++;
+        if (firstQfError === null) firstQfError = new QfError('network', `/verses/by_key/${entry.key}`);
+        return null;
+      }
+      try {
+        const verse = await fetchVerse(entry.key);
+        const text = verse.translation?.trim() ?? '';
+        return text === '' ? null : { ...entry, text };
+      } catch (error) {
+        if (!(error instanceof QfError)) throw error;
+        if (attempt + 1 < HYDRATE_ATTEMPTS && !signal?.aborted) continue;
+        qfFailures++;
+        if (firstQfError === null) firstQfError = error;
+        return null;
+      }
     }
+    return null;
   });
 
   if (qfFailures === keys.length && firstQfError !== null) {
     throw firstQfError;
   }
 
-  return fetched.filter((match): match is WordMatch => match !== null);
+  return {
+    matches: fetched.filter((match): match is WordMatch => match !== null),
+    partial: qfFailures > 0,
+  };
 }

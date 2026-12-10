@@ -7,10 +7,13 @@ vi.mock('@/lib/search/search-words', () => ({ searchQuranWords }));
 
 const { GET } = await import('./route.ts');
 
-const call = (query?: string) =>
-  GET(
-    new Request(`http://localhost/api/search${query !== undefined ? `?q=${encodeURIComponent(query)}` : ''}`),
-  );
+const call = (query?: string, limit?: string) => {
+  const params = new URLSearchParams();
+  if (query !== undefined) params.set('q', query);
+  if (limit !== undefined) params.set('limit', limit);
+  const qs = params.toString();
+  return GET(new Request(`http://localhost/api/search${qs ? `?${qs}` : ''}`));
+};
 
 describe('GET /api/search', () => {
   beforeEach(() => {
@@ -26,15 +29,49 @@ describe('GET /api/search', () => {
     expect(searchQuranWords).not.toHaveBeenCalled();
   });
 
-  it('returns hydrated ayah results with short public cache', async () => {
-    searchQuranWords.mockResolvedValue([{ key: '18:10', surah: 18, ayah: 10, text: 'Grant us mercy.' }]);
-    const response = await call('  mercy  ');
-    expect(response.status).toBe(200);
-    expect(response.headers.get('Cache-Control')).toBe('public, max-age=300');
-    expect(searchQuranWords).toHaveBeenCalledWith('mercy', 10);
-    await expect(response.json()).resolves.toEqual({
+  it('accepts ?limit= clamped 1–10 and rejects invalid limit values', async () => {
+    searchQuranWords.mockResolvedValue({
+      matches: [{ key: '18:10', surah: 18, ayah: 10, text: 'Grant us mercy.' }],
+      partial: false,
+    });
+
+    const five = await call('mercy', '5');
+    expect(five.status).toBe(200);
+    expect(searchQuranWords).toHaveBeenLastCalledWith(
+      'mercy',
+      expect.objectContaining({ limit: 5, signal: expect.any(AbortSignal) }),
+    );
+
+    const clamped = await call('mercy', '50');
+    expect(clamped.status).toBe(200);
+    expect(searchQuranWords).toHaveBeenLastCalledWith('mercy', expect.objectContaining({ limit: 10 }));
+
+    for (const bad of ['0', '-2', 'abc', '1.5']) {
+      const res = await call('mercy', bad);
+      expect(res.status).toBe(400);
+      expect(res.headers.get('Cache-Control')).toBe('no-store');
+    }
+  });
+
+  it('returns hydrated ayah results with short public cache when complete and no-store when partial', async () => {
+    searchQuranWords.mockResolvedValueOnce({
+      matches: [{ key: '18:10', surah: 18, ayah: 10, text: 'Grant us mercy.' }],
+      partial: false,
+    });
+    const full = await call('  mercy  ');
+    expect(full.status).toBe(200);
+    expect(full.headers.get('Cache-Control')).toBe('public, max-age=300');
+    await expect(full.json()).resolves.toEqual({
       results: [{ key: '18:10', surah: 18, ayah: 10, text: 'Grant us mercy.' }],
     });
+
+    searchQuranWords.mockResolvedValueOnce({
+      matches: [{ key: '18:10', surah: 18, ayah: 10, text: 'Grant us mercy.' }],
+      partial: true,
+    });
+    const partial = await call('mercy');
+    expect(partial.status).toBe(200);
+    expect(partial.headers.get('Cache-Control')).toBe('no-store');
   });
 
   it('answers a QF failure with an uncached 502', async () => {

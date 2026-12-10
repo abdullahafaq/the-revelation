@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { QfError } from '@/lib/qf/errors';
 import { MAX_WORD_RESULTS_API } from '@/lib/search/qf-results';
 import { searchQuerySchema } from '@/lib/search/query';
@@ -7,17 +8,42 @@ import { searchQuranWords } from '@/lib/search/search-words';
 export const dynamic = 'force-dynamic';
 
 const QUERY_CACHE = 'public, max-age=300';
+const limitSchema = z.coerce
+  .number()
+  .int()
+  .min(1)
+  .transform((n) => Math.min(MAX_WORD_RESULTS_API, n));
 
 /** Word search in the Quran translation through QF Search API, hydrated with the site's translation. */
 export async function GET(request: Request): Promise<Response> {
-  const raw = new URL(request.url).searchParams.get('q') ?? '';
-  const parsed = searchQuerySchema.safeParse(raw);
+  const params = new URL(request.url).searchParams;
+  const parsed = searchQuerySchema.safeParse(params.get('q') ?? '');
   if (!parsed.success) {
     return Response.json({ error: 'bad_request' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
   }
+
+  const rawLimit = params.get('limit');
+  let limit = MAX_WORD_RESULTS_API;
+  if (rawLimit !== null) {
+    const parsedLimit = limitSchema.safeParse(rawLimit);
+    if (!parsedLimit.success) {
+      return Response.json(
+        { error: 'bad_request' },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+    limit = parsedLimit.data;
+  }
+
   try {
-    const results = await searchQuranWords(parsed.data, MAX_WORD_RESULTS_API);
-    return Response.json({ results }, { headers: { 'Cache-Control': QUERY_CACHE } });
+    const { matches, partial } = await searchQuranWords(parsed.data, {
+      limit,
+      signal: request.signal,
+    });
+    return Response.json(
+      { results: matches },
+      { headers: { 'Cache-Control': partial ? 'no-store' : QUERY_CACHE } },
+    );
   } catch (error) {
     if (!(error instanceof QfError)) throw error;
     return Response.json({ error: 'upstream' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });

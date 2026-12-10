@@ -127,7 +127,9 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
     const controller = new AbortController();
     setWordState({ status: 'loading', matches: [] });
     const timer = window.setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(wordQuery)}`, { signal: controller.signal })
+      fetch(`/api/search?q=${encodeURIComponent(wordQuery)}&limit=${PALETTE_WORD_LIMIT}`, {
+        signal: controller.signal,
+      })
         .then((res) =>
           res.ok ? (res.json() as Promise<{ results?: WordMatch[] }>) : Promise.reject(new Error('upstream')),
         )

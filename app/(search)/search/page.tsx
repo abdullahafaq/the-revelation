@@ -85,9 +85,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const wordQuery = parsed.kind === 'text' ? parsed.raw : '';
 
   const wordsPromise = wantsWords
-    ? searchQuranWords(wordQuery, MAX_WORD_RESULTS_API)
-        .then((list) => {
-          words = list;
+    ? searchQuranWords(wordQuery, { limit: MAX_WORD_RESULTS_API })
+        .then(({ matches }) => {
+          words = matches;
         })
         .catch((error) => {
           if (!(error instanceof QfError)) throw error;

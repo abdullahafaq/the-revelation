@@ -28,7 +28,7 @@ describe('resolveWordMatches', () => {
     const fetchVerse = vi.fn(async (key: string) => ({
       translation: key === '18:9' ? 'Site translation for 18:9.' : null,
     }));
-    const matches = await resolveWordMatches(
+    const resolved = await resolveWordMatches(
       [
         { key: '18:17', type: 'ayah', text: 'Watara ashshamsa...', arabic: null, isTransliteration: true },
         {
@@ -41,11 +41,51 @@ describe('resolveWordMatches', () => {
         { key: '18:10', type: 'ayah', text: 'Another snippet', arabic: null, isTransliteration: false },
       ],
       fetchVerse,
-      10,
+      { limit: 10 },
     );
     expect(fetchVerse).toHaveBeenCalledTimes(2);
     expect(fetchVerse).not.toHaveBeenCalledWith('18:17');
-    expect(matches).toEqual([{ key: '18:9', surah: 18, ayah: 9, text: 'Site translation for 18:9.' }]);
+    expect(resolved).toEqual({
+      matches: [{ key: '18:9', surah: 18, ayah: 9, text: 'Site translation for 18:9.' }],
+      partial: false,
+    });
+  });
+
+  it('retries a failed hydration once before dropping it and marks partial when any row fails', async () => {
+    let callsFor1 = 0;
+    const fetchVerse = vi.fn(async (key: string) => {
+      if (key === '1:1') {
+        callsFor1++;
+        if (callsFor1 === 1) throw new QfError('timeout', '/verses/by_key/1:1');
+        return { translation: 'Recovered on retry.' };
+      }
+      throw new QfError('timeout', `/verses/by_key/${key}`);
+    });
+    const resolved = await resolveWordMatches(
+      [
+        { key: '1:1', type: 'ayah', text: 'x', arabic: null },
+        { key: '1:2', type: 'ayah', text: 'y', arabic: null },
+      ],
+      fetchVerse,
+    );
+    expect(callsFor1).toBe(2);
+    expect(fetchVerse).toHaveBeenCalledTimes(4);
+    expect(resolved).toEqual({
+      matches: [{ key: '1:1', surah: 1, ayah: 1, text: 'Recovered on retry.' }],
+      partial: true,
+    });
+  });
+
+  it('stops fan-out early when signal is already aborted', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const fetchVerse = vi.fn();
+    await expect(
+      resolveWordMatches([{ key: '1:1', type: 'ayah', text: 'x', arabic: null }], fetchVerse, {
+        signal: controller.signal,
+      }),
+    ).rejects.toBeInstanceOf(QfError);
+    expect(fetchVerse).not.toHaveBeenCalled();
   });
 
   it('rethrows a QfError when every verse fetch fails', async () => {
