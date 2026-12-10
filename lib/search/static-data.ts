@@ -8,10 +8,12 @@ import type { SearchCopy, SearchStaticData } from './types';
 /** Compact static data passed from server layouts/pages into the palette and /search. */
 export function getSearchStaticData(): SearchStaticData {
   const site = getSite();
+  const search = getSearchContent();
   const navLabels: Record<string, string> = {};
   for (const item of site.nav) navLabels[item.id] = pageCopy('nav', item.id);
+  for (const page of search.pages) navLabels[page.id] = pageCopy('nav', page.id);
   return {
-    search: getSearchContent(),
+    search,
     journeyChapters: getChapters().map(({ id, title, years, line, storyPart }) => ({
       id,
       title,

@@ -6,6 +6,7 @@ import { type MouseEvent, type ReactNode, useEffect, useState } from 'react';
 import { AccountBadge } from '@/components/account/AccountBadge';
 import { useSearch } from '@/components/search/SearchProvider';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { isNavItemActive } from '@/lib/nav/active';
 import styles from './NavBar.module.css';
 
 export interface NavItem {
@@ -13,6 +14,7 @@ export interface NavItem {
   href: string;
   label: string;
   icon: IconName;
+  children?: readonly string[];
 }
 
 interface NavBarProps {
@@ -27,10 +29,6 @@ interface NavBarProps {
 }
 
 const PROFILE_ID = 'profile';
-
-function isCurrent(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark, siteName }: NavBarProps) {
   const pathname = usePathname();
@@ -68,7 +66,7 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
         </span>
         <nav aria-label={mainLabel} className={styles.tabs}>
           {tabs.map((item) => {
-            const current = isCurrent(pathname, item.href);
+            const current = isNavItemActive(pathname, item);
             return (
               <Link
                 key={item.id}
@@ -97,7 +95,7 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
             href={profile.href}
             className={styles.avatar}
             aria-label={profile.label}
-            aria-current={isCurrent(pathname, profile.href) ? 'page' : undefined}
+            aria-current={isNavItemActive(pathname, profile) ? 'page' : undefined}
           >
             <AccountBadge context="on-ivory" size={32} />
           </Link>
@@ -105,7 +103,7 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
       </header>
       <nav aria-label={tabsLabel} className={styles.tabbar}>
         {items.map((item) => {
-          const current = isCurrent(pathname, item.href);
+          const current = isNavItemActive(pathname, item);
           return (
             <Link
               key={item.id}
