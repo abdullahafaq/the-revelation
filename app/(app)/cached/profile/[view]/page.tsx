@@ -69,6 +69,7 @@ export default async function Page({ params }: Props) {
         tabJournal: profile.tabJournal,
         tabBookmarks: profile.tabBookmarks,
         tabSettings: profile.tabSettings,
+        loading: copy('common.loading'),
       }}
       hero={
         <PaintedHero imageKey={site.heroes.profile} size="short" priority>

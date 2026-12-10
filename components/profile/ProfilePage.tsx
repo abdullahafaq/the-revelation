@@ -14,6 +14,8 @@ interface ProfilePageCopy {
   tabJournal: string;
   tabBookmarks: string;
   tabSettings: string;
+  /** Read out while the skeleton stands in for the open tab. */
+  loading: string;
 }
 
 interface ProfilePageProps {
@@ -69,7 +71,12 @@ export function ProfilePage({ copy, hero, panels }: ProfilePageProps) {
       />
       <div className={styles.body}>
         {/* Until the hash is read no panel is open; the cached HTML shows the shape loading.tsx does. */}
-        {ready ? null : <OverviewSkeleton />}
+        {ready ? null : (
+          <div role="status" aria-busy="true">
+            <span className="visually-hidden">{copy.loading}</span>
+            <OverviewSkeleton />
+          </div>
+        )}
         {PROFILE_TABS.map((id) => (
           <ProfilePanel key={id} tab={id} selected={ready && open.tab === id}>
             {panels[id]}
