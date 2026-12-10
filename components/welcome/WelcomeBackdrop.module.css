@@ -1,0 +1,29 @@
+/* Fixed, so the screen can scroll at 320px or in landscape without the painting running out. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--welcome-base, var(--story-base));
+}
+
+.painting {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--welcome-scrim);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: var(--welcome-vignette);
+}

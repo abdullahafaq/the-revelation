@@ -1,0 +1,71 @@
+.stage {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: var(--space-5) var(--gutter);
+  background: var(--story-base);
+  /* The skeleton primitive reads these two; on the dark stage they are light veils. */
+  --skeleton-base: var(--story-skeleton);
+  --skeleton-shine: var(--story-skeleton-shine);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: var(--welcome-max);
+  margin: 0 auto;
+}
+
+.logo {
+  margin-bottom: var(--space-6);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3-5);
+  width: 100%;
+}
+
+.heading {
+  width: min(640px, 90%);
+  height: var(--text-5xl);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.card {
+  height: 300px;
+  border-radius: var(--radius-lg);
+}
+
+.quiet {
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 767px) {
+  .inner {
+    gap: var(--space-6);
+  }
+
+  .heading {
+    height: var(--text-4xl);
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+    gap: var(--space-2-5);
+  }
+
+  .card {
+    height: 108px;
+    border-radius: var(--radius-md);
+  }
+}

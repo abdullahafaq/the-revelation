@@ -1300,6 +1300,33 @@
   --focus-ring: 2px solid var(--gold-500);
   --focus-offset: 3px;
 
+  /* Welcome (/welcome): the dawn painting, dimmed to the edges, and three glass starts on it (D-101). */
+  --welcome-scrim: linear-gradient(
+    180deg,
+    rgb(8 10 24 / 0.62) 0%,
+    rgb(8 10 24 / 0.38) 34%,
+    rgb(8 10 24 / 0.5) 62%,
+    rgb(8 10 24 / 0.86) 100%
+  );
+  --welcome-vignette: radial-gradient(120% 90% at 50% 42%, rgb(8 10 24 / 0) 45%, rgb(8 10 24 / 0.7) 100%);
+  --welcome-card: rgb(14 16 36 / 0.66);
+  --welcome-card-hover: rgb(14 16 36 / 0.76);
+  --welcome-card-edge:
+    inset 0 1px 0 var(--glass-edge-on-dark), inset 0 0 0 1px rgb(245 239 228 / 0.1),
+    0 24px 48px -28px rgb(0 0 0 / 0.75);
+  --welcome-card-edge-hover:
+    inset 0 1px 0 var(--glass-edge-on-dark), inset 0 0 0 1px rgb(245 239 228 / 0.22),
+    0 34px 60px -28px rgb(0 0 0 / 0.9);
+  --welcome-card-chosen: inset 0 0 0 2px var(--gold-500), 0 34px 60px -28px rgb(0 0 0 / 0.9);
+  --welcome-press-scale: 0.98;
+  --welcome-max: 1080px;
+  --welcome-tag-bg: rgb(217 164 65 / 0.18);
+  --welcome-tag-edge: inset 0 0 0 1px rgb(240 201 122 / 0.45);
+  --welcome-text-shadow: 0 1px 18px rgb(8 10 24 / 0.6);
+  --welcome-rise: 10px;
+  --welcome-stagger: 60ms;
+  --welcome-enter: 400ms;
+
   /* Ambient mode: full-screen calm player over the surah's painting or a dark plain surface. */
   --z-ambient: 60;
   --ambient-plain-bg: var(--navy-800);
@@ -1515,6 +1542,7 @@
   :root {
     --press-scale: 1;
     --press-scale-card: 1;
+    --welcome-press-scale: 1;
     --lift: 0;
   }
 }
@@ -1533,6 +1561,8 @@
     --duas-switch-track: var(--navy-700);
     --glass-pill-hover-on-art: var(--navy-500);
     --blur-glass: none;
+    --welcome-card: var(--navy-700);
+    --welcome-card-hover: var(--navy-600);
     --blur-nav: none;
     --duas-band-blur: none;
     --duas-band-bg: var(--ivory-200);

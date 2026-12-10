@@ -1,0 +1,290 @@
+.screen {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: max(var(--space-5), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+    max(var(--space-5), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  color: var(--on-art);
+}
+
+.top {
+  display: flex;
+  justify-content: center;
+}
+
+.main {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: var(--welcome-max);
+  margin: 0 auto;
+  padding-top: var(--space-6);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3-5);
+  text-align: center;
+  text-shadow: var(--welcome-text-shadow);
+  animation: rise var(--welcome-enter) var(--ease-out) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--welcome-rise));
+  }
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-5xl);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--on-art-2);
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+  text-wrap: balance;
+}
+
+.choose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.questionRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  animation: rise var(--welcome-enter) var(--ease-out) both;
+  animation-delay: var(--welcome-stagger);
+}
+
+.question {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-snug);
+  text-shadow: var(--welcome-text-shadow);
+}
+
+/* Only where there is a keyboard to press them on. */
+.keys {
+  display: none;
+  margin: 0;
+  color: var(--on-dark-muted);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .keys {
+    display: block;
+  }
+}
+
+.starts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+  animation: rise var(--welcome-enter) var(--ease-out) both;
+  animation-delay: calc(var(--welcome-stagger) * 5);
+}
+
+.quietRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+.signIn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--glass-pill-bg-on-art);
+  box-shadow: inset 0 0 0 1px var(--glass-pill-edge-on-art);
+  color: var(--on-art);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  backdrop-filter: var(--blur-pill);
+  -webkit-backdrop-filter: var(--blur-pill);
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.skip,
+.privacy {
+  color: var(--teal-on-dark);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--dur-base) var(--ease-out);
+}
+
+/* Inline in a sentence, so the 44px target rule's inline exception applies; a little padding helps. */
+.privacy {
+  display: inline-block;
+  padding: var(--space-1) 0;
+}
+
+.skip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.signIn:focus-visible,
+.skip:focus-visible,
+.privacy:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.signIn:active,
+.skip:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) {
+  .signIn:hover {
+    background: var(--glass-pill-hover-on-art);
+  }
+
+  .skip:hover,
+  .privacy:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.note,
+.footnote {
+  margin: 0;
+  color: var(--on-dark-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.footnote {
+  color: var(--on-dark-muted);
+}
+
+/* Signed in: the invitation goes, but keeps its place, so nothing below it moves. The pre-paint
+   script marks a device last seen signed in, so it never flashes in first. */
+.signIn[data-off],
+.note[data-off],
+:global(html[data-account="in"]) .signIn,
+:global(html[data-account="in"]) .note {
+  visibility: hidden;
+}
+
+@media (min-width: 768px) {
+  .starts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+@media (max-width: 767px) {
+  .screen {
+    padding-top: max(var(--space-4), env(safe-area-inset-top));
+    padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  }
+
+  .main {
+    gap: var(--space-5);
+    padding-top: var(--space-3);
+  }
+
+  .intro {
+    gap: var(--space-2);
+  }
+
+  .choose {
+    gap: var(--space-3);
+  }
+
+  .lead {
+    line-height: var(--leading-normal);
+  }
+
+  .heading {
+    font-size: var(--text-4xl);
+  }
+
+  .lead {
+    font-size: var(--text-base);
+  }
+
+  .questionRow {
+    justify-content: center;
+  }
+
+  .question {
+    font-size: var(--text-lg);
+  }
+}
+
+/* Short screens (landscape phones): tighter, and the page may scroll. */
+@media (max-height: 700px) and (min-width: 768px) {
+  .main {
+    gap: var(--space-5);
+  }
+
+  .heading {
+    font-size: var(--text-4xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .questionRow,
+  .quiet {
+    animation: none;
+  }
+
+  .signIn,
+  .skip,
+  .privacy {
+    transition: none;
+  }
+}
