@@ -1,10 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { AyahText } from '@/components/story/AyahText';
 import { PlayAyah } from '@/components/story/PlayAyah';
 import { Divider } from '@/components/ui/Divider';
 import { DraftLabel } from '@/components/ui/DraftLabel';
+import { duaHref } from '@/lib/quran/route-params';
 import { fill } from '@/lib/text/template';
 import { useFeelingSession } from './FeelingSession';
 import styles from './FeelingStepCard.module.css';
@@ -22,7 +24,7 @@ function occasionCopy(
 }
 
 /** The ivory reading card (Comfort board): one ayah, its recitation, and the story of when it came down. */
-export function FeelingStepCard({ draft }: { draft: boolean }) {
+export function FeelingStepCard({ draft, duaLink }: { draft: boolean; duaLink: string | null }) {
   const { cards, index, clip, t } = useFeelingSession();
   const card = cards[index];
   const ref = useRef<HTMLElement>(null);
@@ -72,6 +74,11 @@ export function FeelingStepCard({ draft }: { draft: boolean }) {
           </div>
         </AyahText>
         {isDua && who ? <span className={styles.who}>{who}</span> : null}
+        {isDua && duaLink ? (
+          <Link href={duaHref(duaLink)} className={styles.duaLink}>
+            {t.feelings.seeDuaLink}
+          </Link>
+        ) : null}
         <PlayAyah ayah={card.ayah} clip={clip} size="key" tone="ink" t={t} />
         <div className={styles.hair} aria-hidden="true" />
         <section className={styles.story} aria-label={story.heading}>

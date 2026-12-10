@@ -1,0 +1,106 @@
+/* Duas board, one dua: the same ivory reading card as a feeling's (Comfort board), rising out of the painting. */
+.reading {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  box-sizing: border-box;
+  max-width: calc(var(--feel-read-max) + 2 * var(--gutter));
+  margin: calc(-1 * var(--feel-read-overlap)) auto 0;
+  padding: 0 var(--gutter) var(--feel-read-pad-b);
+}
+
+.card {
+  scroll-margin-top: var(--nav-reserve);
+  box-sizing: border-box;
+  padding: var(--feel-read-pad);
+  border-radius: var(--radius-md);
+  background: var(--ivory-50);
+  box-shadow: var(--feel-surface);
+  color: var(--ink);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .step {
+    animation: step-in var(--dur-rise) var(--ease-spring) both;
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.eyebrow {
+  color: var(--gold-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow-sm);
+  text-transform: uppercase;
+}
+
+.arabic {
+  font-size: var(--feel-quran);
+  line-height: var(--leading-quran);
+}
+
+.rule {
+  width: 46%;
+}
+
+.translation {
+  max-width: var(--feel-en-max);
+  font-size: var(--feel-en);
+  font-weight: var(--weight-light);
+  line-height: var(--feel-leading-en);
+}
+
+.hair {
+  align-self: stretch;
+  height: 1px;
+  margin: var(--space-2-5) 0 var(--space-1);
+  background: var(--hairline);
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  width: 100%;
+  max-width: var(--feel-story-max);
+  text-align: left;
+}
+
+.storyHead {
+  color: var(--gold-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow-sm);
+  text-transform: uppercase;
+}
+
+.storyText {
+  color: var(--ink-2);
+  font-size: var(--feel-story);
+  line-height: var(--feel-leading-story);
+}
+
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5) var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}

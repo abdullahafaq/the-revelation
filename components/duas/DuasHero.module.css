@@ -1,0 +1,35 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.call {
+  display: block;
+  width: auto;
+  height: var(--duas-call-h);
+  filter: var(--duas-call-shadow);
+}
+
+.title {
+  margin: var(--duas-h1-gap) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--duas-h1);
+  font-weight: var(--weight-light);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+}
+
+.lead {
+  max-width: var(--duas-sub-max);
+  margin: var(--space-3) 0 0;
+  color: var(--on-art-2);
+  font-size: var(--duas-sub);
+  line-height: var(--leading-relaxed);
+}
+
+.switch {
+  margin-top: var(--duas-seg-gap);
+  text-shadow: none;
+}

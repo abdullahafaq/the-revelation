@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ayahFromHash,
   ayahHash,
+  duaHref,
   feelingHref,
   isStoryHash,
   noteFromHash,
@@ -76,5 +77,11 @@ describe('noteHref / noteFromHash', () => {
 describe('feelingHref', () => {
   it('is the feeling under /feelings', () => {
     expect(feelingHref('sad')).toBe('/feelings/sad');
+  });
+});
+
+describe('duaHref', () => {
+  it('is the dua page with the id as the fragment', () => {
+    expect(duaHref('adam')).toBe('/duas#adam');
   });
 });

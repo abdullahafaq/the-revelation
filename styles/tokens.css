@@ -1036,6 +1036,70 @@
   --feel-word-glow: 0 0 18px rgb(217 164 65 / 0.55), 0 0 2px rgb(217 164 65 / 0.4);
   --tracking-eyebrow-sm: 0.14em;
 
+  /* Duas (Duas board): the grid of prophets and needs, and one dua (which reuses the feel-* reading card). Phone values below. */
+  --duas-hero-pad: 44px;
+  --duas-call-h: 120px;
+  --duas-h1: 56px;
+  --duas-h1-gap: 18px;
+  --duas-sub: 18px;
+  --duas-sub-max: 620px;
+  --duas-seg-gap: 26px;
+  --duas-overlap: 60px;
+  --duas-thread-pad: 44px;
+  --duas-thread-x: 6px;
+  --duas-dot-top: 36px;
+  --duas-dot-size: 9px;
+  --duas-people-gap: 72px;
+  --duas-supporters-gap: 24px;
+  --duas-supporters-pull: 40px;
+  --duas-person-col: 300px;
+  --duas-person-gap: 48px;
+  --duas-name: 48px;
+  --duas-name-en: 28px;
+  --duas-line-max: 300px;
+  --duas-card-pad: 26px;
+  --duas-card-gap: 16px;
+  --duas-card-line: 21px;
+  --duas-card-ar: 24px;
+  --duas-card-en: 16px;
+  --duas-need-en: 17px;
+  --duas-need-line: 16px;
+  --duas-jump-gap: 60px;
+  --duas-play: 30px;
+  --duas-need-gap: 64px;
+  --duas-need-title: 34px;
+  --duas-need-cols: 2;
+  --duas-chip-top: calc(var(--nav-reserve) - 10px);
+  --duas-chip-gap-b: 28px;
+  --duas-chip-h: 36px;
+  --duas-chip-justify: center;
+  --duas-chip-bg: rgb(255 253 248 / 0.74);
+  --duas-chip-shadow: 0 10px 24px -18px rgb(60 40 10 / 0.45);
+  /* The view switch sits over the pale part of the dawn painting: the board's dark glass track keeps "By need" readable. */
+  --duas-switch-track: color-mix(in srgb, var(--navy-700) 74%, transparent);
+  --duas-chip-bg-on: rgb(250 236 206 / 0.92);
+  --duas-chip-ring: rgb(27 26 46 / 0.1);
+  --duas-chip-ring-on: rgb(200 146 46 / 0.55);
+  --duas-band-bg: rgb(245 239 228 / 0.85);
+  --duas-band-blur: blur(16px) saturate(140%);
+  --duas-hero-name: 44px;
+  --duas-skel-call-w: 160px;
+  --duas-skel-title-w: 420px;
+  --duas-skel-switch-w: 220px;
+  --duas-skel-switch-h: 48px;
+  --duas-skel-name-w: 200px;
+  --duas-skel-card-h: 220px;
+  --duas-head-gap: 36px;
+  --duas-tag-ring: rgb(133 95 18 / 0.35);
+  --duas-thread: linear-gradient(
+    180deg,
+    rgb(217 164 65 / 0.4) 0%,
+    rgb(217 164 65 / 0.4) 90%,
+    rgb(217 164 65 / 0) 100%
+  );
+  --duas-dot-halo: 0 0 10px rgb(217 164 65 / 0.5);
+  --duas-call-shadow: drop-shadow(0 4px 22px rgb(8 10 24 / 0.55));
+
   /* Layout */
   --content-max: 1200px;
   --reading-max: 680px;
@@ -1128,6 +1192,36 @@
     --feel-read-overlap: 28px;
     --feel-read-pad: 22px;
     --feel-read-pad-b: 40px;
+    --duas-hero-pad: 28px;
+    --duas-call-h: 92px;
+    --duas-h1: 38px;
+    --duas-h1-gap: 14px;
+    --duas-sub: 16px;
+    --duas-seg-gap: 22px;
+    --duas-overlap: 40px;
+    --duas-thread-pad: 24px;
+    --duas-thread-x: 4px;
+    --duas-dot-top: 30px;
+    --duas-people-gap: 48px;
+    --duas-supporters-gap: 8px;
+    --duas-supporters-pull: 24px;
+    --duas-person-gap: 16px;
+    --duas-name: 40px;
+    --duas-name-en: 24px;
+    --duas-card-pad: 20px;
+    --duas-card-gap: 12px;
+    --duas-card-line: 19px;
+    --duas-card-ar: 22px;
+    --duas-card-en: 15px;
+    --duas-need-en: 16px;
+    --duas-need-gap: 44px;
+    --duas-need-title: 28px;
+    --duas-need-cols: 1;
+    --duas-chip-top: calc(var(--nav-reserve) - 4px);
+    --duas-chip-gap-b: 20px;
+    --duas-chip-justify: flex-start;
+    --duas-hero-name: 34px;
+    --duas-head-gap: 24px;
     --feel-quran: 28px;
     --feel-en: 19px;
     --feel-story: 15px;
@@ -1203,9 +1297,13 @@
     --glass-pill-bg: var(--ivory-100);
     --glass-pill-hover: var(--ivory-50);
     --glass-pill-bg-on-art: var(--navy-600);
+    --duas-switch-track: var(--navy-700);
     --glass-pill-hover-on-art: var(--navy-500);
     --blur-glass: none;
     --blur-nav: none;
+    --duas-band-blur: none;
+    --duas-band-bg: var(--ivory-200);
+    --duas-chip-bg: var(--ivory-50);
     --blur-pill: none;
     --story-glass-bg: var(--navy-700);
     --story-glass-blur: none;
