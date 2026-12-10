@@ -341,7 +341,7 @@ describe('picks while a save is in flight', () => {
 
   it('juz then own before the PUT answers ends in the remove confirm, never a lingering Quran ID goal', async () => {
     const put = deferred();
-    const qf = quranId(hasGoal(false), () => put.promise, hasGoal(false));
+    const qf = quranId(hasGoal(false), () => put.promise, hasGoal(true), hasGoal(false));
     const store = device({ kind: 'surah', createdAt: at });
     const goal = open(store, qf.fetch);
     await settle();
@@ -355,29 +355,128 @@ describe('picks while a save is in flight', () => {
 
     put.resolve(hasGoal(true));
     await settle();
-    expect(qf.writes()).toEqual([{ method: 'PUT', body: { kind: 'juz' } }]);
+    expect(qf.writes()).toEqual([
+      { method: 'PUT', body: { kind: 'juz' } },
+      { method: 'PUT', body: { kind: 'months', months: 6 } },
+    ]);
     expect(goal.view()).toMatchObject({ checked: 'own', confirm: 'remove' });
 
     goal.confirm();
     await settle();
     expect(qf.writes()).toEqual([
       { method: 'PUT', body: { kind: 'juz' } },
+      { method: 'PUT', body: { kind: 'months', months: 6 } },
       { method: 'DELETE', body: undefined },
     ]);
     expect(await store.getGoal()).toMatchObject({ kind: 'own' });
     expect(goal.view()).toMatchObject({ checked: 'own', confirm: null, status: 'saved-account' });
   });
 
-  it('sends nothing for a choice replaced before it left this device', async () => {
-    const qf = quranId(hasGoal(false));
+  it('sends a choice made in one go only once, the last', async () => {
+    const qf = quranId(hasGoal(false), hasGoal(true));
     const store = device({ kind: 'surah', createdAt: at });
     const goal = open(store, qf.fetch);
     await settle();
 
     goal.pick('juz');
+    goal.pick('months');
+    await settle();
+    expect(qf.writes()).toEqual([{ method: 'PUT', body: { kind: 'months', months: 6 } }]);
+  });
+});
+
+/** What Quran ID's goal is after these writes: the last PUT's, or none after a DELETE. */
+function accountGoal(writes: Sent[]): unknown {
+  const last = writes.at(-1);
+  return last?.method === 'PUT' ? last.body : null;
+}
+
+describe('after the queue drains, Quran ID holds what this device holds', () => {
+  // Surah a day here, no goal there; Juz a week goes out and is held open, then Months, then Own pace.
+  async function ownWhileJuzInFlight(...after: Answer[]) {
+    const put = deferred();
+    const qf = quranId(hasGoal(false), () => put.promise, ...after);
+    const store = device({ kind: 'surah', createdAt: at });
+    const goal = open(store, qf.fetch);
+    await settle();
+    goal.pick('juz');
+    await settle();
+    goal.pick('months');
+    goal.pick('own');
+    return { qf, store, goal, answer: () => put.resolve(hasGoal(true)) };
+  }
+
+  it('sends the months queued behind the juz when the reader goes back to months', async () => {
+    const { qf, store, goal, answer } = await ownWhileJuzInFlight(hasGoal(true));
+    goal.pick('months');
+    answer();
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(qf.writes()).toEqual([
+      { method: 'PUT', body: { kind: 'juz' } },
+      { method: 'PUT', body: { kind: 'months', months: 6 } },
+    ]);
+    expect(accountGoal(qf.writes())).toEqual({ kind: 'months', months: 6 });
+    expect(await store.getGoal()).toMatchObject({ kind: 'months', months: 6 });
+    expect(goal.view()).toMatchObject({ checked: 'months', confirm: null, status: 'saved-account' });
+  });
+
+  it('still sends the queued months when the row goes away while own pace waits', async () => {
+    const { qf, store, goal, answer } = await ownWhileJuzInFlight(hasGoal(true));
+    goal.dispose();
+    answer();
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(accountGoal(qf.writes())).toEqual({ kind: 'months', months: 6 });
+    expect(await store.getGoal()).toMatchObject({ kind: 'months', months: 6 });
+  });
+
+  it('leaves Quran ID on the last shared choice when the reader keeps it', async () => {
+    const { qf, store, goal, answer } = await ownWhileJuzInFlight(hasGoal(true));
+    answer();
+    await settle();
+    expect(goal.view()).toMatchObject({ checked: 'own', confirm: 'remove' });
+
+    goal.keep();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(accountGoal(qf.writes())).toEqual({ kind: 'months', months: 6 });
+    expect(await store.getGoal()).toMatchObject({ kind: 'own' });
+    expect(goal.view()).toMatchObject({ checked: 'own', status: 'saved-device' });
+  });
+
+  it('sends the stepper value at once when own pace is picked mid-pause, then asks', async () => {
+    const qf = quranId(hasGoal(true), hasGoal(true));
+    const store = device({ kind: 'months', months: 6, createdAt: at });
+    const goal = open(store, qf.fetch);
+    await settle();
+
+    goal.setMonths(7);
+    goal.setMonths(8);
     goal.pick('own');
     await settle();
-    expect(qf.writes()).toEqual([]);
-    expect(goal.view()).toMatchObject({ checked: 'own', status: 'saved-device' });
+    expect(qf.writes()).toEqual([{ method: 'PUT', body: { kind: 'months', months: 8 } }]);
+    expect(goal.view()).toMatchObject({ checked: 'own', confirm: 'remove' });
+
+    goal.keep();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(accountGoal(qf.writes())).toEqual({ kind: 'months', months: 8 });
+    expect(await store.getGoal()).toMatchObject({ kind: 'own' });
+  });
+
+  it('decides nothing for a pick still waiting when the row has gone', async () => {
+    // Both writes fail, so Quran ID still seems to hold no goal and own pace would save at once.
+    const put = deferred();
+    const qf = quranId(hasGoal(false), () => put.promise, json({ error: 'upstream' }, 502));
+    const store = device({ kind: 'surah', createdAt: at });
+    const goal = open(store, qf.fetch);
+    await settle();
+    goal.pick('juz');
+    await settle();
+    goal.pick('months');
+    goal.pick('own');
+    goal.dispose();
+    put.resolve(json({ error: 'upstream' }, 502));
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(store.setGoal).not.toHaveBeenCalledWith(expect.objectContaining({ kind: 'own' }));
   });
 });

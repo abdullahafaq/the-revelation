@@ -77,7 +77,9 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
   let status: GoalStatus = null;
   let seq = 0;
   let latest: Write | null = null;
+  // The stepper's Quran ID write, waiting out the pause.
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let due: Write | null = null;
   let accountBusy = false;
   let accountNext: Write | null = null;
   let disposed = false;
@@ -115,7 +117,7 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
   /** Decides a held pick once Quran ID has said what it holds and nothing is on its way there. */
   function release() {
     const held = pending;
-    if (!held || held.confirm !== null || accountHasGoal === null || accountBusy) return;
+    if (disposed || !held || held.confirm !== null || accountHasGoal === null || accountBusy) return;
     pending = null;
     decide(held.choice);
   }
@@ -149,6 +151,14 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
   function clearTimer() {
     if (timer !== null) clearTimeout(timer);
     timer = null;
+    due = null;
+  }
+
+  /** Sends the stepper's waiting write now, rather than dropping it: it is the reader's choice. */
+  function flushTimer() {
+    const job = due;
+    clearTimer();
+    if (job) sendAccount(job);
   }
 
   function commit(choice: Choice, accountWrite: AccountWrite, debounce: boolean) {
@@ -162,17 +172,18 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
     seq += 1;
     const job: Write = { seq, account: accountWrite };
     latest = job;
-    clearTimer();
     if (accountWrite.kind === 'skip') {
-      accountNext = null;
+      // Nothing for Quran ID; a write already on its way there still goes, so it ends on the
+      // reader's last shared choice.
+      flushTimer();
       settle(job, 'saved-device');
       return;
     }
+    // A newer shared choice takes the place of one still waiting out the pause.
+    clearTimer();
     if (debounce) {
-      timer = setTimeout(() => {
-        timer = null;
-        sendAccount(job);
-      }, ACCOUNT_DELAY_MS);
+      due = job;
+      timer = setTimeout(flushTimer, ACCOUNT_DELAY_MS);
     } else sendAccount(job);
     emit();
   }
@@ -196,7 +207,7 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
     if (!signedIn) return false;
     if (accountHasGoal === null) return true;
     // A goal on its way to Quran ID would be left there unconfirmed if own pace were judged now.
-    return choice.kind === 'own' && accountBusy;
+    return choice.kind === 'own' && (accountBusy || timer !== null);
   }
 
   void store
@@ -240,10 +251,10 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
       }
       const choice: Choice = kind === 'months' ? { kind, months } : { kind };
       if (mustWait(choice)) {
-        // Nothing older goes to Quran ID behind the write in flight: the reader has moved on.
-        accountNext = null;
-        clearTimer();
+        // What is on its way to Quran ID still goes (the stepper's at once), so Quran ID ends on
+        // what this device holds; own pace is judged once it has landed.
         pending = { choice, confirm: null };
+        flushTimer();
         emit();
         return;
       }
@@ -277,10 +288,7 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
       sendAccount(latest);
     },
     dispose() {
-      if (timer !== null && latest !== null) {
-        clearTimer();
-        sendAccount(latest);
-      }
+      flushTimer();
       disposed = true;
       listeners.clear();
     },
