@@ -53,6 +53,12 @@ export interface VersePage {
   totalVerses: number;
 }
 
+/** One translation of one verse page: plain text by verse key, footnote markers removed. */
+export interface TranslationPage {
+  translationId: number;
+  texts: Record<string, string>;
+}
+
 export interface Tafsir {
   resourceName: string;
   /** Every verse this passage covers: Ibn Kathir often explains a few ayahs together. */
