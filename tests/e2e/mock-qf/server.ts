@@ -44,6 +44,13 @@ interface Bookmark {
   mushafId: number;
 }
 
+interface StoredGoal {
+  id: string;
+  type: string;
+  amount: string;
+  duration: number;
+}
+
 interface Session {
   chapterNumber: number;
   verseNumber: number;
@@ -65,7 +72,17 @@ let revoked = 0;
 let bookmarks: Bookmark[] = [];
 let notes: Note[] = [];
 let sessions: Session[] = [];
+let goal: StoredGoal | null = null;
 let nextId = 1;
+
+function storedGoal(goalId: string, body: Record<string, unknown>): StoredGoal {
+  return {
+    id: goalId,
+    type: String(body.type ?? ''),
+    amount: String(body.amount ?? ''),
+    duration: Number(body.duration ?? 0),
+  };
+}
 
 function reset(): void {
   control = initialControl();
@@ -76,6 +93,7 @@ function reset(): void {
   bookmarks = [];
   notes = [];
   sessions = [];
+  goal = null;
   nextId = 1;
 }
 
@@ -339,7 +357,28 @@ async function userApi(req: IncomingMessage, res: ServerResponse, url: URL): Pro
   }
 
   if (path === '/goals/get-todays-plan' && method === 'GET') {
-    return send(res, 200, { success: true, data: { hasGoal: false } });
+    // Like QF, a plan is per goal type: a goal made as another type answers hasGoal false here.
+    const mine = goal !== null && goal.type === q.get('type');
+    return send(res, 200, {
+      success: true,
+      data: mine ? { hasGoal: true, goalId: goal?.id } : { hasGoal: false },
+    });
+  }
+  if (path === '/goals' && method === 'POST') {
+    if (goal) return send(res, 409, { message: 'Goal already exists', type: 'conflict', success: false });
+    goal = storedGoal(id(), body);
+    return send(res, 200, { success: true, data: { id: goal.id } });
+  }
+  const goalId = /^\/goals\/([^/]+)$/.exec(path)?.[1];
+  if (goalId && (method === 'PUT' || method === 'DELETE')) {
+    if (!goal || goal.id !== decodeURIComponent(goalId))
+      return send(res, 404, { message: 'Not found', type: 'not_found', success: false });
+    if (method === 'DELETE') {
+      goal = null;
+      return send(res, 200, { success: true, data: { message: 'deleted' } });
+    }
+    goal = storedGoal(goal.id, body);
+    return send(res, 200, { success: true, data: {} });
   }
   if (path === '/activity-days' && method === 'GET') {
     return send(res, 200, { data: [], pagination: { hasNextPage: false } });
@@ -360,9 +399,15 @@ async function controlEndpoint(req: IncomingMessage, res: ServerResponse): Promi
     if (typeof body.delayBookmarksMs === 'number' && body.delayBookmarksMs >= 0) {
       control.delayBookmarksMs = body.delayBookmarksMs;
     }
+    const seeded = body.goal;
+    if (seeded === null) goal = null;
+    else if (seeded !== undefined && typeof seeded === 'object') {
+      goal = storedGoal(id(), seeded as Record<string, unknown>);
+    }
   }
   send(res, 200, {
     control,
+    goal,
     bookmarks: bookmarks.map((b) => `${b.key}:${b.verseNumber}`),
     notes: notes.map((n) => ({ id: n.id, body: n.body, ranges: n.ranges })),
     session: sessions[0] ?? null,

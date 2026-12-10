@@ -9,7 +9,9 @@ export type QfErrorKind =
   | 'bad_request'
   | 'rate_limited'
   | 'server'
-  | 'parse';
+  | 'parse'
+  /** Our own: QF refuses to create a goal and no goal can be found to update. */
+  | 'goal_conflict';
 
 /**
  * Every failure from lib/qf. The message names the path and status only: never the token,

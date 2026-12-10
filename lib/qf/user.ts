@@ -1,6 +1,7 @@
 import 'server-only';
 import type { z } from 'zod';
 import { authEndpoints, QF_MUSHAF_ID } from '../auth/config.ts';
+import { QF_GOAL_RANGE, qfGoalDays, type SharedGoal } from '../goals/qf-goal.ts';
 import type { Note, ReadingSession } from '../progress/types.ts';
 import { parseVerseKey } from '../quran/verse-key.ts';
 import { decodeEntities } from '../text/entities.ts';
@@ -30,11 +31,13 @@ const PAGE_SIZE = 20;
 const NOTES_PAGE_SIZE = 50;
 const LATEST_NOTES_WINDOW = 20;
 const GOAL_TYPE = 'QURAN_PAGES';
+// A goal made on quran.com can be any of these; ours is a range. Asked in this order.
+const GOAL_TYPES = ['QURAN_RANGE', 'QURAN_PAGES', 'QURAN_TIME'] as const;
 
 type Query = Record<string, string | number | undefined>;
 
 interface Call<S extends z.ZodType> {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
   query?: Query;
   body?: unknown;
@@ -346,20 +349,92 @@ export async function deleteNote(token: string, key: string): Promise<void> {
 
 export interface GoalView {
   hasGoal: boolean;
+  goalId?: string | undefined;
   date?: string | undefined;
   progress?: number | undefined;
   pagesRead?: number | undefined;
   dailyTargetPages?: number | undefined;
 }
 
-export async function todaysGoal(token: string, timezone: string): Promise<GoalView> {
+async function planFor(token: string, timezone: string, type: string): Promise<GoalView> {
   const { data } = await call(token, {
     path: '/goals/get-todays-plan',
-    query: { type: GOAL_TYPE, mushafId: QF_MUSHAF_ID },
+    query: { type, mushafId: QF_MUSHAF_ID },
     timezone,
     schema: goalResponse,
   });
   return data;
+}
+
+export const todaysGoal = (token: string, timezone: string): Promise<GoalView> =>
+  planFor(token, timezone, GOAL_TYPE);
+
+/**
+ * The id of the reader's Quran goal, whatever its type: QF allows one, and one made on quran.com may
+ * be pages or time. Null when there is none.
+ */
+export async function findQuranGoalId(token: string, timezone: string): Promise<string | null> {
+  for (const type of GOAL_TYPES) {
+    const plan = await planFor(token, timezone, type);
+    if (plan.hasGoal && plan.goalId) return plan.goalId;
+  }
+  return null;
+}
+
+function goalBody(goal: SharedGoal) {
+  return { type: 'QURAN_RANGE', amount: QF_GOAL_RANGE, duration: qfGoalDays(goal), category: 'QURAN' };
+}
+
+function updateGoal(token: string, timezone: string, id: string, goal: SharedGoal): Promise<unknown> {
+  return call(token, {
+    method: 'PUT',
+    path: `/goals/${encodeURIComponent(id)}`,
+    query: { mushafId: QF_MUSHAF_ID },
+    body: goalBody(goal),
+    timezone,
+    schema: anyResponse,
+  });
+}
+
+/**
+ * Updates the reader's Quran goal, or creates it. A create QF refuses with 409 means a goal exists
+ * that we didn't see: find it once and update it. If it still can't be found, stop with
+ * `goal_conflict` rather than loop.
+ */
+export async function saveQuranGoal(token: string, timezone: string, goal: SharedGoal): Promise<void> {
+  const known = await findQuranGoalId(token, timezone);
+  if (known) {
+    await updateGoal(token, timezone, known, goal);
+    return;
+  }
+  try {
+    await call(token, {
+      method: 'POST',
+      path: '/goals',
+      query: { mushafId: QF_MUSHAF_ID },
+      body: goalBody(goal),
+      timezone,
+      schema: anyResponse,
+    });
+  } catch (error) {
+    if (!(error instanceof QfError && error.status === 409)) throw error;
+    const existing = await findQuranGoalId(token, timezone);
+    if (!existing) throw new QfError('goal_conflict', '/goals', 409);
+    await updateGoal(token, timezone, existing, goal);
+  }
+}
+
+/** No goal means nothing to remove. */
+export async function deleteQuranGoal(token: string, timezone: string): Promise<void> {
+  const id = await findQuranGoalId(token, timezone);
+  if (!id) return;
+  await call(token, {
+    method: 'DELETE',
+    path: `/goals/${encodeURIComponent(id)}`,
+    query: { category: 'QURAN' },
+    timezone,
+    schema: anyResponse,
+  });
 }
 
 export interface ActivityDay {

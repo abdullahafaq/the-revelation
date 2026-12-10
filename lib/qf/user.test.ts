@@ -259,6 +259,7 @@ describe('goal, activity and preferences', () => {
     const { todaysGoal, activityDays, preferences } = await load();
     expect(await todaysGoal('t', 'UTC')).toEqual({
       hasGoal: true,
+      goalId: 'g-1',
       date: '2023-09-30',
       progress: 0.695,
       pagesRead: 1.5,
@@ -271,6 +272,110 @@ describe('goal, activity and preferences', () => {
     expect(sent[1]?.url.searchParams.get('type')).toBe('QURAN');
     expect(sent[1]?.url.searchParams.get('from')).toBe('2023-09-01');
     expect(await preferences('t')).toEqual({ theme: 'sepia', readingOrder: 'revelation' });
+  });
+});
+
+describe('the Quran goal', () => {
+  const none = () => ok({ hasGoal: false });
+  const has = (goalId: string) => ok({ hasGoal: true, goalId });
+  const body = (days: number) => ({
+    type: 'QURAN_RANGE',
+    amount: '1:1-114:6',
+    duration: days,
+    category: 'QURAN',
+  });
+
+  it('finds a goal of any type, asking range, pages, then time', async () => {
+    replies = [none(), none(), has('g9')];
+    const { findQuranGoalId } = await load();
+    expect(await findQuranGoalId('t', 'UTC')).toBe('g9');
+    expect(sent.map((call) => call.url.searchParams.get('type'))).toEqual([
+      'QURAN_RANGE',
+      'QURAN_PAGES',
+      'QURAN_TIME',
+    ]);
+    expect(sent[0]?.url.pathname).toMatch(/\/goals\/get-todays-plan$/);
+    expect(sent[0]?.url.searchParams.get('mushafId')).toBe(String(QF_MUSHAF_ID));
+  });
+
+  it('stops at the first type that has a goal, and answers null when none does', async () => {
+    replies = [has('g1')];
+    const { findQuranGoalId } = await load();
+    expect(await findQuranGoalId('t', 'UTC')).toBe('g1');
+    expect(sent).toHaveLength(1);
+
+    sent.length = 0;
+    replies = [none(), none(), none()];
+    expect(await findQuranGoalId('t', 'UTC')).toBeNull();
+    expect(sent).toHaveLength(3);
+  });
+
+  it('updates the goal it finds', async () => {
+    replies = [has('g1'), ok()];
+    const { saveQuranGoal } = await load();
+    await saveQuranGoal('t', 'Asia/Karachi', { kind: 'months', months: 3 });
+    const put = sent[1];
+    expect(put?.method).toBe('PUT');
+    expect(put?.url.pathname).toMatch(/\/goals\/g1$/);
+    expect(put?.url.searchParams.get('mushafId')).toBe(String(QF_MUSHAF_ID));
+    expect(put?.body).toEqual(body(90));
+    expect(sent.every((call) => call.headers.get('x-timezone') === 'Asia/Karachi')).toBe(true);
+  });
+
+  it('creates the goal when there is none', async () => {
+    replies = [none(), none(), none(), ok({ id: 'new' })];
+    const { saveQuranGoal } = await load();
+    await saveQuranGoal('t', 'UTC', { kind: 'surah' });
+    const post = sent[3];
+    expect(post?.method).toBe('POST');
+    expect(post?.url.pathname).toMatch(/\/goals$/);
+    expect(post?.url.searchParams.get('mushafId')).toBe(String(QF_MUSHAF_ID));
+    expect(post?.body).toEqual(body(114));
+    expect(post?.headers.get('x-timezone')).toBe('UTC');
+  });
+
+  it('finds the id again and updates when the create answers 409', async () => {
+    replies = [none(), none(), none(), json({ success: false }, 409), has('g2'), ok()];
+    const { saveQuranGoal } = await load();
+    await saveQuranGoal('t', 'UTC', { kind: 'juz' });
+    expect(sent.map((call) => call.method)).toEqual(['GET', 'GET', 'GET', 'POST', 'GET', 'PUT']);
+    expect(sent[5]?.url.pathname).toMatch(/\/goals\/g2$/);
+    expect(sent[5]?.body).toEqual(body(210));
+  });
+
+  it('gives up with goal_conflict after one create and one re-find', async () => {
+    replies = [none(), none(), none(), json({ success: false }, 409), none(), none(), none()];
+    const { saveQuranGoal } = await load();
+    const error = await settle(saveQuranGoal('t', 'UTC', { kind: 'juz' }));
+    expect(kindOf(error)).toBe('goal_conflict');
+    expect(sent.filter((call) => call.method === 'POST')).toHaveLength(1);
+    expect(sent).toHaveLength(7);
+  });
+
+  it('does not retry a create that failed with a 5xx', async () => {
+    replies = [none(), none(), none(), json({}, 503)];
+    const { saveQuranGoal } = await load();
+    const error = await settle(saveQuranGoal('t', 'UTC', { kind: 'surah' }));
+    expect(kindOf(error)).toBe('server');
+    expect(sent.filter((call) => call.method === 'POST')).toHaveLength(1);
+  });
+
+  it('deletes the goal it finds, in the QURAN category', async () => {
+    replies = [has('g1'), ok({ message: 'deleted' })];
+    const { deleteQuranGoal } = await load();
+    await deleteQuranGoal('t', 'Asia/Karachi');
+    const del = sent[1];
+    expect(del?.method).toBe('DELETE');
+    expect(del?.url.pathname).toMatch(/\/goals\/g1$/);
+    expect(del?.url.searchParams.get('category')).toBe('QURAN');
+    expect(del?.headers.get('x-timezone')).toBe('Asia/Karachi');
+  });
+
+  it('makes no delete when there is no goal', async () => {
+    replies = [none(), none(), none()];
+    const { deleteQuranGoal } = await load();
+    await deleteQuranGoal('t', 'UTC');
+    expect(sent.some((call) => call.method === 'DELETE')).toBe(false);
   });
 });
 

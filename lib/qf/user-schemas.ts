@@ -49,6 +49,7 @@ const optionalNumber = z.number().optional();
 export const goalResponse = envelope(
   z.object({
     hasGoal: z.boolean(),
+    goalId: z.string().optional(),
     date: z.string().optional(),
     progress: optionalNumber,
     pagesRead: optionalNumber,
