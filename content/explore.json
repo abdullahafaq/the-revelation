@@ -1,0 +1,33 @@
+{
+  "hero": "scene.taif-dusk",
+  "cards": [
+    {
+      "id": "feelings",
+      "href": "/feelings",
+      "image": "scene.page-feelings",
+      "title": "Feelings",
+      "description": "Ten states of the heart, answered with ayahs, their occasion and a prophet's dua."
+    },
+    {
+      "id": "duas",
+      "href": "/duas",
+      "image": "scene.page-duas",
+      "title": "Duas",
+      "description": "The words the prophets called out with, on their timeline and by need."
+    },
+    {
+      "id": "story",
+      "href": "/story",
+      "image": "scene.hira-night",
+      "title": "Story mode",
+      "description": "Twenty-three years of revelation in six narrative parts, from Hira to Arafat."
+    },
+    {
+      "id": "they-ask",
+      "href": "/they-ask",
+      "image": "scene.makkah-night",
+      "title": "They Ask You…",
+      "description": "The questions people put to the Prophet ﷺ, who asked, and how revelation answered."
+    }
+  ]
+}

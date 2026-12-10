@@ -62,6 +62,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         feelings: 'scene.a',
         duas: 'scene.a',
         duasCalligraphy: 'scene.a',
+        theyAsk: 'scene.a',
         profile: 'scene.a',
       },
       signIn: false,
@@ -178,6 +179,26 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       pages: [{ id: 'quran', href: '/quran', subKey: 'pageSub' }],
       shortcuts: [],
       aliases: {},
+    },
+    explore: {
+      hero: 'scene.a',
+      cards: [
+        { id: 'feelings', href: '/feelings', image: 'scene.a', title: 'Feelings', description: 'Desc.' },
+      ],
+    },
+    theyAsk: {
+      questions: [
+        {
+          id: 'new-moons',
+          verses: ['2:189'],
+          topic: 'The new moons',
+          question: 'What are the new moons for?',
+          asker: 'People',
+          context: 'Context.',
+          source: 'Ibn Kathir on 2:189',
+          note: null,
+        },
+      ],
     },
     ...patch,
   };
@@ -311,6 +332,7 @@ describe('checkReferences', () => {
   it('needs a copy label for every nav and footer link', () => {
     expect(messages(bundle({ copy: { ...bundle().copy, nav: {} } }))).toEqual([
       'nav "quran" needs a label at nav.quran in copy/en.json',
+      'page "quran" needs a label at nav.quran in copy/en.json',
     ]);
   });
 
