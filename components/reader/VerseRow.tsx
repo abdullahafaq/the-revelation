@@ -164,6 +164,18 @@ export const VerseRow = memo(function VerseRow({
           <Icon name="reflections" size={14} />
           {t.chipReflections}
         </button>
+        <span aria-hidden="true" className={styles.dot}>
+          ·
+        </span>
+        <button
+          type="button"
+          className={styles.chip}
+          onClick={() => actions.sheet(key, 'words')}
+          aria-label={fill(t.chipWordsAria, { key })}
+        >
+          <Icon name="words" size={14} />
+          {t.chipWords}
+        </button>
         {storyIndex !== null ? (
           <button type="button" className={styles.story} onClick={() => actions.story(storyIndex)}>
             <Icon name="story" size={14} />

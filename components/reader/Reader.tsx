@@ -22,6 +22,7 @@ import {
   openVerseTab,
   type StudyPanelState,
   type StudyPanelView,
+  tapWordInReader,
 } from '@/lib/reader/study-panel';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
@@ -311,6 +312,21 @@ export function Reader({ data, t }: ReaderProps) {
     [],
   );
 
+  const playWord = useCallback(
+    (verse: Verse, position: number) => {
+      const url = verse.words.find((w) => w.position === position)?.audioUrl;
+      if (!url) return;
+      recitation.pause();
+      wordAudio.current?.pause();
+      wordAudio.current = new Audio(url);
+      void wordAudio.current.play().catch(() => undefined);
+      setFlash({ key: verse.key, position });
+      window.clearTimeout(flashTimer.current);
+      flashTimer.current = window.setTimeout(() => setFlash(null), WORD_FLASH_MS);
+    },
+    [recitation],
+  );
+
   // The row handlers read the latest state through a ref, so `actions` never changes identity and
   // the memoised rows don't all re-render as the recitation moves word by word.
   const handlers: VerseActions = {
@@ -367,15 +383,8 @@ export function Reader({ data, t }: ReaderProps) {
     },
     story: (index) => openSheet({ kind: 'verse-story', index }),
     word: (verse, position) => {
-      const url = verse.words.find((w) => w.position === position)?.audioUrl;
-      if (!url) return;
-      recitation.pause();
-      wordAudio.current?.pause();
-      wordAudio.current = new Audio(url);
-      void wordAudio.current.play().catch(() => undefined);
-      setFlash({ key: verse.key, position });
-      window.clearTimeout(flashTimer.current);
-      flashTimer.current = window.setTimeout(() => setFlash(null), WORD_FLASH_MS);
+      playWord(verse, position);
+      if (docked) setSheet((was) => tapWordInReader(was, verse.number, position, true));
     },
   };
   const latest = useRef(handlers);
@@ -678,6 +687,8 @@ export function Reader({ data, t }: ReaderProps) {
         docked={dockedMode}
         followAlong={prefs.followAlong}
         onFollowAlong={(followAlong) => updatePrefs({ followAlong })}
+        activeWord={flash}
+        onPlayWord={playWord}
         data={data}
         t={t}
         verses={pages.verses}

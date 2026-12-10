@@ -3,9 +3,11 @@ import {
   applyFollowAyah,
   followTargetAyah,
   isDockedPanel,
+  isHighlightedWord,
   isVerseView,
   openVerseTab,
   stepVerse,
+  tapWordInReader,
 } from './study-panel.ts';
 
 describe('study-panel', () => {
@@ -74,5 +76,22 @@ describe('study-panel', () => {
 
     const story = { open: true, view: { kind: 'story' as const } };
     expect(applyFollowAyah(story, 7)).toBe(story);
+  });
+
+  it('tapping a word switches an open docked panel to Words and leaves a closed panel closed', () => {
+    const dockedOpen = { open: true, view: { kind: 'verse' as const, ayah: 2, tab: 'tafsir' as const } };
+    expect(tapWordInReader(dockedOpen, 4, 3, true)).toEqual({
+      open: true,
+      view: { kind: 'verse', ayah: 4, tab: 'words', focusWord: 3 },
+    });
+
+    const closed = { open: false, view: null };
+    expect(tapWordInReader(closed, 4, 3, false)).toBe(closed);
+  });
+
+  it('highlights only the matching word position', () => {
+    expect(isHighlightedWord(3, 3)).toBe(true);
+    expect(isHighlightedWord(2, 3)).toBe(false);
+    expect(isHighlightedWord(3, null)).toBe(false);
   });
 });

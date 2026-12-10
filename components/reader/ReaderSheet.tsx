@@ -12,7 +12,7 @@ import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { ReflectFeed, ReflectKind, Tafsir, Verse } from '@/lib/qf/types';
 import { type NoteLoad, noteBox } from '@/lib/reader/note-box';
 import { coveredRange, isReflectFeed, isTafsir, type SheetTab, sheetUrl } from '@/lib/reader/sheet-data';
-import { type StudyPanelView, stepVerse } from '@/lib/reader/study-panel';
+import { isHighlightedWord, type StudyPanelView, stepVerse } from '@/lib/reader/study-panel';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { type SheetData, useSheetData } from '@/lib/reader/use-sheet-data';
 import { ordinal } from '@/lib/text/ordinal';
@@ -29,6 +29,8 @@ interface ReaderSheetProps {
   docked: boolean;
   followAlong: boolean;
   onFollowAlong(on: boolean): void;
+  activeWord: { key: string; position: number } | null;
+  onPlayWord(verse: Verse, position: number): void;
   data: ReaderData;
   t: ReaderCopy;
   verses: Verse[];
@@ -40,8 +42,8 @@ interface ReaderSheetProps {
 }
 
 /**
- * Board §6: the surah's story, one passage's story, Surah info, and one verse's Tafsir, Lessons
- * and Reflections (your own note above reviewed QuranReflect posts), stepped verse by verse.
+ * Board §6: the surah's story, one passage's story, Surah info, and one verse's Tafsir, Lessons,
+ * Reflections (your own note above reviewed QuranReflect posts) and Words, stepped verse by verse.
  */
 export function ReaderSheet({
   view,
@@ -49,6 +51,8 @@ export function ReaderSheet({
   docked,
   followAlong,
   onFollowAlong,
+  activeWord,
+  onPlayWord,
   data,
   t,
   verses,
@@ -82,12 +86,13 @@ export function ReaderSheet({
     title = fill(s.sheetTitleInfo, { surah: surah.name });
     body = <SurahInfo data={data} t={s} onStory={() => onView({ kind: 'story' })} />;
   } else if (view?.kind === 'verse') {
-    const { ayah, tab, toNote = false } = view;
+    const { ayah, tab, toNote = false, focusWord } = view;
     const key = `${surah.number}:${ayah}`;
     const tabs: { value: SheetTab; label: string }[] = [
       { value: 'tafsir', label: s.sheetTabTafsir },
       { value: 'lessons', label: s.sheetTabLessons },
       { value: 'reflections', label: s.sheetTabReflections },
+      { value: 'words', label: s.sheetTabWords },
     ];
     const step = (dir: 1 | -1) => {
       const next = stepVerse(view, dir, surah.versesCount);
@@ -100,7 +105,9 @@ export function ReaderSheet({
         ? s.sheetTitleTafsir
         : tab === 'lessons'
           ? s.sheetTitleLessons
-          : s.sheetTitleReflections,
+          : tab === 'reflections'
+            ? s.sheetTitleReflections
+            : s.sheetTitleWords,
       { key },
     );
     if (docked) {
@@ -164,7 +171,7 @@ export function ReaderSheet({
             />
           ) : tab === 'lessons' ? (
             <ReflectPanel key={key} surah={surah.number} ayah={ayah} kind="lessons" verseKey={key} t={t} />
-          ) : (
+          ) : tab === 'reflections' ? (
             <>
               <Note key={key} verseKey={key} t={t} reveal={toNote} />
               <ReflectPanel
@@ -176,10 +183,26 @@ export function ReaderSheet({
                 t={t}
               />
             </>
+          ) : (
+            <WordsPanel
+              key={key}
+              verse={verse}
+              verseKey={key}
+              focusWord={focusWord ?? null}
+              activeWord={activeWord?.key === key ? activeWord.position : null}
+              onPlayWord={onPlayWord}
+              t={s}
+            />
           )}
           {tab === 'tafsir' ? null : (
             <SourceLine
-              text={tab === 'lessons' ? s.sourceLessons : s.sourceReflections}
+              text={
+                tab === 'lessons'
+                  ? s.sourceLessons
+                  : tab === 'reflections'
+                    ? s.sourceReflections
+                    : s.sourceWords
+              }
               t={s}
               href={data.reportHref}
             />
@@ -596,6 +619,84 @@ function Note({ verseKey, t, reveal }: { verseKey: string; t: ReaderCopy; reveal
           </Button>
         )}
       </div>
+    </>
+  );
+}
+
+function WordsPanel({
+  verse,
+  verseKey,
+  focusWord,
+  activeWord,
+  onPlayWord,
+  t,
+}: {
+  verse: Verse | null;
+  verseKey: string;
+  focusWord: number | null;
+  activeWord: number | null;
+  onPlayWord(verse: Verse, position: number): void;
+  t: ReaderCopy['surah'];
+}) {
+  const gridRef = useRef<HTMLOListElement>(null);
+  const highlighted = activeWord ?? focusWord;
+
+  useEffect(() => {
+    if (focusWord === null) return;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frame = requestAnimationFrame(() => {
+      const card = gridRef.current?.querySelector<HTMLElement>(`[data-word-pos="${focusWord}"]`);
+      card?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusWord]);
+
+  if (!verse) return <Loading t={t} lines={[90, 76, 84]} />;
+  if (verse.words.length === 0) {
+    return <p className={styles.quiet}>{fill(t.wordsEmpty, { key: verseKey })}</p>;
+  }
+  return (
+    <>
+      <p className={styles.note}>{t.wordsNote}</p>
+      <ol ref={gridRef} dir="rtl" className={styles.wordsGrid}>
+        {verse.words.map((word) => {
+          const on = isHighlightedWord(word.position, highlighted);
+          return (
+            <li
+              key={word.position}
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: each word card is keyboard-reachable alongside its play button.
+              tabIndex={0}
+              data-word-pos={word.position}
+              data-highlighted={on ? '' : undefined}
+              className={styles.wordCard}
+            >
+              <span lang="ar" dir="rtl" className={styles.wordArabic}>
+                {word.text}
+              </span>
+              {word.transliteration ? (
+                <span dir="ltr" className={styles.wordTranslit}>
+                  {word.transliteration}
+                </span>
+              ) : null}
+              {word.translation ? (
+                <span dir="ltr" className={styles.wordMeaning}>
+                  {word.translation}
+                </span>
+              ) : null}
+              {word.audioUrl ? (
+                <button
+                  type="button"
+                  className={styles.wordPlay}
+                  onClick={() => onPlayWord(verse, word.position)}
+                  aria-label={fill(t.wordsPlayAria, { n: word.position })}
+                >
+                  <Icon name="play" size={13} />
+                </button>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
     </>
   );
 }

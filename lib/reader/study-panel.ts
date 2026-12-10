@@ -10,7 +10,7 @@ export type StudyPanelView =
   | { kind: 'verse-story'; index: number }
   | { kind: 'info' }
   /** `toNote`: arrived from a #note-N link ("Write about this ayah"), so bring the note box into view. */
-  | { kind: 'verse'; ayah: number; tab: SheetTab; toNote?: boolean };
+  | { kind: 'verse'; ayah: number; tab: SheetTab; toNote?: boolean; focusWord?: number };
 
 export interface StudyPanelState {
   view: StudyPanelView | null;
@@ -70,4 +70,23 @@ export function applyFollowAyah(state: StudyPanelState, targetAyah: number | nul
     return state;
   }
   return { open: true, view: { kind: 'verse', ayah: targetAyah, tab: state.view.tab } };
+}
+
+/**
+ * Tapping a word in the ayah text switches an already-open docked panel to that ayah's Words tab
+ * with that word highlighted; when closed (or on mobile) it leaves the panel alone.
+ */
+export function tapWordInReader(
+  state: StudyPanelState,
+  ayah: number,
+  position: number,
+  docked: boolean,
+): StudyPanelState {
+  if (!docked) return state;
+  return { open: true, view: { kind: 'verse', ayah, tab: 'words', focusWord: position } };
+}
+
+/** Whether a word card at `position` should be highlighted. */
+export function isHighlightedWord(position: number, highlightedWord: number | null): boolean {
+  return highlightedWord !== null && position === highlightedWord;
 }
