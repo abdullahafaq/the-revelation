@@ -727,6 +727,7 @@
     "statAyahsLine": "of 6,236 in the Quran",
     "statReflectionsLabel": "Reflections written",
     "statReflectionsLine": "Only you can see them",
+    "reflectionsFailed": "Couldn't load your reflections.",
     "yearHeading": "Your year with the Quran",
     "yearAria": "Year",
     "previousYearAria": "Previous year",

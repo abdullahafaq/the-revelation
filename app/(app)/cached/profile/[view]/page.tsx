@@ -116,6 +116,7 @@ export default async function Page({ params }: Props) {
               statAyahsLine: profile.statAyahsLine,
               statReflectionsLabel: profile.statReflectionsLabel,
               statReflectionsLine: profile.statReflectionsLine,
+              reflectionsFailed: profile.reflectionsFailed,
               chaptersHeading: profile.chaptersHeading,
               chapterAria: profile.chapterAria,
               balanceEmpty: profile.balanceEmpty,

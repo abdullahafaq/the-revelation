@@ -44,6 +44,15 @@
   color: var(--ink-2);
 }
 
+.numberSkeleton {
+  width: var(--profile-skeleton-stat-num-w);
+  height: var(--profile-stat-num);
+}
+
+.retry {
+  align-self: flex-start;
+}
+
 .ring {
   flex: none;
   width: var(--profile-stat-ring);

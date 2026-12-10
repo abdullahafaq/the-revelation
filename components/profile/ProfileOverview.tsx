@@ -56,6 +56,7 @@ interface OverviewCopy {
   statAyahsLine: string;
   statReflectionsLabel: string;
   statReflectionsLine: string;
+  reflectionsFailed: string;
   chaptersHeading: string;
   chapterAria: string;
   balanceEmpty: string;
@@ -108,10 +109,10 @@ export function ProfileOverview({
   loadingLabel,
   error,
 }: ProfileOverviewProps) {
-  const { progress, retry } = useOverviewProgress();
+  const { reads, notes, retry, retryNotes } = useOverviewProgress();
   const narrow = useNarrow();
 
-  if (progress.status === 'loading') {
+  if (reads.status === 'loading') {
     return (
       <div role="status" aria-busy="true">
         <span className="visually-hidden">{loadingLabel}</span>
@@ -119,7 +120,7 @@ export function ProfileOverview({
       </div>
     );
   }
-  if (progress.status === 'error') {
+  if (reads.status === 'error') {
     return (
       <div className={styles.grid}>
         <div className={styles.error}>
@@ -129,7 +130,13 @@ export function ProfileOverview({
     );
   }
 
-  const { readSurahs, readJuz, notes } = progress;
+  const { readSurahs, readJuz } = reads.value;
+  const notesPending =
+    notes.status === 'ready'
+      ? undefined
+      : notes.status === 'loading'
+        ? ('loading' as const)
+        : { line: copy.reflectionsFailed, retryLabel: error.retry, onRetry: retryNotes };
   const name = (surah: number) => data.names[surah] ?? '';
   const readCount = Object.keys(readSurahs).length;
   // As Journey's juz road counts them: marked read, or every surah it touches read.
@@ -201,7 +208,7 @@ export function ProfileOverview({
           { n: weekTotal },
         );
 
-  const latest = latestNote(notes);
+  const latest = notes.status === 'ready' ? latestNote(notes.value) : null;
   const nextSurah = next === null ? null : name(next);
 
   return (
@@ -254,8 +261,9 @@ export function ProfileOverview({
       />
       <StatCard
         label={copy.statReflectionsLabel}
-        value={notes.length.toLocaleString('en')}
-        line={copy.statReflectionsLine}
+        value={notes.status === 'ready' ? notes.value.length.toLocaleString('en') : ''}
+        line={notesPending && notesPending !== 'loading' ? notesPending.line : copy.statReflectionsLine}
+        pending={notesPending}
       />
       <ChaptersCard heading={copy.chaptersHeading} rows={rows} note={balanceNote} />
       <WeekCard
@@ -296,6 +304,7 @@ export function ProfileOverview({
           label: copy.reflectFirstButton,
           href: readerHref(next ?? 1),
         }}
+        pending={notesPending}
       />
     </div>
   );

@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/Button';
+import { Skeleton } from '@/components/ui/Skeleton';
 import styles from './StatCard.module.css';
 
 interface StatCardProps {
@@ -10,13 +12,38 @@ interface StatCardProps {
   percent?: number;
   /** 0 to 100: draws the ring beside the number. */
   ring?: number;
+  /**
+   * The number's read is still on its way (a shimmer in its place), or it failed: then `line` says
+   * so and a retry sits under it, with no number.
+   */
+  pending?: 'loading' | { retryLabel: string; onRetry(): void } | undefined;
 }
 
 // The ring's circle: r 16 in a 40 box, so its length is 2 pi r, as the board's 100.5 dash.
 const RING_LENGTH = 100.5;
 
 /** One of the Overview's four stats (board §3): a label, the number, a line, and its progress. */
-export function StatCard({ label, value, of, line, percent, ring }: StatCardProps) {
+export function StatCard({ label, value, of, line, percent, ring, pending }: StatCardProps) {
+  if (pending !== undefined) {
+    return (
+      <article className={styles.card} aria-busy={pending === 'loading' || undefined}>
+        <span className={styles.label}>{label}</span>
+        {pending === 'loading' ? (
+          <>
+            <Skeleton shape="text" className={styles.numberSkeleton} />
+            <span className={styles.line}>{line}</span>
+          </>
+        ) : (
+          <>
+            <span className={styles.line}>{line}</span>
+            <Button variant="link" className={styles.retry} onClick={pending.onRetry}>
+              {pending.retryLabel}
+            </Button>
+          </>
+        )}
+      </article>
+    );
+  }
   return (
     <article className={styles.card}>
       <span className={styles.label}>{label}</span>

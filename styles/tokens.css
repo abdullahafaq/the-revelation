@@ -1017,6 +1017,7 @@
   --profile-grid-gap: var(--space-4);
   --profile-skeleton-tab-w: 104px;
   --profile-skeleton-stat-h: 132px;
+  --profile-skeleton-stat-num-w: 2ch;
   --profile-skeleton-block-h: 420px;
   --profile-skeleton-road-h: 300px;
   --profile-skeleton-reflection-h: 170px;

@@ -51,3 +51,8 @@
 .start {
   align-self: flex-start;
 }
+
+/* Two lines of the quote's size while the notes load. */
+.pending {
+  height: calc(var(--text-xl) * 3);
+}
