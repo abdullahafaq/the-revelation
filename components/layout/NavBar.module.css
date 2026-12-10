@@ -1,5 +1,7 @@
 .bar {
   position: fixed;
+  /* Held still while a page enters (styles/view-transitions.css). */
+  view-transition-name: site-nav;
   z-index: 20;
   top: var(--nav-top);
   left: 50%;
@@ -196,6 +198,7 @@
 
   .tabbar {
     position: fixed;
+    view-transition-name: site-tabbar;
     z-index: 20;
     right: var(--space-3);
     bottom: var(--space-3-5);

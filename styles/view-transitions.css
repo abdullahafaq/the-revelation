@@ -1,0 +1,69 @@
+/*
+ * Page entries on client navigations (D-106). React tags the leaving page `page-exit` and the new one
+ * `page-enter`; everything else (the root) swaps without animating, and the nav bars stay still on
+ * top so the eye has a fixed point while only the page changes.
+ */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(site-nav),
+::view-transition-group(site-tabbar) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(site-nav),
+::view-transition-old(site-tabbar) {
+  display: none;
+}
+
+::view-transition-new(site-nav),
+::view-transition-new(site-tabbar) {
+  animation: none;
+}
+
+::view-transition-group(*.page-enter),
+::view-transition-group(*.page-exit) {
+  animation-duration: var(--dur-page-enter);
+}
+
+::view-transition-old(*.page-exit) {
+  animation: page-exit var(--dur-page-exit) var(--ease-out) both;
+}
+
+::view-transition-new(*.page-enter) {
+  animation: page-enter var(--dur-page-enter) var(--ease-spring) var(--dur-page-delay) both;
+}
+
+@keyframes page-exit {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--page-rise));
+  }
+}
+
+/* A fade only: no movement for anyone who asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(*.page-enter) {
+    animation-name: page-fade-in;
+  }
+
+  @keyframes page-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
