@@ -27,6 +27,7 @@ const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', impor
     string
   >;
   today: Record<'ramadanMarkRead' | 'ramadanMarkedReadUndo', string>;
+  journey: Record<'orderAria' | 'modeMushaf', string>;
 };
 
 const READ_KEY = 'rv:v1:read';
@@ -237,4 +238,35 @@ test("the year's heatmap opens a day with a click and walks the days with the ke
 
   await page.getByRole('button', { name: copy.profile.selectedDayCloseAria }).click();
   await expect(today).toHaveAttribute('aria-selected', 'false');
+});
+
+test('Your road switches between Revelation order and Mushaf, remembers the choice, and links Journey in the same order', async ({
+  page,
+}) => {
+  await page.goto('/profile');
+  await settled(page);
+
+  const group = page.getByRole('radiogroup', { name: copy.journey.orderAria });
+  const rev = group.getByRole('radio').first();
+  const mushaf = group.getByRole('radio', { name: copy.journey.modeMushaf, exact: true });
+  const journeyLink = page.getByRole('link', { name: /Open Journey/i });
+
+  await expect(rev).toHaveAttribute('aria-checked', 'true');
+  await expect(journeyLink).toHaveAttribute('href', '/journey');
+
+  await mushaf.click();
+  await expect(mushaf).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#pf-road')).toContainText('Juz 1–5');
+  await expect(journeyLink).toHaveAttribute('href', '/journey?order=mushaf');
+  await axe(page);
+
+  await page.reload();
+  await settled(page);
+  await expect(mushaf).toHaveAttribute('aria-checked', 'true');
+  await expect(journeyLink).toHaveAttribute('href', '/journey?order=mushaf');
+
+  await mushaf.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(rev).toHaveAttribute('aria-checked', 'true');
+  await expect(journeyLink).toHaveAttribute('href', '/journey');
 });

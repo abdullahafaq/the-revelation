@@ -1,3 +1,5 @@
+import type { JourneyMode } from '../journey/layout-types.ts';
+
 export type ReaderTheme = 'ivory' | 'night';
 
 export interface ReaderPrefs {
@@ -9,6 +11,8 @@ export interface ReaderPrefs {
   wordByWord: boolean;
   mode: 'verse' | 'reading';
   readingTab: 'arabic' | 'translation';
+  /** Which order Profile's "Your road" card shows. */
+  roadOrder: JourneyMode;
 }
 
 export interface ReadingSession {

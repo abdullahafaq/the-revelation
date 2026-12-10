@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JourneyPage } from '@/components/journey/JourneyPage';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { copy, copyGroup } from '@/lib/content/copy';
+import { getSite } from '@/lib/content/site';
 import { loadJourney } from '@/lib/journey/load-journey';
 import type { JourneyCopy } from '@/lib/journey/types';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
+import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 // Reached only through the /journey rewrite; proxy.ts 404s this path when asked for directly (D-037).
 // Surah names come from QF, which may be kept a week at most: re-render every 6 days (D-023).
@@ -19,11 +23,11 @@ export function generateStaticParams(): { view: string }[] {
   return [];
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: copy('journey.metaTitle'),
   description: copy('journey.metaDescription'),
-  alternates: { canonical: HIDDEN_PAGES.journey },
-};
+  path: HIDDEN_PAGES.journey,
+});
 
 // Strings travel to the client once, as templates; the client never imports lib/content.
 const journeyCopy: JourneyCopy = { journey: copyGroup('journey'), common: copyGroup('common') };
@@ -31,5 +35,16 @@ const journeyCopy: JourneyCopy = { journey: copyGroup('journey'), common: copyGr
 export default async function Journey({ params }: Props) {
   if ((await params).view !== HIDDEN_PARAM) notFound();
   const data = await loadJourney();
-  return <JourneyPage data={data} t={journeyCopy} />;
+  const site = getSite();
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd(site.url, [
+          { name: copy('seo.breadcrumbHome'), path: '/' },
+          { name: copy('nav.journey'), path: HIDDEN_PAGES.journey },
+        ])}
+      />
+      <JourneyPage data={data} t={journeyCopy} />
+    </>
+  );
 }

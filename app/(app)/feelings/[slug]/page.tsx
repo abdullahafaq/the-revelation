@@ -4,11 +4,15 @@ import { FeelingHero } from '@/components/feelings/FeelingHero';
 import { FeelingReading } from '@/components/feelings/FeelingReading';
 import { FeelingSession } from '@/components/feelings/FeelingSession';
 import { FeelingsNote } from '@/components/feelings/FeelingsNote';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { copy, copyGroup } from '@/lib/content/copy';
 import { getReportHref, getSite } from '@/lib/content/site';
 import { loadFeeling } from '@/lib/feelings/load-feeling';
 import type { FeelingsCopy } from '@/lib/feelings/types';
+import { HIDDEN_PAGES } from '@/lib/routes/hidden-pages';
+import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { fill } from '@/lib/text/template';
 
 // Built from QF ayahs, which may be kept a week at most: re-render every 6 days (D-023).
@@ -31,10 +35,11 @@ async function feelingFrom(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const view = await feelingFrom(params);
-  return {
+  return pageMetadata({
     title: fill(copy('feelings.whenYouFeelHeading'), { feeling: view.label.toLowerCase() }),
     description: view.line,
-  };
+    path: `/feelings/${view.slug}`,
+  });
 }
 
 // The page's strings travel to the client once, as templates; the client never imports lib/content.
@@ -49,6 +54,13 @@ export default async function FeelingPage({ params }: Props) {
   const site = getSite();
   return (
     <FeelingSession view={view} t={feelingsCopy} reciterId={site.quran.defaultReciterId}>
+      <JsonLd
+        data={breadcrumbJsonLd(site.url, [
+          { name: copy('seo.breadcrumbHome'), path: '/' },
+          { name: copy('nav.feelings'), path: HIDDEN_PAGES.feelings },
+          { name: view.label, path: `/feelings/${view.slug}` },
+        ])}
+      />
       <div className={surahNameFont.variable}>
         <FeelingHero
           imageKey={site.heroes.feelings}

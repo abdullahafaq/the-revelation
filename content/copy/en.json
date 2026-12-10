@@ -22,7 +22,7 @@
     "duas": "Duas",
     "sources": "How we source stories",
     "report": "Report an error",
-    "privacy": "Privacy",
+    "privacy": "Privacy and Terms",
     "backToTop": "Back to top",
     "credit": "Quran text and translation from Quran Foundation · Translation: {translation}{recitation} · Revelation order: Tanzil · Built for BuildGood 2026",
     "fontsCredit": "Quran fonts provided by Quran Foundation",
@@ -511,7 +511,15 @@
     "momentPreviousAria": "Previous",
     "momentNext": "Next",
     "momentStart": "Start reading",
-    "momentSkip": "Skip to reading"
+    "momentSkip": "Skip to reading",
+    "storySectionHeading": "The story behind {surah}",
+    "storySectionWhen": "When",
+    "storySectionWhere": "Where",
+    "storySectionWhy": "Why",
+    "storySectionWhenText": "{year} · {stage}",
+    "storySectionWhenFallback": "{years} · {era} · revealed {ordinal}",
+    "storySectionWhereFallback": "Revealed in {place}.",
+    "storySectionSource": "Source: {source}"
   },
   "journey": {
     "metaTitle": "The Journey",
@@ -689,6 +697,7 @@
     "reportErrorLink": "Report an error"
   },
   "profile": {
+    "metaDescription": "Your reading progress, journal reflections, bookmarks and settings on this device or synced with Quran ID.",
     "pageAria": "Profile",
     "guestName": "Guest",
     "badgeAria": "Profile badge for {name}",
@@ -708,6 +717,8 @@
     "roadTitleComplete": "All 114 stops · The road is complete",
     "roadNext": "Next: {surah} · about {time}",
     "roadComplete": "Every surah, in the order it came down.",
+    "roadCompleteMushaf": "Every surah, from Al-Fatihah to An-Nas.",
+    "roadOrderRevelation": "Revelation order",
     "roadSign": "{chapter} · {year}",
     "roadTimeMinutes": "{n} min",
     "roadTimeHours": "{h} h {m} min",
@@ -934,6 +945,7 @@
     "signedInButton": "✓ Signed in as {name}"
   },
   "search": {
+    "metaDescription": "Search surahs, verses, juz, feelings and words in the Quran.",
     "openAria": "Search",
     "dialogAria": "Search",
     "inputAria": "Search surahs, juz, feelings and pages",
@@ -1035,5 +1047,53 @@
     "reciter": "Reciter",
     "results": "Results",
     "reportError": "Report an error"
+  },
+  "seo": {
+    "keywords": "Quran, revelation order, surah stories, asbab al-nuzul, mushaf, Islamic history",
+    "surahTitle": "{name} · Surah {n}",
+    "surahDescription": "{era} surah, revealed {ordinal}. {line}",
+    "surahDescriptionNoLine": "{era} surah, revealed {ordinal}.",
+    "breadcrumbHome": "Home"
+  },
+  "sources": {
+    "metaTitle": "How we source stories",
+    "metaDescription": "Where the Quran text, translation, recitation, revelation order and surah stories on The Revelation come from.",
+    "eyebrow": "SOURCES",
+    "title": "How we source stories",
+    "lead": "The Quran text on this site comes directly from the Quran Foundation. The historical context around each surah is our own summary of cited classical works, open to correction.",
+    "quranHeading": "Quran text, translation and recitation",
+    "quranBody": "We never type, generate or store Quran text ourselves. Every Arabic verse (Uthmani Hafs script), English translation (Saheeh International), tafsir (Ibn Kathir), chapter recitation, word-by-word timing and Quran font is fetched from the Quran Foundation.",
+    "quranLinkLabel": "Visit Quran Foundation",
+    "orderHeading": "Revelation order",
+    "orderBody": "Scholars have recorded more than one traditional ordering of the surahs by revelation. This site uses the widely cited Tanzil revelation order as one traditional order, alongside the standard mushaf order and juz divisions.",
+    "storiesHeading": "How each story is written and checked",
+    "storiesBody": "Each surah story, Journey chapter, Story part, feeling note and dua note is written by us from cited classical sources — including Sahih al-Bukhari, Sahih Muslim, Ibn Hisham's Sirah and classical tafsir — and names its source beside the text. Every verse reference is checked against Quran Foundation metadata so no verse key can drift out of range.",
+    "storiesReviewBody": "These stories have not yet been reviewed by scholars. If you spot a mistake, a missing citation or a stronger narration, please let us know through Report an error.",
+    "reportLinkLabel": "Report an error"
+  },
+  "privacy": {
+    "metaTitle": "Privacy and Terms",
+    "metaDescription": "What this device stores, what Quran ID sign-in keeps, how to delete your data, and terms of use for The Revelation.",
+    "eyebrow": "PRIVACY AND TERMS",
+    "title": "Privacy and Terms",
+    "lead": "Everything on The Revelation works without an account. There is no tracking, no advertising and no analytics.",
+    "privacyHeading": "Privacy",
+    "deviceHeading": "What this device stores",
+    "deviceBody": "When you read on this site, your browser's local storage keeps your read surahs, juz marked read, bookmarks, notes, reading place, reading goal and reading settings (text sizes, reciter, word by word, theme and road order). This data stays on your device.",
+    "accountHeading": "What Quran ID sign-in keeps",
+    "accountBody": "Signing in with Quran ID is optional. When you sign in, this site sets an httpOnly session cookie (lasting up to 30 days) so it can talk to Quran Foundation on your behalf. Your bookmarks, notes, reading goal and reading activity live in your Quran ID account on quran.com. Signing out here removes this site's cookie without affecting your Quran ID account.",
+    "trackingHeading": "No tracking or analytics",
+    "trackingBody": "This site runs no analytics scripts, no advertising trackers and no third-party cookies.",
+    "deleteHeading": "Deleting this device's data",
+    "deleteBody": "You can clear everything stored in this browser at any time from Profile → Settings using Delete this device's data. Clearing this device does not change your Quran ID account.",
+    "settingsLinkLabel": "Open Profile Settings",
+    "termsHeading": "Terms",
+    "termsNonCommercial": "The Revelation is a free, non-commercial project built to help readers engage with the Quran and the context of its revelation.",
+    "termsQuran": "Quran text, translations, tafsir, audio and fonts are provided by the Quran Foundation and remain subject to Quran Foundation's own terms.",
+    "termsStories": "The historical summaries and story notes are our own summaries of the classical sources listed on How we source stories. They are not scholar-reviewed rulings or fatwas, and any error can be reported through Report an error.",
+    "termsAsIs": "This site is provided as is, without warranty of any kind.",
+    "sourcesLinkLabel": "How we source stories",
+    "quranFoundationLinkLabel": "Quran Foundation",
+    "reportLinkLabel": "Report an error"
   }
 }

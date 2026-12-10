@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { AllYear } from '@/components/landing/AllYear';
 import { BuiltWithCare } from '@/components/landing/BuiltWithCare';
 import { Hero } from '@/components/landing/Hero';
@@ -6,6 +7,7 @@ import { LandingFooter } from '@/components/landing/LandingFooter';
 import { LandingNav } from '@/components/landing/LandingNav';
 import { TwentyThreeYears } from '@/components/landing/TwentyThreeYears';
 import { Logo } from '@/components/layout/Logo';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { copy, pageCopy } from '@/lib/content/copy';
 import { getFeelings } from '@/lib/content/feelings';
 import { getImage } from '@/lib/content/images';
@@ -17,12 +19,21 @@ import { getChapter, getVerse } from '@/lib/qf/content';
 import { QfError } from '@/lib/qf/errors';
 import { getChapterMeta } from '@/lib/quran/chapters';
 import { parseVerseKey } from '@/lib/quran/verse-key';
+import { landingJsonLd } from '@/lib/seo/json-ld';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { orderTiles } from '@/lib/ui/orders';
 import { makeStars } from '@/lib/ui/stars';
 import styles from './page.module.css';
 
 // Hourly, so a QF outage at deploy time heals quickly (D-027); well within QF's one-week limit (D-023).
 export const revalidate = 3600;
+
+const siteMeta = getSite();
+export const metadata: Metadata = pageMetadata({
+  ogTitle: siteMeta.name,
+  description: siteMeta.description,
+  path: '/',
+});
 
 const IDS = {
   inside: 'inside',
@@ -84,6 +95,7 @@ export default async function LandingPage() {
 
   return (
     <>
+      <JsonLd data={landingJsonLd(site)} />
       <LandingNav
         logo={<Logo name={site.name} mark={copy('shell.logoMark')} tone="light" size={32} />}
         logoLabel={copy('landing.logoAria')}

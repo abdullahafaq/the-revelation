@@ -124,6 +124,7 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
     era: {
       id: era.id,
       title: era.title,
+      years: era.years,
       surahs: stories
         .filter((s) => s.chapter === era.id)
         .map((s) => s.number)

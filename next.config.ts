@@ -28,8 +28,9 @@ const nextConfig: NextConfig = {
           allow: { 'media-src': [...QF_AUDIO_HOSTS] },
         }),
       },
-      // The styleguide is for us, not for search engines.
+      // The styleguide and OAuth callback are not for search engines.
       { source: '/styleguide', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/callback', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
   },
 };
