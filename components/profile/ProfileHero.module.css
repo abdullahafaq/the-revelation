@@ -19,7 +19,8 @@
   flex: 1;
   flex-direction: column;
   gap: var(--space-1-5);
-  min-width: var(--profile-hero-text-min);
+  /* The board's 200 px, but never wider than the row (a phone zoomed to 200 % is narrower). */
+  min-width: min(var(--profile-hero-text-min), 100%);
 }
 
 .kicker {
