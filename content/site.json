@@ -74,7 +74,8 @@
     }
   ],
   "heroes": {
-    "quran": "scene.makkah-predawn"
+    "quran": "scene.makkah-predawn",
+    "feelings": "scene.desert-night"
   },
   "signIn": true,
   "quran": {

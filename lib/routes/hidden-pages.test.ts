@@ -10,6 +10,7 @@ describe('isHiddenPath', () => {
       '/cached/quran/all/',
       '/cached/quran/x',
       '/cached/today/all',
+      '/cached/feelings/all',
       '/cached/journey/all',
       '/cached/x',
     ]) {

@@ -57,7 +57,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       nav: [{ id: 'quran', href: '/quran', icon: 'quran' }],
       search: { href: '/search' },
       footerLinks: [{ id: 'privacy', href: '/privacy' }],
-      heroes: { quran: 'scene.a' },
+      heroes: { quran: 'scene.a', feelings: 'scene.a' },
       signIn: false,
       quran: { translationId: 1, tafsirId: 1, defaultReciterId: 1, hiddenReciters: [] },
     },

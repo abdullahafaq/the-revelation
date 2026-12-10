@@ -14,6 +14,7 @@ export const HIDDEN_PAGES = {
   today: '/today',
   journey: '/journey',
   story: '/story',
+  feelings: '/feelings',
 } as const;
 
 export type HiddenPage = keyof typeof HIDDEN_PAGES;

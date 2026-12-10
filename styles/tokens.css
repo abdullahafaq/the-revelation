@@ -998,6 +998,44 @@
   --account-row-pad: var(--space-5-5);
   --account-gap: var(--space-5-5);
 
+  /* Feelings (Comfort board): the grid of feelings, and one feeling's reading card. Phone values below. */
+  --feel-title: 60px;
+  --feel-lead: 18px;
+  --feel-lead-max: 660px;
+  --feel-grid-overlap: 60px;
+  --feel-cols: 5;
+  --feel-gap: 16px;
+  --feel-grid-pad-b: 56px;
+  --feel-tile-min: 132px;
+  --feel-tile-pad: 22px;
+  --feel-tile-label: 24px;
+  --feel-tile-label-long: 20px;
+  --feel-tile-arabic: 28px;
+  --feel-read-max: 760px;
+  --feel-word: 80px;
+  --feel-heading: 42px;
+  --feel-head-gap: 22px;
+  --feel-read-overlap: 56px;
+  --feel-read-pad: 44px;
+  --feel-read-pad-b: 56px;
+  --feel-quran: 38px;
+  --feel-en: 23px;
+  --feel-story: 16px;
+  --feel-progress-w: 120px;
+  --feel-progress-track: rgb(251 246 236 / 0.25);
+  --feel-en-max: 600px;
+  --feel-note-max: 720px;
+  --feel-story-max: 60ch;
+  --feel-leading-word: 1.25;
+  --feel-leading-en: 1.45;
+  --feel-leading-story: 1.65;
+  --feel-surface: inset 0 0 0 1px rgb(27 26 46 / 0.06), 0 30px 60px -36px rgb(60 40 10 / 0.32);
+  /* The card's own ivory, so the bar shows no band over it: a fade only above the buttons, then solid. */
+  --feel-pin-bg: var(--ivory-50);
+  --feel-pin-fade: linear-gradient(180deg, transparent 0, var(--feel-pin-bg) var(--space-6));
+  --feel-word-glow: 0 0 18px rgb(217 164 65 / 0.55), 0 0 2px rgb(217 164 65 / 0.4);
+  --tracking-eyebrow-sm: 0.14em;
+
   /* Layout */
   --content-max: 1200px;
   --reading-max: 680px;
@@ -1074,6 +1112,26 @@
     --nav-reserve: 76px;
     --reader-nav-band: 70px;
     --dusk-h: 110px;
+    --feel-title: 40px;
+    --feel-lead: 16px;
+    --feel-grid-overlap: 40px;
+    --feel-cols: 2;
+    --feel-gap: 12px;
+    --feel-tile-min: 118px;
+    --feel-tile-pad: 16px;
+    --feel-tile-label: 21px;
+    --feel-tile-label-long: 17px;
+    --feel-tile-arabic: 22px;
+    --feel-word: 52px;
+    --feel-heading: 30px;
+    --feel-head-gap: 14px;
+    --feel-read-overlap: 28px;
+    --feel-read-pad: 22px;
+    --feel-read-pad-b: 40px;
+    --feel-quran: 28px;
+    --feel-en: 19px;
+    --feel-story: 15px;
+    --feel-progress-w: 64px;
     --today-hero-min: 440px;
     --today-paint-extra: 240px;
     --today-h1: 44px;

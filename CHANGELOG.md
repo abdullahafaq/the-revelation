@@ -12,6 +12,8 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 - Profile has an account row: who you're signed in as, Sign in or Sign out, and the Quran Foundation credit.
 - The Profile tab and the landing page's Sign in link show your first initial in a gold badge once you're signed in.
 - If your session can't be renewed, you're told you've been signed out and your progress stays on the device.
+- Feelings (D-046): "How are you feeling?" opens ten feelings. Each one is answered only from the Quran: three ayahs, each with the story of when it came down, then a prophet's dua, one card at a time, with recitation. Use Next, the arrow keys or a swipe. "Write about this ayah" opens your note on that ayah in the reader, and "Read the whole surah" opens the surah. Draft stories are labelled as drafts.
+- A link to `/quran/<surah>#note-<ayah>` opens the reader with your note on that ayah in view.
 
 ### Fixed
 

@@ -11,3 +11,10 @@ export function getSite(): Site {
 export function isReciterShown(id: number): boolean {
   return !site.quran.hiddenReciters.includes(id);
 }
+
+const REPORT_LINK_ID = 'report';
+
+/** Where "Report an error" goes: the footer's report link, or the site itself if it was removed. */
+export function getReportHref(): string {
+  return site.footerLinks.find((l) => l.id === REPORT_LINK_ID)?.href ?? site.url;
+}
