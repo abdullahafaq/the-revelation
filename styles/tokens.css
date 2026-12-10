@@ -1063,6 +1063,17 @@
   --profile-week-chart-min: 150px;
   --profile-reflection-clamp: 5;
 
+  /* Profile board §10, Bookmarks: a card per surah, its ayahs' text clamped with a fade past the board's lengths. */
+  --profile-bookmark-pad: 6px 22px;
+  --profile-bookmark-remove: 30px;
+  --profile-bookmark-ar-ink: #14183a;
+  --profile-bookmark-tr: 16px;
+  --profile-bookmark-ar-max: 3.8em;
+  --profile-bookmark-tr-max: 4.65em;
+  --profile-bookmark-ar-fade: linear-gradient(180deg, #000 55%, transparent 100%);
+  --profile-bookmark-tr-fade: linear-gradient(180deg, #000 58%, transparent 100%);
+  --profile-skeleton-bookmark-h: 228px;
+
   /* Profile board §11, the settings rows' segmented pills (segRows), and #goal's scroll and gold flash. */
   --profile-seg-h: 34px;
   --profile-seg-pad-x: 13px;

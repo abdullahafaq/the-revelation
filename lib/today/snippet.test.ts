@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { snippetFrom, snippetUrl } from './snippet.ts';
+import { snippetFrom, snippetUrl, verseTextsFrom } from './snippet.ts';
 
 const page = {
   verses: [
@@ -26,5 +26,33 @@ describe('snippetFrom', () => {
     expect(snippetFrom(page, 52)).toBeNull();
     expect(snippetFrom({ verses: 'nope' }, 51)).toBeNull();
     expect(snippetFrom(null, 51)).toBeNull();
+  });
+});
+
+describe('verseTextsFrom', () => {
+  it('maps each ayah on the page to its Arabic and translation', () => {
+    const texts = verseTextsFrom({
+      verses: [
+        { number: 1, text: ' ar 1 ', translation: ' tr 1 ', words: [] },
+        { number: 2, text: 'ar 2', translation: 'tr 2' },
+      ],
+    });
+    expect(texts?.get(1)).toEqual({ arabic: 'ar 1', translation: 'tr 1' });
+    expect(texts?.get(2)).toEqual({ arabic: 'ar 2', translation: 'tr 2' });
+  });
+
+  it('leaves out an ayah with no Arabic or no translation', () => {
+    const texts = verseTextsFrom({
+      verses: [
+        { number: 1, text: '', translation: 'tr' },
+        { number: 2, text: 'ar', translation: '  ' },
+      ],
+    });
+    expect(texts?.size).toBe(0);
+  });
+
+  it('is null for a malformed body', () => {
+    expect(verseTextsFrom({ verses: [{ number: 1, translation: 'tr' }] })).toBeNull();
+    expect(verseTextsFrom(null)).toBeNull();
   });
 });

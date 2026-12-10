@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AccountRow } from '@/components/account/AccountRow';
 import { PaintedHero } from '@/components/layout/PaintedHero';
+import { BookmarksTab } from '@/components/profile/BookmarksTab';
 import { GoalSetting } from '@/components/profile/GoalSetting';
 import { JournalTab } from '@/components/profile/JournalTab';
 import { ProfileHero } from '@/components/profile/ProfileHero';
@@ -42,6 +43,7 @@ export default async function Page({ params }: Props) {
   const profile = copyGroup('profile');
   const account = copyGroup('account');
   const here = site.nav.find((item) => item.id === 'profile')?.href ?? '/';
+  const quranHref = site.nav.find((item) => item.id === 'quran')?.href ?? '/';
   const signInHref = `${getLanding().links.signIn}?next=${encodeURIComponent(here)}`;
   const [chapters, overview, journalImages] = await Promise.all([
     loadChapterSurahs(),
@@ -165,7 +167,29 @@ export default async function Page({ params }: Props) {
             }}
           />
         ),
-        bookmarks: null,
+        bookmarks: (
+          <BookmarksTab
+            copy={{
+              heading: profile.bookmarksHeading,
+              count: profile.bookmarkCount,
+              ref: profile.bookmarkRef,
+              openLink: profile.bookmarkOpenLink,
+              removeAria: profile.bookmarkRemoveAria,
+              textFallback: profile.bookmarkTextFallback,
+              removeFailed: profile.bookmarkRemoveFailed,
+              emptyText: copyGroup('empty').profileBookmarks,
+              emptyAction: copyGroup('empty').profileBookmarksAction,
+            }}
+            names={overview.names}
+            quranHref={quranHref}
+            loadingLabel={copy('common.loading')}
+            error={{
+              title: copy('common.errorTitle'),
+              body: copy('common.errorBody'),
+              retry: copy('common.tryAgain'),
+            }}
+          />
+        ),
         // The goal and account rows move into the Settings panel proper with the rest of Settings.
         settings: (
           <>
