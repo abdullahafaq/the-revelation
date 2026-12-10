@@ -158,7 +158,7 @@ export default async function Page({ params }: Props) {
               filterAll: profile.journalFilterAll,
               newButton: profile.journalNewButton,
               moreAria: profile.journalMoreAria,
-              menuOpen: profile.journalMenuOpen,
+              open: profile.journalOpen,
               menuDelete: profile.journalMenuDelete,
               deleteFailed: profile.journalDeleteFailed,
               meta: profile.journalEntryMeta,

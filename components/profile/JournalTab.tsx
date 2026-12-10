@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -26,7 +25,7 @@ interface JournalCopy {
   filterAll: string;
   newButton: string;
   moreAria: string;
-  menuOpen: string;
+  open: string;
   menuDelete: string;
   deleteFailed: string;
   meta: string;
@@ -78,13 +77,13 @@ function JournalSkeleton() {
   );
 }
 
-/** The Journal tab (board §9): every reflection newest first, filterable by surah, each deletable from its menu. */
+/** The Journal tab (board §9): every reflection newest first, filterable by surah, each opened beside its date and deletable from its menu. */
 export function JournalTab({ copy, names, dateLocale, order, images, loadingLabel, error }: JournalTabProps) {
   const { state, retry, remove } = useJournal();
   const [filter, setFilter] = useState<'all' | number>('all');
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
-  // Where focus goes once an entry is deleted: the next entry's text, or the heading when none is left.
+  // Where focus goes once an entry is deleted: the next entry's Open link, or the heading when none is left.
   const [focusTarget, setFocusTarget] = useState<{ key: string | null } | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
@@ -164,9 +163,6 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
                 trigger={<Icon name="more" size={16} />}
               >
                 <div className={styles.menu}>
-                  <Link href={noteHref(range.surah, range.from)} className={styles.menuItem}>
-                    {copy.menuOpen}
-                  </Link>
                   <button
                     type="button"
                     className={styles.menuItem}
@@ -180,25 +176,28 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
               </Popover>
             </div>
             <p className={styles.text} dir="auto">
-              <Link
-                href={noteHref(range.surah, range.from)}
-                className={styles.textLink}
-                data-note-open={note.key}
-                dir="auto"
-              >
-                {note.text}
-              </Link>
+              {note.text}
             </p>
-            <span className={styles.meta}>
-              {fill(copy.meta, {
-                key: note.key,
-                date: new Date(note.updatedAt).toLocaleDateString(dateLocale, {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                }),
-              })}
-            </span>
+            <div className={styles.foot}>
+              <span className={styles.meta}>
+                {fill(copy.meta, {
+                  key: note.key,
+                  date: new Date(note.updatedAt).toLocaleDateString(dateLocale, {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  }),
+                })}
+              </span>
+              <Button
+                variant="link"
+                href={noteHref(range.surah, range.from)}
+                className={styles.open}
+                data-note-open={note.key}
+              >
+                {copy.open}
+              </Button>
+            </div>
             {failedKey === note.key ? (
               <p role="alert" className={styles.failed}>
                 {copy.deleteFailed}

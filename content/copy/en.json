@@ -775,7 +775,7 @@
     "journalNewButton": "New reflection",
     "journalMoreAria": "More for {surah}",
     "journalMenuDelete": "Delete",
-    "journalMenuOpen": "Open",
+    "journalOpen": "Open",
     "journalEntryMeta": "{key} · {date}",
     "journalDeleteFailed": "Couldn't delete that reflection. Check your connection, then try again.",
     "bookmarksHeading": "Bookmarks",
