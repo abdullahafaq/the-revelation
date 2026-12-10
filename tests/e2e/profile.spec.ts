@@ -172,7 +172,13 @@ test('Journal and Bookmarks show what this device holds, with no accessibility v
   const entries = panel.locator('[data-note-open]');
   await expect(entries).toHaveCount(2);
   await expect(entries.first()).toHaveAttribute('data-note-open', '2:255');
-  expect(await entries.last().evaluate((link) => getComputedStyle(link).direction)).toBe('rtl');
+  // The Arabic note sets its own direction (dir=auto on its text), not the page's.
+  expect(
+    await entries
+      .last()
+      .locator('xpath=ancestor::article//p')
+      .evaluate((text) => getComputedStyle(text).direction),
+  ).toBe('rtl');
   await settled(page);
   await axe(page);
 
