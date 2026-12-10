@@ -4,8 +4,7 @@
     "mainNavLabel": "Main",
     "tabNavLabel": "Sections",
     "footerNavLabel": "Footer",
-    "logoMark": "اقرأ",
-    "searchLabel": "Search"
+    "logoMark": "اقرأ"
   },
   "nav": {
     "today": "Today",
@@ -889,7 +888,7 @@
     "signedInButton": "✓ Signed in as {name}"
   },
   "search": {
-    "openAria": "Search (Command K)",
+    "openAria": "Search",
     "dialogAria": "Search",
     "inputAria": "Search surahs, juz, feelings and pages",
     "inputPlaceholder": "Search surahs, juz, feelings…",
@@ -959,7 +958,7 @@
   "empty": {
     "quranNoMatchTitle": "Nothing matches",
     "quranNoMatchAction": "Clear search and filters",
-    "searchNoMatches": "No matches. Try a surah name, a number like 18, “juz 12”, or a feeling.",
+    "searchNoMatches": "No matches. Try a surah name, a number like 18, “2:255”, “juz 12”, or a word.",
     "todayJournal": "Your reflections will gather here. A line or two is enough.",
     "profileLatestReflection": "A line or two after you read is enough. Only you can see it.",
     "profileJournal": "Your reflections will gather here.",
