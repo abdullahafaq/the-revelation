@@ -97,12 +97,26 @@ function GoalRow({ picker, copy, loadingLabel }: GoalSettingProps & { picker: Go
   const reduced = useReducedMotion();
   const goal = useRef<HTMLDivElement>(null);
   const scrolled = useRef(false);
+  // Set when the reader presses a button that goes away once pressed (a confirm's, Try again).
+  const acted = useRef(false);
 
   useEffect(() => {
     if (focus !== 'goal' || !view.loaded || scrolled.current) return;
     scrolled.current = true;
     goal.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   }, [focus, view.loaded, reduced]);
+
+  // Its button gone, the focus goes back to the pills rather than falling to the page.
+  useEffect(() => {
+    if (!acted.current || view.confirm !== null || view.canRetry) return;
+    acted.current = false;
+    goal.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus();
+  }, [view.confirm, view.canRetry]);
+
+  const act = (action: () => void) => () => {
+    acted.current = true;
+    action();
+  };
 
   if (!view.loaded) return <GoalRowSkeleton copy={copy} loadingLabel={loadingLabel} />;
 
@@ -117,6 +131,7 @@ function GoalRow({ picker, copy, loadingLabel }: GoalSettingProps & { picker: Go
           </span>
           <SegmentedControl
             size="row"
+            activation="manual"
             label={copy.settingReadingGoal}
             value={view.checked}
             options={options(copy, view.months)}
@@ -145,16 +160,16 @@ function GoalRow({ picker, copy, loadingLabel }: GoalSettingProps & { picker: Go
           </p>
           {view.confirm ? (
             <div className={styles.actions}>
-              <Button size="sm" onClick={picker.confirm}>
+              <Button size="sm" onClick={act(picker.confirm)}>
                 {view.confirm === 'replace' ? copy.goalReplaceButton : copy.goalRemoveButton}
               </Button>
-              <Button size="sm" variant="glass" onClick={picker.keep}>
+              <Button size="sm" variant="glass" onClick={act(picker.keep)}>
                 {copy.goalKeepButton}
               </Button>
             </div>
           ) : null}
-          {view.status === 'failed' && !view.confirm ? (
-            <Button variant="link" size="sm" onClick={picker.retry}>
+          {view.canRetry ? (
+            <Button variant="link" size="sm" onClick={act(picker.retry)}>
               {copy.goalTryAgain}
             </Button>
           ) : null}

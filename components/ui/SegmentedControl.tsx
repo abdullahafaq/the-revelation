@@ -24,6 +24,11 @@ export interface SegmentedControlProps {
    */
   size?: 'md' | 'toolbar' | 'row';
   fill?: boolean;
+  /**
+   * `manual`: the arrow keys only move the focus and Space or Enter picks, for options whose pick
+   * does more than show something (a save, a confirm). `auto` (the default) picks as the focus moves.
+   */
+  activation?: 'auto' | 'manual';
 }
 
 export function SegmentedControl({
@@ -34,6 +39,7 @@ export function SegmentedControl({
   tone = 'light',
   size = 'md',
   fill = false,
+  activation = 'auto',
 }: SegmentedControlProps) {
   const pillId = useId();
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -44,7 +50,7 @@ export function SegmentedControl({
   function move(to: number) {
     const target = options[(to + options.length) % options.length];
     if (!target) return;
-    onChange(target.value);
+    if (activation === 'auto') onChange(target.value);
     refs.current[(to + options.length) % options.length]?.focus();
   }
 

@@ -10,7 +10,7 @@ import {
 } from './goal-flow.ts';
 
 /** Long enough for a reader to finish stepping, so Quran ID gets one write, not one per press. */
-const SAVE_DELAY_MS = 800;
+const ACCOUNT_DELAY_MS = 800;
 
 type Choice = SharedGoal | { kind: 'own' };
 type Confirm = 'replace' | 'remove';
@@ -30,6 +30,8 @@ export interface GoalPickerView {
   fromQuranId: boolean;
   confirm: Confirm | null;
   status: GoalStatus;
+  /** The last save didn't reach Quran ID and can be sent again. */
+  canRetry: boolean;
 }
 
 export interface GoalPicker {
@@ -37,13 +39,13 @@ export interface GoalPicker {
   view(): GoalPickerView;
   subscribe(listener: () => void): () => void;
   pick(kind: Goal['kind']): void;
-  /** Saved once the reader stops stepping, not on every press. */
+  /** On this device at once; to Quran ID once the reader stops stepping, not on every press. */
   setMonths(months: number): void;
   confirm(): void;
   keep(): void;
   /** Sends the latest choice to Quran ID again after a failed save. */
   retry(): void;
-  /** Writes a choice still waiting out the pause at once; the row is going away. */
+  /** Sends a Quran ID write still waiting out the pause at once; the row is going away. */
   dispose(): void;
 }
 
@@ -55,12 +57,11 @@ interface Options {
 
 interface Write {
   seq: number;
-  goal: Goal;
   account: AccountWrite;
 }
 
 /**
- * The reading goal row's flow: each choice is the reader's, so it lands on this device first and
+ * The reading goal row's flow: each choice is the reader's, so it lands on this device at once and
  * stays there whatever Quran ID says; Quran ID then gets the newest choice, one write at a time.
  */
 export function createGoalPicker({ store, account }: Options): GoalPicker {
@@ -70,7 +71,8 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
   let device: Goal | null = null;
   let accountHasGoal: boolean | null = null;
   let months = GOAL_MONTHS_DEFAULT;
-  // A pick waiting on the reader's confirm, or on Quran ID saying whether it holds a goal (null confirm).
+  // A pick waiting on the reader's confirm, or (null confirm) on Quran ID: until it says whether it
+  // holds a goal, or until the write in flight lands, so a confirm is judged on what it holds then.
   let pending: { choice: Choice; confirm: Confirm | null } | null = null;
   let status: GoalStatus = null;
   let seq = 0;
@@ -94,6 +96,7 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
       fromQuranId: pending === null && showsQuranIdGoal(row()),
       confirm: pending?.confirm ?? null,
       status,
+      canRetry: status === 'failed' && pending === null && latest !== null && latest.account.kind !== 'skip',
     };
   }
 
@@ -109,11 +112,20 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
     emit();
   }
 
+  /** Decides a held pick once Quran ID has said what it holds and nothing is on its way there. */
+  function release() {
+    const held = pending;
+    if (!held || held.confirm !== null || accountHasGoal === null || accountBusy) return;
+    pending = null;
+    decide(held.choice);
+  }
+
   function sendAccount(write: Write) {
     accountNext = write;
     if (accountBusy || account === null) return;
     accountBusy = true;
-    void (async () => {
+    // Started a tick later, so picks made in one go send only the last.
+    void Promise.resolve().then(async () => {
       // A newer choice made while one is in flight replaces any waiting behind it, so a stale
       // choice never reaches Quran ID after a newer one.
       while (accountNext) {
@@ -129,41 +141,39 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
         }
       }
       accountBusy = false;
-    })();
+      release();
+      emit();
+    });
   }
 
-  function write(job: Write) {
-    // This device's store keeps what it can and never rejects; Quran ID goes either way.
-    void store
-      .setGoal(job.goal)
-      .catch(() => undefined)
-      .then(() => {
-        if (job.seq !== seq) return;
-        if (job.account.kind === 'skip') {
-          accountNext = null;
-          settle(job, 'saved-device');
-          return;
-        }
-        sendAccount(job);
-      });
-  }
-
-  function flush() {
+  function clearTimer() {
+    if (timer !== null) clearTimeout(timer);
     timer = null;
-    if (latest) write(latest);
   }
 
   function commit(choice: Choice, accountWrite: AccountWrite, debounce: boolean) {
     pending = null;
     if (choice.kind === 'months') months = choice.months;
     device = { ...choice, createdAt: new Date().toISOString() };
+    // This device first, at once: a reload a moment later still finds the reader's choice.
+    // Its store keeps what it can and never rejects.
+    void store.setGoal(device).catch(() => undefined);
     status = null;
     seq += 1;
-    latest = { seq, goal: device, account: accountWrite };
-    if (timer !== null) clearTimeout(timer);
-    timer = null;
-    if (debounce) timer = setTimeout(flush, SAVE_DELAY_MS);
-    else write(latest);
+    const job: Write = { seq, account: accountWrite };
+    latest = job;
+    clearTimer();
+    if (accountWrite.kind === 'skip') {
+      accountNext = null;
+      settle(job, 'saved-device');
+      return;
+    }
+    if (debounce) {
+      timer = setTimeout(() => {
+        timer = null;
+        sendAccount(job);
+      }, ACCOUNT_DELAY_MS);
+    } else sendAccount(job);
     emit();
   }
 
@@ -179,6 +189,14 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
       return;
     }
     commit(choice, saveTo(choice), false);
+  }
+
+  /** Whether a pick must wait before it is judged: own pace may need the remove confirm. */
+  function mustWait(choice: Choice): boolean {
+    if (!signedIn) return false;
+    if (accountHasGoal === null) return true;
+    // A goal on its way to Quran ID would be left there unconfirmed if own pace were judged now.
+    return choice.kind === 'own' && accountBusy;
   }
 
   void store
@@ -198,11 +216,7 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
       .catch(() => false)
       .then((has) => {
         if (accountHasGoal === null) accountHasGoal = has;
-        const held = pending;
-        if (held && held.confirm === null) {
-          pending = null;
-          decide(held.choice);
-        }
+        release();
         emit();
       });
   }
@@ -225,7 +239,10 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
         return;
       }
       const choice: Choice = kind === 'months' ? { kind, months } : { kind };
-      if (signedIn && accountHasGoal === null) {
+      if (mustWait(choice)) {
+        // Nothing older goes to Quran ID behind the write in flight: the reader has moved on.
+        accountNext = null;
+        clearTimer();
         pending = { choice, confirm: null };
         emit();
         return;
@@ -254,15 +271,15 @@ export function createGoalPicker({ store, account }: Options): GoalPicker {
       }
     },
     retry() {
-      if (status !== 'failed' || latest === null || latest.account.kind === 'skip') return;
+      if (!snapshot.canRetry || latest === null) return;
       status = null;
       emit();
       sendAccount(latest);
     },
     dispose() {
-      if (timer !== null) {
-        clearTimeout(timer);
-        flush();
+      if (timer !== null && latest !== null) {
+        clearTimer();
+        sendAccount(latest);
       }
       disposed = true;
       listeners.clear();

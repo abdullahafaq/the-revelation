@@ -99,7 +99,7 @@ describe('signed out', () => {
 });
 
 describe('the months stepper', () => {
-  it('sends Quran ID one write, with the last value, 800 ms after eight quick presses', async () => {
+  it('writes this device on every press, and Quran ID once, 800 ms after eight quick presses', async () => {
     const qf = quranId(hasGoal(true), hasGoal(true));
     const store = device({ kind: 'months', months: 6, createdAt: at });
     const goal = open(store, qf.fetch);
@@ -107,20 +107,21 @@ describe('the months stepper', () => {
 
     for (let press = 0; press < 8; press += 1) {
       goal.setMonths(stepMonths(goal.view().months, 1));
+      expect(await store.getGoal()).toMatchObject({ kind: 'months', months: 7 + press });
       await vi.advanceTimersByTimeAsync(100);
     }
     expect(goal.view().months).toBe(14);
+    expect(store.setGoal).toHaveBeenCalledTimes(8);
     await vi.advanceTimersByTimeAsync(699);
     expect(qf.writes()).toEqual([]);
 
     await vi.advanceTimersByTimeAsync(1);
     expect(qf.writes()).toEqual([{ method: 'PUT', body: { kind: 'months', months: 14 } }]);
-    expect(store.setGoal).toHaveBeenCalledTimes(1);
     expect(await store.getGoal()).toMatchObject({ kind: 'months', months: 14 });
     expect(goal.view().status).toBe('saved-account');
   });
 
-  it('writes the last value at once when the row goes away mid-pause', async () => {
+  it('sends Quran ID the last value at once when the row goes away mid-pause', async () => {
     const qf = quranId(hasGoal(true), hasGoal(true));
     const store = device({ kind: 'months', months: 6, createdAt: at });
     const goal = open(store, qf.fetch);
@@ -129,6 +130,7 @@ describe('the months stepper', () => {
     goal.setMonths(7);
     goal.setMonths(8);
     goal.setMonths(9);
+    expect(await store.getGoal()).toMatchObject({ kind: 'months', months: 9 });
     goal.dispose();
     await settle();
 
@@ -144,7 +146,6 @@ describe('the months stepper', () => {
     await settle();
     goal.setMonths(25);
     goal.setMonths(0);
-    await vi.advanceTimersByTimeAsync(800);
     expect(await store.getGoal()).toMatchObject({ months: 1 });
   });
 });
@@ -158,16 +159,28 @@ describe('a failed save', () => {
 
     goal.pick('juz');
     await settle();
-    expect(goal.view().status).toBe('failed');
+    expect(goal.view()).toMatchObject({ status: 'failed', canRetry: true });
     expect(await store.getGoal()).toMatchObject({ kind: 'juz' });
 
     goal.retry();
+    expect(goal.view().canRetry).toBe(false);
     await settle();
     expect(qf.writes()).toEqual([
       { method: 'PUT', body: { kind: 'juz' } },
       { method: 'PUT', body: { kind: 'juz' } },
     ]);
-    expect(goal.view().status).toBe('saved-account');
+    expect(goal.view()).toMatchObject({ status: 'saved-account', canRetry: false });
+  });
+
+  it('offers no Try again while a confirm is open', async () => {
+    const qf = quranId(hasGoal(true), json({ error: 'upstream' }, 502));
+    const goal = open(device({ kind: 'surah', createdAt: at }), qf.fetch);
+    await settle();
+
+    goal.pick('juz');
+    await settle();
+    goal.pick('own');
+    expect(goal.view()).toMatchObject({ status: 'failed', confirm: 'remove', canRetry: false });
   });
 
   it('says Quran ID could not take it on a goal conflict, keeping the choice here', async () => {
@@ -178,7 +191,7 @@ describe('a failed save', () => {
 
     goal.pick('months');
     await settle();
-    expect(goal.view().status).toBe('conflict');
+    expect(goal.view()).toMatchObject({ status: 'conflict', canRetry: false });
     expect(await store.getGoal()).toMatchObject({ kind: 'months', months: 6 });
   });
 });
@@ -324,6 +337,35 @@ describe('picks while a save is in flight', () => {
       { method: 'PUT', body: { kind: 'surah' } },
     ]);
     expect(goal.view().status).toBe('saved-account');
+  });
+
+  it('juz then own before the PUT answers ends in the remove confirm, never a lingering Quran ID goal', async () => {
+    const put = deferred();
+    const qf = quranId(hasGoal(false), () => put.promise, hasGoal(false));
+    const store = device({ kind: 'surah', createdAt: at });
+    const goal = open(store, qf.fetch);
+    await settle();
+
+    goal.pick('juz');
+    await settle();
+    goal.pick('months');
+    goal.pick('own');
+    await settle();
+    expect(goal.view()).toMatchObject({ checked: 'own', confirm: null });
+
+    put.resolve(hasGoal(true));
+    await settle();
+    expect(qf.writes()).toEqual([{ method: 'PUT', body: { kind: 'juz' } }]);
+    expect(goal.view()).toMatchObject({ checked: 'own', confirm: 'remove' });
+
+    goal.confirm();
+    await settle();
+    expect(qf.writes()).toEqual([
+      { method: 'PUT', body: { kind: 'juz' } },
+      { method: 'DELETE', body: undefined },
+    ]);
+    expect(await store.getGoal()).toMatchObject({ kind: 'own' });
+    expect(goal.view()).toMatchObject({ checked: 'own', confirm: null, status: 'saved-account' });
   });
 
   it('sends nothing for a choice replaced before it left this device', async () => {
