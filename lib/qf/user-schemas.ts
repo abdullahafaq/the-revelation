@@ -34,8 +34,8 @@ export const bookmarkResponse = envelope(bookmark);
 export const sessionsPage = page(
   z.object({
     updatedAt: z.string(),
-    chapterNumber: z.int().min(1).optional(),
-    verseNumber: z.int().min(1).optional(),
+    chapterNumber: z.int().min(1).nullish(),
+    verseNumber: z.int().min(1).nullish(),
   }),
 );
 

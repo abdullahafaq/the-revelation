@@ -158,6 +158,17 @@ describe('reading session', () => {
     expect(await latestSession('t')).toBeNull();
   });
 
+  it('is null, not a parse error, when QF sends nulls for the chapter and verse', async () => {
+    replies = [
+      json({
+        success: true,
+        data: [{ id: 's-1', updatedAt: '2023-01-21T07:28:13.023Z', chapterNumber: null, verseNumber: null }],
+      }),
+    ];
+    const { latestSession } = await load();
+    expect(await latestSession('t')).toBeNull();
+  });
+
   it('saves with chapterNumber and verseNumber', async () => {
     replies = [ok({ message: 'reading session created' })];
     const { saveReadingSession } = await load();
