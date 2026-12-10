@@ -65,7 +65,13 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         profile: 'scene.a',
       },
       signIn: false,
-      quran: { translationId: 1, tafsirId: 1, defaultReciterId: 1, hiddenReciters: [] },
+      quran: {
+        translationId: 1,
+        translations: [{ id: 1, name: 'T' }],
+        tafsirId: 1,
+        defaultReciterId: 1,
+        hiddenReciters: [],
+      },
     },
     copy: {
       nav: { quran: 'Quran' },

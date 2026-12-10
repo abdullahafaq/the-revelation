@@ -47,12 +47,23 @@ export const siteSchema = z.strictObject({
     .strictObject({
       /** An id from QF /resources/translations (docs/ARCHITECTURE.md lists the ones we use). */
       translationId: z.int().positive(),
+      /** The translations the surah reader offers, the default included (D-086). */
+      translations: z
+        .array(z.strictObject({ id: z.int().positive(), name: z.string().min(1) }))
+        .min(1)
+        .refine((list) => new Set(list.map((t) => t.id)).size === list.length, {
+          message: 'translation ids must be unique',
+        }),
       /** An id from QF /resources/tafsirs. */
       tafsirId: z.int().positive(),
       /** A chapter-reciter id (QF /resources/chapter_reciters, not /resources/recitations). */
       defaultReciterId: z.int().positive(),
       /** Chapter-reciter ids left out of the reader, e.g. timings that belong to another reciter (D-033). */
       hiddenReciters: z.array(z.int().positive()),
+    })
+    .refine((quran) => quran.translations.some((t) => t.id === quran.translationId), {
+      message: 'the default translation must be in the list',
+      path: ['translations'],
     })
     .refine((quran) => !quran.hiddenReciters.includes(quran.defaultReciterId), {
       message: 'the default reciter cannot be hidden',

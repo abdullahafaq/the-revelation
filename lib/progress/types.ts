@@ -8,6 +8,8 @@ export interface ReaderPrefs {
   translationSize: number;
   /** null means the site default reciter. */
   reciterId: number | null;
+  /** null means the site default translation; an id the site no longer offers reads as null too. */
+  translationId: number | null;
   wordByWord: boolean;
   mode: 'verse' | 'reading';
   readingTab: 'arabic' | 'translation';

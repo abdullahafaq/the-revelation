@@ -10,6 +10,9 @@ const SAMPLE_KEY = '1:1';
 export interface SettingsData {
   reciters: Reciter[];
   defaultReciterId: number;
+  /** The translations the reader offers (D-086), and the default among them. */
+  translations: { id: number; name: string }[];
+  defaultTranslationId: number;
   /** The Arabic shown at the chosen size. */
   arabicSample: string;
 }
@@ -17,5 +20,12 @@ export interface SettingsData {
 /** What Settings needs from QF, read when the page renders; a QfError is left to throw, as the Overview's does. */
 export async function loadSettingsData(): Promise<SettingsData> {
   const [reciters, sample] = await Promise.all([getShownReciters(), getVerse(SAMPLE_KEY)]);
-  return { reciters, defaultReciterId: getSite().quran.defaultReciterId, arabicSample: sample.text };
+  const { quran } = getSite();
+  return {
+    reciters,
+    defaultReciterId: quran.defaultReciterId,
+    translations: quran.translations,
+    defaultTranslationId: quran.translationId,
+    arabicSample: sample.text,
+  };
 }
