@@ -43,7 +43,12 @@ export function useDuasSession(): Session {
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener('hashchange', onChange);
-  return () => window.removeEventListener('hashchange', onChange);
+  // A step through history between entries made with pushState isn't always a hashchange.
+  window.addEventListener('popstate', onChange);
+  return () => {
+    window.removeEventListener('hashchange', onChange);
+    window.removeEventListener('popstate', onChange);
+  };
 }
 const currentHash = () => window.location.hash;
 // The server never sees a fragment, so every cached page starts on the list.

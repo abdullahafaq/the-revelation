@@ -2,6 +2,7 @@
 
 import { AyahText } from '@/components/story/AyahText';
 import { Icon } from '@/components/ui/Icon';
+import { openDua } from '@/lib/duas/hash-nav';
 import type { DuaView } from '@/lib/duas/types';
 import { duaHref } from '@/lib/quran/route-params';
 import styles from './DuaCard.module.css';
