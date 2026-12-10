@@ -12,6 +12,8 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 - Profile has an account row: who you're signed in as, Sign in or Sign out, and the Quran Foundation credit.
 - The Profile tab and the landing page's Sign in link show your first initial in a gold badge once you're signed in.
 - If your session can't be renewed, you're told you've been signed out and your progress stays on the device.
+- Feelings (D-046): "How are you feeling?" opens ten feelings. Each one is answered only from the Quran: three ayahs, each with the story of when it came down, then a prophet's dua, one card at a time, with recitation. Use Next, the arrow keys or a swipe. "Write about this ayah" opens your note on that ayah in the reader, and "Read the whole surah" opens the surah. Draft stories are labelled as drafts.
+- A link to `/quran/<surah>#note-<ayah>` opens the reader with your note on that ayah in view.
 - Search (D-065): press ⌘K, Ctrl+K, `/` or tap the nav's search button to open the command palette (full-height sheet on phones). Finds surah names (English, transliterated with small typos, Arabic), verse keys (`2:255`, `Al-Baqarah 255`, `baqarah 255`), juz, story chapters and pages instantly, plus words in the Quran translation under "In the Quran" with full wrapped text, loading skeletons and a quiet retry on failure. `/search` works as a plain no-JS fallback page.
 
 ### Fixed

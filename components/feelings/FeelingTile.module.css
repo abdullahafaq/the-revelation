@@ -1,0 +1,99 @@
+/* Comfort board, a feeling's card: a name and its Arabic word over one line of what it feels like. */
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-2-5);
+  box-sizing: border-box;
+  height: 100%;
+  min-height: var(--feel-tile-min);
+  padding: var(--feel-tile-pad);
+  border-radius: var(--radius-md);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  text-decoration: none;
+  animation: rise var(--dur-rise) var(--ease-spring) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger-step));
+  transition:
+    transform var(--dur-medium) var(--ease-out),
+    box-shadow var(--dur-medium) ease;
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(var(--lift));
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.tile:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--dur-tap);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    animation: none;
+  }
+
+  .tile:active {
+    transform: none;
+  }
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.label {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--feel-tile-label);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-snug);
+  /* The board keeps a name on one line beside its Arabic word. When the two don't fit (Overwhelmed
+     on a phone), the Arabic word wraps under it; only a name wider than the whole tile breaks. */
+  overflow-wrap: anywhere;
+}
+
+.label[data-long] {
+  font-size: var(--feel-tile-label-long);
+}
+
+.arabic {
+  flex: none;
+  /* Physical, not inline-start: the word is dir="rtl", so its start is the right. */
+  margin-left: auto;
+  color: var(--gold-ink);
+  font-family: var(--font-surah-name);
+  font-size: var(--feel-tile-arabic);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-heading);
+  white-space: nowrap;
+  transition: text-shadow var(--dur-slow) ease;
+}
+
+@media (hover: hover) {
+  .tile:hover .arabic {
+    text-shadow: var(--feel-word-glow);
+  }
+}
+
+.line {
+  color: var(--ink-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+}

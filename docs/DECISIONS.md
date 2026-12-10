@@ -347,6 +347,22 @@ It is offered once per account per device (`rv:v1:sync:<account key>`, the key a
 
 **Rejected:** testing against real Quran ID (a real account's password, rate limits, and no way to force an expired token); a mock inside the app (test code in production); `msw` (a new dependency, and it can't stand in for the authorize redirect). **Revisit when:** QF offers a sandbox or test client, or the project moves e2e to CI.
 
+### D-046 · 2026-12-10 · /feelings: a cached grid, one card at a time, and "Write about this ayah"
+
+**Decision:** `/feelings` is a hidden cached route like `/quran` (`cached/feelings/[view]`, `HIDDEN_PAGES.feelings`). It reads only our own content, no QF call. `/feelings/[slug]` is cached like a surah page (`revalidate` 6 days, `generateStaticParams → []`, D-034); it loads each step's ayahs and the dua from QF by verse key (`getVerseRange`, 4 at a time) and `/chapters` for names, and any `QfError` throws, so a failure is an uncached error page (D-031, D-037). `proxy.ts` 404s a slug that is not in `content/feelings/index.json` (`isFeelingPath`, read raw without zod) so made-up slugs never make a cache entry. `pnpm warm` visits every feeling.
+
+**The step is client state**, not in the URL, as on the board: nothing per user is in the HTML. Keys (arrows, Escape), a swipe, and the buttons all go through one session; moving to another card stops the recitation. The reciter is the site default, since a saved choice is per user.
+
+**"Save to journal" became "Write about this ayah"** (owner, 10 Dec): a link to `/quran/<surah>#note-<ayah>`, which opens the reader's Reflections sheet on that ayah (`noteHref`, `noteFromHash`), the way `#story` opens the story sheet. No Quran text is ever copied into a note.
+
+**Arriving and leaving.** A `#note-N` arrival also scrolls the sheet to the note box once it is laid out (the ayah can fill a phone's sheet), and only on arrival: stepping verse or tab leaves the scroll alone. "All feelings", "Back to all feelings" and Escape always go to the grid, never `history.back()`, since every one of them names the grid and a reader who came from a Today chip would otherwise land on Today. Keys are ignored while a sheet or dialog is open (`MODAL_OPEN`), so Escape closing the sync sheet doesn't also leave the feeling.
+
+**Off the board, on purpose:** a feeling's name that can't sit beside its Arabic word on a phone (Overwhelmed at 390) lets the Arabic word wrap under it, right-aligned, where the board's one line would run them together. Left out: the hero's breathing horizon glow and scroll parallax (`PaintedHero` has neither; the painting carries the warmth). The Arabic words use the reader's Aref Ruqaa 400 (`--font-surah-name`), the board's weight.
+
+**Draft feelings show the draft label** in the story section. A feeling whose `dua.link` names a missing dua already fails `pnpm content:check`. The dua step's link to `/duas` comes with the Duas page.
+
+**Rejected:** the step in the URL (a second cached entry per step, or a per-visit render); saving the ayah's text into a note (rule 2); fixed bottom actions on a phone (they would sit over the footer at the end of the page, so they are sticky inside the page instead). **Revisit when:** QF's content terms change, or the owner wants a shareable link to one card.
+
 ### D-065 · 2026-12-10 · Search: ⌘K palette on live QF names, `/api/search` outside KV, and `/search` fallback
 
 **Decision:** the ⌘K command palette (`components/search/`) runs in the `(app)` layout and opens from the nav's search link, `⌘K`/`Ctrl+K`, or `/` outside inputs. Surah names, Arabic names and meanings are fetched once per browser session from `GET /api/search/chapters` (`force-dynamic`, `Cache-Control: public, max-age=86400`), prefetched on hover/focus of the search button; `lib/quran/meta.json` still holds no names (D-023), and numbers, verse keys (`2:255`) and juz queries resolve immediately from `meta.json` even before chapters arrive or when QF Search is down.

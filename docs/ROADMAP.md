@@ -52,7 +52,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 
 ## M5 · Your Quran → `v0.4.0` (Sat 12)
 
-- [ ] Feelings
+- [x] Feelings (the grid, one feeling a card at a time with recitation, "Write about this ayah" → `#note-N`; D-046)
 - [ ] Duas
 - [x] Quran ID sign-in + `lib/progress` (PR 1, D-043 to D-045): sign in and out, the nav initials, bookmarks, Continue and notes in Quran ID, the one-time bring-across sheet, an interim `/profile` account row; goal, activity-days and preferences are read-only routes with no UI yet (Profile PR)
 - [ ] Profile (✂ the heatmap calendar last)
@@ -86,6 +86,8 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Footer links need pages: "How we source stories" (`/sources`) and "Privacy" (`/privacy`)
 - [x] Nav: the search button links to `/search` for now; it opens the ⌘K palette once Search lands (M5)
 - [ ] PaintedHero: light paintings (Madinah, the morning plain) need the board's dark-ink hero text (`heroInk`) when a page uses them
+- [ ] Feelings: the Comfort board's breathing horizon glow and scroll parallax on the hero (D-046); a static glow could be a `PaintedHero` option
+- [ ] Button `sm` is 40 px tall across the app (the boards' `rv-sm`), under the 44 px target rule; fix once in `components/ui/Button`
 - [x] Reader: recitations whose timings don't fit QF's file play unhighlighted; default reciter al-Afasy (7); Ali Jabir (158) hidden (D-033)
 - [ ] Reader: a translation picker (QF English translations), Tier 3
 - [ ] Reader: a tafsir picker in the sheet (the board offers Ibn Kathir, Ma'arif al-Qur'an and Tazkirul Quran; M3 ships Ibn Kathir only, D-035), Tier 3

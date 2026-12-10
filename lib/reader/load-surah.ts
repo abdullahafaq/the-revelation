@@ -4,14 +4,13 @@ import { copy } from '../content/copy.ts';
 import { getImage } from '../content/images.ts';
 import { getChapters as getJourneyChapters } from '../content/journey.ts';
 import { getRevelationOrder, neighbours } from '../content/revelation-order.ts';
-import { getSite, isReciterShown } from '../content/site.ts';
+import { getReportHref, getSite, isReciterShown } from '../content/site.ts';
 import { getSurahStories, getSurahStory } from '../content/surahs.ts';
 import { getChapterInfo, getChapterReciters, getChapters, getVerse, getVersesPage } from '../qf/content.ts';
 import type { Chapter } from '../qf/types.ts';
 import type { ReaderData, ReaderImage, SurahLink } from './types.ts';
 
 const BISMILLAH_IMAGE = 'calligraphy.bismillah';
-const REPORT_LINK_ID = 'report';
 /** The bismillah's English line is QF's translation of its first occurrence, never our text. */
 const BISMILLAH_KEY = '1:1';
 
@@ -132,6 +131,6 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
         ? { title: nextEra.title, year: nextEra.years.split(/[–-]/)[0]?.trim() ?? nextEra.years }
         : null,
     },
-    reportHref: site.footerLinks.find((l) => l.id === REPORT_LINK_ID)?.href ?? site.url,
+    reportHref: getReportHref(),
   };
 });
