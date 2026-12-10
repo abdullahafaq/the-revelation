@@ -216,7 +216,10 @@ async function record(): Promise<void> {
     per_page: 50,
     page: 1,
   });
-  save(`translation-${FIXTURE_TRANSLATION}-68-p1`, { ...other, verses: (other.verses as unknown[]).slice(0, 2) });
+  save(`translation-${FIXTURE_TRANSLATION}-68-p1`, {
+    ...other,
+    verses: (other.verses as unknown[]).slice(0, 2),
+  });
   save('tafsir-169-68-4', await raw(`${v4}/tafsirs/${tafsirId}/by_ayah/${SURAH}:4`));
   const translations = await raw(`${v4}/resources/translations`, { language: 'en' });
   save('translations', { translations: (translations.translations as unknown[]).slice(0, 5) });
