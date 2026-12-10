@@ -35,10 +35,12 @@ app/                      routes only: thin, compose components, no logic
     cached/feelings/[view]/ the feelings grid, served as /feelings the same way (D-046)
     feelings/[slug]/      one feeling, cached like a surah page; proxy.ts 404s unlisted slugs (D-046)
     cached/duas/[view]/   the duas, served as /duas the same way; one dua is `/duas#<id>`, shown client-side (D-047)
+  (search)/               /search no-JS fallback: shares (app)'s shell without loading.tsx so complete HTML streams without JS (D-065)
   callback/route.ts       Quran ID OAuth redirect (the exact URI registered with QF)
   api/auth/{login,logout,me}/route.ts   sign in, sign out (revokes), who is signed in (refreshes early)
-  api/user/{bookmarks,reading-session,notes,notes/all,goal,activity-days,preferences}/route.ts   proxies to the QF User API through withUser (validated with zod, D-044); `goal` is GET `{ hasGoal }`, PUT and DELETE, saving the reading goal to Quran ID (D-056)
-  api/search/route.ts
+  api/user/{bookmarks,reading-session,notes,notes/all,goal,activity-days,preferences}/route.ts   proxies to the QF User API through withUser (validated with zod, D-044)
+  api/search/route.ts         QF Search API word lookup (force-dynamic, 5 min public browser cache, never KV, D-065)
+  api/search/chapters/route.ts QF Content /chapters names for the palette (force-dynamic, 1 day browser cache, D-065)
   api/verses/[surah]/[page]/route.ts   verse pages for the reader and Today's Continue line, never in KV (D-039)
   api/audio/[reciter]/[surah]/route.ts chapter audio + timings, force-dynamic, browser-cached only (D-031)
 components/
@@ -55,13 +57,15 @@ components/
   duas/                   Duas: DuasSession (view, the open dua from the fragment, recitation, saved duas), the hero and its switch, the prophets' timeline, the by-need chips and sections, one dua's header, reading card and actions, skeleton (D-047)
   journey/                Journey: JourneyPage (the client island), the chrome that needs no geometry, in the first HTML (JourneyHeader, ChapterPanel, OverviewStrip, OrderSwitch), the sideways road (RoadSvg, RoadStops, Signpost, StopCard, RoadHint, JourneyBackdrop), the mobile road (MobileRoad, MobileChapterHead, ChapterChip), MeasureProbes, skeleton
   story/                  Story: StoryPage (the client island), the opener, steps, key ayah and ending screens, the Hijrah map (StoryMap, StoryMapSvg), the painted backdrop, top bar and footer, skeleton
+  search/                 Search: SearchProvider (⌘K, /, focus restore, chapter prefetch) and SearchPalette (native top-layer dialog, combobox/listbox, QF word search)
 lib/
   qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers), user (the User API: bookmarks, reading session, notes, goal, activity days, preferences), user-schemas (raw User API shapes); __fixtures__/ (redacted, D-025)
   content/                loads + validates content/*.json: schemas.ts, one loader per file, references.ts + gaps.ts (used by content:check)
   auth/                   Quran ID sign-in (server-only): PKCE and sealed cookies (crypto, login, session), token exchange and refresh (tokens, refresh), ID token and JWKS checks, the write rule and safe `next` (request), `withUser` for the user routes, input schemas and body cap
   account/                the client's view of the account: AccountProvider (/me, the flash toast, expiry), SyncProvider, the offer-once rule and sync copy
   progress/               one interface, two stores: quranIdStore + localStore; sync.ts plans and applies the one-time bring-across; note-limits (Quran ID's 6–10,000 characters)
-  quran/                  pure helpers: verse keys, revelation order, juz/page maths; meta.json (QF chapter + juz metadata snapshot) + meta.ts; the index's loader (load-index.ts, server-only), the juz-name fetch it shares with Journey (load-juz-names.ts) and view logic (index-view.ts)
+  quran/                  pure helpers: verse keys, revelation order, juz/page maths, Latin/Arabic normaliser (normalise.ts); meta.json (QF chapter + juz metadata snapshot) + meta.ts; the index's loader (load-index.ts, server-only), the juz-name fetch it shares with Journey (load-juz-names.ts) and view logic (index-view.ts)
+  search/                 pure query parser (query.ts), surah fuzzy matcher (match.ts), local + word result builders (results.ts), QF ayah filter (qf-results.ts), server chapter loader (load-chapters.ts) and static data helper (static-data.ts)
   season/                 the Hijri date, Ramadan night and the next 1 Ramadan from Intl's islamic-umalqura calendar (no dependency)
   routes/                 hidden-pages.ts: the pages served through hidden cached routes (quran, today, journey, story, feelings, duas, profile), shared by next.config, proxy and warm (D-037, D-041, D-042, D-055)
   story/                  Story: the server loader (load-story.ts) and data builder, the 5:3 clause match, the Hijrah map's stages, navigation (the URL's part and step, where Close goes), the pure ayah-clip controller and its hook

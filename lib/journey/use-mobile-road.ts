@@ -1,6 +1,7 @@
 'use client';
 
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { MODAL_OPEN } from '../ui/modal.ts';
 import type { JourneyMode, RoadLayout } from './layout-types.ts';
 import { mobileRoadView, type RoadView } from './road-view.ts';
 import { anchoredTop, arrivalTop, nearestStopAt, stopTop } from './scroll.ts';
@@ -101,6 +102,7 @@ export function useMobileRoad({ layout, mode, away, resolved, rootRef, anchor, r
       aim.current = null;
     };
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector(MODAL_OPEN)) return;
       if (SCROLL_KEYS.has(e.key)) onTouch();
     };
     window.addEventListener('scroll', onScroll, { passive: true });

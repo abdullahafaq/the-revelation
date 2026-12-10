@@ -19,6 +19,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 - A link to `/quran/<surah>#note-<ayah>` opens the reader with your note on that ayah in view.
 - Duas (D-047): duas from the Quran, set out on a timeline of the prophets and those who stood with them, or by need, with chips that jump to each need. Open one to read it with the story of when it was said, listen to it, read it in its surah, or Save it (a bookmark on its first ayah, kept in your Quran ID account when you're signed in). "Next dua" follows the list you came from. A dua has its own link, `/duas#<id>`.
 - Every feeling's dua now links to the same dua on Duas. Three duas are new: Musa's after the golden calf (7:151), Ya'qub's in his grief (12:86) and al-Fatihah's "Guide us" (1:6). Ya'qub joins the prophets' timeline.
+- Search (D-065): press ⌘K, Ctrl+K, `/` or tap the nav's search button to open the command palette (full-height sheet on phones). Finds surah names (English, transliterated with small typos, Arabic), verse keys (`2:255`, `Al-Baqarah 255`, `baqarah 255`), juz, story chapters and pages instantly, plus words in the Quran translation under "In the Quran" with full wrapped text, loading skeletons and a quiet retry on failure. `/search` works as a plain no-JS fallback page.
 
 ### Fixed
 

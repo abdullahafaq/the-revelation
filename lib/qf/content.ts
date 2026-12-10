@@ -194,10 +194,15 @@ export async function getVerseRange(
   return verses;
 }
 
-/** One ayah, word by word, with one translation. A range key gives its first ayah. */
+/** One ayah, optionally word by word, with one translation. A range key gives its first ayah. */
 export async function getVerse(
   verseKey: string,
-  { translationId, attempts }: { translationId?: number; attempts?: number } = {},
+  {
+    translationId,
+    attempts,
+    words = true,
+    signal,
+  }: { translationId?: number; attempts?: number; words?: boolean; signal?: AbortSignal } = {},
 ): Promise<Verse> {
   const range = parseVerseKey(verseKey);
   if (!range) throw new QfError('bad_request', 'verse: a verse key like 68:4');
@@ -205,12 +210,12 @@ export async function getVerse(
     `${QF_CONTENT_PATH}/verses/by_key/${range.surah}:${range.from}`,
     {
       language: 'en',
-      words: true,
-      word_fields: 'text_qpc_hafs',
+      words,
+      word_fields: words ? 'text_qpc_hafs' : undefined,
       translations: translationId === undefined ? undefined : positiveInt(translationId, 'translation id'),
     },
     verseResponse,
-    attempts === undefined ? {} : { attempts },
+    { attempts, signal },
   );
   return toVerse(data.verse);
 }
@@ -295,7 +300,7 @@ export async function getChapterAudio(reciterId: number, n: number): Promise<Cha
  */
 export async function search(
   query: string,
-  { translationId }: { translationId?: number } = {},
+  { translationId, signal }: { translationId?: number; signal?: AbortSignal } = {},
 ): Promise<SearchResult[]> {
   const q = query.trim();
   if (q.length === 0 || q.length > MAX_QUERY_LENGTH) throw new QfError('bad_request', 'search: query length');
@@ -303,6 +308,7 @@ export async function search(
     `${QF_SEARCH_PATH}/search`,
     { mode: 'quick', query: q, get_text: 1, highlight: 1, translation_ids: translationId },
     searchResponse,
+    { signal },
   );
   const results = new Map<string, SearchResult>();
   for (const item of [...data.result.navigation, ...data.result.verses]) {
@@ -312,6 +318,7 @@ export async function search(
       type: item.result_type,
       text: item.name ? htmlToText(item.name) : null,
       arabic: item.arabic ? htmlToText(item.arabic) : null,
+      isTransliteration: item.isTransliteration ?? false,
     });
   }
   return [...results.values()];

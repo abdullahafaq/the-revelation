@@ -44,7 +44,9 @@ async function attemptOnce<S extends z.ZodType>(
   path: string,
   clientId: string,
   schema: S,
+  signal?: AbortSignal,
 ): Promise<Attempt<z.infer<S>>> {
+  if (signal?.aborted) return { done: false, error: new QfError('network', path) };
   let token: string;
   try {
     token = await getToken();
@@ -56,9 +58,10 @@ async function attemptOnce<S extends z.ZodType>(
   let response: Response;
   let body: unknown;
   try {
+    const timeout = AbortSignal.timeout(TIMEOUT_MS);
     response = await fetch(url, {
       headers: { 'x-auth-token': token, 'x-client-id': clientId, accept: 'application/json' },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
     });
     if (!response.ok) {
       // An unread body holds one of the Worker's few outgoing connections open.
@@ -99,16 +102,21 @@ export async function qfGet<S extends z.ZodType>(
   path: string,
   query: Record<string, QueryValue>,
   schema: S,
-  { attempts = MAX_ATTEMPTS }: { attempts?: number } = {},
+  {
+    attempts = MAX_ATTEMPTS,
+    signal,
+  }: { attempts?: number | undefined; signal?: AbortSignal | undefined } = {},
 ): Promise<z.infer<S>> {
   const url = buildUrl(path, query);
   const { clientId } = await qfCredentials();
   let refreshed = false;
 
   for (let attempt = 0; ; attempt++) {
-    const result = await attemptOnce(url, path, clientId, schema);
+    if (signal?.aborted) throw new QfError('network', path);
+    const result = await attemptOnce(url, path, clientId, schema, signal);
     if (result.done) return result.value;
 
+    if (signal?.aborted) throw result.error;
     if (result.staleToken !== undefined && !refreshed) {
       refreshed = true;
       invalidateToken(result.staleToken);

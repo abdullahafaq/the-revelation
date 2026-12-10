@@ -24,6 +24,7 @@ import {
   landingSchema,
   mediaSchema,
   revelationOrderSchema,
+  searchContentSchema,
   siteSchema,
   stageSchema,
   storyPartsSchema,
@@ -84,6 +85,7 @@ const stage = load('story/stage.json', stageSchema);
 const duas = load('duas.json', duasSchema);
 const feelingsIndex = load('feelings/index.json', feelingsIndexSchema);
 const today = load('today.json', todaySchema);
+const search = load('search.json', searchContentSchema);
 
 const surahs: ContentBundle['surahs'] = new Map();
 for (let n = 1; n <= SURAH_COUNT; n++) {
@@ -137,7 +139,8 @@ const parsed =
   stage &&
   duas &&
   feelingsIndex &&
-  today;
+  today &&
+  search;
 if (parsed) {
   const bundle: ContentBundle = {
     site,
@@ -156,6 +159,7 @@ if (parsed) {
     feelings,
     duas,
     today,
+    search,
   };
   problems.push(
     ...checkReferences(bundle, {
