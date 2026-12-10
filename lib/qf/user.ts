@@ -30,7 +30,6 @@ const MAX_PAGES = 50;
 const PAGE_SIZE = 20;
 const NOTES_PAGE_SIZE = 50;
 const LATEST_NOTES_WINDOW = 20;
-const GOAL_TYPE = 'QURAN_PAGES';
 // A goal made on quran.com can be any of these; ours is a range. Asked in this order.
 const GOAL_TYPES = ['QURAN_RANGE', 'QURAN_PAGES', 'QURAN_TIME'] as const;
 
@@ -347,7 +346,7 @@ export async function deleteNote(token: string, key: string): Promise<void> {
   }
 }
 
-export interface GoalView {
+interface GoalView {
   hasGoal: boolean;
   goalId?: string | undefined;
   date?: string | undefined;
@@ -366,9 +365,6 @@ async function planFor(token: string, timezone: string, type: string): Promise<G
   return data;
 }
 
-export const todaysGoal = (token: string, timezone: string): Promise<GoalView> =>
-  planFor(token, timezone, GOAL_TYPE);
-
 /**
  * The id of the reader's Quran goal, whatever its type: QF allows one, and one made on quran.com may
  * be pages or time. Null when there is none.
@@ -381,7 +377,7 @@ export async function findQuranGoalId(token: string, timezone: string): Promise<
   return null;
 }
 
-function goalBody(goal: SharedGoal) {
+function qfGoalRequest(goal: SharedGoal) {
   return { type: 'QURAN_RANGE', amount: QF_GOAL_RANGE, duration: qfGoalDays(goal), category: 'QURAN' };
 }
 
@@ -390,7 +386,7 @@ function updateGoal(token: string, timezone: string, id: string, goal: SharedGoa
     method: 'PUT',
     path: `/goals/${encodeURIComponent(id)}`,
     query: { mushafId: QF_MUSHAF_ID },
-    body: goalBody(goal),
+    body: qfGoalRequest(goal),
     timezone,
     schema: anyResponse,
   });
@@ -412,7 +408,7 @@ export async function saveQuranGoal(token: string, timezone: string, goal: Share
       method: 'POST',
       path: '/goals',
       query: { mushafId: QF_MUSHAF_ID },
-      body: goalBody(goal),
+      body: qfGoalRequest(goal),
       timezone,
       schema: anyResponse,
     });
@@ -428,7 +424,8 @@ export async function saveQuranGoal(token: string, timezone: string, goal: Share
 export async function deleteQuranGoal(token: string, timezone: string): Promise<void> {
   const id = await findQuranGoalId(token, timezone);
   if (!id) return;
-  await call(token, {
+  // Already gone (removed on quran.com or in another tab, or a first DELETE that answered late) is done.
+  await callOrMissing(token, {
     method: 'DELETE',
     path: `/goals/${encodeURIComponent(id)}`,
     query: { category: 'QURAN' },

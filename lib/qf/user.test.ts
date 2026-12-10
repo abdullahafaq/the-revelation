@@ -79,9 +79,9 @@ describe('range helpers', () => {
 describe('headers', () => {
   it('sends the user token and client id, and a timezone only for goals and activity', async () => {
     replies = [json(fixture('reading-sessions')), json(fixture('goal')), json(fixture('activity-days'))];
-    const { latestSession, todaysGoal, activityDays } = await load();
+    const { latestSession, findQuranGoalId, activityDays } = await load();
     await latestSession('user-token');
-    await todaysGoal('user-token', 'Asia/Karachi');
+    await findQuranGoalId('user-token', 'Asia/Karachi');
     await activityDays('user-token', '2023-09-01', '2023-09-30', 'Asia/Karachi');
     const [session, goal, activity] = sent;
     expect(session?.headers.get('x-auth-token')).toBe('user-token');
@@ -256,15 +256,8 @@ describe('notes', () => {
 describe('goal, activity and preferences', () => {
   it('returns slim views', async () => {
     replies = [json(fixture('goal')), json(fixture('activity-days')), json(fixture('preferences'))];
-    const { todaysGoal, activityDays, preferences } = await load();
-    expect(await todaysGoal('t', 'UTC')).toEqual({
-      hasGoal: true,
-      goalId: 'g-1',
-      date: '2023-09-30',
-      progress: 0.695,
-      pagesRead: 1.5,
-      dailyTargetPages: 2,
-    });
+    const { findQuranGoalId, activityDays, preferences } = await load();
+    expect(await findQuranGoalId('t', 'UTC')).toBe('g-1');
     expect(await activityDays('t', '2023-09-01', '2023-09-30', 'UTC')).toEqual([
       { date: '2023-09-30', progress: 0.695, versesRead: 24, pagesRead: 1.5, secondsRead: 417 },
       { date: '2023-09-29', progress: 1, versesRead: 60, pagesRead: 3, secondsRead: 900 },
@@ -369,6 +362,12 @@ describe('the Quran goal', () => {
     expect(del?.url.pathname).toMatch(/\/goals\/g1$/);
     expect(del?.url.searchParams.get('category')).toBe('QURAN');
     expect(del?.headers.get('x-timezone')).toBe('Asia/Karachi');
+  });
+
+  it('counts a goal that is already gone as removed', async () => {
+    replies = [has('g1'), json({ success: false }, 404)];
+    const { deleteQuranGoal } = await load();
+    await expect(deleteQuranGoal('t', 'UTC')).resolves.toBeUndefined();
   });
 
   it('makes no delete when there is no goal', async () => {

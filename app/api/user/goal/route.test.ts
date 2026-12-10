@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionCookie, sessionFromTokens } from '@/lib/auth/session';
 import type { SharedGoal } from '@/lib/goals/qf-goal';
 import { QfError } from '@/lib/qf/errors';
@@ -51,6 +51,10 @@ beforeEach(() => {
   qf.findQuranGoalId.mockResolvedValue('g1');
   qf.saveQuranGoal.mockResolvedValue(undefined);
   qf.deleteQuranGoal.mockResolvedValue(undefined);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('/api/user/goal', () => {
@@ -111,6 +115,12 @@ describe('/api/user/goal', () => {
     const response = await PUT(await write('PUT', { kind: 'juz' }));
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: 'upstream' });
+  });
+
+  it('refuses a delete from another origin without calling QF', async () => {
+    const response = await DELETE(await write('DELETE', undefined, { origin: 'https://evil.example' }));
+    expect(response.status).toBe(403);
+    expect(qf.deleteQuranGoal).not.toHaveBeenCalled();
   });
 
   it('removes the goal', async () => {
