@@ -78,17 +78,24 @@ export function TheyAskList({
   // A shared link (#new-moons) opens with that question first.
   useEffect(() => {
     const id = window.location.hash.slice(1);
-    if (data.questions.some((q) => q.id === id)) setChosen(id);
+    if (data.questions.some((q) => q.id === id)) {
+      setChosen(id);
+      setReading(id);
+    }
   }, [data.questions]);
 
-  const choose = useCallback((id: string | null) => {
-    setChosen(id);
-    const url = id ? `#${id}` : window.location.pathname + window.location.search;
-    window.history.replaceState(null, '', url);
-    // Bring the start of the list into view: the chosen card now sits there, just below the menu.
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    listTop.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  }, []);
+  const choose = useCallback(
+    (id: string | null) => {
+      setChosen(id);
+      setReading(id ?? data.questions[0]?.id ?? null);
+      const url = id ? `#${id}` : window.location.pathname + window.location.search;
+      window.history.replaceState(null, '', url);
+      // Bring the start of the list into view: the chosen card now sits there, just below the menu.
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      listTop.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    },
+    [data.questions],
+  );
 
   const ordered = useMemo(() => {
     if (!chosen) return data.questions;
@@ -220,14 +227,11 @@ export function TheyAskList({
     <div className={styles.body}>
       <nav aria-label={t.theyAsk.topicsAria} className={styles.topics} ref={menu}>
         <p className={styles.topicsHeading}>{t.theyAsk.topicsHeading}</p>
-        <button
-          type="button"
-          className={styles.chip}
-          aria-pressed={chosen === null}
-          onClick={() => choose(null)}
-        >
-          {t.theyAsk.showAll}
-        </button>
+        {chosen ? (
+          <button type="button" className={styles.reset} onClick={() => choose(null)}>
+            {t.theyAsk.showAll}
+          </button>
+        ) : null}
         {groups.map((g) => (
           <div key={g.place} className={styles.topicGroup}>
             <p className={styles.groupLabel}>{placeLabel(g.place)}</p>
@@ -237,7 +241,6 @@ export function TheyAskList({
                   <button
                     type="button"
                     className={styles.chip}
-                    aria-pressed={chosen === q.id}
                     aria-current={reading === q.id ? 'location' : undefined}
                     data-question={q.id}
                     onClick={() => choose(q.id)}
@@ -276,7 +279,7 @@ export function TheyAskList({
                 id={q.id}
                 aria-labelledby={`${q.id}-heading`}
                 className={styles.card}
-                data-chosen={chosen === q.id || undefined}
+                data-current={reading === q.id || undefined}
               >
                 <header className={styles.cardHeader}>
                   <div className={styles.metaRow}>
