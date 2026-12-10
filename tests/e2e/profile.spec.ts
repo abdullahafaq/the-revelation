@@ -9,7 +9,10 @@ const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', impor
     | 'pageAria'
     | 'guestName'
     | 'tabOverview'
+    | 'tabJournal'
+    | 'tabBookmarks'
     | 'tabSettings'
+    | 'journalMenuDelete'
     | 'settingReadingGoal'
     | 'goalOptionJuz'
     | 'goalSavedDevice'
@@ -26,6 +29,15 @@ const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', impor
 
 const READ_KEY = 'rv:v1:read';
 const READ_COUNT = 3;
+const NOTES_KEY = 'rv:v1:notes';
+const BOOKMARKS_KEY = 'rv:v1:bookmarks';
+// Our own test notes, never Quran text; the older one is in Arabic script to check its direction.
+const NOTES = {
+  '2:255': { key: '2:255', text: 'A line written after reading.', updatedAt: '2026-12-09T20:00:00.000Z' },
+  '68:4': { key: '68:4', text: 'ملاحظة قصيرة بعد القراءة', updatedAt: '2026-12-08T20:00:00.000Z' },
+};
+// The order each store keeps them in: oldest first.
+const BOOKMARKS = ['68:4', '2:255'];
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -140,4 +152,44 @@ test("deleting this device's data asks first, keeps it on Escape, and clears it 
   await expect(sheet).toBeHidden();
   await expect(page.getByRole('status').filter({ hasText: copy.profile.deleteDataDone })).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), READ_KEY)).toBeNull();
+});
+
+test('Journal and Bookmarks show what this device holds, with no accessibility violations', async ({
+  page,
+}) => {
+  await page.goto('/profile#journal');
+  await page.evaluate(
+    ([notesKey, notes, bookmarksKey, bookmarks]) => {
+      localStorage.setItem(notesKey, JSON.stringify(notes));
+      localStorage.setItem(bookmarksKey, JSON.stringify(bookmarks));
+    },
+    [NOTES_KEY, NOTES, BOOKMARKS_KEY, BOOKMARKS] as const,
+  );
+  await page.reload();
+
+  const panel = page.getByRole('tabpanel');
+  await expect(tab(page, copy.profile.tabJournal)).toHaveAttribute('aria-selected', 'true');
+  const entries = panel.locator('[data-note-open]');
+  await expect(entries).toHaveCount(2);
+  await expect(entries.first()).toHaveAttribute('data-note-open', '2:255');
+  expect(await entries.last().evaluate((link) => getComputedStyle(link).direction)).toBe('rtl');
+  await settled(page);
+  await axe(page);
+
+  // Deleting from an entry's menu closes it and puts focus on the next entry, not the page.
+  await panel.locator('button[aria-haspopup="dialog"]').first().click();
+  await page.getByRole('button', { name: copy.profile.journalMenuDelete, exact: true }).click();
+  await expect(entries).toHaveCount(1);
+  await expect(panel.locator('[data-note-open="68:4"]')).toBeFocused();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await tab(page, copy.profile.tabBookmarks).click();
+  await expect(tab(page, copy.profile.tabBookmarks)).toHaveAttribute('aria-selected', 'true');
+  const opens = page.getByRole('tabpanel').locator('[data-bookmark-open]');
+  await expect(opens).toHaveCount(2);
+  await expect(opens.first()).toHaveAttribute('data-bookmark-open', '2:255');
+  // Each card's verse text arrives as it nears the screen, in place of its shimmer.
+  await expect(page.getByRole('tabpanel').locator('[lang="ar"]')).toHaveCount(2, { timeout: 15_000 });
+  await settled(page);
+  await axe(page);
 });
