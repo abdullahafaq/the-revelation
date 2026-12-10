@@ -1,37 +1,155 @@
-/* The board's signed-in Profile button (Main board): initials, 14 px / 600, in the icon's box. */
+/* Round 12 star avatar ported from avatar.css; every colour and size is a token in styles/tokens.css. */
 
-.box {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--badge-size);
-  height: var(--badge-size);
-  /* Sits in the line like the bare icon it replaces, so the tab bar's label doesn't drop. */
+.av {
+  --s: var(--avatar-size-32);
+  --line: var(--avatar-line-32);
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--s);
+  block-size: var(--s);
   vertical-align: top;
 }
 
+.av[data-size="24"] {
+  --s: var(--avatar-size-24);
+  --line: var(--avatar-line-24);
+}
+
+.av[data-size="32"] {
+  --s: var(--avatar-size-32);
+  --line: var(--avatar-line-32);
+}
+
+.av[data-size="40"] {
+  --s: var(--avatar-size-40);
+  --line: var(--avatar-line-40);
+}
+
+.av[data-size="96"] {
+  --s: var(--avatar-size-96);
+  --line: var(--avatar-line-96);
+}
+
+/* Contexts: on-dawn (landing nav), on-ivory (app nav), on-night (mobile tab bar). */
+.av[data-context="on-dawn"] {
+  --av-fill: var(--avatar-midnight);
+  --av-ink: var(--avatar-gold);
+  --av-line: var(--avatar-ivory);
+  --av-hover: var(--avatar-midnight-hover);
+  --av-star-stroke: var(--avatar-ivory);
+  --av-star-stroke-hover: var(--avatar-gold);
+}
+
+.av[data-context="on-ivory"] {
+  --av-fill: var(--avatar-midnight);
+  --av-ink: var(--avatar-gold);
+  --av-line: var(--avatar-midnight);
+  --av-hover: var(--avatar-midnight-hover);
+  --av-star-stroke: var(--avatar-midnight);
+  --av-star-stroke-hover: var(--avatar-midnight-hover);
+}
+
+.av[data-context="on-night"] {
+  --av-fill: var(--avatar-gold);
+  --av-ink: var(--avatar-midnight);
+  --av-line: var(--avatar-ivory);
+  --av-hover: var(--avatar-gold-hover);
+  --av-star-stroke: var(--avatar-gold);
+  --av-star-stroke-hover: var(--avatar-gold-hover);
+}
+
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--s);
+  block-size: var(--s);
+}
+
+.face svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.shape {
+  fill: var(--av-fill);
+  transition:
+    fill var(--dur-fast) ease,
+    stroke var(--dur-fast) ease;
+}
+
+.star {
+  stroke: var(--av-star-stroke);
+  stroke-width: var(--avatar-star-stroke-width);
+  stroke-linejoin: round;
+}
+
+.outline {
+  fill: none;
+  stroke: var(--av-line);
+  stroke-width: var(--line);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke var(--dur-fast) ease;
+}
+
 .initials {
-  font-size: var(--account-initials-size);
+  position: relative;
+  color: var(--av-ink);
+  font-family: var(--font-display);
+  font-size: calc(var(--s) * 0.36);
   font-weight: var(--weight-semibold);
+  font-variation-settings: "opsz" 72;
+  letter-spacing: var(--tracking-tight);
   line-height: 1;
-  white-space: nowrap;
+  user-select: none;
 }
 
-.box[data-disc] {
-  border-radius: 50%;
-  background: var(--account-avatar-bg);
-  color: var(--account-avatar-ink);
+.initials[data-n="2"] {
+  font-size: calc(var(--s) * 0.29);
+  letter-spacing: var(--tracking-display);
 }
 
-.box[data-disc] .initials {
-  font-size: max(var(--account-initials-min), calc(var(--badge-size) * var(--account-initials-ratio)));
+.initials:lang(ar) {
+  font-family: var(--font-arabic);
+  font-size: calc(var(--s) * 0.44);
+  transform: translateY(-4%);
+}
+
+.fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: top;
+}
+
+@media (hover: hover) {
+  a:hover .shape {
+    fill: var(--av-hover);
+  }
+
+  a:hover .star {
+    stroke: var(--av-star-stroke-hover);
+  }
+
+  a:hover .outline {
+    stroke: var(--avatar-gold);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .initials {
     animation: initials-in var(--dur-base) ease both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shape,
+  .outline {
+    transition: none;
   }
 }
 

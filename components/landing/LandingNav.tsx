@@ -96,7 +96,7 @@ export function LandingNav({ logo, logoLabel, navLabel, menuLabel, insideId, lin
   );
   const avatar = (
     <span className={styles.avatar}>
-      <AccountBadge icon="profile" size={18} />
+      <AccountBadge context="on-dawn" size={32} />
     </span>
   );
 
