@@ -61,6 +61,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 ## M6 · Ship → `v1.0.0` (Sun 13)
 
 - [x] V3 paintings (22 scene pairs), Round 11 brand mark/icons/manifest/share images, Round 12 SVG calligraphy masks & star avatar, and polish pass (D-070 to D-074)
+- [x] Explore hub (`/explore`, 5-tab phone nav, D-096) and They Ask You… (`/they-ask`, `#tafsir-N` deep link, D-097)
 - [ ] Onboarding (✂ down to one screen)
 - [ ] ✂ Wrapped
 - [ ] Full pass: axe, keyboard, mobile 390, reduced motion, Lighthouse
