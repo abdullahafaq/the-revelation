@@ -4,10 +4,11 @@ import { copy } from '../content/copy.ts';
 import { getImage } from '../content/images.ts';
 import { getChapters as getJourneyChapters } from '../content/journey.ts';
 import { getRevelationOrder, neighbours } from '../content/revelation-order.ts';
-import { getReportHref, getSite, isReciterShown } from '../content/site.ts';
+import { getReportHref, getSite } from '../content/site.ts';
 import { getSurahStories, getSurahStory } from '../content/surahs.ts';
-import { getChapterInfo, getChapterReciters, getChapters, getVerse, getVersesPage } from '../qf/content.ts';
+import { getChapterInfo, getChapters, getVerse, getVersesPage } from '../qf/content.ts';
 import type { Chapter } from '../qf/types.ts';
+import { getShownReciters } from './load-reciters.ts';
 import type { ReaderData, ReaderImage, SurahLink } from './types.ts';
 
 const BISMILLAH_IMAGE = 'calligraphy.bismillah';
@@ -36,7 +37,7 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
   const [chapters, firstPage, reciters, info, story, stories, bismillahVerse] = await Promise.all([
     getChapters(),
     getVersesPage(n, { translationId: site.quran.translationId }),
-    getChapterReciters(),
+    getShownReciters(),
     getChapterInfo(n),
     getSurahStory(n),
     getSurahStories(),
@@ -82,7 +83,7 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
       pages: chapter.pages,
     },
     firstPage,
-    reciters: reciters.filter((r) => isReciterShown(r.id)),
+    reciters,
     defaultReciterId: site.quran.defaultReciterId,
     translationName: copy('footer.defaultTranslation'),
     info,
