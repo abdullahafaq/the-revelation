@@ -22,28 +22,6 @@
   background: var(--welcome-scrim);
 }
 
-.floor {
-  position: absolute;
-  inset: 0;
-  display: none;
-  background: var(--welcome-floor);
-}
-
-/* Wide screens set the words on the left: darken that side and let the dawn show on the right. */
-@media (min-width: 1024px) {
-  .scrim {
-    background: var(--welcome-scrim-wide);
-  }
-
-  .floor {
-    display: block;
-  }
-
-  .painting {
-    object-position: 62% 45%;
-  }
-}
-
 .vignette {
   position: absolute;
   inset: 0;

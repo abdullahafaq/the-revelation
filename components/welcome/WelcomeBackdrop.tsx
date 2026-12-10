@@ -25,7 +25,6 @@ export function WelcomeBackdrop({ src, portrait, width, height }: WelcomeBackdro
         />
       </picture>
       <div className={styles.scrim} />
-      <div className={styles.floor} />
       <div className={styles.vignette} />
     </div>
   );

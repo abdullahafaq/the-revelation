@@ -1308,20 +1308,16 @@
     rgb(8 10 24 / 0.55) 58%,
     rgb(8 10 24 / 0.9) 100%
   );
-  --welcome-scrim-wide: linear-gradient(
-    90deg,
-    rgb(8 10 24 / 0.86) 0%,
-    rgb(8 10 24 / 0.66) 34%,
-    rgb(8 10 24 / 0.3) 62%,
-    rgb(8 10 24 / 0.42) 100%
-  );
-  --welcome-floor: linear-gradient(180deg, rgb(8 10 24 / 0) 55%, rgb(8 10 24 / 0.72) 100%);
   --welcome-vignette: radial-gradient(130% 100% at 60% 40%, rgb(8 10 24 / 0) 50%, rgb(8 10 24 / 0.55) 100%);
-  --welcome-max: 1180px;
+  --welcome-max: 1080px;
   --welcome-heading: clamp(42px, 2.6vw + 20px, 68px);
   --welcome-panel-edge:
     inset 0 1px 0 var(--glass-edge-on-dark), inset 0 0 0 1px rgb(245 239 228 / 0.07),
     0 40px 80px -40px rgb(0 0 0 / 0.85);
+  --welcome-thumb-fade: linear-gradient(180deg, rgb(0 0 0) 58%, rgb(0 0 0 / 0) 100%);
+  --welcome-card-hover-edge:
+    inset 0 1px 0 var(--glass-edge-on-dark), inset 0 0 0 1px rgb(245 239 228 / 0.16),
+    0 48px 90px -40px rgb(0 0 0 / 0.95);
   --welcome-hairline: rgb(245 239 228 / 0.09);
   --welcome-row-hover: rgb(245 239 228 / 0.05);
   --welcome-row-chosen: inset 0 0 0 1px rgb(217 164 65 / 0.7);

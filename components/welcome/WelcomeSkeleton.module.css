@@ -54,36 +54,22 @@
   border-radius: var(--radius-sm);
 }
 
-@media (min-width: 1024px) {
-  .top {
-    justify-content: flex-start;
-  }
-
+@media (min-width: 768px) {
   .main {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-areas:
-      "intro panel"
-      "quiet panel";
-    align-content: center;
-    gap: var(--space-8) clamp(var(--space-10), 5vw, var(--space-12));
     max-width: var(--welcome-max);
   }
 
-  .intro {
-    grid-area: intro;
-    align-items: flex-start;
-    align-self: end;
-  }
-
   .panel {
-    grid-area: panel;
-    align-self: center;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    padding: 0;
+    background: none;
   }
 
-  .quiet {
-    grid-area: quiet;
-    align-items: flex-start;
+  .row {
+    height: 280px;
+    border-radius: var(--radius-lg);
   }
 }
 

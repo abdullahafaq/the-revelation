@@ -203,6 +203,89 @@
   }
 }
 
+/* Wider screens: each start is its own glass card, its painting melting into it from the top. */
+@media (min-width: 768px) {
+  .item + .item::before {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "thumb thumb"
+      "text end";
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--glass-navy);
+    box-shadow: var(--welcome-panel-edge);
+    backdrop-filter: var(--blur-glass);
+    -webkit-backdrop-filter: var(--blur-glass);
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+
+  .thumb {
+    grid-area: thumb;
+    aspect-ratio: 16 / 8;
+    border-radius: 0;
+    background: none;
+    mask-image: var(--welcome-thumb-fade);
+    -webkit-mask-image: var(--welcome-thumb-fade);
+  }
+
+  .thumb::after {
+    display: none;
+  }
+
+  .text {
+    grid-area: text;
+    gap: var(--space-1-5);
+    margin-top: calc(-1 * var(--space-6));
+    padding: 0 var(--space-3) var(--space-5) var(--space-5);
+  }
+
+  .starts {
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+
+  .end {
+    grid-area: end;
+    justify-content: space-between;
+    margin-top: calc(-1 * var(--space-6));
+    padding: 0 var(--space-5) var(--space-5) 0;
+  }
+
+  .arabic {
+    font-size: var(--text-2xl);
+  }
+
+  @media (hover: hover) {
+    .row:hover {
+      background: var(--glass-navy);
+      box-shadow: var(--welcome-card-hover-edge);
+      transform: translateY(var(--lift));
+    }
+  }
+
+  .row[data-chosen],
+  .row[data-chosen]:hover {
+    background: var(--glass-navy);
+    box-shadow: var(--welcome-row-chosen), var(--welcome-panel-edge);
+  }
+
+  .row[data-pressed],
+  .row:active {
+    transform: scale(var(--welcome-press-scale));
+  }
+}
+
 @media (max-width: 599px) {
   .row {
     grid-template-columns: 60px minmax(0, 1fr) auto;
