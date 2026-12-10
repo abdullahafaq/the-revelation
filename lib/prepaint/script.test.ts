@@ -9,12 +9,13 @@ function run(
   prefs: string | null,
   date = new Date(2026, 10, 4, 4, 30),
   seen: string | null = null,
+  hash = '',
 ) {
   const attributes = new Map<string, string>();
   const properties = new Map<string, string>();
   const RealDate = Date;
   runInNewContext(PREPAINT_SCRIPT, {
-    location: { pathname: path, search: '' },
+    location: { pathname: path, search: '', hash },
     URLSearchParams,
     localStorage: {
       getItem: (key: string) =>
@@ -49,6 +50,14 @@ describe('PREPAINT_SCRIPT', () => {
     expect([...attributes.keys()].sort()).toEqual(['data-today-greeting', 'data-today-period']);
     expect(attributes.get('data-today-period')).toBe('dawn');
     expect(properties.size).toBe(0);
+  });
+
+  it('marks a full load of /duas with a fragment as waiting for its dua, and only that', () => {
+    const at = new Date(2026, 10, 4, 4, 30);
+    expect(run('/duas', null, at, null, '#adam').attributes.has('data-dua-pending')).toBe(true);
+    expect(run('/duas', null, at, null, '').attributes.has('data-dua-pending')).toBe(false);
+    expect(run('/duas', null, at, null, '#').attributes.has('data-dua-pending')).toBe(false);
+    expect(run('/feelings', null, at, null, '#adam').attributes.has('data-dua-pending')).toBe(false);
   });
 
   it('touches nothing on other pages', () => {

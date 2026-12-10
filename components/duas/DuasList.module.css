@@ -1,0 +1,23 @@
+.body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  box-sizing: border-box;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: calc(-1 * var(--duas-overlap)) auto 0;
+  padding: 0 var(--gutter) var(--space-10);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .view {
+    animation: view-in var(--dur-view) ease both;
+  }
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+}

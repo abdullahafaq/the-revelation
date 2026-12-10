@@ -53,7 +53,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 ## M5 · Your Quran → `v0.4.0` (Sat 12)
 
 - [x] Feelings (the grid, one feeling a card at a time with recitation, "Write about this ayah" → `#note-N`; D-046)
-- [ ] Duas
+- [x] Duas (the prophets' timeline and By need, one dua at `/duas#<id>` with recitation, Save as a bookmark, feelings' dua links; D-047)
 - [x] Quran ID sign-in + `lib/progress` (PR 1, D-043 to D-045): sign in and out, the nav initials, bookmarks, Continue and notes in Quran ID, the one-time bring-across sheet, an interim `/profile` account row; goal, activity-days and preferences are read-only routes with no UI yet (Profile PR)
 - [ ] Profile (✂ the heatmap calendar last)
 - [x] Search (PR 5, D-065): ⌘K / Ctrl+K / `/` palette on live QF names and QF Search API, plus `/search` no-JS fallback page

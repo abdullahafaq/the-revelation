@@ -1,0 +1,118 @@
+/* Duas board, the prophets: a gold thread down the left with a dot for each person. Stacked on a phone and
+   tablet; a sticky name column beside the cards from 1100px. */
+.timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--duas-people-gap);
+  padding-left: var(--duas-thread-pad);
+}
+
+.thread {
+  position: absolute;
+  top: var(--duas-dot-top);
+  bottom: 0;
+  left: var(--duas-thread-x);
+  width: 1px;
+  background: var(--duas-thread);
+}
+
+.supporters {
+  margin: var(--duas-supporters-gap) 0 calc(-1 * var(--duas-supporters-pull));
+  color: var(--gold-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.person {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--duas-person-gap);
+  align-items: start;
+}
+
+.dot {
+  position: absolute;
+  top: var(--duas-dot-top);
+  left: calc(var(--duas-thread-x) - var(--duas-thread-pad) - var(--duas-dot-size) / 2 + 0.5px);
+  width: var(--duas-dot-size);
+  height: var(--duas-dot-size);
+  margin-top: calc(var(--duas-dot-size) / -2);
+  border-radius: 50%;
+  background: var(--gold-500);
+  box-shadow:
+    0 0 0 4px var(--ivory-200),
+    var(--duas-dot-halo);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.arabic {
+  align-self: flex-start;
+  color: var(--gold-ink);
+  font-family: var(--font-surah-name);
+  font-size: var(--duas-name);
+  font-weight: var(--weight-regular);
+  line-height: 1.25;
+}
+
+.salutation {
+  margin-right: 0.18em;
+  font-size: 0.4em;
+  opacity: 0.7;
+}
+
+.name {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--duas-name-en);
+  font-weight: var(--weight-light);
+  line-height: 1.12;
+  letter-spacing: var(--tracking-tight);
+}
+
+.line {
+  max-width: var(--duas-line-max);
+  margin: var(--space-0-5) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+.count {
+  margin-top: var(--space-1);
+  color: var(--gold-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.08em;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1100px) {
+  .person {
+    grid-template-columns: var(--duas-person-col) minmax(0, 1fr);
+  }
+
+  .header {
+    position: sticky;
+    top: calc(var(--nav-reserve) + var(--space-6));
+  }
+}

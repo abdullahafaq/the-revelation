@@ -59,3 +59,8 @@ export function noteFromHash(hash: string, versesCount: number): number | null {
 export function feelingHref(slug: string): string {
   return `${HIDDEN_PAGES.feelings}/${slug}`;
 }
+
+/** One dua's reading card on the /duas page: the page itself, with the dua's id as the fragment. */
+export function duaHref(id: string): string {
+  return `${HIDDEN_PAGES.duas}#${id}`;
+}

@@ -5,7 +5,7 @@
       "status": "draft",
       "verses": "7:23",
       "title": "Adam and Hawwa, after the tree",
-      "who": "ADAM AND HAWWA",
+      "who": "Adam and Hawwa",
       "when": "After eating from the tree",
       "note": "Adam and Hawwa ate from the one tree they had been told to leave, and felt their shame at once. Iblis had argued when he disobeyed; they did the opposite and admitted it straight away. These are the words they turned back with, the first repentance of humankind."
     },
@@ -14,7 +14,7 @@
       "status": "draft",
       "verses": "23:29",
       "title": "Nuh, on the ark",
-      "who": "NUH",
+      "who": "Nuh",
       "when": "On the ark, before landing",
       "note": "After centuries of calling his people, Nuh was told to build the ark and board it with the believers. Once they were aboard, Allah taught him what to say: praise for being saved from the wrongdoers, then this request for a blessed place to land. The ark came to rest on al-Judi (11:44)."
     },
@@ -23,7 +23,7 @@
       "status": "draft",
       "verses": "71:28",
       "title": "Nuh, at the end of his call",
-      "who": "NUH",
+      "who": "Nuh",
       "when": "When almost no one had answered",
       "note": "Surah Nuh is his own account of the years he spent calling his people, by night and by day, openly and in private. When almost none had answered, he ended with this prayer: for himself, his parents, everyone who entered his house as a believer, and every believer after them."
     },
@@ -32,7 +32,7 @@
       "status": "draft",
       "verses": "2:127",
       "title": "Ibrahim and Ismail, at the Kaaba",
-      "who": "IBRAHIM AND ISMAIL",
+      "who": "Ibrahim and Ismail",
       "when": "Raising the walls of the Kaaba",
       "note": "Ibrahim had once left Hajar and the baby Ismail in a barren valley. Years later, father and son raised the foundations of the House together. As they built, they asked for no praise from anyone, only that the work be accepted."
     },
@@ -41,7 +41,7 @@
       "status": "draft",
       "verses": "14:40-41",
       "title": "Ibrahim, for his children",
-      "who": "IBRAHIM",
+      "who": "Ibrahim",
       "when": "Praying for his children",
       "note": "In the valley of Makkah, Ibrahim prayed that it become a safe land and that his family keep away from idols. He thanked Allah for Ismail and Ishaq, given to him in old age. Then he asked that he and his descendants keep up the prayer, and that he, his parents and all believers be forgiven."
     },
@@ -50,16 +50,25 @@
       "status": "draft",
       "verses": "26:169",
       "title": "Lut, among his people",
-      "who": "LUT",
+      "who": "Lut",
       "when": "Among a people who mocked him",
       "note": "Lut called his people to leave the crimes they were known for, and they threatened to drive him out of the town. He turned from them to Allah with this short prayer. He and his family were saved, except his wife, who stayed behind (26:170–171)."
+    },
+    {
+      "id": "yaqub",
+      "status": "draft",
+      "verses": "12:86",
+      "title": "Ya'qub, missing his son",
+      "who": "Ya'qub",
+      "when": "Years after losing Yusuf",
+      "note": "Ya'qub lost Yusuf as a boy, told by his other sons that a wolf had eaten him. Years later a second son was held back in Egypt, and his sons told him he would waste away remembering Yusuf. He answered that he complained of his grief and sorrow to Allah alone, and that he knew from Allah what they did not."
     },
     {
       "id": "yusuf",
       "status": "draft",
       "verses": "12:101",
       "title": "Yusuf, reunited",
-      "who": "YUSUF",
+      "who": "Yusuf",
       "when": "Reunited with his family",
       "note": "Yusuf was thrown into a well by his brothers, sold, and jailed for years. When his parents and brothers finally bowed before him in Egypt, his childhood dream came true. At the height of his power, he asked for one thing: to die a Muslim and be joined with the righteous."
     },
@@ -68,7 +77,7 @@
       "status": "draft",
       "verses": "21:83",
       "title": "Ayyub, in his illness",
-      "who": "AYYUB",
+      "who": "Ayyub",
       "when": "After years of illness and loss",
       "note": "Ayyub lost his wealth, his family and his health, and stayed patient through all of it. When he finally called out, he did not complain or demand: he named his pain, and named his Lord's mercy. Allah removed his hardship and gave him back his family, and as many again with them (21:84)."
     },
@@ -77,7 +86,7 @@
       "status": "draft",
       "verses": "20:25-28",
       "title": "Musa, before Pharaoh",
-      "who": "MUSA",
+      "who": "Musa",
       "when": "Sent to face Pharaoh",
       "note": "At the fire on the mountain, Musa was told to go to Pharaoh, the tyrant whose house he had fled. He had a knot in his speech and knew the task was heavy. So before setting out he asked for an open chest, an easy task and a loosened tongue, and for his brother Harun to help him (20:29–32)."
     },
@@ -86,16 +95,25 @@
       "status": "draft",
       "verses": "28:24",
       "title": "Musa, at the well of Madyan",
-      "who": "MUSA",
+      "who": "Musa",
       "when": "Alone at the well of Madyan",
       "note": "Musa had fled Egypt with nothing. At a well in Madyan he watered the flocks of two women who were waiting their turn, then sat down in the shade. Alone and in need, he said this, and soon one of the women came back to take him to her father."
+    },
+    {
+      "id": "musa-calf",
+      "status": "draft",
+      "verses": "7:151",
+      "title": "Musa, after the golden calf",
+      "who": "Musa",
+      "when": "After the golden calf",
+      "note": "Musa came back from his forty nights on the mountain to find his people worshipping a calf of gold. In his anger he threw down the tablets and seized his brother Harun by the head. When Harun told him the people had overpowered him and nearly killed him, Musa's anger settled, and he turned to Allah with this prayer for himself and his brother."
     },
     {
       "id": "sulayman",
       "status": "draft",
       "verses": "27:19",
       "title": "Sulayman and the ant",
-      "who": "SULAYMAN",
+      "who": "Sulayman",
       "when": "Hearing the ant speak",
       "note": "Sulayman was marching with his army of men, jinn and birds when they came to a valley of ants. One ant warned the others to go inside, so they would not be crushed by an army that would not even notice. Sulayman understood her, smiled, and turned straight to gratitude."
     },
@@ -104,7 +122,7 @@
       "status": "draft",
       "verses": "21:87",
       "title": "Yunus, inside the whale",
-      "who": "YUNUS",
+      "who": "Yunus",
       "when": "In the darkness inside the whale",
       "note": "Yunus left his people in anger and boarded a ship. He was cast into the sea and swallowed by a great fish. In the darkness he called out with these words, and Allah answered and saved him from distress; the next verse adds: and so do We save the believers (21:88)."
     },
@@ -113,7 +131,7 @@
       "status": "draft",
       "verses": "3:38",
       "title": "Zakariyya, in Maryam's chamber",
-      "who": "ZAKARIYYA",
+      "who": "Zakariyya",
       "when": "In Maryam's prayer chamber",
       "note": "Zakariyya was Maryam's guardian. Each time he entered her prayer chamber he found provision with her, and she said it was from Allah. Old, with a wife who had never had children, he prayed right there for a child of his own, and was given Yahya."
     },
@@ -122,7 +140,7 @@
       "status": "draft",
       "verses": "21:89",
       "title": "Zakariyya, with no heir",
-      "who": "ZAKARIYYA",
+      "who": "Zakariyya",
       "when": "Old, and with no heir",
       "note": "Surah al-Anbiya remembers this prayer among the prophets who called on Allah in hardship. Zakariyya feared his line would end with him. He asked not to be left alone, while still saying that Allah is the best of inheritors. Allah answered him, gave him Yahya, and made his wife able to bear a child (21:90)."
     },
@@ -131,7 +149,7 @@
       "status": "draft",
       "verses": "66:11",
       "title": "Asiya, in Pharaoh's palace",
-      "who": "ASIYA, WIFE OF PHARAOH",
+      "who": "Asiya, wife of Pharaoh",
       "when": "In Pharaoh's palace",
       "note": "Asiya lived in the house of the man who called himself a god, and she believed anyway. Allah holds her up in this verse as an example for all believers. In place of the palace she had, she asked for a house near Him."
     },
@@ -140,7 +158,7 @@
       "status": "draft",
       "verses": "18:10",
       "title": "The youths, in the cave",
-      "who": "THE YOUTHS OF THE CAVE",
+      "who": "The youths of the cave",
       "when": "Taking refuge in the cave",
       "note": "A few young believers left a city that worshipped idols, with nothing but their faith. As they took shelter in a cave, they asked for mercy and for right guidance in their situation. Allah let them sleep there for three hundred and nine years (18:25)."
     },
@@ -149,7 +167,7 @@
       "status": "draft",
       "verses": "7:126",
       "title": "The magicians, before Pharaoh",
-      "who": "PHARAOH'S MAGICIANS",
+      "who": "Pharaoh's magicians",
       "when": "Facing Pharaoh's threat",
       "note": "Pharaoh gathered his best magicians to defeat Musa. When Musa's staff swallowed what they had made, they knew it was real and fell down in prostration. Pharaoh threatened to cut off their hands and feet and crucify them. This was their answer."
     },
@@ -158,7 +176,7 @@
       "status": "draft",
       "verses": "2:250",
       "title": "Talut's army, facing Jalut",
-      "who": "TALUT'S ARMY",
+      "who": "Talut's army",
       "when": "Facing Jalut's army",
       "note": "Talut's army was small, and many had already turned back at the river. Facing Jalut and his soldiers, the few who remained asked for patience, firm feet and victory. In the battle, the young Dawud killed Jalut (2:251)."
     },
@@ -167,7 +185,7 @@
       "status": "draft",
       "verses": "20:114",
       "title": "The Prophet ﷺ, receiving the Quran",
-      "who": "THE PROPHET ﷺ",
+      "who": "The Prophet ﷺ",
       "when": "As the revelation came down",
       "note": "The Prophet ﷺ would hurry to repeat the Quran while it was still being revealed to him, afraid to lose a word. In this verse Allah tells him not to rush, and teaches him what to say instead: to keep asking for more knowledge."
     },
@@ -176,7 +194,7 @@
       "status": "draft",
       "verses": "14:41",
       "title": "Ibrahim, for his parents",
-      "who": "IBRAHIM",
+      "who": "Ibrahim",
       "when": "For his parents and the believers",
       "note": "This is the last line of the long prayer Ibrahim made in the valley of Makkah. After asking for the prayer to be kept up by him and his children, he closed by asking forgiveness for himself, his parents and every believer, for the Day the account is set up.",
       "needsOnly": true
@@ -186,7 +204,7 @@
       "status": "draft",
       "verses": "3:16",
       "title": "The God-fearing, before dawn",
-      "who": "THE GOD-FEARING",
+      "who": "The God-fearing",
       "when": "Before dawn",
       "note": "Al Imran describes the people who will have gardens with their Lord. This is what they say, and the next verse describes them: patient, truthful, devout, spending, and asking forgiveness before dawn (3:17).",
       "needsOnly": true
@@ -196,7 +214,7 @@
       "status": "draft",
       "verses": "3:147",
       "title": "Those who stood with the prophets",
-      "who": "THOSE WITH THE PROPHETS",
+      "who": "Those with the prophets",
       "when": "Those who fought beside the prophets",
       "note": "After the setback at Uhud, Allah reminded the believers of the many who had fought beside earlier prophets and did not weaken or give in. All they said was this. Before asking for victory, they began with their own sins.",
       "needsOnly": true
@@ -206,7 +224,7 @@
       "status": "draft",
       "verses": "3:193",
       "title": "People of understanding, asking forgiveness",
-      "who": "PEOPLE OF UNDERSTANDING",
+      "who": "People of understanding",
       "when": "Answering the caller to faith",
       "note": "These are people who remember Allah standing, sitting and lying down, and reflect on the heavens and the earth. They heard a caller to faith and believed, and their reflection turns into a long prayer (3:191–194). In the next verse, their Lord answers them.",
       "needsOnly": true
@@ -216,7 +234,7 @@
       "status": "draft",
       "verses": "59:10",
       "title": "Those who came after",
-      "who": "THOSE WHO CAME AFTER",
+      "who": "Those who came after",
       "when": "For the believers before them",
       "note": "Surah al-Hashr praises those who left Makkah for Allah, and the people of Madinah who took them in. Then it describes everyone who comes after them by this prayer: forgiveness for the believers who went before, and hearts with no resentment toward any believer.",
       "needsOnly": true
@@ -226,17 +244,27 @@
       "status": "draft",
       "verses": "3:8",
       "title": "Those firm in knowledge",
-      "who": "THOSE FIRM IN KNOWLEDGE",
+      "who": "Those firm in knowledge",
       "when": "Afraid their hearts might turn",
       "note": "Al Imran contrasts those who chase the unclear verses to stir up trouble with those firmly grounded in knowledge, who say: we believe in it, all of it is from our Lord. Knowing how easily a heart can turn, they ask Allah to keep theirs steady after guiding it.",
       "needsOnly": true
+    },
+    {
+      "id": "fatihah",
+      "status": "draft",
+      "verses": "1:6",
+      "title": "Guide us, in every prayer",
+      "who": "Al-Fatihah",
+      "when": "In every unit of every prayer",
+      "needsOnly": true,
+      "note": "Al-Fatihah is recited in every unit of every prayer. After praising Allah and declaring that it is Him alone we worship and Him alone we ask for help, the one praying asks for the thing they need most: to be guided on the straight path."
     },
     {
       "id": "family",
       "status": "draft",
       "verses": "25:74",
       "title": "The servants of the Most Merciful",
-      "who": "THE SERVANTS OF THE MOST MERCIFUL",
+      "who": "The servants of the Most Merciful",
       "when": "For their spouses and children",
       "note": "The end of Surah al-Furqan describes the servants of the Most Merciful: they walk gently, pray at night, spend in moderation and keep away from sin. Among their qualities is this prayer, that their families be a comfort to them, and that they lead others to good.",
       "needsOnly": true
@@ -246,7 +274,7 @@
       "status": "draft",
       "verses": "17:24",
       "title": "A child, for their parents",
-      "who": "A CHILD, FOR THEIR PARENTS",
+      "who": "A child, for their parents",
       "when": "When parents grow old",
       "note": "Straight after commanding the worship of Allah alone, Surah al-Isra commands kindness to parents: not even a word of irritation when they grow old. Then it tells the child to lower the wing of humility to them out of mercy, and to pray with these words.",
       "needsOnly": true
@@ -256,7 +284,7 @@
       "status": "draft",
       "verses": "46:15",
       "title": "At forty years",
-      "who": "AT FORTY YEARS",
+      "who": "At forty years",
       "when": "Grown, and grateful",
       "note": "Surah al-Ahqaf recalls how a mother carried her child with hardship and gave birth with hardship. When that child reaches full strength and forty years, this is the prayer the verse gives them: thanks for what was given to them and their parents, and goodness in their own children.",
       "needsOnly": true
@@ -266,7 +294,7 @@
       "status": "draft",
       "verses": "2:201",
       "title": "The pilgrims, after Hajj",
-      "who": "THE PILGRIMS",
+      "who": "The pilgrims",
       "when": "At the end of Hajj",
       "note": "At the end of the Hajj rites, the Quran describes two kinds of people. Some ask only for this world, and have no share in the next. Others ask for good in both and protection from the Fire, and they will have a share of what they earned (2:202).",
       "needsOnly": true
@@ -276,7 +304,7 @@
       "status": "draft",
       "verses": "3:191",
       "title": "People of understanding, under the sky",
-      "who": "PEOPLE OF UNDERSTANDING",
+      "who": "People of understanding",
       "when": "Looking up at the sky",
       "note": "These are people who remember Allah standing, sitting and lying on their sides, and think about how the heavens and the earth were made. Their conclusion is this: none of it was made without purpose.",
       "needsOnly": true
@@ -286,7 +314,7 @@
       "status": "draft",
       "verses": "2:286",
       "title": "The last verse of al-Baqarah",
-      "who": "THE MESSENGER AND THE BELIEVERS",
+      "who": "The messenger and the believers",
       "when": "The close of al-Baqarah",
       "note": "Al-Baqarah, the longest surah, closes with the Messenger and the believers saying: we hear and we obey. Then it promises that no soul is burdened beyond what it can bear, and ends with this prayer for pardon, forgiveness, mercy and help.",
       "needsOnly": true
@@ -296,7 +324,7 @@
       "status": "draft",
       "verses": "3:173",
       "title": "The believers, after Uhud",
-      "who": "THE BELIEVERS AFTER UHUD",
+      "who": "The believers after Uhud",
       "when": "Told the enemy had gathered",
       "note": "Soon after Uhud, believers who were still wounded were told that people had gathered against them, so fear them. It only increased their faith, and they said this. They came back with favour from Allah, untouched by harm (3:174).",
       "needsOnly": true
@@ -306,7 +334,7 @@
       "status": "draft",
       "verses": "25:65-66",
       "title": "The servants of the Most Merciful, at night",
-      "who": "THE SERVANTS OF THE MOST MERCIFUL",
+      "who": "The servants of the Most Merciful",
       "when": "Through the night, in prayer",
       "note": "Surah al-Furqan describes the servants of the Most Merciful spending their nights in prostration and standing. Even so, they fear for themselves, and this is what they ask, knowing the Fire is a terrible place to stay.",
       "needsOnly": true
@@ -318,14 +346,14 @@
       "label": "Forgiveness",
       "chip": "Forgiveness",
       "line": "For when you've slipped and want to come back.",
-      "duas": ["godfearing", "companions", "understanding-forgive", "after", "adam"]
+      "duas": ["godfearing", "companions", "understanding-forgive", "after", "adam", "musa-calf"]
     },
     {
       "id": "guidance",
       "label": "Guidance and a steady heart",
       "chip": "Guidance",
       "line": "For a heart that keeps wavering.",
-      "duas": ["firm", "cave"]
+      "duas": ["fatihah", "firm", "cave"]
     },
     {
       "id": "family",
@@ -346,7 +374,7 @@
       "label": "Hardship",
       "chip": "Hardship",
       "line": "For when it's too much.",
-      "duas": ["baqarah", "hasbuna", "yunus", "ayyub"]
+      "duas": ["baqarah", "hasbuna", "yunus", "ayyub", "yaqub"]
     },
     {
       "id": "fire",
@@ -387,6 +415,13 @@
       "duas": ["lut"]
     },
     {
+      "id": "yaqub",
+      "name": "Ya'qub",
+      "arabic": "يعقوب",
+      "line": "Yusuf's father, patient through his grief",
+      "duas": ["yaqub"]
+    },
+    {
       "id": "yusuf",
       "name": "Yusuf",
       "arabic": "يوسف",
@@ -405,7 +440,7 @@
       "name": "Musa",
       "arabic": "موسى",
       "line": "Sent to Pharaoh, twice tested by exile",
-      "duas": ["musa-madyan", "musa"]
+      "duas": ["musa-madyan", "musa", "musa-calf"]
     },
     {
       "id": "sulayman",
