@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { duaFromHash } from '@/lib/duas/hash';
+import { DUAS_PENDING_ATTRIBUTE } from '@/lib/duas/prepaint-script';
 import type { DuasCopy, DuasData, DuasViewName } from '@/lib/duas/types';
 import { type SavedKeys, useSavedKeys } from '@/lib/duas/use-saved-keys';
 import type { StoryClipControls } from '@/lib/story/types';
@@ -50,6 +51,7 @@ function subscribe(onChange: () => void): () => void {
     window.removeEventListener('popstate', onChange);
   };
 }
+const subscribeNever = () => () => {};
 const currentHash = () => window.location.hash;
 // The server never sees a fragment, so every cached page starts on the list.
 const serverHash = () => '';
@@ -72,6 +74,17 @@ export function DuasSession({ data, t, reciterId, children }: DuasSessionProps) 
   const clip = useAyahClip({ reciterId, onError: () => toast({ message: t.surah.playerError }) });
   const { stop } = clip;
   const saved = useSavedKeys(openId !== null);
+
+  // Until hydrated, the fragment is not read (the server's snapshot is empty), so the list the cached HTML
+  // holds may still be showing; the page stays hidden until the dua is, then shows.
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+  useEffect(() => {
+    if (hydrated) document.documentElement.removeAttribute(DUAS_PENDING_ATTRIBUTE);
+  }, [hydrated]);
 
   // A recitation belongs to the dua it was started on.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the open dua changes.

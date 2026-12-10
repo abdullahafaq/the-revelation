@@ -3,3 +3,8 @@
   position: relative;
   overflow-x: clip;
 }
+
+/* A full load of /duas#<id> hides the list, which the cached HTML always is, until the page has picked the dua (lib/duas/prepaint-script.ts). */
+:global(html[data-dua-pending]) .page {
+  visibility: hidden;
+}
