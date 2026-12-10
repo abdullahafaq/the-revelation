@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { AccountProvider } from '@/lib/account/AccountProvider';
+import { copy } from '@/lib/content/copy';
 import { getSite } from '@/lib/content/site';
 import { PREPAINT_SCRIPT } from '@/lib/prepaint/script';
+import { parseKeywords } from '@/lib/seo/metadata';
 import { arefRuqaa, fraunces, inter, notoNaskh, quranHafs } from './fonts';
 import '@/styles/globals.css';
 
@@ -10,8 +12,18 @@ const site = getSite();
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
+  applicationName: site.name,
   title: { default: site.name, template: `%s · ${site.name}` },
   description: site.description,
+  keywords: parseKeywords(copy('seo.keywords')),
+  openGraph: {
+    siteName: site.name,
+    type: 'website',
+    locale: 'en',
+  },
+  twitter: {
+    card: 'summary_large_image',
+  },
 };
 
 const fontVariables = [fraunces, inter, notoNaskh, arefRuqaa, quranHafs]

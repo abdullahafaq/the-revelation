@@ -17,15 +17,18 @@ import { searchQuranWords } from '@/lib/search/search-words';
 import { getSearchCopy, getSearchStaticData } from '@/lib/search/static-data';
 import type { SearchChapter, SearchResultItem, WordMatch } from '@/lib/search/types';
 import { seasonFor } from '@/lib/season/hijri';
+import { pageMetadata } from '@/lib/seo/metadata';
 import styles from './page.module.css';
 
 // Dynamic per query, never in KV, never per user.
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: copy('search.pageTitle'),
+  description: copy('search.metaDescription'),
+  path: '/search',
   robots: { index: false, follow: false },
-};
+});
 
 interface SearchPageProps {
   searchParams: Promise<{ q?: string | string[] }>;

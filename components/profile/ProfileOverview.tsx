@@ -1,6 +1,7 @@
 'use client';
 
 import { ErrorState } from '@/components/ui/ErrorState';
+import { orderPath } from '@/lib/journey/order';
 import { doneJuz } from '@/lib/journey/progress';
 import { currentChapter, type RoadChapter } from '@/lib/profile/chapter';
 import { latestNote } from '@/lib/profile/latest-note';
@@ -17,6 +18,7 @@ import {
   splitMinutes,
   weekBars,
 } from '@/lib/profile/overview';
+import { mushafSectionTitle, roadOrderSurahs, roadSigns } from '@/lib/profile/road-order';
 import { profileHref } from '@/lib/profile/tab';
 import { useOverviewProgress } from '@/lib/profile/use-overview-progress';
 import { readingMinutes } from '@/lib/quran/reading-time';
@@ -27,7 +29,7 @@ import { useNarrow } from '@/lib/ui/use-narrow';
 import { ChaptersCard } from './ChaptersCard';
 import { LatestReflection } from './LatestReflection';
 import styles from './ProfileOverview.module.css';
-import { ProfileRoad, type RoadSign } from './ProfileRoad';
+import { ProfileRoad } from './ProfileRoad';
 import { OverviewSkeleton } from './ProfileSkeleton';
 import { StatCard } from './StatCard';
 import { WeekCard } from './WeekCard';
@@ -39,7 +41,13 @@ interface OverviewCopy {
   roadTitleComplete: string;
   roadNext: string;
   roadComplete: string;
+  roadCompleteMushaf: string;
   roadSign: string;
+  roadOrderAria: string;
+  roadOrderRevelation: string;
+  roadOrderRevelationShort: string;
+  roadOrderMushaf: string;
+  roadMushafPartTitle: string;
   roadTimeMinutes: string;
   roadTimeHours: string;
   roadTimeHoursOnly: string;
@@ -113,7 +121,7 @@ export function ProfileOverview({
   loadingLabel,
   error,
 }: ProfileOverviewProps) {
-  const { reads, notes, retry, retryNotes } = useOverviewProgress();
+  const { reads, notes, retry, retryNotes, setRoadOrder } = useOverviewProgress();
   const narrow = useNarrow();
 
   if (reads.status === 'loading') {
@@ -134,7 +142,7 @@ export function ProfileOverview({
     );
   }
 
-  const { readSurahs, readJuz } = reads.value;
+  const { readSurahs, readJuz, roadOrder } = reads.value;
   const notesPending =
     notes.status === 'ready'
       ? undefined
@@ -145,30 +153,29 @@ export function ProfileOverview({
   const readCount = Object.keys(readSurahs).length;
   // As Journey's juz road counts them: marked read, or every surah it touches read.
   const juzCount = doneJuz(readSurahs, data.juzs, readJuz).size;
-  const next = nextUnread(readSurahs, data.order);
+  const activeOrder = roadOrderSurahs(roadOrder, data.order);
+  const next = nextUnread(readSurahs, activeOrder);
+  const revNext = roadOrder === 'rev' ? next : nextUnread(readSurahs, data.order);
   const ayahs = ayahsRead(readSurahs, data.ayahCounts);
   const ayahTotal = data.ayahCounts.reduce((sum, count) => sum + count, 0);
-  const chapterTitle = currentChapter(chapters, readSurahs) ?? '';
-  const chapterOf = new Map(chapters.flatMap((chapter) => chapter.surahs.map((surah) => [surah, chapter])));
+  const sectionTitle =
+    roadOrder === 'rev'
+      ? (currentChapter(chapters, readSurahs) ?? '')
+      : next === null
+        ? ''
+        : mushafSectionTitle(next, data.juzs, data.stretches, copy.roadMushafPartTitle);
 
-  const stops = roadStops(roadWindow(data.order, next, narrow ? 5 : 8), readSurahs, next).map((stop) => ({
+  const stops = roadStops(roadWindow(activeOrder, next, narrow ? 5 : 8), readSurahs, next).map((stop) => ({
     ...stop,
     // A phone has room for only the current stop's name.
     name: narrow && !stop.current ? '' : name(stop.surah),
   }));
-  const signs: RoadSign[] = [];
-  stops.forEach((stop, index) => {
-    const before = stops[index - 1];
-    const chapter = chapterOf.get(stop.surah);
-    if (before && chapter && chapterOf.get(before.surah) !== chapter) {
-      signs.push({
-        index,
-        text: fill(copy.roadSign, { chapter: chapter.title, year: chapter.startYear }),
-      });
-    }
+  const signs = roadSigns(roadOrder, stops, chapters, data.juzs, data.stretches, {
+    revSign: copy.roadSign,
+    mushafPartTitle: copy.roadMushafPartTitle,
   });
 
-  const rows = chapterProgress(chapters, readSurahs, next).map((chapter) => ({
+  const rows = chapterProgress(chapters, readSurahs, revNext).map((chapter) => ({
     ...chapter,
     count: `${chapter.read}/${chapter.total}`,
     percent: percent(chapter.read, chapter.total),
@@ -222,22 +229,32 @@ export function ProfileOverview({
         heading={
           next === null
             ? copy.roadTitleComplete
-            : fill(copy.roadTitle, { n: Math.min(114, readCount + 1), chapter: chapterTitle })
+            : fill(copy.roadTitle, { n: Math.min(114, readCount + 1), chapter: sectionTitle })
         }
         nextLine={
           next === null
-            ? copy.roadComplete
+            ? roadOrder === 'juz'
+              ? copy.roadCompleteMushaf
+              : copy.roadComplete
             : fill(copy.roadNext, {
                 surah: nextSurah ?? '',
                 time: minutesLabel(copy, readingMinutes(data.ayahCounts[next - 1] ?? 0)),
               })
         }
+        order={{
+          value: roadOrder,
+          onChange: setRoadOrder,
+          label: copy.roadOrderAria,
+          revelationLabel: copy.roadOrderRevelation,
+          revelationShortLabel: copy.roadOrderRevelationShort,
+          mushafLabel: copy.roadOrderMushaf,
+        }}
         read={
           next === null
             ? null
             : { label: fill(copy.readNextButton, { surah: nextSurah ?? '' }), href: readerHref(next) }
         }
-        journey={{ label: copy.openJourneyLink, href: HIDDEN_PAGES.journey }}
+        journey={{ label: copy.openJourneyLink, href: orderPath(HIDDEN_PAGES.journey, roadOrder) }}
         stops={stops}
         signs={signs}
         narrow={narrow}

@@ -9,6 +9,10 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 - 22 bespoke V3 paintings (16:9 and 9:16 WebP) mapped across the landing page, Today's four periods, Journey's nine chapters and six juz stretches, Story's six parts, site heroes, and all 114 surahs by chapter (D-070).
 - Round 11 brand mark (`public/brand/`), `app/favicon.ico`, `app/icon.svg`, `app/apple-icon.png`, PWA manifest (`app/manifest.ts`) and icons, and Open Graph / Twitter share images (`og-night.jpg`) with alt text (D-072).
 - Round 12 star avatar (`AccountBadge`) with eight-pointed star geometry, Fraunces/Noto Naskh initials, and `on-dawn`, `on-ivory`, and `on-night` surface contexts (D-074).
+- Profile "Your road" now has a Revelation order / Mushaf switch (D-075), remembered on this device: Mushaf walks surahs 1 to 114 with Journey's five-juz stretch names (`Juz 1–5` … `Juz 26–30`), and "Open Journey →" opens Journey on the same order (`?order=mushaf`).
+- SEO (D-076): OpenGraph and Twitter card defaults, per-page canonical URLs and descriptions, `<Surah name> · Surah <n>` titles with revelation place/order/story descriptions, `app/sitemap.ts` (all 114 surahs, both Journey orders, feelings, `/sources` and `/privacy`), `app/robots.ts`, `noindex` on `/profile`, `/search` and `/callback`, and JSON-LD (`WebSite` + `Organization` on `/`, `Article` + `BreadcrumbList` on surah pages, `BreadcrumbList` on feeling and journey pages).
+- GEO (D-077): `public/llms.txt` and static `/llms-full.txt` route (`app/llms-full.txt/route.ts`) built from content at build time for all 114 surahs, plus a server-rendered story section with clear When, Where and Why headings on every surah page.
+- `/sources` ("How we source stories") and `/privacy` ("Privacy and Terms") static pages (D-078), with the footer link updated to "Privacy and Terms".
 
 ### Changed
 

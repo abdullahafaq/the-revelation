@@ -8,6 +8,8 @@ interface EmptyStateProps {
   action?: ReactNode;
   /** Replaces the default gold 8-point star. */
   icon?: ReactNode;
+  /** Render the title as an h1 when EmptyState is the whole page (e.g. 404). */
+  headingAs?: 'p' | 'h1';
 }
 
 const STAR = starPath(12, 12, 10);
@@ -27,11 +29,12 @@ function Star() {
   );
 }
 
-export function EmptyState({ title, body, action, icon }: EmptyStateProps) {
+export function EmptyState({ title, body, action, icon, headingAs = 'p' }: EmptyStateProps) {
+  const Title = headingAs;
   return (
     <div className={styles.card}>
       {icon ?? <Star />}
-      <p className={styles.title}>{title}</p>
+      <Title className={styles.title}>{title}</Title>
       {body ? <p className={styles.body}>{body}</p> : null}
       {action}
     </div>
