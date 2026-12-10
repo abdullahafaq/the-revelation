@@ -101,6 +101,30 @@ describe('content getters', () => {
     expect(verse?.translation).not.toMatch(/[<>]/);
   });
 
+  it('loads one translation page as plain text by verse key, without words', async () => {
+    override = fixture('translation-85-68-p1');
+    const { getTranslationPage } = await load();
+    const page = await getTranslationPage(68, { page: 1, translationId: 85 });
+    const params = requested[0]?.searchParams;
+    expect(params?.get('words')).toBe('false');
+    expect(params?.get('translations')).toBe('85');
+    expect(params?.get('page')).toBe('1');
+    expect(page.translationId).toBe(85);
+    expect(Object.keys(page.texts)).toEqual(['68:1', '68:2']);
+    for (const text of Object.values(page.texts)) {
+      expect(text.length).toBeGreaterThan(0);
+      expect(text).not.toMatch(/[<>]/);
+    }
+  });
+
+  it('fails a translation page that comes back in another translation', async () => {
+    override = fixture('translation-85-68-p1');
+    const { getTranslationPage } = await load();
+    await expect(getTranslationPage(68, { page: 1, translationId: 19 })).rejects.toMatchObject({
+      kind: 'parse',
+    });
+  });
+
   it('leaves out the ayah-end marker and reports the last page', async () => {
     const { getVersesPage } = await load();
     const page = await getVersesPage(68, { page: 2 });

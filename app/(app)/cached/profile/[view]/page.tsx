@@ -232,7 +232,7 @@ export default async function Page({ params }: Props) {
             prefs={{
               copy: {
                 translation: profile.settingTranslation,
-                translationValue: profile.settingTranslationValue,
+                translationSub: copyGroup('translations').settingSub,
                 reciter: profile.settingReciter,
                 arabicSize: profile.settingArabicSize,
                 arabicSizeValue: profile.settingArabicSizeValue,
@@ -247,6 +247,8 @@ export default async function Page({ params }: Props) {
               },
               reciters: settings.reciters,
               defaultReciterId: settings.defaultReciterId,
+              translations: settings.translations,
+              defaultTranslationId: settings.defaultTranslationId,
               arabicSample: settings.arabicSample,
             }}
             preview={{

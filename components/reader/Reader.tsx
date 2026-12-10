@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useToast } from '@/components/ui/Toast';
 import { DEFAULT_PREFS } from '@/lib/progress/local-store';
@@ -12,7 +12,23 @@ import { parseVerseKey } from '@/lib/quran/verse-key';
 import { type BookmarkHome, intentsToReplay, mergeLoaded, withBookmark } from '@/lib/reader/bookmarks';
 import { readerKeyAction } from '@/lib/reader/keys';
 import { chosenReciterId } from '@/lib/reader/reciter';
+import {
+  applyFollowAyah,
+  DESKTOP_DOCK_MIN,
+  FOLLOW_DEBOUNCE_MS,
+  type FollowBaseline,
+  followTargetAyah,
+  isDockedPanel,
+  isVerseView,
+  openVerseTab,
+  resolveFollowUpdate,
+  type StudyPanelState,
+  type StudyPanelView,
+  tapWordInReader,
+} from '@/lib/reader/study-panel';
+import { chosenTranslationId } from '@/lib/reader/translation';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
+import { useChosenTranslation } from '@/lib/reader/use-chosen-translation';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
 import { useRecitation } from '@/lib/reader/use-recitation';
 import { useVersePages } from '@/lib/reader/use-verse-pages';
@@ -27,9 +43,10 @@ import { Player } from './Player';
 import styles from './Reader.module.css';
 import { ReaderBar } from './ReaderBar';
 import { ReaderHero } from './ReaderHero';
-import { ReaderSheet, type SheetView } from './ReaderSheet';
+import { ReaderSheet } from './ReaderSheet';
 import { ReadingView } from './ReadingView';
 import { SurahEnd } from './SurahEnd';
+import { TranslationStatus } from './TranslationStatus';
 import { type VerseActions, VerseRow } from './VerseRow';
 
 interface ReaderProps {
@@ -61,6 +78,15 @@ const FOLLOW_PAUSE_MS = 2000;
 const withKey = (verse: Verse) => `${verse.text} (${verse.key})`;
 const withTranslation = (verse: Verse) => `${verse.text}\n\n${verse.translation} (${verse.key})`;
 
+const WIDE_QUERY = `(min-width: ${DESKTOP_DOCK_MIN}px)`;
+function subscribeWide(onChange: () => void) {
+  const list = window.matchMedia(WIDE_QUERY);
+  list.addEventListener('change', onChange);
+  return () => list.removeEventListener('change', onChange);
+}
+const readWide = () => window.matchMedia(WIDE_QUERY).matches;
+const serverWide = () => false;
+
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -74,12 +100,53 @@ export function Reader({ data, t }: ReaderProps) {
   const hasMoment = data.story.moment !== null;
   const toast = useToast();
   const list = useRef<HTMLDivElement>(null);
-  const pages = useVersePages(surah.number, data.firstPage);
+  // A chosen translation's page must arrive with its ayahs, so it is fetched beside them (D-086).
+  const translationPage = useRef<(page: number) => Promise<void>>(() => Promise.resolve());
+  const withTranslationPage = useCallback((page: number) => translationPage.current(page), []);
+  const pages = useVersePages(surah.number, data.firstPage, withTranslationPage);
 
   const [prefs, setPrefs] = useState<ReaderPrefs>(DEFAULT_PREFS);
   // False until the saved prefs are read; until then the pre-paint script's values stand.
   const [prefsLoaded, setPrefsLoaded] = useState(false);
-  const current = useCurrentVerse(list, `${pages.verses.length}:${prefs.mode}:${prefs.readingTab}`);
+
+  const translationId = chosenTranslationId(
+    data.translations,
+    prefs.translationId,
+    data.defaultTranslationId,
+  );
+  const rawVerses = pages.verses;
+  const verseKeys = useMemo(() => rawVerses.map((v) => v.key), [rawVerses]);
+  const chosen = useChosenTranslation({
+    surah: surah.number,
+    translationId: translationId === data.defaultTranslationId ? null : translationId,
+    verseKeys,
+    bismillah: surah.bismillah,
+  });
+  translationPage.current = chosen.loadPage;
+  const chosenTexts = chosen.texts;
+  // One translation for the whole page: the chosen one once it covers every ayah, else the default.
+  const verses = useMemo(
+    () =>
+      chosenTexts
+        ? rawVerses.map((v) => ({ ...v, translation: chosenTexts[v.key] ?? v.translation }))
+        : rawVerses,
+    [rawVerses, chosenTexts],
+  );
+  const translationName = (id: number) =>
+    data.translations.find((t) => t.id === id)?.name ?? data.translationName;
+  const shownTranslationName = chosenTexts ? translationName(translationId) : data.translationName;
+  const pageData = useMemo(
+    () =>
+      chosenTexts
+        ? {
+            ...data,
+            translationName: shownTranslationName,
+            bismillah: { ...data.bismillah, translation: chosenTexts['1:1'] ?? data.bismillah.translation },
+          }
+        : data,
+    [data, chosenTexts, shownTranslationName],
+  );
+  const current = useCurrentVerse(list, `${verses.length}:${prefs.mode}:${prefs.readingTab}`);
   const [bookmarks, setBookmarks] = useState<ReadonlySet<string>>(new Set());
   // Verses toggled since the store's list started loading, as the reader left them, so a late load
   // keeps them; and a count per verse, so only a verse's latest toggle may settle or undo it.
@@ -97,12 +164,29 @@ export function Reader({ data, t }: ReaderProps) {
   const [flash, setFlash] = useState<{ key: string; position: number } | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [aaOpen, setAaOpen] = useState(false);
-  const [sheet, setSheet] = useState<{ view: SheetView | null; open: boolean }>({ view: null, open: false });
+  const [sheet, setSheet] = useState<StudyPanelState>({ view: null, open: false });
   const [momentOpen, setMomentOpen] = useState(false);
-  const openSheet = useCallback((view: SheetView) => {
-    setAaOpen(false);
-    setSheet({ view, open: true });
+  const wide = useSyncExternalStore(subscribeWide, readWide, serverWide);
+  const docked = isDockedPanel(sheet.view, sheet.open, wide);
+  const dockedMode = wide && isVerseView(sheet.view);
+  const followBaseline = useRef<FollowBaseline>(null);
+  const followTimer = useRef(0);
+  const manualPickUntil = useRef(0);
+  const liveFollowAyah = useRef<number | null>(null);
+  const recordManualPick = useCallback(() => {
+    window.clearTimeout(followTimer.current);
+    followBaseline.current = liveFollowAyah.current;
+    // Absorb any IntersectionObserver settle callback from clicking/opening the panel itself.
+    manualPickUntil.current = performance.now() + 150;
   }, []);
+  const openSheet = useCallback(
+    (view: StudyPanelView) => {
+      recordManualPick();
+      setAaOpen(false);
+      setSheet({ view, open: true });
+    },
+    [recordManualPick],
+  );
 
   const updatePrefs = useCallback(
     (patch: Partial<ReaderPrefs>) => {
@@ -288,6 +372,21 @@ export function Reader({ data, t }: ReaderProps) {
     [],
   );
 
+  const playWord = useCallback(
+    (verse: Verse, position: number) => {
+      const url = verse.words.find((w) => w.position === position)?.audioUrl;
+      if (!url) return;
+      recitation.pause();
+      wordAudio.current?.pause();
+      wordAudio.current = new Audio(url);
+      void wordAudio.current.play().catch(() => undefined);
+      setFlash({ key: verse.key, position });
+      window.clearTimeout(flashTimer.current);
+      flashTimer.current = window.setTimeout(() => setFlash(null), WORD_FLASH_MS);
+    },
+    [recitation],
+  );
+
   // The row handlers read the latest state through a ref, so `actions` never changes identity and
   // the memoised rows don't all re-render as the recitation moves word by word.
   const handlers: VerseActions = {
@@ -338,18 +437,18 @@ export function Reader({ data, t }: ReaderProps) {
         void copyText(text, fill(t.toasts.copiedWithTranslation, { key: verse.key }));
       }
     },
-    sheet: (key, tab) => openSheet({ kind: 'verse', ayah: Number(key.split(':')[1]), tab }),
+    sheet: (key, tab) => {
+      recordManualPick();
+      setAaOpen(false);
+      setSheet(openVerseTab(Number(key.split(':')[1]), tab));
+    },
     story: (index) => openSheet({ kind: 'verse-story', index }),
     word: (verse, position) => {
-      const url = verse.words.find((w) => w.position === position)?.audioUrl;
-      if (!url) return;
-      recitation.pause();
-      wordAudio.current?.pause();
-      wordAudio.current = new Audio(url);
-      void wordAudio.current.play().catch(() => undefined);
-      setFlash({ key: verse.key, position });
-      window.clearTimeout(flashTimer.current);
-      flashTimer.current = window.setTimeout(() => setFlash(null), WORD_FLASH_MS);
+      playWord(verse, position);
+      if (docked) {
+        recordManualPick();
+        setSheet((was) => tapWordInReader(was, verse.number, position, true));
+      }
     },
   };
   const latest = useRef(handlers);
@@ -378,7 +477,7 @@ export function Reader({ data, t }: ReaderProps) {
         ctrlKey: event.ctrlKey,
         altKey: event.altKey,
       });
-      if (!action || action === 'escape' || aaOpen || sheet.open || momentOpen) return;
+      if (!action || action === 'escape' || aaOpen || (sheet.open && !docked) || momentOpen) return;
       // A control that already used the key (a radiogroup, the ⋯ menu) or any open modal keeps it.
       if (
         event.defaultPrevented ||
@@ -413,6 +512,7 @@ export function Reader({ data, t }: ReaderProps) {
     surah.versesCount,
     aaOpen,
     sheet.open,
+    docked,
     momentOpen,
   ]);
 
@@ -459,9 +559,7 @@ export function Reader({ data, t }: ReaderProps) {
     return true;
   };
 
-  const lineVerse = pages.verses.find(
-    (v) => v.number === (litKey ? Number(litKey.split(':')[1]) : (current ?? 1)),
-  );
+  const lineVerse = verses.find((v) => v.number === (litKey ? Number(litKey.split(':')[1]) : (current ?? 1)));
   const pageLine = lineVerse
     ? fill(t.surah.pageLine, { page: lineVerse.page, juz: lineVerse.juz, hizb: lineVerse.hizb })
     : null;
@@ -471,6 +569,42 @@ export function Reader({ data, t }: ReaderProps) {
     if (at !== null) void scrollToAyah(at);
   };
   const litAyah = litKey ? Number(litKey.split(':')[1]) : null;
+  const playingAyah = recitation.state === 'playing' ? litAyah : null;
+  liveFollowAyah.current = playingAyah ?? current;
+  const followTarget = docked
+    ? followTargetAyah({
+        followAlong: prefs.followAlong,
+        playingAyah,
+        currentAyah: current,
+      })
+    : null;
+  const followAyah = followTarget?.ayah ?? null;
+  const followImmediate = followTarget?.immediate ?? false;
+  useEffect(() => {
+    window.clearTimeout(followTimer.current);
+    const target = followAyah === null ? null : { ayah: followAyah, immediate: followImmediate };
+    if (
+      target &&
+      !target.immediate &&
+      followBaseline.current !== 'jump' &&
+      performance.now() < manualPickUntil.current
+    ) {
+      followBaseline.current = target.ayah;
+      return;
+    }
+    const update = resolveFollowUpdate(target, followBaseline.current);
+    if (!update) return;
+    if (update.immediate) {
+      followBaseline.current = update.ayah;
+      setSheet((was) => applyFollowAyah(was, update.ayah));
+      return;
+    }
+    followTimer.current = window.setTimeout(() => {
+      followBaseline.current = update.ayah;
+      setSheet((was) => applyFollowAyah(was, update.ayah));
+    }, FOLLOW_DEBOUNCE_MS);
+    return () => window.clearTimeout(followTimer.current);
+  }, [followAyah, followImmediate]);
 
   const resumeAyah =
     lastSession &&
@@ -486,6 +620,7 @@ export function Reader({ data, t }: ReaderProps) {
       className={`${styles.reader} ${surahNameFont.variable}`}
       data-reader=""
       data-player={recitation.state === 'off' ? undefined : ''}
+      data-study-panel={docked ? '' : undefined}
     >
       <ReaderHero
         image={data.image}
@@ -533,7 +668,8 @@ export function Reader({ data, t }: ReaderProps) {
               .map((w) => w.text)
               .join(' ') ?? ''
           }
-          translationName={data.translationName}
+          translations={data.translations}
+          translationId={translationId}
           reciters={data.reciters}
           reciterId={reciterId}
           closeLabel={t.common.close}
@@ -542,12 +678,25 @@ export function Reader({ data, t }: ReaderProps) {
         />
       ) : null}
       <div className={styles.page}>
-        {surah.bismillah ? <Bismillah {...data.bismillah} /> : null}
+        {surah.bismillah ? <Bismillah {...pageData.bismillah} /> : null}
         <div ref={list} className={styles.list}>
+          <TranslationStatus
+            status={chosen.status}
+            loadingText={fill(t.translations.loading, {
+              name: translationName(translationId),
+              fallback: data.translationName,
+            })}
+            errorText={fill(t.translations.error, {
+              name: translationName(translationId),
+              fallback: data.translationName,
+            })}
+            retryLabel={t.common.tryAgain}
+            onRetry={chosen.retry}
+          />
           {prefs.mode === 'reading' ? (
             <ReadingView
               t={t.surah}
-              verses={pages.verses}
+              verses={verses}
               tab={prefs.readingTab}
               onTab={(readingTab) => updatePrefs({ readingTab })}
               playing={
@@ -564,7 +713,7 @@ export function Reader({ data, t }: ReaderProps) {
               partial={pages.status !== 'done'}
             />
           ) : (
-            pages.verses.map((verse) => (
+            verses.map((verse) => (
               <VerseRow
                 key={verse.key}
                 verse={verse}
@@ -604,7 +753,7 @@ export function Reader({ data, t }: ReaderProps) {
         </div>
         {pages.status === 'done' ? (
           <SurahEnd
-            data={data}
+            data={pageData}
             t={t}
             read={readMap}
             goal={goal}
@@ -620,10 +769,23 @@ export function Reader({ data, t }: ReaderProps) {
       <ReaderSheet
         view={sheet.view}
         open={sheet.open}
-        data={data}
+        docked={dockedMode}
+        followAlong={prefs.followAlong}
+        onFollowAlong={(followAlong) => {
+          window.clearTimeout(followTimer.current);
+          manualPickUntil.current = 0;
+          followBaseline.current = followAlong ? 'jump' : null;
+          updatePrefs({ followAlong });
+        }}
+        activeWord={flash}
+        onPlayWord={playWord}
+        data={pageData}
         t={t}
-        verses={pages.verses}
-        onView={(view) => setSheet({ view, open: true })}
+        verses={verses}
+        onView={(view) => {
+          recordManualPick();
+          setSheet({ view, open: true });
+        }}
         onClose={() => setSheet((was) => ({ ...was, open: false }))}
         onReplayMoment={
           hasMoment
@@ -639,7 +801,7 @@ export function Reader({ data, t }: ReaderProps) {
         <Moment
           data={data}
           t={t}
-          highlight={pages.verses.find((v) => v.key === data.story.moment?.highlight) ?? null}
+          highlight={verses.find((v) => v.key === data.story.moment?.highlight) ?? null}
           onClose={() => {
             setMomentOpen(false);
             void store.markMomentSeen(surah.number);

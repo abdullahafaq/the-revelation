@@ -20,10 +20,12 @@ export const DEFAULT_PREFS: ReaderPrefs = {
   arabicSize: 34,
   translationSize: 18,
   reciterId: null,
+  translationId: null,
   wordByWord: false,
   mode: 'verse',
   readingTab: 'arabic',
   roadOrder: 'rev',
+  followAlong: false,
 };
 
 /** The sizes a reader can pick, in px: the reader's Aa panel and Profile's Settings both offer these. */
@@ -56,10 +58,12 @@ const prefsSchema = z.object({
     .catch(DEFAULT_PREFS.translationSize)
     .transform((n) => clamp(Math.round(n), TRANSLATION_SIZE.min, TRANSLATION_SIZE.max)),
   reciterId: z.number().int().positive().nullable().catch(null),
+  translationId: z.number().int().positive().nullable().catch(null),
   wordByWord: z.boolean().catch(DEFAULT_PREFS.wordByWord),
   mode: z.enum(['verse', 'reading']).catch(DEFAULT_PREFS.mode),
   readingTab: z.enum(['arabic', 'translation']).catch(DEFAULT_PREFS.readingTab),
   roadOrder: z.enum(['rev', 'juz']).catch(DEFAULT_PREFS.roadOrder),
+  followAlong: z.boolean().catch(DEFAULT_PREFS.followAlong),
 });
 
 const verseKey = z.string().refine((key) => parseVerseKey(key) !== null);

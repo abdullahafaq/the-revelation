@@ -1,0 +1,49 @@
+{
+  "verses": [
+    {
+      "id": 5272,
+      "verse_number": 1,
+      "verse_key": "68:1",
+      "hizb_number": 57,
+      "rub_el_hizb_number": 226,
+      "ruku_number": 500,
+      "manzil_number": 7,
+      "sajdah_number": null,
+      "page_number": 564,
+      "juz_number": 29,
+      "translations": [
+        {
+          "id": 406975,
+          "resource_id": 85,
+          "text": "[text]"
+        }
+      ]
+    },
+    {
+      "id": 5273,
+      "verse_number": 2,
+      "verse_key": "68:2",
+      "hizb_number": 57,
+      "rub_el_hizb_number": 226,
+      "ruku_number": 500,
+      "manzil_number": 7,
+      "sajdah_number": null,
+      "page_number": 564,
+      "juz_number": 29,
+      "translations": [
+        {
+          "id": 406976,
+          "resource_id": 85,
+          "text": "[text]"
+        }
+      ]
+    }
+  ],
+  "pagination": {
+    "per_page": 50,
+    "current_page": 1,
+    "next_page": 2,
+    "total_pages": 2,
+    "total_records": 52
+  }
+}

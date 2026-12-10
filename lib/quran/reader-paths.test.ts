@@ -28,6 +28,10 @@ describe('isReaderPath', () => {
     expect(isReaderPath('/api/verses/1/2')).toBe(false);
     expect(isReaderPath('/api/verses/999/1')).toBe(false);
     expect(isReaderPath('/api/verses/2/0')).toBe(false);
+    expect(isReaderPath('/api/translation/2/6')).toBe(true);
+    expect(isReaderPath('/api/translation/2/7')).toBe(false);
+    expect(isReaderPath('/api/translation/115/1')).toBe(false);
+    expect(isReaderPath('/api/translation/2')).toBe(false);
   });
 
   it('accepts audio paths with a canonical reciter id and a real surah', () => {

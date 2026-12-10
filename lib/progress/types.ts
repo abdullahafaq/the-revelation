@@ -8,11 +8,15 @@ export interface ReaderPrefs {
   translationSize: number;
   /** null means the site default reciter. */
   reciterId: number | null;
+  /** null means the site default translation; an id the site no longer offers reads as null too. */
+  translationId: number | null;
   wordByWord: boolean;
   mode: 'verse' | 'reading';
   readingTab: 'arabic' | 'translation';
   /** Which order Profile's "Your road" card shows. */
   roadOrder: JourneyMode;
+  /** Whether the desktop study panel follows the playing or scrolled-to ayah. */
+  followAlong: boolean;
 }
 
 export interface ReadingSession {

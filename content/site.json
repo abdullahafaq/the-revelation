@@ -84,6 +84,14 @@
   "googleTagId": "GTM-PSSF4LJ2",
   "quran": {
     "translationId": 20,
+    "translations": [
+      { "id": 20, "name": "Saheeh International" },
+      { "id": 85, "name": "Abdel Haleem" },
+      { "id": 19, "name": "Pickthall" },
+      { "id": 22, "name": "Yusuf Ali" },
+      { "id": 84, "name": "T. Usmani" },
+      { "id": 203, "name": "Hilali & Khan" }
+    ],
     "tafsirId": 169,
     "defaultReciterId": 7,
     "hiddenReciters": [158]

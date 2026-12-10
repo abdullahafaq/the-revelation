@@ -23,6 +23,23 @@
   opacity: 1;
 }
 
+.dialog[data-docked] {
+  inset: 0 0 0 auto;
+  z-index: 22;
+  width: var(--study-panel-w);
+  max-width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dialog[data-docked][data-phase="open"] {
+  pointer-events: auto;
+}
+
+.dialog[data-docked]::backdrop {
+  display: none;
+}
+
 .panel {
   position: absolute;
   display: flex;
@@ -37,9 +54,14 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 440px;
+  width: var(--study-panel-w);
   max-width: 100%;
   border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+
+.dialog[data-docked] .side {
+  width: 100%;
+  border-left: 1px solid var(--hairline);
 }
 
 .bottom {
@@ -103,6 +125,13 @@
   font-size: var(--text-md);
   line-height: var(--leading-normal);
   color: var(--ink-muted);
+}
+
+.headerActions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .close {

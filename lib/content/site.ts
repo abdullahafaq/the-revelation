@@ -12,6 +12,11 @@ export function isReciterShown(id: number): boolean {
   return !site.quran.hiddenReciters.includes(id);
 }
 
+/** Whether the reader offers this translation id (D-086): the translation route serves no other. */
+export function isTranslationOffered(id: number): boolean {
+  return site.quran.translations.some((t) => t.id === id);
+}
+
 const REPORT_LINK_ID = 'report';
 
 /** Where "Report an error" goes: the footer's report link, or the site itself if it was removed. */

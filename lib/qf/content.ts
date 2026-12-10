@@ -28,6 +28,7 @@ import type {
   SearchResult,
   Tafsir,
   Translation,
+  TranslationPage,
   Verse,
   VersePage,
 } from './types.ts';
@@ -168,6 +169,35 @@ export async function getVersesPage(
     nextPage: data.pagination.next_page,
     totalVerses: data.pagination.total_records,
   };
+}
+
+/**
+ * One translation's text for one page (up to 50 ayahs) of a surah, keyed by verse key, without the
+ * words: the reader asks for it only when someone picks a translation other than the default (D-086).
+ */
+export async function getTranslationPage(
+  n: number,
+  { page, translationId }: { page: number; translationId: number },
+): Promise<TranslationPage> {
+  const data = await qfGet(
+    `${QF_CONTENT_PATH}/verses/by_chapter/${surahPath(n)}`,
+    {
+      language: 'en',
+      words: false,
+      translations: positiveInt(translationId, 'translation id'),
+      per_page: VERSES_PER_PAGE,
+      page: positiveInt(page, 'page'),
+    },
+    versesResponse,
+  );
+  const texts: Record<string, string> = {};
+  for (const verse of data.verses) {
+    const own = verse.translations.filter((t) => t.resource_id === translationId);
+    if (own.length === 0)
+      throw new QfError('parse', `verses/by_chapter/${n}`, undefined, 'translation missing');
+    texts[verse.verse_key] = own.map((t) => htmlToText(t.text)).join(' ');
+  }
+  return { translationId, texts };
 }
 
 /**

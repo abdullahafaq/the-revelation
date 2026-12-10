@@ -13,6 +13,7 @@ import {
   getChapterAudio,
   getChapterReciters,
   getTafsir,
+  getTranslationPage,
   getTranslations,
   getVerse,
   getVersesPage,
@@ -31,6 +32,8 @@ setQfCredentials({ clientId, clientSecret });
 
 const SURAH = 68;
 const FIXTURE_RECITER = 174;
+/** An offered translation other than the default, for the translation route's fixture (D-086). */
+const FIXTURE_TRANSLATION = 85;
 const { translationId, tafsirId, defaultReciterId } = site.quran;
 let failed = false;
 
@@ -125,6 +128,14 @@ await step('translation ids', async () => {
   return `Saheeh International = ${saheeh?.id ?? 'not found'} (site.json uses ${translationId})`;
 });
 
+await step('offered translations (D-086)', async () => {
+  const live = new Set((await getTranslations()).map((t) => t.id));
+  const missing = site.quran.translations.filter((t) => !live.has(t.id)).map((t) => t.id);
+  if (missing.length > 0) throw new Error(`not available to this key: ${missing.join(', ')}`);
+  const page = await getTranslationPage(SURAH, { page: 1, translationId: FIXTURE_TRANSLATION });
+  return `${site.quran.translations.length} offered, all live; ${Object.keys(page.texts).length} ayahs of ${FIXTURE_TRANSLATION} on page 1`;
+});
+
 await step(`tafsir ${tafsirId} for ${SURAH}:4`, async () => {
   const tafsir = await getTafsir(`${SURAH}:4`, tafsirId);
   return `${tafsir.paragraphs.length} paragraphs covering ${tafsir.verseKeys.length} ayahs`;
@@ -199,6 +210,16 @@ async function record(): Promise<void> {
     save(`verses-68-p${page}`, { ...data, verses: (data.verses as unknown[]).slice(0, 2) });
   }
   save('verse-96-1', await raw(`${v4}/verses/by_key/96:1`, words));
+  const other = await raw(`${v4}/verses/by_chapter/${SURAH}`, {
+    words: false,
+    translations: FIXTURE_TRANSLATION,
+    per_page: 50,
+    page: 1,
+  });
+  save(`translation-${FIXTURE_TRANSLATION}-68-p1`, {
+    ...other,
+    verses: (other.verses as unknown[]).slice(0, 2),
+  });
   save('tafsir-169-68-4', await raw(`${v4}/tafsirs/${tafsirId}/by_ayah/${SURAH}:4`));
   const translations = await raw(`${v4}/resources/translations`, { language: 'en' });
   save('translations', { translations: (translations.translations as unknown[]).slice(0, 5) });
