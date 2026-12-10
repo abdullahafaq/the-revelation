@@ -68,6 +68,8 @@ export interface ReaderData {
   firstPage: VersePage;
   reciters: Reciter[];
   defaultReciterId: number;
+  /** Reciter ids marked "Calm" inside ambient mode only. */
+  calmReciterIds: number[];
   /** The default translation's name, shown while it is the one on the page. */
   translationName: string;
   /** The translations the reader offers (D-086), and the default among them. */

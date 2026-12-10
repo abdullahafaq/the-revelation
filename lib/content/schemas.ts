@@ -60,6 +60,8 @@ export const siteSchema = z.strictObject({
       defaultReciterId: z.int().positive(),
       /** Chapter-reciter ids left out of the reader, e.g. timings that belong to another reciter (D-033). */
       hiddenReciters: z.array(z.int().positive()),
+      /** Chapter-reciter ids marked "Calm" inside Ambient mode only (checked against QF chapter_reciters). */
+      calmReciters: z.array(z.int().positive()).default([]),
     })
     .refine((quran) => quran.translations.some((t) => t.id === quran.translationId), {
       message: 'the default translation must be in the list',
@@ -68,6 +70,10 @@ export const siteSchema = z.strictObject({
     .refine((quran) => !quran.hiddenReciters.includes(quran.defaultReciterId), {
       message: 'the default reciter cannot be hidden',
       path: ['defaultReciterId'],
+    })
+    .refine((quran) => quran.calmReciters.every((id) => !quran.hiddenReciters.includes(id)), {
+      message: 'a calm reciter cannot be hidden',
+      path: ['calmReciters'],
     }),
 });
 

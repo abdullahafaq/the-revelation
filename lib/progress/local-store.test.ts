@@ -426,3 +426,19 @@ describe('PREF_LIMITS', () => {
     expect(high.translationSize).toBe(PREF_LIMITS.translationSize.max);
   });
 });
+
+describe('ambientBackground pref', () => {
+  it('defaults to painting, saves plain, and falls back to painting on invalid stored values', async () => {
+    const storage = new FakeStorage();
+    const store = createLocalStore(storage);
+    expect((await store.getPrefs()).ambientBackground).toBe('painting');
+
+    expect((await store.setPrefs({ ambientBackground: 'plain' })).ambientBackground).toBe('plain');
+    expect((await store.getPrefs()).ambientBackground).toBe('plain');
+
+    storage.setItem(PROGRESS_KEYS.prefs, JSON.stringify({ theme: 'night', ambientBackground: 'video' }));
+    const parsed = await store.getPrefs();
+    expect(parsed.ambientBackground).toBe('painting');
+    expect(parsed.theme).toBe('night');
+  });
+});
