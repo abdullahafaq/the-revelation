@@ -8,6 +8,7 @@ import { ReaderCard } from './ReaderCard';
 import reveal from './Reveal.module.css';
 import { SectionIntro } from './SectionIntro';
 import { SignInNote } from './SignInNote';
+import { StartButton } from './StartButton';
 import { StoryCard } from './StoryCard';
 import { WrappedCard } from './WrappedCard';
 
@@ -59,9 +60,9 @@ export function Inside({
         >
           <p className={styles.lead}>{copy.lead}</p>
           <div className={styles.actions}>
-            <Button href={beginHref} iconEnd={<Icon name="arrow" size={16} />}>
+            <StartButton href={beginHref} iconEnd={<Icon name="arrow" size={16} />}>
               {copy.begin}
-            </Button>
+            </StartButton>
             <Button href={`#${yearsId}`} variant="glass" tone="art">
               {copy.seeHow}
             </Button>

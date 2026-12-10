@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { AccountBadge } from '@/components/account/AccountBadge';
 import { Icon } from '@/components/ui/Icon';
 import { useAccount } from '@/lib/account/AccountProvider';
+import { useWelcomeHref } from '@/lib/onboarding/use-welcome-href';
 import { HERO_ID, NAV_PHASE, skipOpening, useOpeningPhase } from '@/lib/ui/opening';
 import styles from './LandingNav.module.css';
 
@@ -88,6 +89,7 @@ export function LandingNav({ logo, logoLabel, navLabel, menuLabel, insideId, lin
   };
 
   const signedIn = status === 'signed-in';
+  const openAppHref = useWelcomeHref(links.openApp.href);
   // Sign-in is an API route that redirects to Quran ID, so a plain link, not client navigation.
   const signInLink = (signIn: { label: string; href: string }, off = false) => (
     <a href={signIn.href} className={styles.link} data-off={off || undefined}>
@@ -128,7 +130,7 @@ export function LandingNav({ logo, logoLabel, navLabel, menuLabel, insideId, lin
           </Link>
         </span>
       )}
-      <Link href={links.openApp.href} className={styles.link}>
+      <Link href={openAppHref} className={styles.link}>
         {links.openApp.label} <span aria-hidden="true">↗</span>
       </Link>
     </>
