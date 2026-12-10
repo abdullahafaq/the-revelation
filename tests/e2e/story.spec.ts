@@ -65,13 +65,14 @@ const overflowX = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 // The server renders part 1's opener and the place in the url is applied after hydration, so wait
-// for the screen asked for.
+// for the screen asked for. Scope to `main` so Next.js's transient hidden streaming template
+// (`<div hidden id="S:0">`) never triggers a strict-mode collision.
 async function open(page: Page, query: string, screen = 'open') {
   await page.goto(`/story${query}`);
-  await expect(page.locator('[data-story-stage]')).toHaveAttribute('data-kind', screen);
+  await expect(page.locator('main [data-story-stage]')).toHaveAttribute('data-kind', screen);
 }
 
-const stage = (page: Page) => page.locator('[data-story-stage]');
+const stage = (page: Page) => page.locator('main [data-story-stage]');
 const next = (page: Page) =>
   page.getByRole('button', { name: new RegExp(`^(${story.nextButton}|${story.nextPartButton})$`) });
 

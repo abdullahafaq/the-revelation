@@ -86,20 +86,24 @@ test.describe('surah reader', () => {
 
   test('a long surah loads the next 50 ayahs as the reader scrolls', async ({ page }) => {
     await page.goto('/quran/2');
-    await page.locator('#ayah-50').scrollIntoViewIfNeeded();
-    await expect(page.locator('#ayah-51')).toBeAttached({ timeout: 15_000 });
+    const ayah50 = page.locator('main #ayah-50');
+    await expect(ayah50).toBeVisible();
+    await ayah50.scrollIntoViewIfNeeded();
+    await expect(page.locator('main #ayah-51')).toBeAttached({ timeout: 15_000 });
   });
 
   test('when QF fails mid-scroll the loaded ayahs stay and Try again recovers', async ({ page }) => {
     await page.route('**/api/verses/2/2', (route) => route.fulfill({ status: 503, body: '' }));
     await page.goto('/quran/2');
-    await page.locator('#ayah-50').scrollIntoViewIfNeeded();
+    const ayah50 = page.locator('main #ayah-50');
+    await expect(ayah50).toBeVisible();
+    await ayah50.scrollIntoViewIfNeeded();
     const retry = page.getByRole('button', { name: 'Try again' });
     await expect(retry).toBeVisible();
-    await expect(page.locator('#ayah-50')).toBeVisible();
+    await expect(ayah50).toBeVisible();
     await page.unroute('**/api/verses/2/2');
     await retry.click();
-    await expect(page.locator('#ayah-51')).toBeAttached({ timeout: 15_000 });
+    await expect(page.locator('main #ayah-51')).toBeAttached({ timeout: 15_000 });
   });
 
   test('a reciter without word timings falls back to a verse-level highlight', async ({ page }) => {
