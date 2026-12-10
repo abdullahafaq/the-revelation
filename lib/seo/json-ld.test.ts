@@ -12,14 +12,14 @@ describe('landingJsonLd', () => {
     const [website, org] = landingJsonLd({
       name: 'The Revelation',
       url: 'https://quranrevelation.org',
-      description: 'Every surah has a story.',
+      description: 'The Quran, as it unfolded.',
     });
     expect(website).toEqual({
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: 'The Revelation',
       url: 'https://quranrevelation.org/',
-      description: 'Every surah has a story.',
+      description: 'The Quran, as it unfolded.',
       inLanguage: 'en',
     });
     expect(org).toEqual({

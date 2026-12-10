@@ -13,9 +13,14 @@ export interface PageMetadataInput {
   robots?: Metadata['robots'];
 }
 
+const SHARE_IMAGE_ALT =
+  'The Revelation — an eight-pointed star containing the Arabic calligraphy الوحي over Mount Hira under the Milky Way at night.';
+const OG_IMAGE = { url: '/opengraph-image.jpg', width: 1200, height: 630, alt: SHARE_IMAGE_ALT };
+const TWITTER_IMAGE = { url: '/twitter-image.jpg', alt: SHARE_IMAGE_ALT };
+
 /**
- * Builds per-page metadata with matching canonical URL and OpenGraph fields.
- * Next.js shallow-merges `openGraph` per route, so `siteName`, `type` and `locale` are set here too.
+ * Builds per-page metadata with matching canonical URL, OpenGraph and Twitter fields.
+ * Next.js shallow-merges `openGraph` per route, so `siteName`, `type`, `locale` and `images` are set here too.
  */
 export function pageMetadata({ title, ogTitle, description, path, robots }: PageMetadataInput): Metadata {
   const openGraphTitle = title ?? ogTitle;
@@ -30,6 +35,13 @@ export function pageMetadata({ title, ogTitle, description, path, robots }: Page
       ...(openGraphTitle === undefined ? {} : { title: openGraphTitle }),
       description,
       url: path,
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      ...(openGraphTitle === undefined ? {} : { title: openGraphTitle }),
+      description,
+      images: [TWITTER_IMAGE],
     },
     ...(robots === undefined ? {} : { robots }),
   };
