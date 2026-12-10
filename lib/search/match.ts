@@ -1,8 +1,8 @@
 import { normaliseLatin, stripArabicArticle, stripArabicMarks } from '@/lib/quran/normalise';
 import type { SearchChapter } from './types';
 
-const MIN_FUZZY_LEN = 4;
-const TWO_EDIT_LEN = 5;
+const MIN_FUZZY_LEN = 5;
+const TWO_EDIT_LEN = 9;
 
 /**
  * Optimal string alignment distance (insertions, deletions, substitutions and adjacent transpositions),
@@ -36,15 +36,21 @@ function editDistance(a: string, b: string, max: number): number {
 
 const ARABIC_CHAR = /[\u0600-\u06FF]/;
 
-function scoreSurah(chapter: SearchChapter, rawLower: string, latin: string, arabic: string): number | null {
+function scoreSurah(
+  chapter: SearchChapter,
+  rawLower: string,
+  latin: string,
+  bareQuery: string,
+  arabic: string,
+): number | null {
   const full = normaliseLatin(chapter.name);
   const bare = normaliseLatin(stripArabicArticle(chapter.name));
   const meaning = chapter.meaning.toLowerCase();
   const arName = stripArabicMarks(chapter.arabic);
 
   if (latin !== '') {
-    if (full === latin || bare === latin) return 0;
-    if (full.startsWith(latin) || bare.startsWith(latin)) return 1;
+    if (full === latin || bare === latin || bare === bareQuery) return 0;
+    if (full.startsWith(latin) || bare.startsWith(latin) || bare.startsWith(bareQuery)) return 1;
   }
   if (rawLower !== '') {
     if (meaning === rawLower) return 0;
@@ -59,9 +65,11 @@ function scoreSurah(chapter: SearchChapter, rawLower: string, latin: string, ara
   if (latin.length >= 2 && (full.includes(latin) || bare.includes(latin))) return 2;
   if (rawLower.length >= 3 && meaning.includes(rawLower)) return 2;
 
-  if (latin.length >= MIN_FUZZY_LEN) {
-    const maxDist = latin.length >= TWO_EDIT_LEN ? 2 : 1;
-    const dist = Math.min(editDistance(latin, bare, maxDist), editDistance(latin, full, maxDist));
+  // Fuzzy match only against the bare name (without al-/an-/ash-…), never below 5 letters,
+  // and at most 1 edit for 5–8 letters (2 for 9+).
+  if (bareQuery.length >= MIN_FUZZY_LEN && bare.length >= MIN_FUZZY_LEN) {
+    const maxDist = bareQuery.length >= TWO_EDIT_LEN && bare.length >= TWO_EDIT_LEN ? 2 : 1;
+    const dist = editDistance(bareQuery, bare, maxDist);
     if (dist <= maxDist) return 3 + dist;
   }
 
@@ -74,11 +82,12 @@ export function matchSurahs(chapters: readonly SearchChapter[], query: string, l
   if (trimmed === '' || chapters.length === 0) return [];
   const rawLower = trimmed.toLowerCase();
   const latin = normaliseLatin(trimmed);
+  const bareQuery = normaliseLatin(stripArabicArticle(trimmed));
   const arabic = stripArabicMarks(trimmed);
 
   const scored: { chapter: SearchChapter; score: number }[] = [];
   for (const chapter of chapters) {
-    const score = scoreSurah(chapter, rawLower, latin, arabic);
+    const score = scoreSurah(chapter, rawLower, latin, bareQuery, arabic);
     if (score !== null) scored.push({ chapter, score });
   }
   scored.sort((a, b) => a.score - b.score || a.chapter.number - b.chapter.number);

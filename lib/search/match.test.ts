@@ -12,8 +12,12 @@ const SAMPLE: SearchChapter[] = [
     place: 'makkah',
   },
   { number: 2, name: 'Al-Baqarah', arabic: 'البقرة', meaning: 'The Cow', versesCount: 286, place: 'madinah' },
+  { number: 16, name: 'An-Nahl', arabic: 'النحل', meaning: 'The Bee', versesCount: 128, place: 'makkah' },
   { number: 18, name: 'Al-Kahf', arabic: 'الكهف', meaning: 'The Cave', versesCount: 110, place: 'makkah' },
+  { number: 27, name: 'An-Naml', arabic: 'النمل', meaning: 'The Ant', versesCount: 93, place: 'makkah' },
+  { number: 34, name: 'Saba', arabic: 'سبأ', meaning: 'Sheba', versesCount: 54, place: 'makkah' },
   { number: 36, name: 'Ya-Sin', arabic: 'يس', meaning: 'Ya Sin', versesCount: 83, place: 'makkah' },
+  { number: 48, name: 'Al-Fath', arabic: 'الفتح', meaning: 'The Victory', versesCount: 29, place: 'madinah' },
   {
     number: 55,
     name: 'Ar-Rahman',
@@ -22,7 +26,24 @@ const SAMPLE: SearchChapter[] = [
     versesCount: 78,
     place: 'madinah',
   },
+  {
+    number: 87,
+    name: "Al-A'la",
+    arabic: 'الأعلى',
+    meaning: 'The Most High',
+    versesCount: 19,
+    place: 'makkah',
+  },
+  { number: 92, name: 'Al-Layl', arabic: 'الليل', meaning: 'The Night', versesCount: 21, place: 'makkah' },
   { number: 96, name: 'Al-Alaq', arabic: 'العلق', meaning: 'The Clot', versesCount: 19, place: 'makkah' },
+  {
+    number: 113,
+    name: 'Al-Falaq',
+    arabic: 'الفلق',
+    meaning: 'The Daybreak',
+    versesCount: 5,
+    place: 'makkah',
+  },
 ];
 
 describe('matchSurahs', () => {
@@ -39,26 +60,25 @@ describe('matchSurahs', () => {
     expect(matchSurahs(SAMPLE, 'الْكَهْف').map((c) => c.number)).toEqual([18]);
   });
 
-  it('handles small typos via bounded edit distance on 4+ character queries', () => {
-    expect(matchSurahs(SAMPLE, 'kahaf').map((c) => c.number)).toEqual([18]);
+  it('handles small typos (1 edit on 5–8 letter bare names) without false positives', () => {
     expect(matchSurahs(SAMPLE, 'fatiha').map((c) => c.number)).toEqual([1]);
-    expect(matchSurahs(SAMPLE, 'baqra').map((c) => c.number)).toEqual([2]);
+    expect(matchSurahs(SAMPLE, 'baqara').map((c) => c.number)).toEqual([2]);
+    expect(matchSurahs(SAMPLE, 'rahmn').map((c) => c.number)).toEqual([55]);
   });
 
-  it('ranks exact and prefix matches ahead of contains and fuzzy matches', () => {
+  it('does not fuzzy-match common words to unrelated surahs', () => {
+    for (const word of ['allah', 'faith', 'name', 'sabr', 'path']) {
+      expect(matchSurahs(SAMPLE, word), word).toEqual([]);
+    }
+  });
+
+  it('never lets a fuzzy hit outrank an exact or prefix hit', () => {
     const list: SearchChapter[] = [
-      {
-        number: 10,
-        name: 'Al-Alpha',
-        arabic: 'أ',
-        meaning: 'Contains beta',
-        versesCount: 10,
-        place: 'makkah',
-      },
-      { number: 20, name: 'Beta', arabic: 'ب', meaning: 'Second', versesCount: 10, place: 'makkah' },
-      { number: 30, name: 'Al-Betan', arabic: 'ت', meaning: 'Third', versesCount: 10, place: 'makkah' },
+      { number: 1, name: 'Al-Fatiho', arabic: 'أ', meaning: 'Fuzzy', versesCount: 10, place: 'makkah' },
+      { number: 10, name: 'Al-Fatihah', arabic: 'ب', meaning: 'Prefix', versesCount: 10, place: 'makkah' },
+      { number: 20, name: 'Fatiha', arabic: 'ت', meaning: 'Exact', versesCount: 10, place: 'makkah' },
     ];
-    expect(matchSurahs(list, 'beta').map((c) => c.number)).toEqual([20, 30, 10]);
+    expect(matchSurahs(list, 'fatiha').map((c) => c.number)).toEqual([20, 10, 1]);
   });
 
   it('returns empty for blank queries or no matches', () => {
