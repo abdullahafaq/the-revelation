@@ -6,7 +6,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!design/reference", "!.open-next", "!next-env.d.ts"]
+    "includes": [
+      "**",
+      "!design/reference",
+      "!.open-next",
+      "!next-env.d.ts",
+      "!public/**/*.svg",
+      "!app/icon.svg"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

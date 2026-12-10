@@ -33,7 +33,7 @@ export function Footer({ translation, recitation, painted = false }: FooterProps
         <div className={styles.inner}>
           <div className={styles.row}>
             <div className={styles.brand}>
-              <Logo name={site.name} mark={copy('shell.logoMark')} tone="light" size={30} />
+              <Logo name={site.name} tone="light" size={30} />
               <p className={styles.tagline}>{site.tagline}</p>
             </div>
             <nav aria-label={copy('shell.footerNavLabel')} className={styles.nav}>
