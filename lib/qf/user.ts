@@ -6,7 +6,7 @@ import type { Note, ReadingSession } from '../progress/types.ts';
 import { parseVerseKey } from '../quran/verse-key.ts';
 import { decodeEntities } from '../text/entities.ts';
 import { qfCredentials } from './env.ts';
-import { isRetryable, isTimeout, kindForStatus, QfError } from './errors.ts';
+import { isRetryable, isTimeout, kindForStatus, QfError, shapeIssues } from './errors.ts';
 import { backoff, retryAfter, sleep } from './http.ts';
 import {
   activityPage,
@@ -94,13 +94,9 @@ async function attemptOnce<S extends z.ZodType>(
 
   const parsed = schema.safeParse(parsedBody);
   if (!parsed.success) {
-    const where = parsed.error.issues
-      .slice(0, 3)
-      .map((issue) => issue.path.join('.') || '(root)')
-      .join(', ');
     return {
       done: false,
-      error: new QfError('parse', path, response.status, `unexpected shape at ${where}`),
+      error: new QfError('parse', path, response.status, undefined, shapeIssues(parsed.error.issues)),
     };
   }
   return { done: true, value: parsed.data };
@@ -346,16 +342,7 @@ export async function deleteNote(token: string, key: string): Promise<void> {
   }
 }
 
-interface GoalView {
-  hasGoal: boolean;
-  goalId?: string | undefined;
-  date?: string | undefined;
-  progress?: number | undefined;
-  pagesRead?: number | undefined;
-  dailyTargetPages?: number | undefined;
-}
-
-async function planFor(token: string, timezone: string, type: string): Promise<GoalView> {
+async function planFor(token: string, timezone: string, type: string) {
   const { data } = await call(token, {
     path: '/goals/get-todays-plan',
     query: { type, mushafId: QF_MUSHAF_ID },

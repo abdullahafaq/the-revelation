@@ -3,14 +3,22 @@ import { z } from 'zod';
 
 // Raw QF User API shapes, written from QF's OpenAPI spec. Only the fields we use are listed;
 // z.object drops the rest. They never leave lib/qf: user.ts maps them to slim views.
+// QF's spec gives its optional fields as a value or null, so every field we can do without is
+// `nullish` and read back as undefined.
+
+const missingAsUndefined = <T>(value: T | null | undefined): T | undefined => value ?? undefined;
+
+const optionalString = z.string().nullish().transform(missingAsUndefined);
+const optionalBoolean = z.boolean().nullish().transform(missingAsUndefined);
+const optionalNumber = z.number().nullish().transform(missingAsUndefined);
 
 const pagination = z.object({
-  endCursor: z.string().optional(),
-  hasNextPage: z.boolean().optional(),
+  endCursor: optionalString,
+  hasNextPage: optionalBoolean,
 });
 
 const page = <T extends z.ZodType>(item: T) =>
-  z.object({ data: z.array(item), pagination: pagination.optional() });
+  z.object({ data: z.array(item), pagination: pagination.nullish().transform(missingAsUndefined) });
 
 const envelope = <T extends z.ZodType>(data: T) => z.object({ data });
 
@@ -31,11 +39,12 @@ export const sessionsPage = page(
   }),
 );
 
+// A note on no verse (one on a reflection, say) has no ranges; mappable() drops it.
 const note = z.object({
   id: z.string(),
   updatedAt: z.string(),
   body: z.string(),
-  ranges: z.array(z.string()).optional(),
+  ranges: z.array(z.string()).nullish().transform(missingAsUndefined),
 });
 export type RawNote = z.infer<typeof note>;
 export const notesPage = page(note);
@@ -44,18 +53,8 @@ export const noteResponse = envelope(note);
 /** Write answers whose content we never read. */
 export const anyResponse = z.looseObject({});
 
-const optionalNumber = z.number().optional();
-
-export const goalResponse = envelope(
-  z.object({
-    hasGoal: z.boolean(),
-    goalId: z.string().optional(),
-    date: z.string().optional(),
-    progress: optionalNumber,
-    pagesRead: optionalNumber,
-    dailyTargetPages: optionalNumber,
-  }),
-);
+/** Only what finding the goal needs, so a null or a new field elsewhere in the plan can't break it. */
+export const goalResponse = envelope(z.object({ hasGoal: z.boolean(), goalId: optionalString }));
 
 export const activityPage = page(
   z.object({

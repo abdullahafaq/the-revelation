@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "ad-1",
+      "date": "2023-09-30",
+      "progress": null,
+      "type": "QURAN",
+      "ranges": null,
+      "pagesRead": null,
+      "secondsRead": 417,
+      "versesRead": null,
+      "manuallyAddedSeconds": null,
+      "dailyTargetPages": null,
+      "dailyTargetSeconds": null,
+      "dailyTargetRanges": null,
+      "remainingDailyTargetRanges": null,
+      "mushafId": 4
+    }
+  ],
+  "pagination": {
+    "startCursor": null,
+    "endCursor": null,
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
+}

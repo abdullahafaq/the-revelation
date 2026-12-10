@@ -15,20 +15,38 @@ export type QfErrorKind =
 
 /**
  * Every failure from lib/qf. The message names the path and status only: never the token,
- * the query's user input or the response body (SECURITY.md rule 2).
+ * the query's user input or the response body (SECURITY.md rule 2). `issues` says where a body
+ * broke its schema and how, for the development log; it never holds a value from the body.
  */
 export class QfError extends Error {
   readonly kind: QfErrorKind;
   readonly status: number | undefined;
   readonly path: string;
+  readonly issues: readonly string[];
 
-  constructor(kind: QfErrorKind, path: string, status?: number, detail?: string) {
+  constructor(
+    kind: QfErrorKind,
+    path: string,
+    status?: number,
+    detail?: string,
+    issues: readonly string[] = [],
+  ) {
     super(`QF ${kind}${status ? ` (${status})` : ''} on ${path}${detail ? `: ${detail}` : ''}`);
     this.name = 'QfError';
     this.kind = kind;
     this.status = status;
     this.path = path;
+    this.issues = issues;
   }
+}
+
+const MAX_ISSUES = 5;
+
+/** Schema failures as `data.progress: invalid_type`: the path and zod's code, never the value. */
+export function shapeIssues(issues: readonly { path: readonly PropertyKey[]; code: string }[]): string[] {
+  return issues
+    .slice(0, MAX_ISSUES)
+    .map((issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.code}`);
 }
 
 export function kindForStatus(status: number): QfErrorKind {

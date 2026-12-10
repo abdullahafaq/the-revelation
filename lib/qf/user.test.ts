@@ -242,6 +242,19 @@ describe('notes', () => {
     expect(sent[1]?.url.searchParams.get('cursor')).toBe('cur-b');
   });
 
+  it('reads a page whose optional fields and cursors are null, and still drops a note on no verse', async () => {
+    replies = [json(fixture('notes-nulls'))];
+    const { allNotes, latestNote } = await load();
+    expect(await allNotes('t')).toEqual([
+      { key: '2:255', text: 'x<y &amp; more', updatedAt: '2023-01-22T07:28:13.023Z' },
+      { key: '2:255-257', text: 'A note over a range', updatedAt: '2023-01-20T07:28:13.023Z' },
+    ]);
+    expect(sent).toHaveLength(1);
+
+    replies = [json(fixture('notes-nulls'))];
+    expect((await latestNote('t'))?.key).toBe('2:255');
+  });
+
   it('latestNote asks for the newest and maps a range to its key', async () => {
     replies = [json(fixture('notes-p2'))];
     const { latestNote } = await load();
@@ -265,6 +278,20 @@ describe('goal, activity and preferences', () => {
     expect(sent[1]?.url.searchParams.get('type')).toBe('QURAN');
     expect(sent[1]?.url.searchParams.get('from')).toBe('2023-09-01');
     expect(await preferences('t')).toEqual({ theme: 'sepia', readingOrder: 'revelation' });
+  });
+
+  it('reads activity days whose counts are null as missing', async () => {
+    replies = [json(fixture('activity-days-nulls'))];
+    const { activityDays } = await load();
+    expect(await activityDays('t', '2023-09-01', '2023-09-30', 'UTC')).toEqual([
+      {
+        date: '2023-09-30',
+        progress: undefined,
+        versesRead: undefined,
+        pagesRead: undefined,
+        secondsRead: 417,
+      },
+    ]);
   });
 });
 
@@ -370,6 +397,26 @@ describe('the Quran goal', () => {
     await expect(deleteQuranGoal('t', 'UTC')).resolves.toBeUndefined();
   });
 
+  it('finds the goal in a plan whose progress, counts and ranges are null', async () => {
+    replies = [json(fixture('goal-nulls'))];
+    const { findQuranGoalId } = await load();
+    expect(await findQuranGoalId('t', 'UTC')).toBe('g-1');
+  });
+
+  it('deletes the goal found in a plan full of nulls', async () => {
+    replies = [json(fixture('goal-nulls')), ok({ message: 'deleted' })];
+    const { deleteQuranGoal } = await load();
+    await deleteQuranGoal('t', 'UTC');
+    expect(sent[1]?.method).toBe('DELETE');
+    expect(sent[1]?.url.pathname).toMatch(/\/goals\/g-1$/);
+  });
+
+  it('reads a null goalId as no goal', async () => {
+    replies = [ok({ hasGoal: true, goalId: null }), none(), none()];
+    const { findQuranGoalId } = await load();
+    expect(await findQuranGoalId('t', 'UTC')).toBeNull();
+  });
+
   it('makes no delete when there is no goal', async () => {
     replies = [none(), none(), none()];
     const { deleteQuranGoal } = await load();
@@ -383,6 +430,16 @@ describe('failures', () => {
     replies = [json({ success: true, data: [{ id: 5 }] })];
     const { latestSession } = await load();
     expect(kindOf(await latestSession('t').catch((e: unknown) => e))).toBe('parse');
+  });
+
+  it('names where a body broke its schema and how, never the values, and keeps them out of the message', async () => {
+    replies = [json({ success: true, data: { hasGoal: 'secret-value', goalId: 42 } })];
+    const { findQuranGoalId } = await load();
+    const error = (await findQuranGoalId('t', 'UTC').catch((e: unknown) => e)) as QfError;
+    expect(error.kind).toBe('parse');
+    expect(error.issues).toEqual(['data.hasGoal: invalid_type', 'data.goalId: invalid_type']);
+    expect(error.message).toBe('QF parse (200) on /goals/get-todays-plan');
+    expect(JSON.stringify(error.issues)).not.toMatch(/secret-value|42/);
   });
 
   it('maps a 401 to the auth kind without retrying', async () => {

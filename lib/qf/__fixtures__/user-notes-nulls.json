@@ -1,0 +1,44 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "n-1",
+      "title": null,
+      "createdAt": "2023-01-21T07:28:13.023Z",
+      "updatedAt": "2023-01-22T07:28:13.023Z",
+      "body": "x&lt;y &amp;amp; more",
+      "source": null,
+      "verseKey": null,
+      "attachedEntities": null,
+      "ranges": ["2:255-2:255"]
+    },
+    {
+      "id": "n-3",
+      "title": null,
+      "createdAt": "2023-01-21T07:28:13.023Z",
+      "updatedAt": "2023-01-21T07:28:13.023Z",
+      "body": "A note on a reflection, on no verse",
+      "source": null,
+      "verseKey": null,
+      "attachedEntities": [{ "entityId": "r-1", "entityType": "reflection", "entityMetadata": null }],
+      "ranges": null
+    },
+    {
+      "id": "n-2",
+      "title": null,
+      "createdAt": "2023-01-20T07:28:13.023Z",
+      "updatedAt": "2023-01-20T07:28:13.023Z",
+      "body": "A note over a range",
+      "source": null,
+      "verseKey": null,
+      "attachedEntities": null,
+      "ranges": ["2:255-2:257"]
+    }
+  ],
+  "pagination": {
+    "startCursor": null,
+    "endCursor": null,
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
+}

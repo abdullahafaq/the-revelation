@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { QfError } from '@/lib/qf/errors';
+import { z } from 'zod';
+import { QfError, shapeIssues } from '@/lib/qf/errors';
 import { readSession, sessionCookie, sessionFromTokens } from './session.ts';
 import type { TokenSet } from './tokens.ts';
 
@@ -207,6 +208,42 @@ describe('withUser', () => {
       expectNoStore(response);
       expect(await response.json()).toEqual({ error: 'upstream' });
     }
+  });
+
+  describe('a QF body that breaks its schema', () => {
+    const body = { data: { hasGoal: 'secret-value', progress: 'another-secret' } };
+    const schema = z.object({ data: z.object({ hasGoal: z.boolean(), progress: z.number().nullish() }) });
+    const parseError = () => {
+      const result = schema.safeParse(body);
+      if (result.success) throw new Error('expected the body to fail');
+      return new QfError('parse', '/goals/get-todays-plan', 200, undefined, shapeIssues(result.error.issues));
+    };
+    const logged = () => JSON.stringify(vi.mocked(console.error).mock.calls);
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it('logs where and how it broke in development, never a value from the body', async () => {
+      vi.stubEnv('NODE_ENV', 'development');
+      handler.mockRejectedValue(parseError());
+      const response = await withUser(request({ headers: { cookie: await cookieWith(3600) } }), handler);
+      expect(response.status).toBe(502);
+      expect(logged()).toContain('data.hasGoal: invalid_type');
+      expect(logged()).toContain('data.progress: invalid_type');
+      expect(logged()).not.toMatch(/secret-value|another-secret/);
+    });
+
+    it('logs only kind, status and path in production', async () => {
+      vi.stubEnv('NODE_ENV', 'production');
+      handler.mockRejectedValue(parseError());
+      await withUser(request({ headers: { cookie: await cookieWith(3600) } }), handler);
+      expect(console.error).toHaveBeenCalledWith('[user] QF call failed', {
+        kind: 'parse',
+        status: 200,
+        path: '/goals/get-todays-plan',
+      });
+    });
   });
 
   it('keeps a rotated session even when the QF call after the refresh fails', async () => {

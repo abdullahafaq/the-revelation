@@ -239,10 +239,30 @@ const paginate = <T>(items: T[], cursor: string | null, size: number) => {
   const start = Number(cursor ?? 0) || 0;
   const slice = items.slice(start, start + size);
   const end = start + slice.length;
-  return { data: slice, pagination: { hasNextPage: end < items.length, endCursor: String(end) } };
+  const hasNextPage = end < items.length;
+  // QF's cursors may be null on the last page; sending them so keeps our parsing honest.
+  return { data: slice, pagination: { hasNextPage, endCursor: hasNextPage ? String(end) : null } };
 };
 
 const stamp = () => new Date().toISOString();
+
+/** A plan before any reading today. QF's spec lets each of these be null; sending null catches a schema that refuses it. */
+const emptyPlanDay = () => ({
+  id: id(),
+  date: stamp().slice(0, 10),
+  type: 'QURAN',
+  mushafId: 4,
+  progress: null,
+  ranges: null,
+  pagesRead: null,
+  secondsRead: null,
+  versesRead: null,
+  manuallyAddedSeconds: null,
+  dailyTargetPages: null,
+  dailyTargetSeconds: null,
+  dailyTargetRanges: null,
+  remainingDailyTargetRanges: null,
+});
 const encode = (text: string) =>
   text
     .replace(/&/g, '&amp;')
@@ -361,7 +381,7 @@ async function userApi(req: IncomingMessage, res: ServerResponse, url: URL): Pro
     const mine = goal !== null && goal.type === q.get('type');
     return send(res, 200, {
       success: true,
-      data: mine ? { hasGoal: true, goalId: goal?.id } : { hasGoal: false },
+      data: mine ? { ...emptyPlanDay(), hasGoal: true, goalId: goal?.id } : { hasGoal: false },
     });
   }
   if (path === '/goals' && method === 'POST') {
