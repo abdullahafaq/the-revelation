@@ -9,16 +9,20 @@
     "today": "Today",
     "quran": "Quran",
     "journey": "Journey",
+    "explore": "Explore",
     "feelings": "Feelings",
     "duas": "Duas",
+    "they-ask": "They Ask You…",
     "profile": "Profile"
   },
   "footer": {
     "today": "Today",
     "quran": "Quran",
     "journey": "Journey",
+    "explore": "Explore",
     "feelings": "Feelings",
     "duas": "Duas",
+    "they-ask": "They Ask You",
     "sources": "How we source stories",
     "report": "Report an error",
     "privacy": "Privacy and Terms",
@@ -1017,8 +1021,12 @@
     "pageSubToday": "Tonight's juz",
     "pageSubQuran": "All 114 surahs",
     "pageSubJourney": "23 years, in order",
+    "pageSubExplore": "Feelings, Duas, Story mode and They Ask You",
     "pageSubFeelings": "Ayahs for how you feel",
     "pageSubDuas": "Duas from the Quran",
+    "pageSubTheyAsk": "Questions put to the Prophet ﷺ, answered by revelation",
+    "theyAskTitle": "They Ask You…",
+    "theyAskSub": "Questions put to the Prophet ﷺ, answered by revelation",
     "pageSubProfile": "Your Ramadan, journal, settings"
   },
   "toasts": {
@@ -1098,6 +1106,7 @@
     "orderBody": "Scholars have recorded more than one traditional ordering of the surahs by revelation. This site uses the widely cited Tanzil revelation order as one traditional order, alongside the standard mushaf order and juz divisions.",
     "storiesHeading": "How each story is written and checked",
     "storiesBody": "Each surah story, Journey chapter, Story part, feeling note and dua note is written by us from cited classical sources — including Sahih al-Bukhari, Sahih Muslim, Ibn Hisham's Sirah and classical tafsir — and names its source beside the text. Every verse reference is checked against Quran Foundation metadata so no verse key can drift out of range.",
+    "theyAskBody": "The context on They Ask You is summarised from Ibn Kathir's tafsir as served by Quran Foundation.",
     "storiesReviewBody": "These stories have not yet been reviewed by scholars. If you spot a mistake, a missing citation or a stronger narration, please let us know through Report an error.",
     "reportLinkLabel": "Report an error"
   },
@@ -1130,5 +1139,33 @@
     "loading": "Loading {name}. {fallback} is shown until it arrives.",
     "error": "{name} couldn't load from Quran Foundation, so this is {fallback}.",
     "settingSub": "Used in the surah reader"
+  },
+  "explore": {
+    "eyebrow": "EXPLORE",
+    "heroTitle": "Ways into the Quran",
+    "heroLead": "Feelings, prophets' duas, the 23-year story, and the questions people brought to the Prophet ﷺ.",
+    "gridAria": "Explore sections"
+  },
+  "theyAsk": {
+    "eyebrow": "THEY ASK YOU",
+    "heroArabic": "يسألونك",
+    "heroTitle": "They ask you…",
+    "heroLead": "About 15 times in the Quran, people brought the Prophet ﷺ a question and revelation answered it. Here is each one, who asked, and what was happening.",
+    "metaTitle": "They Ask You…",
+    "metaDescription": "About 15 times in the Quran, people brought the Prophet ﷺ a question and revelation answered it — who asked, what was happening, and the ayah.",
+    "topicsAria": "Jump to a question",
+    "questionsAria": "Questions put to the Prophet ﷺ",
+    "askedBy": "Asked by",
+    "placeMakkah": "Makkah",
+    "placeMadinah": "Madinah",
+    "surahRef": "{surah} ({number})",
+    "sourceLine": "Source: {source}",
+    "readTafsir": "Read the tafsir",
+    "readSurah": "Read the surah",
+    "verseError": "This ayah couldn't load from Quran Foundation.",
+    "translationError": "Couldn't load your chosen translation; showing {fallback}.",
+    "tryAgain": "Try again",
+    "safetyNote": "Summarised from Ibn Kathir's tafsir as served by Quran Foundation. Open to correction.",
+    "reportErrorLink": "Report an error"
   }
 }

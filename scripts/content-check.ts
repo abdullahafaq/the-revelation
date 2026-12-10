@@ -17,6 +17,7 @@ import {
   chaptersSchema,
   copySchema,
   duasSchema,
+  exploreSchema,
   feelingSchema,
   feelingsIndexSchema,
   imagesSchema,
@@ -30,6 +31,7 @@ import {
   storyPartsSchema,
   stretchesSchema,
   surahSchema,
+  theyAskSchema,
   todaySchema,
 } from '../lib/content/schemas.ts';
 import { ayahCounts, juzSurahs, qfRevelationOrder, quranMetaSchema } from '../lib/quran/meta.ts';
@@ -86,6 +88,8 @@ const duas = load('duas.json', duasSchema);
 const feelingsIndex = load('feelings/index.json', feelingsIndexSchema);
 const today = load('today.json', todaySchema);
 const search = load('search.json', searchContentSchema);
+const explore = load('explore.json', exploreSchema);
+const theyAsk = load('they-ask.json', theyAskSchema);
 
 const surahs: ContentBundle['surahs'] = new Map();
 for (let n = 1; n <= SURAH_COUNT; n++) {
@@ -140,7 +144,9 @@ const parsed =
   duas &&
   feelingsIndex &&
   today &&
-  search;
+  search &&
+  explore &&
+  theyAsk;
 if (parsed) {
   const bundle: ContentBundle = {
     site,
@@ -160,6 +166,8 @@ if (parsed) {
     duas,
     today,
     search,
+    explore,
+    theyAsk,
   };
   problems.push(
     ...checkReferences(bundle, {

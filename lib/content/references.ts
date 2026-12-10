@@ -2,6 +2,7 @@ import { SURAH_COUNT, verseKeyProblem } from '../quran/verse-key.ts';
 import type {
   Chapter,
   DuasFile,
+  ExploreContent,
   Feeling,
   ImageEntry,
   JuzName,
@@ -13,6 +14,7 @@ import type {
   StoryPart,
   Stretch,
   SurahStory,
+  TheyAskFile,
   TodayContent,
 } from './schemas.ts';
 
@@ -36,6 +38,8 @@ export interface ContentBundle {
   duas: DuasFile;
   today: TodayContent;
   search: SearchContent;
+  explore: ExploreContent;
+  theyAsk: TheyAskFile;
 }
 
 export interface CheckOptions {
@@ -268,6 +272,8 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
   checkLanding(content, { error, image, verse });
   checkToday(content, { error, image, verse });
   checkSearch(content, error);
+  checkExplore(content, { error, image });
+  checkTheyAsk(content, { error, verse });
 
   return problems;
 }
@@ -366,13 +372,30 @@ function checkSearch(content: ContentBundle, error: (file: string, message: stri
       error(file, `default "${entry.id}" points at story part ${entry.storyPart}, which doesn't exist`);
     }
   }
-  const navIds = new Set(content.site.nav.map((item) => item.id));
   for (const page of content.search.pages) {
-    if (!navIds.has(page.id)) error(file, `page "${page.id}" is not in site.json nav`);
+    if (!content.copy.nav?.[page.id])
+      error(file, `page "${page.id}" needs a label at nav.${page.id} in copy/en.json`);
     checkKey(page.subKey);
   }
   for (const shortcut of content.search.shortcuts) {
     checkKey(shortcut.titleKey);
     checkKey(shortcut.subKey);
+  }
+}
+
+function checkExplore(content: ContentBundle, { error, image }: Pick<Reporters, 'error' | 'image'>): void {
+  const file = 'explore.json';
+  image(file, content.explore.hero);
+  for (const id of duplicates(content.explore.cards.map((c) => c.id)))
+    error(file, `card "${id}" is listed twice`);
+  for (const card of content.explore.cards) image(file, card.image);
+}
+
+function checkTheyAsk(content: ContentBundle, { error, verse }: Pick<Reporters, 'error' | 'verse'>): void {
+  const file = 'they-ask.json';
+  for (const id of duplicates(content.theyAsk.questions.map((q) => q.id)))
+    error(file, `question "${id}" is listed twice`);
+  for (const question of content.theyAsk.questions) {
+    for (const key of question.verses) verse(file, key);
   }
 }

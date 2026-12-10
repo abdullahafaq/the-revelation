@@ -23,7 +23,16 @@ export const siteSchema = z.strictObject({
   /** QF's site, linked from the font credit QF's terms ask for (D-029). */
   quranFoundationUrl: z.url({ protocol: /^https$/ }),
   /** Each id needs a label at nav.<id> in copy/en.json; icon is a name from components/ui/Icon. */
-  nav: z.array(z.strictObject({ id, href: z.string().startsWith('/'), icon: id })).min(1),
+  nav: z
+    .array(
+      z.strictObject({
+        id,
+        href: z.string().startsWith('/'),
+        icon: id,
+        children: z.array(z.string().startsWith('/')).min(1).optional(),
+      }),
+    )
+    .min(1),
   /** Where the nav's search button goes; the ⌘K palette replaces it in M5. */
   search: z.strictObject({ href: z.string().startsWith('/') }),
   /** Each id needs a label at footer.<id> in copy/en.json. */
@@ -38,6 +47,7 @@ export const siteSchema = z.strictObject({
     feelings: imageKey,
     duas: imageKey,
     duasCalligraphy: imageKey,
+    theyAsk: imageKey,
     profile: imageKey,
   }),
   /** Shows the Sign in links (landing nav and the Quran ID note). Off until Quran ID sign-in lands (M5). */
@@ -461,3 +471,44 @@ export const searchContentSchema = z.strictObject({
 });
 
 export type SearchContent = z.infer<typeof searchContentSchema>;
+
+/** content/explore.json: the /explore hub hero and its painted section cards. */
+const exploreCardSchema = z.strictObject({
+  id,
+  href: z.string().startsWith('/'),
+  image: imageKey,
+  title: text,
+  description: text,
+});
+
+export const exploreSchema = z.strictObject({
+  hero: imageKey,
+  cards: z.array(exploreCardSchema).min(1),
+});
+
+export type ExploreCard = z.infer<typeof exploreCardSchema>;
+export type ExploreContent = z.infer<typeof exploreSchema>;
+
+/** content/they-ask.json: questions put to the Prophet ﷺ, answered by revelation (يسألونك). */
+const theyAskQuestionSchema = z.strictObject({
+  id,
+  verses: z.array(verseKey).min(1),
+  topic: text,
+  question: text,
+  asker: text,
+  context: text,
+  source: source,
+  note: text.nullable(),
+});
+
+export const theyAskSchema = z.strictObject({
+  questions: z
+    .array(theyAskQuestionSchema)
+    .min(1)
+    .refine((list) => new Set(list.map((q) => q.id)).size === list.length, {
+      message: 'question ids must be unique',
+    }),
+});
+
+export type TheyAskQuestion = z.infer<typeof theyAskQuestionSchema>;
+export type TheyAskFile = z.infer<typeof theyAskSchema>;

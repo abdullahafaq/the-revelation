@@ -16,6 +16,8 @@ export const HIDDEN_PAGES = {
   story: '/story',
   feelings: '/feelings',
   duas: '/duas',
+  explore: '/explore',
+  'they-ask': '/they-ask',
   profile: '/profile',
 } as const;
 

@@ -55,6 +55,19 @@ export function noteFromHash(hash: string, versesCount: number): number | null {
   return parseRouteInt(hash.slice(NOTE_HASH_PREFIX.length), 1, versesCount);
 }
 
+const TAFSIR_HASH_PREFIX = '#tafsir-';
+
+/** A surah in the reader with the Tafsir sheet open on an ayah (`/quran/2#tafsir-189`). */
+export function tafsirHref(surah: number, ayah: number): string {
+  return `/quran/${surah}${TAFSIR_HASH_PREFIX}${ayah}`;
+}
+
+/** The ayah a `#tafsir-N` fragment points at, or null when it isn't one or is past the surah's end. */
+export function tafsirFromHash(hash: string, versesCount: number): number | null {
+  if (!hash.startsWith(TAFSIR_HASH_PREFIX)) return null;
+  return parseRouteInt(hash.slice(TAFSIR_HASH_PREFIX.length), 1, versesCount);
+}
+
 /** One feeling's page. */
 export function feelingHref(slug: string): string {
   return `${HIDDEN_PAGES.feelings}/${slug}`;

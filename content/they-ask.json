@@ -1,0 +1,164 @@
+{
+  "questions": [
+    {
+      "id": "new-moons",
+      "verses": ["2:189"],
+      "topic": "The new moons",
+      "question": "What are the new moons for?",
+      "asker": "People",
+      "context": "Ibn Abbas reported that people asked the Prophet ﷺ about the crescent moons. The ayah answered with what they are for: marking times for people, for their worship, their waiting periods and their Hajj.",
+      "source": "Ibn Kathir on 2:189, from Ibn Abbas (via al-Awfi)",
+      "note": null
+    },
+    {
+      "id": "is-he-near",
+      "verses": ["2:186"],
+      "topic": "Allah's nearness",
+      "question": "Is Allah near enough to hear us?",
+      "asker": "Allah's servants",
+      "context": "Ibn Kathir explains this ayah with a report from Abu Musa al-Ash'ari. On a journey the Companions called out 'Allahu akbar' at the top of their voices, and the Prophet ﷺ told them they were not calling someone deaf or absent, but One who hears and sees, closer to each of them than the neck of his own mount.",
+      "source": "Ibn Kathir on 2:186, from Abu Musa al-Ash'ari (Ahmad; also in al-Bukhari and Muslim)",
+      "note": "Ibn Kathir doesn't name who asked. The report explains the ayah's meaning rather than the moment it was revealed."
+    },
+    {
+      "id": "how-to-spend",
+      "verses": ["2:215"],
+      "topic": "Who to give to",
+      "question": "How should we spend, and on whom?",
+      "asker": "The believers",
+      "context": "Ibn Abbas and Mujahid explained the question as 'how should we spend?', and Muqatil ibn Hayyan said it was about voluntary charity. The answer names who comes first: parents, relatives, orphans, the poor and the traveller.",
+      "source": "Ibn Kathir on 2:215, from Ibn Abbas, Mujahid and Muqatil ibn Hayyan",
+      "note": null
+    },
+    {
+      "id": "sacred-month",
+      "verses": ["2:217"],
+      "topic": "Fighting in the sacred month",
+      "question": "Is fighting allowed in a sacred month?",
+      "asker": "The people, after the Nakhlah expedition",
+      "context": "The Prophet ﷺ sent a small party under Abdullah ibn Jahsh with sealed instructions. They met a Quraysh caravan and Ibn al-Hadrami was killed, without them knowing the day was in Rajab, a sacred month. The Quraysh accused the Muslims of killing in the sacred month, people kept talking about it, and this ayah was revealed.",
+      "source": "Ibn Kathir on 2:217, from Jundub ibn Abdullah (Ibn Abi Hatim) and Ibn Ishaq's Sirah",
+      "note": null
+    },
+    {
+      "id": "wine-and-gambling",
+      "verses": ["2:219"],
+      "topic": "Wine and gambling",
+      "question": "What about wine and gambling?",
+      "asker": "Umar ibn al-Khattab, among others",
+      "context": "Umar prayed, 'O Allah, give us a clear ruling on wine.' This ayah came first, naming the great sin in both. Then came 4:43, about not praying while drunk, and finally 5:90, which forbade it outright. It is the first of three steps.",
+      "source": "Ibn Kathir on 2:219, from Abu Maysarah (Ahmad); also Ibn Umar, al-Sha'bi, Mujahid and Qatadah",
+      "note": null
+    },
+    {
+      "id": "what-to-give",
+      "verses": ["2:219"],
+      "topic": "How much to give",
+      "question": "How much should we give?",
+      "asker": "The believers",
+      "context": "The same ayah answers a second question: give what you can spare beyond your own needs.",
+      "source": "Ibn Kathir on 2:219",
+      "note": "Ibn Kathir doesn't name who asked."
+    },
+    {
+      "id": "orphans",
+      "verses": ["2:220"],
+      "topic": "Orphans in your care",
+      "question": "How do we look after orphans' food and money?",
+      "asker": "Guardians of orphans",
+      "context": "Once 6:152 and 4:10 warned against touching an orphan's wealth, guardians kept the orphans' food apart. Leftovers were set aside until they spoiled, and it became a hardship, so they told the Prophet ﷺ. The ayah answered that doing right by them is best, and that sharing a household is fine: they are your brothers.",
+      "source": "Ibn Kathir on 2:220, from Ibn Abbas (Ibn Jarir)",
+      "note": null
+    },
+    {
+      "id": "menstruation",
+      "verses": ["2:222"],
+      "topic": "Women during their period",
+      "question": "How should we treat women during their period?",
+      "asker": "The Companions",
+      "context": "Anas reported that some people in Madinah wouldn't eat with a woman during her period or share a home with her. The Companions asked the Prophet ﷺ, and the ayah answered: only intimacy is set aside until she is pure. The rest of life goes on together.",
+      "source": "Ibn Kathir on 2:222, from Anas ibn Malik (Ahmad)",
+      "note": null
+    },
+    {
+      "id": "orphan-girls",
+      "verses": ["4:127"],
+      "topic": "Orphan girls",
+      "question": "What is the ruling about the women and orphan girls in our care?",
+      "asker": "The people",
+      "context": "A'ishah explained that this was about a guardian who wanted to marry the orphan girl in his care for her wealth, or kept her from marrying anyone else so her share stayed with him. The people asked the Prophet ﷺ, and the ayah answered.",
+      "source": "Ibn Kathir on 4:127, from A'ishah (al-Bukhari; Ibn Abi Hatim)",
+      "note": null
+    },
+    {
+      "id": "kalalah",
+      "verses": ["4:176"],
+      "topic": "Inheritance with no parent or child",
+      "question": "Who inherits from someone with no parent or child?",
+      "asker": "Jabir ibn Abdullah",
+      "context": "Jabir was so ill that he fell unconscious, and the Prophet ﷺ came to visit him. When Jabir came round, he asked who would inherit from him, since he had no parent or child left. Al-Bara' ibn Azib said this was the last ayah to be revealed, and Umar said there was nothing he asked the Prophet ﷺ about more than this.",
+      "source": "Ibn Kathir on 4:176, from Jabir (Ahmad; al-Bukhari and Muslim) and al-Bara' (al-Bukhari)",
+      "note": null
+    },
+    {
+      "id": "what-is-lawful",
+      "verses": ["5:4"],
+      "topic": "Lawful food and hunting",
+      "question": "What is lawful for us?",
+      "asker": "The believers",
+      "context": "The ayah answers: all good, wholesome things, and the game caught by trained hunting animals, with Allah's name mentioned over it. Adi ibn Hatim asked the Prophet ﷺ about game caught by a falcon, and he said: eat what it holds for you.",
+      "source": "Ibn Kathir on 5:4, from Adi ibn Hatim (Ibn Jarir)",
+      "note": "Ibn Kathir doesn't say Adi's question is the reason this ayah was revealed."
+    },
+    {
+      "id": "the-hour",
+      "verses": ["7:187", "79:42", "33:63"],
+      "topic": "The Hour",
+      "question": "When will the Hour come?",
+      "asker": "The Quraysh in Makkah, and people again in Madinah",
+      "context": "In Makkah, the Quraysh, who denied the Hour, asked as if the Prophet ﷺ were a close friend who could tell them its date. The answer came in Makkah and again in Madinah: its knowledge is with Allah alone. When Jibril asked the same question, the Prophet ﷺ said that the one asked knows no more than the one asking.",
+      "source": "Ibn Kathir on 7:187, 79:42 and 33:63, from Ibn Abbas (via al-Awfi and Ali ibn Abi Talhah)",
+      "note": "Ibn Kathir says 7:187 was about the Quraysh or the Jews, and leans to the Quraysh, since it was revealed in Makkah."
+    },
+    {
+      "id": "spoils-of-badr",
+      "verses": ["8:1"],
+      "topic": "The spoils of Badr",
+      "question": "Who gets the spoils of war?",
+      "asker": "The Companions after Badr",
+      "context": "After Badr, the Companions disagreed over the spoils: those who had gathered them and those who had guarded the Prophet ﷺ each said they had the better right. Sa'd ibn Abi Waqqas asked for a sword he had taken. Ubadah ibn al-Samit said the ayah was revealed about them, the people of Badr: the spoils belong to Allah and His Messenger, and the Prophet ﷺ divided them equally.",
+      "source": "Ibn Kathir on 8:1, from Ubadah ibn al-Samit and Sa'd ibn Abi Waqqas (Ahmad)",
+      "note": null
+    },
+    {
+      "id": "the-soul",
+      "verses": ["17:85"],
+      "topic": "The soul",
+      "question": "What is the soul?",
+      "asker": "A group of Jews, and earlier, the Quraysh",
+      "context": "Abdullah ibn Mas'ud was walking with the Prophet ﷺ in Madinah when some Jews asked him about the ruh. He was quiet while revelation came, then recited: the ruh is from my Lord's command, and you have been given only a little knowledge.",
+      "source": "Ibn Kathir on 17:85, from Abdullah ibn Mas'ud (al-Bukhari) and Ikrimah (Ibn Jarir)",
+      "note": "Surah Al-Isra is Makkan. Ibn Kathir suggests the ayah may have come down twice, or the Prophet ﷺ answered in Madinah with an ayah already revealed in Makkah."
+    },
+    {
+      "id": "dhul-qarnayn",
+      "verses": ["18:83"],
+      "topic": "Dhul-Qarnayn",
+      "question": "Who was the man who travelled the earth?",
+      "asker": "The Quraysh, prompted by the People of the Book",
+      "context": "The Quraysh wanted questions to test the Prophet ﷺ, so they asked the People of the Book. They were told to ask about a man who travelled the whole earth, some young men no one knew the fate of, and the soul. Surah Al-Kahf was revealed in answer.",
+      "source": "Ibn Kathir on 18:83",
+      "note": null
+    },
+    {
+      "id": "the-mountains",
+      "verses": ["20:105"],
+      "topic": "The mountains",
+      "question": "What happens to the mountains on the Last Day?",
+      "asker": "People",
+      "context": "The question was whether the mountains will remain on the Day of Resurrection. The answer: my Lord will blast them to dust and leave the earth a level plain.",
+      "source": "Ibn Kathir on 20:105",
+      "note": "Ibn Kathir doesn't name who asked."
+    }
+  ]
+}

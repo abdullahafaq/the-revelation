@@ -38,8 +38,10 @@
     { "id": "today", "href": "/today", "subKey": "pageSubToday" },
     { "id": "quran", "href": "/quran", "subKey": "pageSubQuran" },
     { "id": "journey", "href": "/journey", "subKey": "pageSubJourney" },
+    { "id": "explore", "href": "/explore", "subKey": "pageSubExplore" },
     { "id": "feelings", "href": "/feelings", "subKey": "pageSubFeelings" },
     { "id": "duas", "href": "/duas", "subKey": "pageSubDuas" },
+    { "id": "they-ask", "href": "/they-ask", "subKey": "pageSubTheyAsk" },
     { "id": "profile", "href": "/profile", "subKey": "pageSubProfile" }
   ],
   "shortcuts": [
@@ -50,6 +52,14 @@
       "titleKey": "journalBookmarksTitle",
       "subKey": "journalBookmarksSub",
       "keywords": ["journal", "reflections", "bookmarks"]
+    },
+    {
+      "id": "they-ask",
+      "badge": "✦",
+      "href": "/they-ask",
+      "titleKey": "theyAskTitle",
+      "subKey": "theyAskSub",
+      "keywords": ["they ask", "questions", "ask you", "yasalunaka", "ibn kathir"]
     }
   ],
   "aliases": {

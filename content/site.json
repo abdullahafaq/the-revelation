@@ -21,14 +21,10 @@
       "icon": "journey"
     },
     {
-      "id": "feelings",
-      "href": "/feelings",
-      "icon": "feelings"
-    },
-    {
-      "id": "duas",
-      "href": "/duas",
-      "icon": "duas"
+      "id": "explore",
+      "href": "/explore",
+      "icon": "explore",
+      "children": ["/feelings", "/duas", "/story", "/they-ask"]
     },
     {
       "id": "profile",
@@ -53,12 +49,20 @@
       "href": "/journey"
     },
     {
+      "id": "explore",
+      "href": "/explore"
+    },
+    {
       "id": "feelings",
       "href": "/feelings"
     },
     {
       "id": "duas",
       "href": "/duas"
+    },
+    {
+      "id": "they-ask",
+      "href": "/they-ask"
     },
     {
       "id": "sources",
@@ -78,6 +82,7 @@
     "feelings": "scene.page-feelings",
     "duas": "scene.page-duas",
     "duasCalligraphy": "calligraphy.duas",
+    "theyAsk": "scene.makkah-night",
     "profile": "scene.page-profile"
   },
   "signIn": true,

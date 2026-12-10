@@ -8,7 +8,13 @@ import { DEFAULT_PREFS } from '@/lib/progress/local-store';
 import { useProgress, useSyncStores } from '@/lib/progress/ProgressProvider';
 import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
-import { ayahFromHash, isStoryHash, noteFromHash, readerHref } from '@/lib/quran/route-params';
+import {
+  ayahFromHash,
+  isStoryHash,
+  noteFromHash,
+  readerHref,
+  tafsirFromHash,
+} from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
 import {
   consumeAmbientContinue,
@@ -273,10 +279,17 @@ export function Reader({ data, t }: ReaderProps) {
       store.getGoal(),
     ]).then(([savedPrefs, savedBookmarks, session, readSurahs, seenMoments, savedGoal]) => {
       if (!live) return;
-      // Arriving for the story sheet (#story, from Today) or a note (#note-N, from Feelings) is not the moment to show the Moment.
+      // Arriving for the story sheet (#story, from Today), a note (#note-N, from Feelings), or tafsir (#tafsir-N, from They Ask You) is not the moment to show the Moment.
       const askedForStory = isStoryHash(window.location.hash) && data.story.behind.length > 0;
       const askedForNote = noteFromHash(window.location.hash, surah.versesCount) !== null;
-      if (hasMoment && !askedForStory && !askedForNote && !seenMoments.includes(surah.number))
+      const askedForTafsir = tafsirFromHash(window.location.hash, surah.versesCount) !== null;
+      if (
+        hasMoment &&
+        !askedForStory &&
+        !askedForNote &&
+        !askedForTafsir &&
+        !seenMoments.includes(surah.number)
+      )
         setMomentOpen(true);
       setPrefs(savedPrefs);
       setPrefsLoaded(true);
@@ -357,6 +370,12 @@ export function Reader({ data, t }: ReaderProps) {
       // The sheet shows the ayah whether or not its page has loaded; the page behind it follows.
       openSheet({ kind: 'verse', ayah: note, tab: 'reflections', toNote: true });
       void scrollToAyah(note);
+      return;
+    }
+    const tafsir = tafsirFromHash(window.location.hash, surah.versesCount);
+    if (tafsir !== null) {
+      openSheet({ kind: 'verse', ayah: tafsir, tab: 'tafsir' });
+      void scrollToAyah(tafsir);
       return;
     }
     const at = ayahFromHash(window.location.hash, surah.versesCount);

@@ -12,6 +12,7 @@ export function Nav() {
     href: item.href,
     label: pageCopy('nav', item.id),
     icon: isIconName(item.icon) ? item.icon : 'story',
+    ...(item.children ? { children: item.children } : {}),
   }));
   return (
     <NavBar

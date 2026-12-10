@@ -35,6 +35,7 @@ export default function SourcesPage() {
       <section aria-labelledby="sources-stories">
         <h2 id="sources-stories">{copy('sources.storiesHeading')}</h2>
         <p>{copy('sources.storiesBody')}</p>
+        <p>{copy('sources.theyAskBody')}</p>
         <p>{copy('sources.storiesReviewBody')}</p>
         <div className={styles.links}>
           <a href={reportHref} rel="noopener noreferrer">
