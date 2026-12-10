@@ -1,0 +1,5 @@
+/* The need chips' band is as wide as the viewport; clip, unlike hidden, keeps the chips sticky. */
+.page {
+  position: relative;
+  overflow-x: clip;
+}

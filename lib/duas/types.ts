@@ -27,7 +27,7 @@ export interface DuaView {
   eyebrow: string;
 }
 
-export interface PersonView {
+interface PersonView {
   id: string;
   name: string;
   arabic: string;
@@ -38,7 +38,7 @@ export interface PersonView {
   duaIds: string[];
 }
 
-export interface NeedView {
+interface NeedView {
   id: string;
   label: string;
   chip: string;

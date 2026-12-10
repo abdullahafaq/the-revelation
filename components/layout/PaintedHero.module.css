@@ -16,6 +16,10 @@
   --hero-pad: var(--space-6);
 }
 
+.hero[data-pad="snug"] {
+  --hero-pad: var(--duas-hero-pad);
+}
+
 @media (max-width: 743px) {
   .hero[data-pad="tight"] {
     --hero-pad: var(--space-3);

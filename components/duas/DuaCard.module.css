@@ -1,0 +1,100 @@
+/* Duas board: an ivory card with the dua's Arabic and English, its ref and a play disc (decorative: the dua's page plays it). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--duas-card-pad);
+  border-radius: var(--radius-md);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  transition:
+    transform var(--dur-medium) var(--ease-out),
+    box-shadow var(--dur-medium) ease;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(var(--lift));
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.card:active {
+  transform: scale(var(--press-scale-card));
+  transition-duration: var(--dur-tap);
+}
+
+.top {
+  color: var(--gold-ink);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.14em;
+}
+
+.card[data-variant="person"] .top {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--duas-card-line);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-snug);
+  line-height: var(--leading-snug);
+}
+
+.arabic {
+  font-size: var(--duas-card-ar);
+  line-height: 1.9;
+  text-align: right;
+}
+
+.translation {
+  color: var(--ink-2);
+  font-size: var(--duas-need-en);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-normal);
+}
+
+.card[data-variant="person"] .translation {
+  color: var(--ink-muted);
+  font-size: var(--duas-card-en);
+  font-style: italic;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-0-5);
+}
+
+.ref {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.disc {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--duas-play);
+  height: var(--duas-play);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.disc svg {
+  margin-left: var(--space-0-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:active {
+    transform: none;
+  }
+}

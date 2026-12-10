@@ -11,8 +11,8 @@ interface PaintedHeroProps {
   children: ReactNode;
   /** Load the painting eagerly with high priority: set it for the page's LCP hero. */
   priority?: boolean;
-  /** `tight` starts the text just under the nav, for a hero that opens with a row of controls. */
-  pad?: 'tight';
+  /** `tight` starts the text just under the nav, for a hero that opens with a row of controls; `snug` sits between it and the default. */
+  pad?: 'tight' | 'snug';
 }
 
 function vars(prefix: string, g: HeroGeometry): Record<string, string> {

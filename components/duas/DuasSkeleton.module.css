@@ -1,0 +1,71 @@
+.page {
+  min-height: 100dvh;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  height: var(--hero-d);
+  padding: calc(var(--nav-reserve) + var(--duas-hero-pad)) var(--gutter) 0;
+}
+
+.call {
+  width: 160px;
+  height: var(--duas-call-h);
+}
+
+.title {
+  width: min(420px, 80%);
+  height: var(--duas-h1);
+}
+
+.lead {
+  width: min(var(--duas-sub-max), 90%);
+  height: var(--duas-sub);
+}
+
+.switch {
+  width: 220px;
+  height: 48px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--duas-people-gap);
+  box-sizing: border-box;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: calc(-1 * var(--duas-overlap)) auto 0;
+  padding: 0 var(--gutter);
+}
+
+.person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--duas-person-gap);
+}
+
+.name {
+  width: 200px;
+  height: var(--duas-name-en);
+}
+
+.card {
+  height: 220px;
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 1100px) {
+  .person {
+    grid-template-columns: var(--duas-person-col) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 743px) {
+  .hero {
+    height: var(--hero-m);
+  }
+}

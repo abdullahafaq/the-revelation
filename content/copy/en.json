@@ -657,7 +657,8 @@
     "nextAyahButton": "Next ayah",
     "backToAllButton": "Back to all feelings",
     "writeAboutAyahButton": "Write about this ayah",
-    "readWholeSurahButton": "Read the whole surah"
+    "readWholeSurahButton": "Read the whole surah",
+    "seeDuaLink": "See it with the prophets' duas"
   },
   "duas": {
     "heroTitle": "Duas from the Quran",
@@ -681,6 +682,8 @@
     "listenPauseAria": "Pause the recitation",
     "readInSurahButton": "Read it in the surah",
     "saveButton": "Save",
+    "savedButton": "Saved",
+    "duaAria": "{title}, {ref}",
     "nextDuaButton": "Next dua →",
     "nextDuaAria": "Next dua: {title}",
     "safetyNote": "Every dua here is a verse of the Quran. The stories are drafts, checked by people before release.",
