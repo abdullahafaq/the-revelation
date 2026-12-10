@@ -41,7 +41,8 @@ test.describe('welcome', () => {
     await page.goto('/');
     await expect(openApp(page)).toHaveAttribute('href', '/welcome');
     await openApp(page).click();
-    await expect(page).toHaveURL(/\/welcome$/);
+    // The dev server compiles /welcome on its first visit, which can take a few seconds.
+    await expect(page).toHaveURL(/\/welcome$/, { timeout: 15_000 });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 
