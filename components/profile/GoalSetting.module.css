@@ -34,18 +34,19 @@
   }
 }
 
+/* Reduced motion: the gold is there, then gone, with no fade. globals.css cuts every animation to
+   1 ms here but leaves its delay, so the gold is set plainly and a 1 ms step takes it away once
+   the flash's time is up. */
 @media (prefers-reduced-motion: reduce) {
   .goal[data-flash] {
-    animation-name: goal-flash-still;
-    animation-timing-function: linear;
+    background-color: var(--profile-goal-flash);
+    animation: goal-flash-off 1ms linear var(--dur-profile-goal-flash) forwards;
   }
 }
 
-/* Reduced motion: the gold is there, then gone, with no fade. */
-@keyframes goal-flash-still {
-  from,
+@keyframes goal-flash-off {
   to {
-    background-color: var(--profile-goal-flash);
+    background-color: transparent;
   }
 }
 
