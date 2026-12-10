@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { modeFromSearch, orderHref } from './order.ts';
+import { modeFromSearch, orderHref, orderPath } from './order.ts';
 
 describe('modeFromSearch', () => {
   it('reads the juz road from ?order=mushaf and the revelation road otherwise', () => {
@@ -19,5 +19,12 @@ describe('orderHref', () => {
 
   it('drops the order for the revelation road, keeping the hash', () => {
     expect(orderHref('https://x.org/journey?order=mushaf#top', 'rev')).toBe('https://x.org/journey#top');
+  });
+});
+
+describe('orderPath', () => {
+  it('appends ?order=mushaf for the juz road and returns the bare path for revelation', () => {
+    expect(orderPath('/journey', 'juz')).toBe('/journey?order=mushaf');
+    expect(orderPath('/journey', 'rev')).toBe('/journey');
   });
 });

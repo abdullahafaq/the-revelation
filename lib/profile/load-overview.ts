@@ -1,5 +1,7 @@
 import 'server-only';
 import { getRevelationOrder } from '../content/revelation-order.ts';
+import type { Stretch } from '../content/schemas.ts';
+import { getStretches } from '../content/stretches.ts';
 import { getChapters } from '../qf/content.ts';
 import { getChapterMeta, getJuzMeta } from '../quran/chapters.ts';
 import type { JuzMeta } from '../quran/meta.ts';
@@ -16,6 +18,8 @@ export interface OverviewData {
   madani: number[];
   /** The 30 juz and the ayahs each spans, so the Juz stat counts juz done as Journey does. */
   juzs: JuzMeta[];
+  /** Journey's six five-juz stretches, for section names on the mushaf road. */
+  stretches: Stretch[];
 }
 
 /** One QF call for the names; a QfError is left to throw, as Today does. */
@@ -27,5 +31,6 @@ export async function loadOverviewData(): Promise<OverviewData> {
     ayahCounts: meta.map((chapter) => chapter.versesCount),
     madani: meta.filter((chapter) => chapter.revelationPlace === 'madinah').map((chapter) => chapter.number),
     juzs: [...getJuzMeta()],
+    stretches: [...getStretches()],
   };
 }

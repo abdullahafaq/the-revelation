@@ -17,3 +17,8 @@ export function orderHref(href: string, mode: JourneyMode): string {
   else url.searchParams.delete(ORDER_PARAM);
   return url.toString();
 }
+
+/** A relative path showing `mode` (`/journey` or `/journey?order=mushaf`). */
+export function orderPath(path: string, mode: JourneyMode): string {
+  return mode === 'juz' ? `${path}?${ORDER_PARAM}=${MUSHAF}` : path;
+}

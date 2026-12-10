@@ -1,20 +1,27 @@
 import { type CSSProperties, useId } from 'react';
 import { Button } from '@/components/ui/Button';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import type { JourneyMode } from '@/lib/journey/layout-types';
 import type { RoadStop } from '@/lib/profile/overview';
+import type { RoadSign } from '@/lib/profile/road-order';
 import { PROFILE_ROAD_D, signPosition, stopPositions } from '@/lib/profile/road-shape';
 import styles from './OverviewCard.module.css';
 import road from './ProfileRoad.module.css';
 
-export interface RoadSign {
-  /** The stop it stands before. */
-  index: number;
-  text: string;
+interface RoadOrderControl {
+  value: JourneyMode;
+  onChange: (mode: JourneyMode) => void;
+  label: string;
+  revelationLabel: string;
+  revelationShortLabel: string;
+  mushafLabel: string;
 }
 
 interface ProfileRoadProps {
   eyebrow: string;
   heading: string;
   nextLine: string;
+  order: RoadOrderControl;
   /** The Read-next button; null once the road is complete. */
   read: { label: string; href: string } | null;
   journey: { label: string; href: string };
@@ -34,6 +41,7 @@ export function ProfileRoad({
   eyebrow,
   heading,
   nextLine,
+  order,
   read,
   journey,
   stops,
@@ -51,9 +59,23 @@ export function ProfileRoad({
 
   return (
     <article className={road.card} aria-labelledby="pf-road">
+      <div className={road.header}>
+        <span className={styles.eyebrow}>{eyebrow}</span>
+        <SegmentedControl
+          label={order.label}
+          size="row"
+          value={order.value}
+          onChange={(next) => {
+            if (next === 'rev' || next === 'juz') order.onChange(next);
+          }}
+          options={[
+            { value: 'rev', label: order.revelationLabel, shortLabel: order.revelationShortLabel },
+            { value: 'juz', label: order.mushafLabel },
+          ]}
+        />
+      </div>
       <div className={road.top}>
         <div className={road.text}>
-          <span className={styles.eyebrow}>{eyebrow}</span>
           <h2 id="pf-road" className={road.title}>
             {heading}
           </h2>
