@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { AccountRow } from '@/components/account/AccountRow';
 import { PaintedHero } from '@/components/layout/PaintedHero';
 import { GoalSetting } from '@/components/profile/GoalSetting';
@@ -8,17 +9,30 @@ import { copy, copyGroup, pageCopy } from '@/lib/content/copy';
 import { getLanding } from '@/lib/content/landing';
 import { getSite } from '@/lib/content/site';
 import { loadChapterSurahs } from '@/lib/profile/load-chapters';
+import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
 
-// One static page for everyone: who is signed in is filled in on the client (`/api/auth/me`).
-export const dynamic = 'force-static';
+// Reached only through the /profile rewrite; proxy.ts 404s this path when asked for directly (D-037).
+// Surah names come from QF, which may be kept a week at most: re-render every 6 days (D-023).
+// Who is signed in is filled in on the client (`/api/auth/me`); the page reads no cookies or headers.
+export const revalidate = 518400;
+export const dynamicParams = true;
+
+type Props = { params: Promise<{ view: string }> };
+
+// Nothing is built at deploy (no QF keys in CI); `pnpm warm` requests /profile after a deploy (D-034, D-037).
+export function generateStaticParams(): { view: string }[] {
+  return [];
+}
 
 // A per-reader page, so it stays out of search.
 export const metadata: Metadata = {
   title: pageCopy('nav', 'profile'),
+  alternates: { canonical: HIDDEN_PAGES.profile },
   robots: { index: false, follow: false },
 };
 
-export default async function Page() {
+export default async function Page({ params }: Props) {
+  if ((await params).view !== HIDDEN_PARAM) notFound();
   const site = getSite();
   const profile = copyGroup('profile');
   const account = copyGroup('account');
