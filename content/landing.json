@@ -6,11 +6,9 @@
     "signIn": "/api/auth/login"
   },
   "hero": {
-    "still": "scene.desert-night",
-    "word": "calligraphy.iqra",
-    "bismillah": "calligraphy.bismillah",
-    "intro": "video.hero-intro",
-    "loop": "video.hero-loop"
+    "still": "scene.hero-dawn",
+    "word": "calligraphy.al-wahy",
+    "bismillah": "calligraphy.bismillah"
   },
   "story": {
     "surah": 96,
@@ -25,7 +23,7 @@
     {
       "value": "24",
       "line": "wrappedStatNights",
-      "image": "scene.desert-night"
+      "image": "scene.ramadan-night"
     },
     {
       "value": "41",
@@ -35,7 +33,7 @@
     {
       "value": "Fajr",
       "line": "wrappedStatPrayerTime",
-      "image": "scene.makkah-predawn"
+      "image": "scene.today-fajr"
     }
   ],
   "years": [
@@ -45,8 +43,8 @@
       "place": "Hira",
       "text": "On a mountain outside Makkah, at night, the first word came down: Read.",
       "image": "scene.hira-night",
-      "position": "62% 50%",
-      "mobilePosition": "60% 50%",
+      "position": "78% 39%",
+      "mobilePosition": "75% 58%",
       "side": "left"
     },
     {
@@ -54,7 +52,7 @@
       "title": "In the open",
       "place": "Makkah",
       "text": "The message goes public in Makkah.",
-      "image": "scene.makkah-predawn",
+      "image": "scene.safa-sunrise",
       "position": "50% 50%",
       "mobilePosition": "50% 50%",
       "side": "left"
@@ -84,7 +82,7 @@
       "title": "The farewell",
       "place": "Arafat",
       "text": "The last revelations, on the plain of Arafat.",
-      "image": "scene.morning-plain",
+      "image": "scene.arafat-morning",
       "position": "50% 60%",
       "mobilePosition": "50% 50%",
       "side": "left"
@@ -117,7 +115,7 @@
     "tonight": 12
   },
   "footer": {
-    "painting": "scene.desert-night",
+    "painting": "scene.footer-night",
     "word": "calligraphy.al-wahy"
   }
 }

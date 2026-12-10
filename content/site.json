@@ -1,6 +1,6 @@
 {
   "name": "The Revelation",
-  "tagline": "Every surah has a story.",
+  "tagline": "The Quran, as it unfolded.",
   "description": "The Quran with the context behind each surah, in the order it was revealed.",
   "url": "https://quranrevelation.org",
   "quranFoundationUrl": "https://quran.foundation/",
@@ -74,11 +74,11 @@
     }
   ],
   "heroes": {
-    "quran": "scene.makkah-predawn",
-    "feelings": "scene.desert-night",
-    "duas": "scene.makkah-predawn",
+    "quran": "scene.page-quran",
+    "feelings": "scene.page-feelings",
+    "duas": "scene.page-duas",
     "duasCalligraphy": "calligraphy.duas",
-    "profile": "scene.makkah-predawn"
+    "profile": "scene.page-profile"
   },
   "signIn": true,
   "quran": {

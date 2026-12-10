@@ -21,7 +21,7 @@
     "end": 613,
     "arabic": "مكة",
     "calligraphy": "calligraphy.chapter-2",
-    "scene": "scene.desert-night",
+    "scene": "scene.makkah-night",
     "storyPart": 2,
     "line": "Quiet years. The message passed from heart to heart, under a sky full of stars."
   },
@@ -34,7 +34,7 @@
     "end": 615,
     "arabic": "الدعوة",
     "calligraphy": "calligraphy.chapter-3",
-    "scene": "scene.makkah-predawn",
+    "scene": "scene.safa-sunrise",
     "storyPart": 2,
     "line": "From the hill of as-Safa, the call went public, and Makkah pushed back."
   },
@@ -48,7 +48,7 @@
     "end": 617,
     "arabic": "الأنبياء",
     "calligraphy": "calligraphy.chapter-4",
-    "scene": "scene.makkah-predawn",
+    "scene": "scene.hijr-dusk",
     "storyPart": 3,
     "line": "Mockery and pressure in Makkah, and surah after surah of the prophets who held on before them."
   },
@@ -61,7 +61,7 @@
     "end": 619,
     "arabic": "المقاطعة",
     "calligraphy": "calligraphy.chapter-5",
-    "scene": "scene.makkah-predawn",
+    "scene": "scene.shib-night",
     "storyPart": 3,
     "line": "Makkah boycotted the Prophet ﷺ and his clan, who held out in the valley of Abu Talib. Years of hunger and patience."
   },
@@ -75,7 +75,7 @@
     "end": 622,
     "arabic": "عام الحزن",
     "calligraphy": "calligraphy.chapter-6",
-    "scene": "scene.makkah-predawn",
+    "scene": "scene.taif-dusk",
     "storyPart": 3,
     "line": "Two great losses, Ta'if, and the Night Journey. The last hours before dawn."
   },
@@ -114,7 +114,7 @@
     "end": 640,
     "arabic": "الوداع",
     "calligraphy": "calligraphy.chapter-9",
-    "scene": "scene.morning-plain",
+    "scene": "scene.arafat-morning",
     "storyPart": 6,
     "line": "Makkah opened, the Farewell Pilgrimage, and the final verses in daylight."
   }

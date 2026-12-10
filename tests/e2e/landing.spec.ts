@@ -36,25 +36,21 @@ test.describe('landing page', () => {
   test('reduced motion shows the still with no video', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await expect(page.locator('[aria-labelledby="landing-hero"]')).toHaveAttribute('data-phase', '9');
+    const hero = page.locator('[aria-labelledby="landing-hero"]');
+    await expect(hero).toHaveAttribute('data-phase', '9');
     await expect(page.locator('video')).toHaveCount(0);
-    await expect(page.getByRole('img', { name: /iqra/i })).toBeVisible();
+    await expect(hero.getByRole('img', { name: /al-wahy/i })).toBeVisible();
   });
 
-  test('the video never has sound and stops for the pause control', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'Phones never play the hero video (Landing board).');
+  test('the pause control pauses the animation and there is no video', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Tested at desktop width.');
     await page.goto('/');
-    const videos = page.locator('video');
-    await expect(videos.first()).toBeAttached();
-    for (const muted of await videos.evaluateAll((list) => list.map((v) => (v as HTMLVideoElement).muted))) {
-      expect(muted).toBe(true);
-    }
+    await expect(page.locator('video')).toHaveCount(0);
     await page.getByRole('button', { name: /pause the animation/i }).click();
     await expect(page.getByRole('button', { name: /play the animation/i })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    await expect(videos).toHaveCount(0);
   });
 
   test('"How it works" goes to what\'s inside', async ({ page, isMobile }) => {

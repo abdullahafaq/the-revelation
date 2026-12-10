@@ -360,8 +360,6 @@ export const landingSchema = z.strictObject({
     still: imageKey,
     word: imageKey,
     bismillah: imageKey,
-    intro: mediaKey,
-    loop: mediaKey,
   }),
   /**
    * The surah whose story the "story behind it" card cycles through (needs a moment), and the

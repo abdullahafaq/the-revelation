@@ -1,165 +1,293 @@
 {
-  "scene.hira-night": {
-    "src": "/images/scenes/hira-night-16x9.webp",
-    "portrait": "/images/scenes/hira-night-9x16.webp",
-    "focal": "68% 38%",
+  "scene.arafat-morning": {
+    "src": "/images/scenes/arafat-morning-16x9.webp",
+    "portrait": "/images/scenes/arafat-morning-9x16.webp",
     "width": 2000,
     "height": 1125,
-    "base": "#141e2a",
-    "alt": "A rocky peak under the Milky Way at night, a faint light glowing in a cave near its top"
+    "base": "#b9c8d1",
+    "alt": "A wide, sun-bright desert plain in morning light with a low rocky hill, distant pale mountains and scattered acacia trees."
   },
-  "scene.makkah-predawn": {
-    "src": "/images/scenes/makkah-predawn-16x9.webp",
-    "portrait": "/images/scenes/makkah-predawn-9x16.webp",
+  "scene.footer-night": {
+    "src": "/images/scenes/footer-night-16x9.webp",
+    "portrait": "/images/scenes/footer-night-9x16.webp",
     "width": 2000,
     "height": 1125,
-    "base": "#475269",
-    "alt": "Rocky mountains around a dusty road at first light, the sky turning pink before dawn"
+    "base": "#0f131e",
+    "alt": "Dark mountain ridges and misty valleys under the Milky Way at night, with a small warm light glowing on a distant peak."
+  },
+  "scene.hero-dawn": {
+    "src": "/images/scenes/hero-dawn-16x9.webp",
+    "portrait": "/images/scenes/hero-dawn-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#161b26",
+    "alt": "Layered desert mountains emerging from mist as a pale gold dawn rises beneath a dark starry sky."
+  },
+  "scene.hijr-dusk": {
+    "src": "/images/scenes/hijr-dusk-16x9.webp",
+    "portrait": "/images/scenes/hijr-dusk-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#a0b2bc",
+    "alt": "Ancient facades carved into towering sandstone cliffs across a sunlit desert valley with scattered acacia trees."
   },
   "scene.hijrah-dusk": {
     "src": "/images/scenes/hijrah-dusk-16x9.webp",
     "portrait": "/images/scenes/hijrah-dusk-9x16.webp",
     "width": 2000,
     "height": 1125,
-    "base": "#5b596b",
-    "alt": "A track winding across the desert at dusk, past acacia trees, under a single bright star"
+    "base": "#2d3748",
+    "alt": "A narrow sandy track winding between dark rocky hills and acacia trees at dusk under a single bright star."
+  },
+  "scene.hira-night": {
+    "src": "/images/scenes/hira-night-16x9.webp",
+    "portrait": "/images/scenes/hira-night-9x16.webp",
+    "focal": "78% 39%",
+    "width": 2000,
+    "height": 1125,
+    "base": "#141925",
+    "alt": "A steep rocky peak under the Milky Way at night, with a warm light glowing inside a cave near its summit."
   },
   "scene.madinah-golden": {
     "src": "/images/scenes/madinah-golden-16x9.webp",
     "portrait": "/images/scenes/madinah-golden-9x16.webp",
     "width": 2000,
     "height": 1125,
-    "base": "#bcb3a0",
-    "alt": "Palm groves, gardens, a well and mud-brick houses below red mountains in golden evening light"
+    "base": "#bcc5c2",
+    "alt": "Mud-brick houses and dense palm groves in golden light below wide red-brown desert mountains."
   },
-  "scene.morning-plain": {
-    "src": "/images/scenes/morning-plain-16x9.webp",
-    "portrait": "/images/scenes/morning-plain-9x16.webp",
+  "scene.makkah-night": {
+    "src": "/images/scenes/makkah-night-16x9.webp",
+    "portrait": "/images/scenes/makkah-night-9x16.webp",
     "width": 2000,
     "height": 1125,
-    "base": "#bbcfda",
-    "alt": "A wide, pale desert plain in morning light, with a low rocky hill and scattered acacia trees"
+    "base": "#0d1420",
+    "alt": "A quiet cluster of mud-brick homes in a steep mountain valley under a starry night sky, one doorway glowing warmly."
   },
-  "scene.desert-night": {
-    "src": "/images/scenes/desert-night-16x9.webp",
-    "portrait": "/images/scenes/desert-night-9x16.webp",
+  "scene.page-duas": {
+    "src": "/images/scenes/page-duas-16x9.webp",
+    "portrait": "/images/scenes/page-duas-9x16.webp",
     "width": 2000,
     "height": 1125,
-    "base": "#0e1826",
-    "alt": "Sand dunes under a starry night sky, with a last glow along the horizon"
+    "base": "#131823",
+    "alt": "A lone acacia tree on a rocky rise overlooking a desert valley under a deep night sky with first light on the far horizon."
+  },
+  "scene.page-feelings": {
+    "src": "/images/scenes/page-feelings-16x9.webp",
+    "portrait": "/images/scenes/page-feelings-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#29384c",
+    "alt": "A still oasis pool fed by a small waterfall beside date palms in a dark rocky canyon as dusk fades on the horizon."
+  },
+  "scene.page-profile": {
+    "src": "/images/scenes/page-profile-16x9.webp",
+    "portrait": "/images/scenes/page-profile-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#b4bfc2",
+    "alt": "A dry riverbed winding through sunlit desert mountains toward a distant oasis, seen from a rocky ridge."
+  },
+  "scene.page-quran": {
+    "src": "/images/scenes/page-quran-16x9.webp",
+    "portrait": "/images/scenes/page-quran-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#a9bfcb",
+    "alt": "A lone acacia tree on a sunlit rocky ledge looking out over misty mountain valleys under a pale morning sky."
+  },
+  "scene.quba-morning": {
+    "src": "/images/scenes/quba-morning-16x9.webp",
+    "portrait": "/images/scenes/quba-morning-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#b5c6cf",
+    "alt": "A stone well, green garden plots, palm groves and mud-brick homes at the edge of a rocky desert valley in morning light."
+  },
+  "scene.ramadan-night": {
+    "src": "/images/scenes/ramadan-night-16x9.webp",
+    "portrait": "/images/scenes/ramadan-night-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#0f141f",
+    "alt": "Moonlit sand dunes and a dry riverbed leading toward distant palms under the Milky Way and a faint amber horizon."
+  },
+  "scene.safa-sunrise": {
+    "src": "/images/scenes/safa-sunrise-16x9.webp",
+    "portrait": "/images/scenes/safa-sunrise-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#a4b2b9",
+    "alt": "A rocky hill catching the first golden rays of sunrise above mud-brick homes in a shaded mountain valley."
+  },
+  "scene.shib-night": {
+    "src": "/images/scenes/shib-night-16x9.webp",
+    "portrait": "/images/scenes/shib-night-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#1b222a",
+    "alt": "Simple stone-and-brush shelters and a small campfire in a narrow rocky ravine under a dark starry sky."
+  },
+  "scene.taif-dusk": {
+    "src": "/images/scenes/taif-dusk-16x9.webp",
+    "portrait": "/images/scenes/taif-dusk-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#414b5b",
+    "alt": "A stony mountain path looking out over terraced ridges and a glowing dusk horizon beneath a single evening star."
+  },
+  "scene.thawr-night": {
+    "src": "/images/scenes/thawr-night-16x9.webp",
+    "portrait": "/images/scenes/thawr-night-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#142233",
+    "alt": "A shadowed cave entrance beneath massive boulders and an acacia tree on a mountain ridge under the Milky Way."
+  },
+  "scene.today-day": {
+    "src": "/images/scenes/today-day-16x9.webp",
+    "portrait": "/images/scenes/today-day-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#cdd3d0",
+    "alt": "A pale sandy track winding past acacia trees through a sunlit rocky valley toward distant desert mountains."
+  },
+  "scene.today-evening": {
+    "src": "/images/scenes/today-evening-16x9.webp",
+    "portrait": "/images/scenes/today-evening-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#384050",
+    "alt": "The sun setting behind jagged desert peaks, casting warm light across acacia trees and a winding valley track."
+  },
+  "scene.today-fajr": {
+    "src": "/images/scenes/today-fajr-16x9.webp",
+    "portrait": "/images/scenes/today-fajr-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#1a2231",
+    "alt": "A rocky desert valley and winding track at dawn as soft light gathers on the horizon under a fading starry sky."
+  },
+  "scene.today-night": {
+    "src": "/images/scenes/today-night-16x9.webp",
+    "portrait": "/images/scenes/today-night-9x16.webp",
+    "width": 2000,
+    "height": 1125,
+    "base": "#141823",
+    "alt": "A dark mountain ridge and winding valley track beneath a starry night sky with a last trace of light on the left horizon."
   },
   "calligraphy.iqra": {
-    "src": "/images/calligraphy/iqra.webp",
-    "width": 1024,
-    "height": 1024,
+    "src": "/images/calligraphy/iqra.svg",
+    "width": 644,
+    "height": 693,
     "alt": "اقرأ, Iqra: Read"
   },
   "calligraphy.bismillah": {
-    "src": "/images/calligraphy/bismillah.webp",
-    "width": 1330,
-    "height": 398,
+    "src": "/images/calligraphy/bismillah.svg",
+    "width": 675,
+    "height": 227,
     "alt": "بسم الله الرحمن الرحيم, Bismillah ir-Rahman ir-Rahim"
   },
   "calligraphy.al-wahy": {
-    "src": "/images/calligraphy/al-wahy.webp",
-    "width": 950,
-    "height": 803,
+    "src": "/images/calligraphy/al-wahy.svg",
+    "width": 594,
+    "height": 567,
     "alt": "الوحي, al-Wahy: the Revelation"
   },
   "calligraphy.duas": {
-    "src": "/images/calligraphy/duas/ud-uni.webp",
-    "width": 1081,
-    "height": 797,
+    "src": "/images/calligraphy/duas/ud-uni.svg",
+    "width": 850,
+    "height": 565,
     "alt": "ادعوني, Ud'uni: Call upon Me"
   },
   "calligraphy.chapter-1": {
-    "src": "/images/calligraphy/iqra.webp",
-    "width": 1024,
-    "height": 1024,
+    "src": "/images/calligraphy/iqra.svg",
+    "width": 644,
+    "height": 693,
     "alt": "اقرأ, Iqra: Read"
   },
   "calligraphy.chapter-2": {
-    "src": "/images/calligraphy/journey/makkah.webp",
-    "width": 773,
-    "height": 731,
+    "src": "/images/calligraphy/journey/makkah.svg",
+    "width": 521,
+    "height": 476,
     "alt": "مكة, Makkah"
   },
   "calligraphy.chapter-3": {
-    "src": "/images/calligraphy/journey/ad-dawah.webp",
-    "width": 977,
-    "height": 770,
+    "src": "/images/calligraphy/journey/ad-dawah.svg",
+    "width": 738,
+    "height": 528,
     "alt": "الدعوة, ad-Da'wah: The call"
   },
   "calligraphy.chapter-4": {
-    "src": "/images/calligraphy/journey/al-anbiya.webp",
-    "width": 956,
-    "height": 812,
+    "src": "/images/calligraphy/journey/al-anbiya.svg",
+    "width": 714,
+    "height": 569,
     "alt": "الأنبياء, al-Anbiya: The prophets"
   },
   "calligraphy.chapter-5": {
-    "src": "/images/calligraphy/journey/al-muqataah.webp",
-    "width": 1270,
-    "height": 755,
+    "src": "/images/calligraphy/journey/al-muqataah.svg",
+    "width": 1053,
+    "height": 537,
     "alt": "المقاطعة, al-Muqata'ah: The boycott"
   },
   "calligraphy.chapter-6": {
-    "src": "/images/calligraphy/journey/al-isra.webp",
-    "width": 1011,
-    "height": 791,
+    "src": "/images/calligraphy/journey/al-isra.svg",
+    "width": 773,
+    "height": 549,
     "alt": "الإسراء, al-Isra: The Night Journey"
   },
   "calligraphy.chapter-7": {
-    "src": "/images/calligraphy/journey/al-hijrah.webp",
-    "width": 952,
-    "height": 799,
+    "src": "/images/calligraphy/journey/al-hijrah.svg",
+    "width": 710,
+    "height": 554,
     "alt": "الهجرة, al-Hijrah: The migration"
   },
   "calligraphy.chapter-8": {
-    "src": "/images/calligraphy/journey/al-ansar.webp",
-    "width": 1226,
-    "height": 797,
+    "src": "/images/calligraphy/journey/al-ansar.svg",
+    "width": 1004,
+    "height": 575,
     "alt": "الأنصار, al-Ansar: The helpers"
   },
   "calligraphy.chapter-9": {
-    "src": "/images/calligraphy/journey/akmaltu.webp",
-    "width": 1039,
-    "height": 777,
+    "src": "/images/calligraphy/journey/akmaltu.svg",
+    "width": 779,
+    "height": 538,
     "alt": "أكملت, Akmaltu: I have perfected"
   },
   "calligraphy.part-1": {
-    "src": "/images/calligraphy/iqra.webp",
-    "width": 1024,
-    "height": 1024,
+    "src": "/images/calligraphy/iqra.svg",
+    "width": 644,
+    "height": 693,
     "alt": "اقرأ, Iqra: Read"
   },
   "calligraphy.part-2": {
-    "src": "/images/calligraphy/journey/ad-dawah.webp",
-    "width": 977,
-    "height": 770,
+    "src": "/images/calligraphy/journey/ad-dawah.svg",
+    "width": 738,
+    "height": 528,
     "alt": "الدعوة, ad-Da'wah: The call"
   },
   "calligraphy.part-3": {
-    "src": "/images/calligraphy/story/fasbir.webp",
-    "width": 1103,
-    "height": 774,
+    "src": "/images/calligraphy/story/fasbir.svg",
+    "width": 873,
+    "height": 543,
     "alt": "فاصبر, Fasbir: So be patient"
   },
   "calligraphy.part-4": {
-    "src": "/images/calligraphy/journey/al-hijrah.webp",
-    "width": 952,
-    "height": 799,
+    "src": "/images/calligraphy/journey/al-hijrah.svg",
+    "width": 710,
+    "height": 554,
     "alt": "الهجرة, al-Hijrah: The migration"
   },
   "calligraphy.part-5": {
-    "src": "/images/calligraphy/journey/al-ansar.webp",
-    "width": 1226,
-    "height": 797,
+    "src": "/images/calligraphy/journey/al-ansar.svg",
+    "width": 1004,
+    "height": 575,
     "alt": "الأنصار, al-Ansar: The helpers"
   },
   "calligraphy.part-6": {
-    "src": "/images/calligraphy/journey/akmaltu.webp",
-    "width": 1039,
-    "height": 777,
+    "src": "/images/calligraphy/journey/akmaltu.svg",
+    "width": 779,
+    "height": 538,
     "alt": "أكملت, Akmaltu: I have perfected"
   }
 }
