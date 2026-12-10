@@ -6,7 +6,15 @@ export interface BookmarkGroup {
   keys: string[];
 }
 
-/** Bookmarks by surah: groups in the order their first bookmark comes, keys in store order. A key that isn't a verse is left out. */
+/**
+ * Both stores list bookmarks oldest first: this device's appends each new one, and QF's `/bookmarks`
+ * pages come in the order they were made. The tab shows the newest first, as the board does.
+ */
+export function newestFirst(keys: readonly string[]): string[] {
+  return [...keys].reverse();
+}
+
+/** Bookmarks by surah: groups in the order their first bookmark comes, keys in the order given. A key that isn't a verse is left out. */
 export function bookmarkGroups(keys: readonly string[]): BookmarkGroup[] {
   const groups = new Map<number, string[]>();
   for (const key of keys) {

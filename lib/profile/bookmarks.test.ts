@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { bookmarkGroups, focusAfterRemove, pagesToFetch, verseClamp, withKeyAt } from './bookmarks.ts';
+import {
+  bookmarkGroups,
+  focusAfterRemove,
+  newestFirst,
+  pagesToFetch,
+  verseClamp,
+  withKeyAt,
+} from './bookmarks.ts';
 
 describe('bookmarkGroups', () => {
   it('groups by surah in first-seen order, keeping store order inside a surah', () => {
@@ -15,6 +22,21 @@ describe('bookmarkGroups', () => {
 
   it('is empty for no bookmarks', () => {
     expect(bookmarkGroups([])).toEqual([]);
+  });
+});
+
+describe('newestFirst', () => {
+  it("turns the stores' oldest-first list round, so the latest bookmark and its surah come first", () => {
+    const keys = newestFirst(['2:255', '68:4', '2:286']);
+    expect(keys).toEqual(['2:286', '68:4', '2:255']);
+    expect(bookmarkGroups(keys).map((group) => group.surah)).toEqual([2, 68]);
+    expect(bookmarkGroups(keys)[0]?.keys).toEqual(['2:286', '2:255']);
+  });
+
+  it('leaves the list it was given alone', () => {
+    const keys = ['1:1', '1:2'];
+    newestFirst(keys);
+    expect(keys).toEqual(['1:1', '1:2']);
   });
 });
 

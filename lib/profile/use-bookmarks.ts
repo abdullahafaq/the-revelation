@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useProgress } from '@/lib/progress/ProgressProvider';
-import { withKeyAt } from './bookmarks';
+import { newestFirst, withKeyAt } from './bookmarks';
 
 export type BookmarksState =
   | { status: 'loading' }
@@ -22,7 +22,7 @@ export function useBookmarks() {
     setState({ status: 'loading' });
     store.getBookmarks().then(
       (keys) => {
-        if (current) setState({ status: 'ready', keys });
+        if (current) setState({ status: 'ready', keys: newestFirst(keys) });
       },
       () => {
         if (current) setState({ status: 'error' });
