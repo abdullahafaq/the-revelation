@@ -662,7 +662,7 @@
   --story-end-more: rgb(245 239 228 / 0.72);
   --story-end-teaser-ink: rgb(245 239 228 / 0.78);
   --story-end-teaser-size: 17px;
-  --story-ivory-bg: rgb(251 246 236 / 0.8);
+  --story-ivory-bg: rgb(251 246 236 / 0.9);
   --story-ivory-blur: blur(20px) saturate(130%);
   --story-ivory-radius: 28px;
   --story-ivory-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65), 0 30px 70px -34px rgb(40 28 8 / 0.45);
