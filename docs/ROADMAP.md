@@ -55,7 +55,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] Feelings (the grid, one feeling a card at a time with recitation, "Write about this ayah" → `#note-N`; D-046)
 - [x] Duas (the prophets' timeline and By need, one dua at `/duas#<id>` with recitation, Save as a bookmark, feelings' dua links; D-047)
 - [x] Quran ID sign-in + `lib/progress` (PR 1, D-043 to D-045): sign in and out, the nav initials, bookmarks, Continue and notes in Quran ID, the one-time bring-across sheet, an interim `/profile` account row; goal, activity-days and preferences are read-only routes with no UI yet (Profile PR)
-- [ ] Profile (✂ the heatmap calendar last)
+- [x] Profile (PR 4, D-055 to D-058): Overview, Journal, Bookmarks and Settings with the tab in the hash; the reading goal, saved to Quran ID as a range goal when signed in; juz marked read; deleting this device's data (✂ the heatmap calendar is still to come, below)
 - [ ] Search
 
 ## M6 · Ship → `v1.0.0` (Sun 13)
@@ -70,7 +70,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 
 - [x] Journey: the hairline at the road's left start; year ranges in `journey/chapters.json` (Al-Anfal 624)
 - [x] Reader: the goal ring is full when "Today's surah ✓"; "months left" counts from the goal's creation; the real Uthmani Hafs font + word timings
-- [ ] Profile: heatmap from QF `activity_day`; reminders become `.ics` files or are hidden
+- [ ] Profile: heatmap from QF `activity_day` (reminders are hidden, D-055)
 - [ ] Main: the command palette still offers "Turn on Kids mode"; don't port it (Kids mode was removed)
 - [x] Reader (M3): try QF's ornamental surah-name font for surah names and keep whichever looks better than Aref Ruqaa (Aref Ruqaa kept, D-030)
 - [x] Assets the boards use but `Assets/` doesn't have: Story's navy أكملت (the ending screen); drawn as a CSS mask over `--story-ink` from the existing gold artwork, no new file (D-042; the reader's night bismillah does the same, M3)
@@ -92,7 +92,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Reader: a translation picker (QF English translations), Tier 3
 - [ ] Reader: a tafsir picker in the sheet (the board offers Ibn Kathir, Ma'arif al-Qur'an and Tazkirul Quran; M3 ships Ibn Kathir only, D-035), Tier 3
 - [ ] Reader: Saheeh International footnotes (QF `foot_notes`), left out in M3
-- [ ] Today: "Change goal" is hidden until there's a goal picker (M5/M6)
+- [x] Today: "Change goal" opens Profile's goal picker at `/profile#goal` (D-056)
 - [ ] Today: "Remind me before Ramadan" is hidden; build it as a client-built `.ics` (night before 1 Ramadan, from Intl `islamic-umalqura`) with a remembered on/off state, or keep it hidden
-- [ ] Today and Journey: "Mark as read" on a juz is hidden until progress records juz on their own (D-037, D-041)
+- [x] Today and Journey: "Mark as read" on a juz, kept as its own record on the device (D-057)
 - [ ] Toast sits under an open Sheet (the dialog is in the top layer); move toasts into the top layer if a sheet flow needs one
