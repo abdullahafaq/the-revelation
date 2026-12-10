@@ -456,3 +456,31 @@ describe('the Quran ID goal', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 });
+
+describe('activity days', () => {
+  it("asks for a range in the reader's zone and keeps only the counts the heatmap reads", async () => {
+    const { fetch, sent } = fakeFetch(
+      json({
+        days: [
+          { date: '2026-03-02', versesRead: 24, secondsRead: 417, pagesRead: 1.5 },
+          { date: '2026-03-03' },
+        ],
+      }),
+    );
+    const store = createQuranIdStore({
+      local: local(),
+      fetch,
+      onExpired: vi.fn(),
+      timeZone: () => 'Asia/Karachi',
+    });
+    expect(await store.getActivityDays('2026-01-01', '2026-12-31')).toEqual([
+      { date: '2026-03-02', versesRead: 24, secondsRead: 417 },
+      { date: '2026-03-03' },
+    ]);
+    expect(sent[0]).toMatchObject({
+      url: '/api/user/activity-days?from=2026-01-01&to=2026-12-31',
+      method: 'GET',
+    });
+    expect(sent[0]?.headers.get('x-timezone')).toBe('Asia/Karachi');
+  });
+});

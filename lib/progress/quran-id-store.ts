@@ -15,6 +15,15 @@ const noteAnswer = z.object({ note: noteSchema.nullable() });
 const notesAnswer = z.object({ notes: z.array(noteSchema) });
 const savedNoteAnswer = z.object({ note: noteSchema });
 const goalAnswer = z.object({ hasGoal: z.boolean() });
+const activityAnswer = z.object({
+  days: z.array(
+    z.object({
+      date: z.string(),
+      versesRead: z.number().optional(),
+      secondsRead: z.number().optional(),
+    }),
+  ),
+});
 const errorAnswer = z.object({ error: z.string() });
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
@@ -53,6 +62,8 @@ export interface QuranIdStore extends ProgressStore {
   hasAccountGoal(): Promise<boolean>;
   saveAccountGoal(goal: SharedGoal): Promise<void>;
   removeAccountGoal(): Promise<void>;
+  /** Quran ID's reading days from `from` to `to` (`YYYY-MM-DD`, in the reader's zone), for the heatmap. */
+  getActivityDays(from: string, to: string): Promise<z.output<typeof activityAnswer>['days']>;
 }
 
 interface Options {
@@ -61,6 +72,8 @@ interface Options {
   fetch?: Fetch;
   /** The session is gone for good: the provider signs out and swaps back to `local`. */
   onExpired: () => void;
+  /** The reader's IANA zone; QF counts goal and activity days in it. */
+  timeZone?: () => string;
 }
 
 function wait(ms: number): Promise<void> {
@@ -85,6 +98,7 @@ export function createQuranIdStore({
   local,
   fetch: send = (input, init) => fetch(input, init),
   onExpired,
+  timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone,
 }: Options): QuranIdStore {
   let tail: Promise<unknown> = Promise.resolve();
   let expired = false;
@@ -108,8 +122,10 @@ export function createQuranIdStore({
 
   async function request(path: string, init: RequestInit = {}): Promise<Response> {
     const write = init.method !== undefined && init.method !== 'GET';
-    // Every write is JSON, even a DELETE with no body: the server's CSRF rule checks for it.
-    const headers: HeadersInit = write ? { 'content-type': 'application/json' } : {};
+    // Every write is JSON, even a DELETE with no body: the server's CSRF rule checks for it. The zone
+    // goes on every call: without it the server counts the reader's goal and activity days in UTC.
+    const headers: Record<string, string> = { 'x-timezone': timeZone() };
+    if (write) headers['content-type'] = 'application/json';
     for (let attempt = 0; ; attempt += 1) {
       if (expired) expire();
       const response = await send(path, { ...init, headers, cache: 'no-store', credentials: 'same-origin' });
@@ -230,6 +246,10 @@ export function createQuranIdStore({
     },
     async removeAccountGoal() {
       await call('/api/user/goal', goalAnswer, { method: 'DELETE' });
+    },
+    async getActivityDays(from, to) {
+      const range = `?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+      return (await call(`/api/user/activity-days${range}`, activityAnswer)).days;
     },
     getPrefs: () => local.getPrefs(),
     setPrefs: (patch) => local.setPrefs(patch),
