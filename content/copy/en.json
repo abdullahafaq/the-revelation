@@ -1105,7 +1105,7 @@
     "lead": "Everything on The Revelation works without an account. There is no advertising, and the only tracking is anonymous visit counts through Google Analytics.",
     "privacyHeading": "Privacy",
     "deviceHeading": "What this device stores",
-    "deviceBody": "When you read on this site, your browser's local storage keeps your read surahs, juz marked read, bookmarks, notes, reading place, reading goal and reading settings (text sizes, translation, reciter, word by word, theme and road order). This data stays on your device.",
+    "deviceBody": "When you read on this site, your browser's local storage keeps your read surahs, juz marked read, bookmarks, notes, reading place, reading goal and reading settings (text sizes, translation, reciter, word by word, theme and road order), and whether you have seen the welcome screen. This data stays on your device.",
     "accountHeading": "What Quran ID sign-in keeps",
     "accountBody": "Signing in with Quran ID is optional. When you sign in, this site sets an httpOnly session cookie (lasting up to 30 days) so it can talk to Quran Foundation on your behalf. Your bookmarks, notes, reading goal and reading activity live in your Quran ID account on quran.com. Signing out here removes this site's cookie without affecting your Quran ID account.",
     "trackingHeading": "Analytics",
