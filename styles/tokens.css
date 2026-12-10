@@ -1074,12 +1074,19 @@
   --duas-chip-h: 36px;
   --duas-chip-justify: center;
   --duas-chip-bg: rgb(255 253 248 / 0.74);
+  --duas-chip-shadow: 0 10px 24px -18px rgb(60 40 10 / 0.45);
   --duas-chip-bg-on: rgb(250 236 206 / 0.92);
   --duas-chip-ring: rgb(27 26 46 / 0.1);
   --duas-chip-ring-on: rgb(200 146 46 / 0.55);
   --duas-band-bg: rgb(245 239 228 / 0.85);
   --duas-band-blur: blur(16px) saturate(140%);
   --duas-hero-name: 44px;
+  --duas-skel-call-w: 160px;
+  --duas-skel-title-w: 420px;
+  --duas-skel-switch-w: 220px;
+  --duas-skel-switch-h: 48px;
+  --duas-skel-name-w: 200px;
+  --duas-skel-card-h: 220px;
   --duas-head-gap: 36px;
   --duas-tag-ring: rgb(133 95 18 / 0.35);
   --duas-thread: linear-gradient(
@@ -1293,6 +1300,7 @@
     --blur-nav: none;
     --duas-band-blur: none;
     --duas-band-bg: var(--ivory-200);
+    --duas-chip-bg: var(--ivory-50);
     --blur-pill: none;
     --story-glass-bg: var(--navy-700);
     --story-glass-blur: none;

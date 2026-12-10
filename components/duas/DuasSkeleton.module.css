@@ -13,12 +13,12 @@
 }
 
 .call {
-  width: 160px;
+  width: var(--duas-skel-call-w);
   height: var(--duas-call-h);
 }
 
 .title {
-  width: min(420px, 80%);
+  width: min(var(--duas-skel-title-w), 80%);
   height: var(--duas-h1);
 }
 
@@ -28,8 +28,8 @@
 }
 
 .switch {
-  width: 220px;
-  height: 48px;
+  width: var(--duas-skel-switch-w);
+  height: var(--duas-skel-switch-h);
 }
 
 .body {
@@ -49,12 +49,12 @@
 }
 
 .name {
-  width: 200px;
+  width: var(--duas-skel-name-w);
   height: var(--duas-name-en);
 }
 
 .card {
-  height: 220px;
+  height: var(--duas-skel-card-h);
   border-radius: var(--radius-md);
 }
 

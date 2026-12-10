@@ -53,7 +53,7 @@
   backdrop-filter: var(--duas-band-blur);
   box-shadow:
     inset 0 0 0 1px var(--duas-chip-ring),
-    0 10px 24px -18px rgb(60 40 10 / 0.45);
+    var(--duas-chip-shadow);
   color: var(--ink-2);
   font-family: inherit;
   font-size: var(--text-md);
@@ -80,7 +80,7 @@
   background: var(--duas-chip-bg-on);
   box-shadow:
     inset 0 0 0 1px var(--duas-chip-ring-on),
-    0 10px 24px -18px rgb(60 40 10 / 0.45);
+    var(--duas-chip-shadow);
   color: var(--ink);
   font-weight: var(--weight-semibold);
 }
