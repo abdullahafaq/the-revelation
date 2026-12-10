@@ -27,7 +27,10 @@ function failure(error: unknown): Response {
   // A revoked token: the store treats it as a failed refresh and signs out after one retry.
   if (error instanceof QfError && error.kind === 'auth') return json({ error: 'refresh_failed' }, 401);
   if (error instanceof QfError) {
-    console.error('[user] QF call failed', { kind: error.kind, status: error.status, path: error.path });
+    const where = { kind: error.kind, status: error.status, path: error.path };
+    // Where a QF body broke its schema, paths and codes only, so a live check can say what changed.
+    const showIssues = process.env.NODE_ENV !== 'production' && error.issues.length > 0;
+    console.error('[user] QF call failed', showIssues ? { ...where, issues: error.issues } : where);
     return json({ error: 'upstream' }, 502);
   }
   console.error('[auth] user request failed', error instanceof Error ? error.name : typeof error);

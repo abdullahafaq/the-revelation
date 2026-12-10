@@ -6,7 +6,9 @@ import type {
 } from '../content/schemas.ts';
 import type { Chapter } from '../qf/types.ts';
 import type { ChapterMeta, JuzMeta } from '../quran/meta.ts';
+import { readingMinutes } from '../quran/reading-time.ts';
 import { toTodayImage } from '../today/to-today-image.ts';
+import { chapterOfSurahs } from './chapter-of.ts';
 import { juzRangeLabel, juzStart } from './juz.ts';
 import type { JourneyChapter, JourneyData, JourneyJuz, JourneyStretch, JourneySurah } from './types.ts';
 
@@ -25,24 +27,14 @@ export interface JourneyInput {
   images: (key: string) => ImageEntry;
 }
 
-/** About 15 seconds an ayah (the board's rvMinutes). */
-function minutes(ayahs: number): number {
-  return Math.max(1, Math.round(ayahs * 0.25));
-}
-
 /** The road's data from QF names, our stories and chapters, and the meta snapshot (pure). */
 export function buildJourneyData(input: JourneyInput): JourneyData {
   const names = new Map(input.qf.map((c) => [c.number, c]));
   const storyOf = new Map(input.stories.map((s) => [s.number, s]));
   const ordinalOf = new Map(input.order.map((n, i) => [n, i + 1]));
 
-  // A surah without a story file yet stays with its neighbour so each chapter is still one run.
-  const chapterOf = new Map<number, number>();
-  let last = input.chapters[0]?.id ?? 1;
-  for (const n of input.order) {
-    last = storyOf.get(n)?.chapter ?? last;
-    chapterOf.set(n, last);
-  }
+  const chapterOf = chapterOfSurahs(input.order, input.stories, input.chapters);
+  const last = input.chapters[0]?.id ?? 1;
 
   const surahs: JourneySurah[] = input.meta.map((meta) => {
     const qf = names.get(meta.number);
@@ -53,7 +45,7 @@ export function buildJourneyData(input: JourneyInput): JourneyData {
       nameArabic: qf?.nameArabic ?? '',
       meaning: qf?.nameTranslated ?? '',
       ayahs: meta.versesCount,
-      minutes: minutes(meta.versesCount),
+      minutes: readingMinutes(meta.versesCount),
       ordinal: ordinalOf.get(meta.number) ?? 0,
       chapter: chapterOf.get(meta.number) ?? last,
       line: story?.line ?? '',

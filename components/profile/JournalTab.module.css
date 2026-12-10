@@ -1,0 +1,222 @@
+/* Profile board §9: the journal as a gold-railed timeline of reflections, each a card with its own menu. */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.heading:focus {
+  outline: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.filter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: var(--tap);
+  padding: 0 var(--space-1-5);
+  font-size: var(--text-md);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.filter:focus-within {
+  outline: 2px solid var(--gold-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+.select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0 0 0 var(--profile-journal-rail);
+  list-style: none;
+}
+
+/* The rail fades down the page, as the board's does. */
+.list::before {
+  content: "";
+  position: absolute;
+  top: var(--space-2);
+  bottom: var(--space-2);
+  left: var(--profile-journal-rail-x);
+  width: 1px;
+  background: var(--profile-journal-rail-line);
+}
+
+.item {
+  position: relative;
+}
+
+.item::before {
+  content: "";
+  position: absolute;
+  top: var(--space-6);
+  /* Centred on the 1 px rail. */
+  left: calc(var(--profile-journal-rail-x) - var(--profile-journal-rail));
+  margin-left: calc(var(--profile-journal-dot) / -2 + 0.5px);
+  width: var(--profile-journal-dot);
+  height: var(--profile-journal-dot);
+  border-radius: 50%;
+  background: var(--gold-500);
+  box-shadow: var(--profile-journal-dot-halo);
+}
+
+.entry {
+  display: flex;
+  min-width: 0;
+  box-sizing: border-box;
+  gap: var(--space-4-5);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.surah {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--profile-journal-title);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.more {
+  flex: none;
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  min-width: var(--profile-journal-menu-min);
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menuItem:hover {
+  background: var(--gold-tint);
+}
+
+.menuItem[aria-disabled="true"] {
+  color: var(--ink-muted);
+  cursor: progress;
+}
+
+.text {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--profile-reflection-clamp);
+  line-clamp: var(--profile-reflection-clamp);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 300;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3-5);
+}
+
+.open {
+  font-size: var(--text-md);
+}
+
+.meta {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.failed {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.skeleton {
+  height: var(--profile-skeleton-entry-h);
+  border-radius: var(--radius-md);
+}
+
+.thumb {
+  display: block;
+  flex: none;
+  width: var(--profile-journal-thumb-w);
+  height: var(--profile-journal-thumb-h);
+  border-radius: var(--profile-journal-thumb-r);
+  object-fit: cover;
+}
+
+.body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.star {
+  fill: none;
+  stroke: var(--gold-500);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

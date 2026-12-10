@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { SharedGoal } from '@/lib/goals/qf-goal';
 import { fitsQuranId } from './note-limits.ts';
 import type { Note, ProgressStore, ReadingSession } from './types.ts';
 
@@ -13,6 +14,7 @@ const noteSchema = z.object({ key: z.string(), text: z.string(), updatedAt: z.st
 const noteAnswer = z.object({ note: noteSchema.nullable() });
 const notesAnswer = z.object({ notes: z.array(noteSchema) });
 const savedNoteAnswer = z.object({ note: noteSchema });
+const goalAnswer = z.object({ hasGoal: z.boolean() });
 const errorAnswer = z.object({ error: z.string() });
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
@@ -26,6 +28,11 @@ export class QuranIdRefusal extends Error {
   override name = 'QuranIdRefusal';
 }
 
+/** Quran ID holds a goal the server could not find to change: the reader's choice stays on this device. */
+export class GoalConflict extends Error {
+  override name = 'GoalConflict';
+}
+
 /** Statuses about the session, the write rule or the rate, not the item: the next request fares no better. */
 const NOT_ABOUT_THE_ITEM = new Set([401, 403, 408, 429]);
 
@@ -33,16 +40,23 @@ function refusesItem(status: number): boolean {
   return status >= 400 && status < 500 && !NOT_ABOUT_THE_ITEM.has(status);
 }
 
-/** The sync's writes: they only ever add, so nothing on the account is removed or written over. */
+/**
+ * Quran ID's own calls beyond `ProgressStore`. The sync's two writes only ever add, so it never removes or
+ * writes over anything on the account. The goal's three are Profile's: they find, replace or remove
+ * the account's one reading goal, behind the goal picker's confirm (D-056).
+ */
 export interface QuranIdStore extends ProgressStore {
   /** A POST whatever the account holds: never a remove, even if the verse appeared there meanwhile. */
   addBookmark(key: string): Promise<void>;
   /** A new note beside any the verse has, never an edit of one. */
   appendNote(key: string, text: string): Promise<Note>;
+  hasAccountGoal(): Promise<boolean>;
+  saveAccountGoal(goal: SharedGoal): Promise<void>;
+  removeAccountGoal(): Promise<void>;
 }
 
 interface Options {
-  /** Where everything Quran ID has no model for stays: read surahs, moments, prefs and goal. */
+  /** Where everything Quran ID has no model for stays: read surahs, juz read, moments, prefs and goal. */
   local: ProgressStore;
   fetch?: Fetch;
   /** The session is gone for good: the provider signs out and swaps back to `local`. */
@@ -106,6 +120,9 @@ export function createQuranIdStore({
         continue;
       }
       if (code === 'refresh_failed' || code === 'signed_out') expire();
+      if (response.status === 409 && (await errorCode(response)) === 'goal_conflict') {
+        throw new GoalConflict('Quran ID holds a goal that could not be updated');
+      }
       const message = `Quran ID request failed (${response.status})`;
       throw refusesItem(response.status) ? new QuranIdRefusal(message) : new Error(message);
     }
@@ -201,6 +218,19 @@ export function createQuranIdStore({
     markSurahRead: (surah) => local.markSurahRead(surah),
     unmarkSurahRead: (surah) => local.unmarkSurahRead(surah),
     getGoal: () => local.getGoal(),
+    setGoal: (goal) => local.setGoal(goal),
+    getReadJuz: () => local.getReadJuz(),
+    markJuzRead: (juz) => local.markJuzRead(juz),
+    unmarkJuzRead: (juz) => local.unmarkJuzRead(juz),
+    async hasAccountGoal() {
+      return (await call('/api/user/goal', goalAnswer)).hasGoal;
+    },
+    async saveAccountGoal(goal) {
+      await call('/api/user/goal', goalAnswer, { method: 'PUT', ...body(goal) });
+    },
+    async removeAccountGoal() {
+      await call('/api/user/goal', goalAnswer, { method: 'DELETE' });
+    },
     getPrefs: () => local.getPrefs(),
     setPrefs: (patch) => local.setPrefs(patch),
     getSeenMoments: () => local.getSeenMoments(),

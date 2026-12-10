@@ -1,0 +1,9 @@
+/* Profile board §11: the 28 px light Fraunces heading over the settings, as each tab's own. */
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+}

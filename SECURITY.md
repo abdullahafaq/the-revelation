@@ -24,7 +24,7 @@ Please use GitHub's **private vulnerability reporting** (Security tab → "Repor
 ## Rules for code
 
 1. Server-only modules (`lib/qf/*`, `lib/auth/*`) start with `import 'server-only'`. Client code reaches Quran ID only through `/api/auth/*` and `/api/user/*`.
-2. Never log tokens, cookies, authorization codes, request bodies or QF responses. `QfError` messages carry only the kind, status and path. Tokens never go in client code, URLs or `localStorage`; the `code` appears only in QF's redirect to `/callback`, which never forwards it.
+2. Never log tokens, cookies, authorization codes, request bodies or QF responses. `QfError` messages carry only the kind, status and path. Outside production, a reply that breaks its schema also logs where and how (`data.progress: invalid_type`), never a value. Tokens never go in client code, URLs or `localStorage`; the `code` appears only in QF's redirect to `/callback`, which never forwards it.
 3. Never add `dangerouslySetInnerHTML`, `innerHTML`, `eval`, `new Function` or string `setTimeout`.
 4. External links use `rel="noopener noreferrer"`.
 5. `localStorage` holds preferences and signed-out progress only, under versioned keys.

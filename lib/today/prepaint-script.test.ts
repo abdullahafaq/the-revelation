@@ -32,7 +32,8 @@ describe('TODAY_PREPAINT_SCRIPT', () => {
         String(clock.greeting),
       ]);
     }
-  });
+    // 1,440 fresh VM contexts: well under a second alone, but past Vitest's 5 s default on a busy machine.
+  }, 30_000);
 
   it('reads a previewed period the way parsePreview does', () => {
     const date = new Date(2026, 11, 8, 14, 0);

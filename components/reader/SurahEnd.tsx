@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { goalProgress } from '@/lib/goals/goal';
+import { profileHref } from '@/lib/profile/tab';
 import type { Goal } from '@/lib/progress/types';
 import type { ReaderCopy, ReaderData, SurahLink } from '@/lib/reader/types';
 import { ordinal } from '@/lib/text/ordinal';
@@ -191,7 +192,12 @@ export function SurahEnd({
       </div>
 
       {showGoal ? (
-        <GoalCard t={s} goal={goal} progress={goalProgress(goal, read, new Date())} adjustHref="/profile" />
+        <GoalCard
+          t={s}
+          goal={goal}
+          progress={goalProgress(goal, read, new Date())}
+          adjustHref={profileHref('goal')}
+        />
       ) : null}
 
       <footer className={styles.credits}>

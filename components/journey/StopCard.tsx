@@ -2,8 +2,10 @@ import type { CSSProperties, Ref } from 'react';
 import { Button } from '@/components/ui/Button';
 import { DraftLabel } from '@/components/ui/DraftLabel';
 import { Icon } from '@/components/ui/Icon';
+import { Skeleton } from '@/components/ui/Skeleton';
 import type { CardPlace } from '@/lib/journey/card-place';
 import type { CardText } from '@/lib/journey/road-model';
+import type { StopMark } from '@/lib/journey/stop-mark';
 import type { JourneyCopy } from '@/lib/journey/types';
 import styles from './StopCard.module.css';
 
@@ -15,6 +17,8 @@ interface StopCardProps {
   place?: CardPlace;
   /** The bottom card's Close button. */
   onClose?: () => void;
+  /** Only on the juz road. */
+  mark?: StopMark | undefined;
   t: JourneyCopy;
   cardRef?: Ref<HTMLDivElement>;
 }
@@ -24,7 +28,7 @@ interface StopCardProps {
  * mobile at the bottom of the screen above the tab bar, with a Close button. It is a non-modal
  * dialog: it never takes focus, and Tab reaches its links straight after the stops.
  */
-export function StopCard({ id, card, place, onClose, t, cardRef }: StopCardProps) {
+export function StopCard({ id, card, place, onClose, mark, t, cardRef }: StopCardProps) {
   const style = place
     ? ({
         left: place.left,
@@ -91,6 +95,20 @@ export function StopCard({ id, card, place, onClose, t, cardRef }: StopCardProps
           <Button variant="link" href={card.storyHref} className={styles.story}>
             {t.journey.popStoryButton}
           </Button>
+        ) : null}
+        {mark ? (
+          mark.pressed === null ? (
+            <Skeleton width={110} height={20} shape="text" />
+          ) : (
+            <Button
+              variant="link"
+              aria-pressed={mark.pressed}
+              onClick={mark.onToggle}
+              className={styles.mark}
+            >
+              {mark.pressed ? t.journey.popMarkNotRead : t.journey.popMarkRead}
+            </Button>
+          )
         ) : null}
       </div>
     </div>

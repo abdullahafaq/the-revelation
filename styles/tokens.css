@@ -974,6 +974,7 @@
   --text-today-lead: 19px;
   --text-today-card-title: 26px;
   --text-today-continue-ar: 30px;
+  --text-today-change-goal: 14px;
   --dur-crossfade: 1600ms;
   --today-stagger: 70ms;
   --today-season-delay: 210ms;
@@ -997,6 +998,136 @@
   --account-row-h: 64px;
   --account-row-pad: var(--space-5-5);
   --account-gap: var(--space-5-5);
+
+  /* Profile board, hero and tabs: the badge, the name, and the frosted tab control that sticks under the nav. */
+  --profile-badge: 88px;
+  --profile-badge-gap: 22px;
+  --profile-badge-initial: 36px;
+  --profile-name: 54px;
+  --profile-tab-top: calc(var(--nav-h) - 10px);
+  --profile-tab-pad: var(--space-1);
+  --profile-tab-gap: var(--space-0-5);
+  --profile-band-fade: 22px;
+  --profile-badge-ink: var(--journey-stop-read-ink);
+  --profile-badge-drop: drop-shadow(0 10px 22px rgb(0 0 0 / 0.45));
+  --profile-badge-inner: rgb(42 28 5 / 0.35);
+  --profile-hero-text-min: 200px;
+  /* Sign out on the dawn painting: the board's navy glass, so it reads on a light sky. */
+  --profile-sign-out-bg: var(--glass-navy);
+  --profile-sign-out-hover: rgb(18 20 43 / 0.84);
+  --profile-sign-out-edge: rgb(245 239 228 / 0.16);
+  --profile-tab-on-shadow: 0 1px 4px rgb(27 26 46 / 0.14);
+  --profile-skeleton-name-w: 9ch;
+  --profile-skeleton-line-w: 26ch;
+  --profile-skeleton-sign-in-w: 196px;
+  --profile-skeleton-sign-out-w: 112px;
+  --profile-panel-gap: var(--space-5-5);
+  --profile-grid-gap: var(--space-4);
+  --profile-skeleton-tab-w: 104px;
+  --profile-skeleton-stat-h: 132px;
+  --profile-skeleton-stat-num-w: 2ch;
+  --profile-skeleton-block-h: 420px;
+  --profile-skeleton-road-h: 300px;
+  --profile-skeleton-reflection-h: 170px;
+  --profile-skeleton-entry-h: 132px;
+  /* The journal's list stands this far in; its 1 px line runs this far from the list's edge. */
+  --profile-journal-rail: 30px;
+  --profile-journal-rail-x: 10px;
+  --profile-journal-thumb-w: 92px;
+  --profile-journal-thumb-h: 92px;
+  --profile-journal-thumb-r: 16px;
+  --profile-journal-rail-line: linear-gradient(180deg, rgb(217 164 65 / 0.5), rgb(217 164 65 / 0.08));
+  --profile-journal-dot: 9px;
+  --profile-journal-dot-halo: 0 0 0 4px var(--ivory-200);
+  --profile-journal-menu-min: 140px;
+  --profile-journal-title: 21px;
+
+  /* Profile board, Overview: the road card, the four stats, the chapters and week cards, the reflection. */
+  --profile-card-radius: 26px;
+  --profile-card-pad: 24px 28px;
+  --profile-card-title: 22px;
+  --profile-road-pad-x: 28px;
+  --profile-road-pad: 26px var(--profile-road-pad-x) 14px;
+  --profile-road-title: 28px;
+  --profile-road-text-gap: 5px;
+  --profile-road-h: 150px;
+  --profile-road-fade: 7%;
+  --profile-road-stop: 24px;
+  --profile-road-stop-current: 34px;
+  --profile-road-stop-label: 11px;
+  /* A chapter's sign on its post, 52 px over the road, with the glow and the read stop's check. */
+  --profile-road-sign-lift: 52px;
+  --profile-road-sign-pad: 3px 9px;
+  --profile-road-sign-text: 10px;
+  --profile-road-post-w: 2px;
+  --profile-road-post-h: 44px;
+  --profile-road-glow-size: 80px;
+  --profile-road-check: 13px;
+  --profile-road-shadow: rgb(70 48 20 / 0.1);
+  --profile-road-edge: #a9875c;
+  --profile-road-sand: #e4cea4;
+  --profile-road-lit: #ebc06a;
+  --profile-road-track: rgb(92 64 30 / 0.45);
+  --profile-road-post: var(--journey-road-edge);
+  --profile-road-stop-unread: #1b1d3a;
+  --profile-road-stop-ring: rgb(245 239 228 / 0.7);
+  --profile-road-stop-halo: 0 0 0 2px rgb(255 236 190 / 0.45), 0 6px 12px -6px rgb(27 26 46 / 0.5);
+  --profile-road-stop-lift: 0 6px 12px -6px rgb(27 26 46 / 0.5);
+  --profile-road-glow: radial-gradient(
+    circle,
+    rgb(240 196 106 / 0.6) 0%,
+    rgb(240 196 106 / 0.2) 42%,
+    rgb(240 196 106 / 0) 70%
+  );
+  --profile-stat-pad: 22px 24px;
+  --profile-stat-num: 44px;
+  --profile-stat-ring: 40px;
+  --profile-stat-label: 13px;
+  --profile-chapter-bar: 140px;
+  --profile-chapter-num-w: 22px;
+  --profile-chapter-count-w: 40px;
+  --profile-chapter-row-h: 30px;
+  --profile-week-bar-h: 110px;
+  --profile-week-bar-min: 6px;
+  --profile-week-bar-zero: 3px;
+  --profile-week-bar-w: 28px;
+  --profile-week-bar-r: 6px 6px 3px 3px;
+  --profile-week-chart-min: 150px;
+  --profile-reflection-clamp: 5;
+  --profile-reflection-quote: 21px;
+  --profile-reflection-pad: 26px 28px;
+
+  /* Profile board §10, Bookmarks: a card per surah, its ayahs' text clamped with a fade past the board's lengths. */
+  --profile-bookmark-pad: 6px 22px;
+  --profile-bookmark-remove: 30px;
+  --profile-bookmark-ar-ink: #14183a;
+  --profile-bookmark-tr: 16px;
+  --profile-bookmark-ar-max: 3.8em;
+  --profile-bookmark-tr-max: 4.65em;
+  --profile-bookmark-ar-fade: linear-gradient(180deg, #000 55%, transparent 100%);
+  --profile-bookmark-tr-fade: linear-gradient(180deg, #000 58%, transparent 100%);
+  --profile-skeleton-bookmark-h: 228px;
+
+  /* Profile board §11, the settings rows' segmented pills (segRows), and #goal's scroll and gold flash. */
+  --profile-seg-h: 34px;
+  --profile-seg-pad-x: 13px;
+  --profile-seg-inset: 3px;
+  --profile-seg-on-shadow: 0 1px 3px rgb(27 26 46 / 0.14);
+  --profile-goal-flash: rgb(217 164 65 / 0.14);
+  /* The board fades the gold in over 1200 ms, holds it to 1600 ms, then fades it out over 1200 ms. */
+  --dur-profile-goal-flash: 2800ms;
+  --profile-goal-scroll-margin: 160px;
+  /* Settings' other rows: the 240 px chip select (kept at the 44 px tap height), the bismillah
+     sample at the chosen size, and the 44 x 26 switch whose knob slides over 300 ms. */
+  --profile-select-max: 240px;
+  --profile-select-r: 10px;
+  --profile-sample-leading: 1.9;
+  --profile-sample-ink: var(--profile-bookmark-ar-ink);
+  --profile-switch-w: 44px;
+  --profile-switch-h: 26px;
+  --profile-switch-knob: 20px;
+  --profile-switch-inset: 3px;
+  --dur-profile-switch: 300ms;
 
   /* Feelings (Comfort board): the grid of feelings, and one feeling's reading card. Phone values below. */
   --feel-title: 60px;
@@ -1169,6 +1300,25 @@
 @media (max-width: 743px) {
   :root {
     --gutter: 20px;
+    --profile-badge: 68px;
+    --profile-journal-thumb-w: 64px;
+    --profile-journal-thumb-h: 80px;
+    --profile-journal-rail: 20px;
+    --profile-journal-rail-x: 4px;
+    --profile-badge-gap: 14px;
+    --profile-badge-initial: 28px;
+    --profile-name: 40px;
+    --profile-tab-top: calc(var(--nav-h) - 4px);
+    --profile-tab-pad: 0px;
+    --profile-tab-gap: var(--space-1-5);
+    --profile-grid-gap: var(--space-3);
+    --profile-road-title: 24px;
+    --profile-road-h: 130px;
+    --profile-stat-pad: 16px 16px 18px;
+    --profile-stat-num: 34px;
+    --profile-stat-ring: 30px;
+    --profile-stat-label: 12px;
+    --profile-chapter-bar: 48px;
     --land-hero-h: max(600px, 100svh);
     --nav-h: 54px;
     --nav-top: 10px;

@@ -29,6 +29,7 @@ const PATHS = {
   play: 'M7 4.5v15l13-7.5z',
   pause: 'M7 5h3.5v14H7z M13.5 5H17v14h-3.5z',
   plus: 'M12 5v14 M5 12h14',
+  minus: 'M5 12h14',
   more: 'M5 12h.01 M12 12h.01 M19 12h.01',
   // The reader (Surah board): write a note, report an error, reading settings, repeat.
   pen: 'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',

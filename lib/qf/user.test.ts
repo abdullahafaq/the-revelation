@@ -79,9 +79,9 @@ describe('range helpers', () => {
 describe('headers', () => {
   it('sends the user token and client id, and a timezone only for goals and activity', async () => {
     replies = [json(fixture('reading-sessions')), json(fixture('goal')), json(fixture('activity-days'))];
-    const { latestSession, todaysGoal, activityDays } = await load();
+    const { latestSession, findQuranGoalId, activityDays } = await load();
     await latestSession('user-token');
-    await todaysGoal('user-token', 'Asia/Karachi');
+    await findQuranGoalId('user-token', 'Asia/Karachi');
     await activityDays('user-token', '2023-09-01', '2023-09-30', 'Asia/Karachi');
     const [session, goal, activity] = sent;
     expect(session?.headers.get('x-auth-token')).toBe('user-token');
@@ -154,6 +154,17 @@ describe('reading session', () => {
 
   it('is null for an empty history', async () => {
     replies = [json({ success: true, data: [] })];
+    const { latestSession } = await load();
+    expect(await latestSession('t')).toBeNull();
+  });
+
+  it('is null, not a parse error, when QF sends nulls for the chapter and verse', async () => {
+    replies = [
+      json({
+        success: true,
+        data: [{ id: 's-1', updatedAt: '2023-01-21T07:28:13.023Z', chapterNumber: null, verseNumber: null }],
+      }),
+    ];
     const { latestSession } = await load();
     expect(await latestSession('t')).toBeNull();
   });
@@ -242,6 +253,19 @@ describe('notes', () => {
     expect(sent[1]?.url.searchParams.get('cursor')).toBe('cur-b');
   });
 
+  it('reads a page whose optional fields and cursors are null, and still drops a note on no verse', async () => {
+    replies = [json(fixture('notes-nulls'))];
+    const { allNotes, latestNote } = await load();
+    expect(await allNotes('t')).toEqual([
+      { key: '2:255', text: 'x<y &amp; more', updatedAt: '2023-01-22T07:28:13.023Z' },
+      { key: '2:255-257', text: 'A note over a range', updatedAt: '2023-01-20T07:28:13.023Z' },
+    ]);
+    expect(sent).toHaveLength(1);
+
+    replies = [json(fixture('notes-nulls'))];
+    expect((await latestNote('t'))?.key).toBe('2:255');
+  });
+
   it('latestNote asks for the newest and maps a range to its key', async () => {
     replies = [json(fixture('notes-p2'))];
     const { latestNote } = await load();
@@ -256,14 +280,8 @@ describe('notes', () => {
 describe('goal, activity and preferences', () => {
   it('returns slim views', async () => {
     replies = [json(fixture('goal')), json(fixture('activity-days')), json(fixture('preferences'))];
-    const { todaysGoal, activityDays, preferences } = await load();
-    expect(await todaysGoal('t', 'UTC')).toEqual({
-      hasGoal: true,
-      date: '2023-09-30',
-      progress: 0.695,
-      pagesRead: 1.5,
-      dailyTargetPages: 2,
-    });
+    const { findQuranGoalId, activityDays, preferences } = await load();
+    expect(await findQuranGoalId('t', 'UTC')).toBe('g-1');
     expect(await activityDays('t', '2023-09-01', '2023-09-30', 'UTC')).toEqual([
       { date: '2023-09-30', progress: 0.695, versesRead: 24, pagesRead: 1.5, secondsRead: 417 },
       { date: '2023-09-29', progress: 1, versesRead: 60, pagesRead: 3, secondsRead: 900 },
@@ -272,6 +290,150 @@ describe('goal, activity and preferences', () => {
     expect(sent[1]?.url.searchParams.get('from')).toBe('2023-09-01');
     expect(await preferences('t')).toEqual({ theme: 'sepia', readingOrder: 'revelation' });
   });
+
+  it('reads activity days whose counts are null as missing', async () => {
+    replies = [json(fixture('activity-days-nulls'))];
+    const { activityDays } = await load();
+    expect(await activityDays('t', '2023-09-01', '2023-09-30', 'UTC')).toEqual([
+      {
+        date: '2023-09-30',
+        progress: undefined,
+        versesRead: undefined,
+        pagesRead: undefined,
+        secondsRead: 417,
+      },
+    ]);
+  });
+});
+
+describe('the Quran goal', () => {
+  const none = () => ok({ hasGoal: false });
+  const has = (goalId: string) => ok({ hasGoal: true, goalId });
+  const body = (days: number) => ({
+    type: 'QURAN_RANGE',
+    amount: '1:1-114:6',
+    duration: days,
+    category: 'QURAN',
+  });
+
+  it('finds a goal of any type, asking range, pages, then time', async () => {
+    replies = [none(), none(), has('g9')];
+    const { findQuranGoalId } = await load();
+    expect(await findQuranGoalId('t', 'UTC')).toBe('g9');
+    expect(sent.map((call) => call.url.searchParams.get('type'))).toEqual([
+      'QURAN_RANGE',
+      'QURAN_PAGES',
+      'QURAN_TIME',
+    ]);
+    expect(sent[0]?.url.pathname).toMatch(/\/goals\/get-todays-plan$/);
+    expect(sent[0]?.url.searchParams.get('mushafId')).toBe(String(QF_MUSHAF_ID));
+  });
+
+  it('stops at the first type that has a goal, and answers null when none does', async () => {
+    replies = [has('g1')];
+    const { findQuranGoalId } = await load();
+    expect(await findQuranGoalId('t', 'UTC')).toBe('g1');
+    expect(sent).toHaveLength(1);
+
+    sent.length = 0;
+    replies = [none(), none(), none()];
+    expect(await findQuranGoalId('t', 'UTC')).toBeNull();
+    expect(sent).toHaveLength(3);
+  });
+
+  it('updates the goal it finds', async () => {
+    replies = [has('g1'), ok()];
+    const { saveQuranGoal } = await load();
+    await saveQuranGoal('t', 'Asia/Karachi', { kind: 'months', months: 3 });
+    const put = sent[1];
+    expect(put?.method).toBe('PUT');
+    expect(put?.url.pathname).toMatch(/\/goals\/g1$/);
+    expect(put?.url.searchParams.get('mushafId')).toBe(String(QF_MUSHAF_ID));
+    expect(put?.body).toEqual(body(90));
+    expect(sent.every((call) => call.headers.get('x-timezone') === 'Asia/Karachi')).toBe(true);
+  });
+
+  it('creates the goal when there is none', async () => {
+    replies = [none(), none(), none(), ok({ id: 'new' })];
+    const { saveQuranGoal } = await load();
+    await saveQuranGoal('t', 'UTC', { kind: 'surah' });
+    const post = sent[3];
+    expect(post?.method).toBe('POST');
+    expect(post?.url.pathname).toMatch(/\/goals$/);
+    expect(post?.url.searchParams.get('mushafId')).toBe(String(QF_MUSHAF_ID));
+    expect(post?.body).toEqual(body(114));
+    expect(post?.headers.get('x-timezone')).toBe('UTC');
+  });
+
+  it('finds the id again and updates when the create answers 409', async () => {
+    replies = [none(), none(), none(), json({ success: false }, 409), has('g2'), ok()];
+    const { saveQuranGoal } = await load();
+    await saveQuranGoal('t', 'UTC', { kind: 'juz' });
+    expect(sent.map((call) => call.method)).toEqual(['GET', 'GET', 'GET', 'POST', 'GET', 'PUT']);
+    expect(sent[5]?.url.pathname).toMatch(/\/goals\/g2$/);
+    expect(sent[5]?.body).toEqual(body(210));
+  });
+
+  it('gives up with goal_conflict after one create and one re-find', async () => {
+    replies = [none(), none(), none(), json({ success: false }, 409), none(), none(), none()];
+    const { saveQuranGoal } = await load();
+    const error = await settle(saveQuranGoal('t', 'UTC', { kind: 'juz' }));
+    expect(kindOf(error)).toBe('goal_conflict');
+    expect(sent.filter((call) => call.method === 'POST')).toHaveLength(1);
+    expect(sent).toHaveLength(7);
+  });
+
+  it('does not retry a create that failed with a 5xx', async () => {
+    replies = [none(), none(), none(), json({}, 503)];
+    const { saveQuranGoal } = await load();
+    const error = await settle(saveQuranGoal('t', 'UTC', { kind: 'surah' }));
+    expect(kindOf(error)).toBe('server');
+    expect(sent.filter((call) => call.method === 'POST')).toHaveLength(1);
+  });
+
+  it('deletes the goal it finds, in the QURAN category', async () => {
+    replies = [has('g1'), ok({ message: 'deleted' })];
+    const { deleteQuranGoal } = await load();
+    await deleteQuranGoal('t', 'Asia/Karachi');
+    const del = sent[1];
+    expect(del?.method).toBe('DELETE');
+    expect(del?.url.pathname).toMatch(/\/goals\/g1$/);
+    expect(del?.url.searchParams.get('category')).toBe('QURAN');
+    expect(del?.headers.get('x-timezone')).toBe('Asia/Karachi');
+  });
+
+  it('counts a goal that is already gone as removed', async () => {
+    replies = [has('g1'), json({ success: false }, 404)];
+    const { deleteQuranGoal } = await load();
+    await expect(deleteQuranGoal('t', 'UTC')).resolves.toBeUndefined();
+  });
+
+  it('finds the goal in a plan whose progress, counts and ranges are null', async () => {
+    replies = [json(fixture('goal-nulls'))];
+    const { findQuranGoalId } = await load();
+    expect(await findQuranGoalId('t', 'UTC')).toBe('g-1');
+  });
+
+  it('deletes the goal found in a plan full of nulls', async () => {
+    replies = [json(fixture('goal-nulls')), ok({ message: 'deleted' })];
+    const { deleteQuranGoal } = await load();
+    await deleteQuranGoal('t', 'UTC');
+    expect(sent[1]?.method).toBe('DELETE');
+    expect(sent[1]?.url.pathname).toMatch(/\/goals\/g-1$/);
+  });
+
+  it('reads a null goalId as no goal', async () => {
+    replies = [ok({ hasGoal: true, goalId: null }), none(), none()];
+    const { findQuranGoalId } = await load();
+    expect(await findQuranGoalId('t', 'UTC')).toBeNull();
+  });
+
+  it('makes no delete when there is no goal', async () => {
+    replies = [none(), none(), none()];
+    const { deleteQuranGoal } = await load();
+    await deleteQuranGoal('t', 'UTC');
+    expect(sent.some((call) => call.method === 'DELETE')).toBe(false);
+  });
 });
 
 describe('failures', () => {
@@ -279,6 +441,16 @@ describe('failures', () => {
     replies = [json({ success: true, data: [{ id: 5 }] })];
     const { latestSession } = await load();
     expect(kindOf(await latestSession('t').catch((e: unknown) => e))).toBe('parse');
+  });
+
+  it('names where a body broke its schema and how, never the values, and keeps them out of the message', async () => {
+    replies = [json({ success: true, data: { hasGoal: 'secret-value', goalId: 42 } })];
+    const { findQuranGoalId } = await load();
+    const error = (await findQuranGoalId('t', 'UTC').catch((e: unknown) => e)) as QfError;
+    expect(error.kind).toBe('parse');
+    expect(error.issues).toEqual(['data.hasGoal: invalid_type', 'data.goalId: invalid_type']);
+    expect(error.message).toBe('QF parse (200) on /goals/get-todays-plan');
+    expect(JSON.stringify(error.issues)).not.toMatch(/secret-value|42/);
   });
 
   it('maps a 401 to the auth kind without retrying', async () => {

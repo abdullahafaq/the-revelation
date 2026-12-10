@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { noteBody, positionBody, singleVerseKey, verseKey } from './user-input.ts';
+import { goalBody, noteBody, positionBody, singleVerseKey, verseKey } from './user-input.ts';
 
 describe('verse keys from the browser', () => {
   it('accepts a verse or a range inside its surah', () => {
@@ -60,5 +60,28 @@ describe('positionBody', () => {
     ]) {
       expect(positionBody.safeParse(body).success).toBe(false);
     }
+  });
+});
+
+describe('goal body from the browser', () => {
+  it('accepts the three kinds', () => {
+    for (const body of [
+      { kind: 'surah' },
+      { kind: 'juz' },
+      { kind: 'months', months: 1 },
+      { kind: 'months', months: 24 },
+    ])
+      expect(goalBody.safeParse(body).success).toBe(true);
+  });
+
+  it('refuses a month count outside 1 to 24 or not whole, and unknown kinds', () => {
+    for (const body of [
+      { kind: 'months', months: 0 },
+      { kind: 'months', months: 1.5 },
+      { kind: 'months', months: 25 },
+      { kind: 'months' },
+      { kind: 'own' },
+    ])
+      expect(goalBody.safeParse(body).success).toBe(false);
   });
 });

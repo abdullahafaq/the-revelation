@@ -1,0 +1,103 @@
+/* Profile board, tabs: a frosted segmented control that sticks under the nav; on a phone, a row of
+   chips that scrolls sideways. 44 px tall, taller than the board's 38, for the touch target. */
+
+.sentinel {
+  height: 0;
+}
+
+.bar {
+  position: sticky;
+  top: var(--profile-tab-top);
+  z-index: 5;
+  box-sizing: border-box;
+  max-width: var(--account-page-max);
+  margin: 0 auto;
+  padding: var(--space-2) var(--gutter);
+}
+
+.band {
+  position: absolute;
+  top: calc(-1 * var(--profile-tab-top));
+  bottom: calc(-1 * var(--profile-band-fade));
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  background: var(--ivory-200);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: var(--blur-pill);
+  backdrop-filter: var(--blur-pill);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--profile-band-fade)), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - var(--profile-band-fade)), transparent 100%);
+  transition: opacity var(--dur-medium) ease;
+}
+
+.bar[data-stuck] .band {
+  opacity: 0.94;
+}
+
+.list {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  gap: var(--profile-tab-gap);
+  padding: var(--profile-tab-pad);
+  overflow-x: auto;
+  border-radius: var(--radius-pill);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+  scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-medium) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.tab:active {
+  transform: scale(var(--press-scale));
+}
+
+/* Inside the scrolling list the default outline would be clipped. */
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--ivory-50);
+  box-shadow: var(--profile-tab-on-shadow);
+  font-weight: var(--weight-semibold);
+}
+
+@media (max-width: 743px) {
+  .list {
+    display: flex;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .tab {
+    background: var(--chip);
+  }
+
+  .tab[aria-selected="true"] {
+    background: var(--ivory-50);
+  }
+}

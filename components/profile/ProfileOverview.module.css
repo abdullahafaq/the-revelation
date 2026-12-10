@@ -1,0 +1,17 @@
+/* Profile board §2 to §6: the Overview's grid, twelve columns wide, two on a phone. */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--profile-grid-gap);
+}
+
+.error {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 743px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -33,7 +33,13 @@ export const siteSchema = z.strictObject({
     )
     .min(1),
   /** Each app page's painted hero: a scene key in images.json (its 9:16 version is used on phones). */
-  heroes: z.strictObject({ quran: imageKey, feelings: imageKey, duas: imageKey, duasCalligraphy: imageKey }),
+  heroes: z.strictObject({
+    quran: imageKey,
+    feelings: imageKey,
+    duas: imageKey,
+    duasCalligraphy: imageKey,
+    profile: imageKey,
+  }),
   /** Shows the Sign in links (landing nav and the Quran ID note). Off until Quran ID sign-in lands (M5). */
   signIn: z.boolean(),
   /** Quran Foundation resource ids, checked against the live API by `pnpm qf:smoke`. */

@@ -18,3 +18,28 @@ export function snippetFrom(body: unknown, ayah: number): string | null {
   const text = parsed.data.verses.find((v) => v.number === ayah)?.translation.trim();
   return text ? text : null;
 }
+
+const verseTextPage = z.object({
+  verses: z.array(z.object({ number: z.int(), text: z.string(), translation: z.string() })),
+});
+
+export interface VerseText {
+  arabic: string;
+  translation: string;
+}
+
+/**
+ * Every ayah's Arabic and translation from a `/api/verses` response, by ayah number; an ayah missing
+ * either is left out. Null for a body that isn't a verse page.
+ */
+export function verseTextsFrom(body: unknown): Map<number, VerseText> | null {
+  const parsed = verseTextPage.safeParse(body);
+  if (!parsed.success) return null;
+  const texts = new Map<number, VerseText>();
+  for (const verse of parsed.data.verses) {
+    const arabic = verse.text.trim();
+    const translation = verse.translation.trim();
+    if (arabic && translation) texts.set(verse.number, { arabic, translation });
+  }
+  return texts;
+}

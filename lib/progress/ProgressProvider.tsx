@@ -1,8 +1,8 @@
 'use client';
 
-import { createContext, type ReactNode, useContext, useMemo, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from 'react';
 import { useAccount } from '@/lib/account/AccountProvider';
-import { createLocalStore } from './local-store.ts';
+import { createLocalStore, forgetDevice } from './local-store.ts';
 import { createQuranIdStore, type QuranIdStore } from './quran-id-store.ts';
 import type { ProgressStore } from './types.ts';
 
@@ -13,6 +13,8 @@ interface Stores {
   local: ProgressStore;
   /** The signed-in store itself (null when signed out), so sync writes join its one queue. */
   quranId: QuranIdStore | null;
+  /** Clears this device's progress and swaps in a new device store, so every reader reloads. */
+  forget(): void;
 }
 
 const ProgressContext = createContext<Stores | null>(null);
@@ -35,6 +37,11 @@ export function useSyncStores(): Pick<Stores, 'local' | 'quranId'> {
   return useStores();
 }
 
+/** Profile's "Delete this device's data". */
+export function useForgetDevice(): () => void {
+  return useStores().forget;
+}
+
 // Looked up on every call, never during render: children's mount effects run before any effect of
 // the provider's, so they must already reach localStorage, and hydration must not touch it.
 function browserStorage(): Storage | null {
@@ -48,16 +55,21 @@ function browserStorage(): Storage | null {
 
 /**
  * This device's store until `/api/auth/me` says who is signed in, then the Quran ID one; back to
- * this device's when the session ends. A new store is a new value, so readers reload from it.
+ * this device's when the session ends. A new store is a new value, so readers reload from it: that
+ * is also how deleting this device's data reaches every page, and the old store's memory with it.
  */
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const { status, account, expire } = useAccount();
-  const [local] = useState<ProgressStore>(() => createLocalStore(browserStorage));
+  const [local, setLocal] = useState<ProgressStore>(() => createLocalStore(browserStorage));
+  const forget = useCallback(() => setLocal(forgetDevice(browserStorage)), []);
   const quranId = useMemo(
     () =>
       status === 'signed-in' && account !== null ? createQuranIdStore({ local, onExpired: expire }) : null,
     [status, account, local, expire],
   );
-  const stores = useMemo<Stores>(() => ({ current: quranId ?? local, local, quranId }), [quranId, local]);
+  const stores = useMemo<Stores>(
+    () => ({ current: quranId ?? local, local, quranId, forget }),
+    [quranId, local, forget],
+  );
   return <ProgressContext.Provider value={stores}>{children}</ProgressContext.Provider>;
 }

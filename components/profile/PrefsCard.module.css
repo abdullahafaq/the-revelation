@@ -1,0 +1,192 @@
+/* Profile board §11 (Settings): one ivory card of 64 px rows, 22 px in, split by hairlines; the
+   reading goal (GoalSetting) sits among them. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+}
+
+.card > * + *,
+.loading > * + * {
+  border-top: 1px solid var(--hairline);
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2-5) var(--space-3);
+  box-sizing: border-box;
+  min-height: var(--account-row-h);
+  padding: var(--space-2-5) var(--account-row-pad);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.label {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.sub {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/* The one translation the site reads: a plain value where the board has its picker. */
+.value {
+  color: var(--ink-muted);
+  font-size: var(--text-md);
+}
+
+.select {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: var(--profile-select-max);
+  height: var(--tap);
+  padding: 0 var(--space-2-5);
+  border: 0;
+  border-radius: var(--profile-select-r);
+  background: var(--chip);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--text-md);
+}
+
+/* The size rows: label and value, the slider, and for Arabic the bismillah at that size. */
+.size {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  padding: var(--space-4) var(--account-row-pad);
+}
+
+.sizeLabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.sizeValue {
+  color: var(--ink-muted);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A 44 px hit area around a thin track, without the board's spacing growing. */
+.range {
+  width: 100%;
+  min-height: var(--tap);
+  margin-block: calc(-1 * var(--space-2-5));
+  accent-color: var(--gold-550);
+}
+
+.sample {
+  margin: 0;
+  padding: var(--space-1-5) 0;
+  color: var(--profile-sample-ink);
+  font-family: var(--font-quran);
+  font-size: var(--sample-size);
+  line-height: var(--profile-sample-leading);
+  text-align: center;
+}
+
+/* The board's switch rows: the whole row is the button. */
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--account-row-h);
+  padding: 0 var(--account-row-pad);
+  /* Its top edge is the card's hairline between rows. */
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-base) ease;
+}
+
+@media (hover: hover) {
+  .switch:hover {
+    background: var(--chip);
+  }
+}
+
+.switch:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+
+.track {
+  position: relative;
+  flex: none;
+  width: var(--profile-switch-w);
+  height: var(--profile-switch-h);
+  border-radius: var(--radius-pill);
+  background: var(--track);
+  transition: background-color var(--dur-base) ease;
+}
+
+.knob {
+  position: absolute;
+  top: var(--profile-switch-inset);
+  left: var(--profile-switch-inset);
+  width: var(--profile-switch-knob);
+  height: var(--profile-switch-knob);
+  border-radius: 50%;
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-knob);
+  transition: transform var(--dur-profile-switch) var(--ease-out);
+}
+
+.switch[aria-checked="true"] .track {
+  background: var(--gold-550);
+}
+
+.switch[aria-checked="true"] .knob {
+  transform: translateX(
+    calc(var(--profile-switch-w) - var(--profile-switch-knob) - 2 * var(--profile-switch-inset))
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knob {
+    transition: none;
+  }
+}
+
+.error {
+  padding: var(--space-4) var(--account-row-pad);
+}
+
+.ghost {
+  width: var(--profile-switch-w);
+  height: var(--profile-switch-h);
+}
+
+.ghostWide {
+  width: min(100%, var(--profile-select-max));
+  height: var(--profile-seg-h);
+}

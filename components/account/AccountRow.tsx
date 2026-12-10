@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
-import { useToast } from '@/components/ui/Toast';
 import { useAccount } from '@/lib/account/AccountProvider';
 import { useSync } from '@/lib/account/SyncProvider';
 import { type AccountCopy, offerLine } from '@/lib/account/sync-text';
 import { AccountCardSkeleton } from './AccountCardSkeleton';
 import styles from './AccountRow.module.css';
+import { useSignOut } from './use-sign-out';
 
 interface AccountRowProps {
   copy: AccountCopy;
@@ -25,24 +25,11 @@ interface AccountRowProps {
  * Foundation asks for in settings.
  */
 export function AccountRow({ copy, loadingLabel, signInHref, credit }: AccountRowProps) {
-  const { status, signOut } = useAccount();
+  const { status } = useAccount();
   const { plan, wantPlan, openSheet } = useSync();
-  const toast = useToast();
-  const [leaving, setLeaving] = useState(false);
+  const { leave, leaving } = useSignOut(copy);
 
   useEffect(wantPlan, [wantPlan]);
-
-  const leave = async () => {
-    setLeaving(true);
-    try {
-      await signOut();
-      toast({ message: copy.toastSignedOut });
-    } catch {
-      toast({ message: copy.signOutFailed });
-    } finally {
-      setLeaving(false);
-    }
-  };
 
   const signedIn = status === 'signed-in';
   return (

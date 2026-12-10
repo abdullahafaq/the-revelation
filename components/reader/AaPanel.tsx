@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Icon } from '@/components/ui/Icon';
+import { PREF_LIMITS } from '@/lib/progress/local-store';
 import type { ReaderPrefs } from '@/lib/progress/types';
 import type { Reciter } from '@/lib/qf/types';
 import type { ReaderCopy } from '@/lib/reader/types';
@@ -95,9 +96,9 @@ export function AaPanel({
           <input
             id="aa-ar"
             type="range"
-            min={26}
-            max={48}
-            step={2}
+            min={PREF_LIMITS.arabicSize.min}
+            max={PREF_LIMITS.arabicSize.max}
+            step={PREF_LIMITS.arabicSize.step}
             value={prefs.arabicSize}
             onChange={(e) => onChange({ arabicSize: Number(e.target.value) })}
             className={styles.range}
@@ -111,9 +112,9 @@ export function AaPanel({
           <input
             id="aa-tr"
             type="range"
-            min={15}
-            max={26}
-            step={1}
+            min={PREF_LIMITS.translationSize.min}
+            max={PREF_LIMITS.translationSize.max}
+            step={PREF_LIMITS.translationSize.step}
             value={prefs.translationSize}
             onChange={(e) => onChange({ translationSize: Number(e.target.value) })}
             className={styles.range}

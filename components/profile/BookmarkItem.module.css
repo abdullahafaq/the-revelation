@@ -1,0 +1,142 @@
+/* Profile board §10, one bookmarked ayah inside its surah's card. */
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  padding: var(--space-4) 0;
+}
+
+.item + .item {
+  border-top: 1px solid var(--hairline);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.ref {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+  overflow-wrap: anywhere;
+}
+
+/* The board's 30px button, with the hit area grown to a full tap around it. */
+.remove {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin: calc((var(--profile-bookmark-remove) - var(--tap)) / 2);
+  margin-right: calc((var(--profile-bookmark-remove) - var(--tap)) / 2 - var(--space-1-5));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--gold-deep);
+  cursor: pointer;
+}
+
+.remove:focus-visible {
+  outline: 2px solid var(--gold-ring);
+  outline-offset: calc((var(--profile-bookmark-remove) - var(--tap)) / 2);
+}
+
+.arabic,
+.translation {
+  margin: 0;
+  overflow: hidden;
+}
+
+.arabic {
+  font-family: var(--font-quran);
+  font-size: var(--text-2xl);
+  line-height: 1.9;
+  color: var(--profile-bookmark-ar-ink);
+}
+
+.translation {
+  font-family: var(--font-display);
+  font-size: var(--profile-bookmark-tr);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.arabic.clampWide {
+  max-height: var(--profile-bookmark-ar-max);
+  -webkit-mask-image: var(--profile-bookmark-ar-fade);
+  mask-image: var(--profile-bookmark-ar-fade);
+}
+
+.translation.clampWide {
+  max-height: var(--profile-bookmark-tr-max);
+  -webkit-mask-image: var(--profile-bookmark-tr-fade);
+  mask-image: var(--profile-bookmark-tr-fade);
+}
+
+.fallback {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--ink-muted);
+}
+
+.open {
+  align-self: flex-start;
+  font-size: var(--text-md);
+}
+
+.failed {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+}
+
+.skeletonArabic {
+  height: calc(var(--text-2xl) * 1.9);
+}
+
+.skeletonLine,
+.skeletonLineShort {
+  font-size: var(--profile-bookmark-tr);
+}
+
+.skeletonLineShort {
+  width: 62%;
+}
+
+/* A phone clamps at its own lengths. */
+@media (max-width: 743px) {
+  .arabic.clampWide,
+  .translation.clampWide {
+    max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .arabic.clampNarrow {
+    max-height: var(--profile-bookmark-ar-max);
+    -webkit-mask-image: var(--profile-bookmark-ar-fade);
+    mask-image: var(--profile-bookmark-ar-fade);
+  }
+
+  .translation.clampNarrow {
+    max-height: var(--profile-bookmark-tr-max);
+    -webkit-mask-image: var(--profile-bookmark-tr-fade);
+    mask-image: var(--profile-bookmark-tr-fade);
+  }
+}

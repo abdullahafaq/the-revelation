@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createLocalStore } from './local-store.ts';
 import { NOTE_MAX } from './note-limits.ts';
-import { createQuranIdStore, QuranIdRefusal } from './quran-id-store.ts';
+import { createQuranIdStore, GoalConflict, QuranIdRefusal } from './quran-id-store.ts';
 
 interface Sent {
   url: string;
@@ -379,5 +379,80 @@ describe('an expired session', () => {
     await expect(store.getNote('1:1')).rejects.toThrow();
     expect(fetch).toHaveBeenCalledTimes(3);
     expect(onExpired).not.toHaveBeenCalled();
+  });
+});
+
+describe('the Quran ID goal', () => {
+  const make = (...answers: Answer[]) => {
+    const { fetch, sent } = fakeFetch(...answers);
+    const onExpired = vi.fn();
+    return { store: createQuranIdStore({ local: local(), fetch, onExpired }), sent, fetch, onExpired };
+  };
+
+  it('asks whether the account holds one', async () => {
+    const { store, sent } = make(json({ hasGoal: true }));
+    expect(await store.hasAccountGoal()).toBe(true);
+    expect(sent[0]).toMatchObject({ url: '/api/user/goal', method: 'GET' });
+  });
+
+  it('saves with a JSON PUT', async () => {
+    const { store, sent } = make(json({ hasGoal: true }));
+    await store.saveAccountGoal({ kind: 'juz' });
+    expect(sent[0]).toMatchObject({ url: '/api/user/goal', method: 'PUT', body: { kind: 'juz' } });
+    expect(sent[0]?.headers.get('content-type')).toBe('application/json');
+  });
+
+  it('removes with a JSON DELETE', async () => {
+    const { store, sent } = make(json({ hasGoal: false }));
+    await store.removeAccountGoal();
+    expect(sent[0]).toMatchObject({ url: '/api/user/goal', method: 'DELETE' });
+    expect(sent[0]?.headers.get('content-type')).toBe('application/json');
+  });
+
+  it('starts a goal save only after the write ahead of it resolves', async () => {
+    const first = deferred();
+    const { store, sent } = make(() => first.promise, json({ hasGoal: true }));
+    const bookmark = store.addBookmark('1:1');
+    const goal = store.saveAccountGoal({ kind: 'surah' });
+    await new Promise((r) => setTimeout(r, 10));
+    expect(sent).toHaveLength(1);
+    first.resolve(json({ keys: ['1:1'] }));
+    await bookmark;
+    await goal;
+    expect(sent.map((s) => s.url)).toEqual(['/api/user/bookmarks', '/api/user/goal']);
+  });
+
+  it('tells a goal conflict apart from other failures, on save and on remove', async () => {
+    const { store } = make(json({ error: 'goal_conflict' }, 409), json({ error: 'goal_conflict' }, 409));
+    await expect(store.saveAccountGoal({ kind: 'juz' })).rejects.toBeInstanceOf(GoalConflict);
+    await expect(store.removeAccountGoal()).rejects.toBeInstanceOf(GoalConflict);
+  });
+
+  it('keeps the usual behaviour for other failures', async () => {
+    const { store, onExpired } = make(
+      json({ error: 'upstream' }, 502),
+      json({ error: 'refresh_failed' }, 401),
+      json({ error: 'refresh_failed' }, 401),
+    );
+    const failed = await store.saveAccountGoal({ kind: 'juz' }).catch((e: unknown) => e);
+    expect(failed).toBeInstanceOf(Error);
+    expect(failed).not.toBeInstanceOf(GoalConflict);
+    vi.useFakeTimers();
+    const expired = store.removeAccountGoal().catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(await expired).toBeInstanceOf(Error);
+    expect(onExpired).toHaveBeenCalledOnce();
+  });
+
+  it('writes the goal and juz read on this device only, with no request', async () => {
+    const { store, fetch } = make();
+    const goal = { kind: 'own' as const, createdAt: new Date().toISOString() };
+    await store.setGoal(goal);
+    expect(await store.getGoal()).toEqual(goal);
+    await store.markJuzRead(5);
+    expect(Object.keys(await store.getReadJuz())).toEqual(['5']);
+    await store.unmarkJuzRead(5);
+    expect(await store.getReadJuz()).toEqual({});
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

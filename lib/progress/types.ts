@@ -54,6 +54,12 @@ export interface ProgressStore {
   markSurahRead(surah: number): Promise<void>;
   unmarkSurahRead(surah: number): Promise<void>;
   getGoal(): Promise<Goal | null>;
+  /** On this device only; null clears it. */
+  setGoal(goal: Goal | null): Promise<void>;
+  /** Juz number (1 to 30) to the ISO time it was marked read, apart from read surahs. */
+  getReadJuz(): Promise<Record<number, string>>;
+  markJuzRead(juz: number): Promise<void>;
+  unmarkJuzRead(juz: number): Promise<void>;
   getPrefs(): Promise<ReaderPrefs>;
   setPrefs(patch: Partial<ReaderPrefs>): Promise<ReaderPrefs>;
   getSeenMoments(): Promise<number[]>;

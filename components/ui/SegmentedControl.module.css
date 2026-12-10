@@ -80,6 +80,30 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* The Profile board's settings rows (segRows): 34px pills, 13px text, the semibold selection. */
+.row {
+  --pill-shadow: var(--profile-seg-on-shadow);
+  flex-wrap: wrap;
+  gap: 0;
+  padding: var(--profile-seg-inset);
+}
+
+.row .option {
+  min-height: var(--profile-seg-h);
+  padding: 0 var(--profile-seg-pad-x);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+/* Still a 44px target under the shorter pill. */
+.row .option::before {
+  inset: calc((var(--profile-seg-h) - var(--tap)) / 2) 0;
+}
+
+.row .selected {
+  font-weight: var(--weight-semibold);
+}
+
 .short {
   display: none;
 }

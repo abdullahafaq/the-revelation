@@ -1,0 +1,64 @@
+.tabs {
+  display: flex;
+  gap: var(--profile-tab-gap);
+  box-sizing: border-box;
+  max-width: var(--account-page-max);
+  margin: 0 auto;
+  padding: var(--space-2) var(--gutter);
+  overflow: hidden;
+}
+
+.page {
+  box-sizing: border-box;
+  max-width: var(--account-page-max);
+  margin: 0 auto;
+  padding: var(--space-4) var(--gutter) var(--space-11);
+}
+
+/* Each block is the height and column span of the card that replaces it. */
+.road {
+  grid-column: 1 / -1;
+  height: var(--profile-skeleton-road-h);
+  border-radius: var(--profile-card-radius);
+}
+
+.stat {
+  grid-column: span 3;
+  height: var(--profile-skeleton-stat-h);
+  border-radius: var(--radius-md);
+}
+
+.chapters {
+  grid-column: span 7;
+  height: var(--profile-skeleton-block-h);
+  border-radius: var(--profile-card-radius);
+}
+
+.week {
+  grid-column: span 5;
+  height: var(--profile-skeleton-block-h);
+  border-radius: var(--profile-card-radius);
+}
+
+.reflection {
+  grid-column: 1 / -1;
+  height: var(--profile-skeleton-reflection-h);
+  border-radius: var(--profile-card-radius);
+}
+
+@media (max-width: 999px) {
+  .stat {
+    grid-column: span 6;
+  }
+
+  .chapters,
+  .week {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 743px) {
+  .stat {
+    grid-column: span 1;
+  }
+}

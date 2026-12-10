@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { createLocalStore, DEFAULT_PREFS, PROGRESS_KEYS } from './local-store.ts';
+import {
+  clearDeviceProgress,
+  createLocalStore,
+  DEFAULT_PREFS,
+  forgetDevice,
+  PREF_LIMITS,
+  PROGRESS_KEYS,
+} from './local-store.ts';
 import type { ReaderTheme } from './types.ts';
 
 class FakeStorage implements Storage {
   data = new Map<string, string>();
   failWrites = false;
+  failRemoves = false;
   get length() {
     return this.data.size;
   }
@@ -18,6 +26,7 @@ class FakeStorage implements Storage {
     return [...this.data.keys()][index] ?? null;
   }
   removeItem(key: string) {
+    if (this.failRemoves) throw new DOMException('refused', 'SecurityError');
     this.data.delete(key);
   }
   setItem(key: string, value: string) {
@@ -292,5 +301,118 @@ describe('latest note', () => {
     expect((await store.getLatestNote())?.text).toBe('a line');
     await store.deleteNote('68:4');
     expect(await store.getLatestNote()).toBeNull();
+  });
+});
+
+describe('the goal, written', () => {
+  it('saves a goal and clears it with null', async () => {
+    const store = createLocalStore(new FakeStorage());
+    const goal = { kind: 'months' as const, months: 3, createdAt: new Date().toISOString() };
+    await store.setGoal(goal);
+    expect(await store.getGoal()).toEqual(goal);
+    await store.setGoal(null);
+    expect(await store.getGoal()).toBeNull();
+  });
+
+  it('stays cleared for the session when storage refuses the removal', async () => {
+    const storage = new FakeStorage();
+    const store = createLocalStore(storage);
+    await store.setGoal({ kind: 'juz', createdAt: new Date().toISOString() });
+    storage.failRemoves = true;
+    await store.setGoal(null);
+    expect(await store.getGoal()).toBeNull();
+  });
+
+  it('saves nothing for a goal outside the schema', async () => {
+    const store = createLocalStore(new FakeStorage());
+    await store.setGoal({ kind: 'months', months: 0, createdAt: new Date().toISOString() });
+    expect(await store.getGoal()).toBeNull();
+  });
+});
+
+describe('juz read', () => {
+  it('marks and unmarks a juz with an ISO time', async () => {
+    const store = createLocalStore(new FakeStorage());
+    await store.markJuzRead(3);
+    expect(Object.keys(await store.getReadJuz())).toEqual(['3']);
+    expect(new Date((await store.getReadJuz())[3] ?? '').toISOString()).toBe((await store.getReadJuz())[3]);
+    await store.unmarkJuzRead(3);
+    expect(await store.getReadJuz()).toEqual({});
+  });
+
+  it('ignores a juz outside 1 to 30', async () => {
+    const store = createLocalStore(new FakeStorage());
+    await store.markJuzRead(31);
+    await store.markJuzRead(0);
+    expect(await store.getReadJuz()).toEqual({});
+  });
+
+  it('stays apart from read surahs', async () => {
+    const store = createLocalStore(new FakeStorage());
+    await store.markSurahRead(2);
+    const before = await store.getReadSurahs();
+    await store.markJuzRead(2);
+    expect(await store.getReadSurahs()).toEqual(before);
+    await store.unmarkSurahRead(2);
+    expect(Object.keys(await store.getReadJuz())).toEqual(['2']);
+  });
+
+  it('reads a corrupt value as nothing read', async () => {
+    const storage = new FakeStorage();
+    storage.setItem(PROGRESS_KEYS.juz, '{nope');
+    expect(await createLocalStore(storage).getReadJuz()).toEqual({});
+  });
+});
+
+describe('clearDeviceProgress', () => {
+  it('removes every progress key and leaves sync and account keys', () => {
+    const storage = new FakeStorage();
+    for (const key of Object.values(PROGRESS_KEYS)) storage.setItem(key, '1');
+    storage.setItem('rv:v1:sync:x', '1');
+    storage.setItem('rv:v1:account:seen', '1');
+    clearDeviceProgress(storage);
+    expect([...storage.data.keys()].sort()).toEqual(['rv:v1:account:seen', 'rv:v1:sync:x']);
+  });
+
+  it('does nothing without storage', () => {
+    expect(() => clearDeviceProgress(null)).not.toThrow();
+  });
+});
+
+describe('forgetDevice', () => {
+  it('clears storage and hands back a store with nothing held in memory either', async () => {
+    const storage = new FakeStorage();
+    const before = createLocalStore(storage);
+    await before.markSurahRead(2);
+    await before.saveNote('68:4', 'a line');
+    storage.failWrites = true;
+    await before.setBookmark('68:4', true);
+    expect(await before.getBookmarks()).toEqual(['68:4']);
+    storage.failWrites = false;
+
+    const after = forgetDevice(storage);
+    expect(await after.getReadSurahs()).toEqual({});
+    expect(await after.getAllNotes()).toEqual([]);
+    expect(await after.getBookmarks()).toEqual([]);
+    expect([...storage.data.keys()]).toEqual([]);
+  });
+
+  it('reaches storage through a getter too', async () => {
+    const storage = new FakeStorage();
+    await createLocalStore(storage).markSurahRead(1);
+    const after = forgetDevice(() => storage);
+    expect(await after.getReadSurahs()).toEqual({});
+  });
+});
+
+describe('PREF_LIMITS', () => {
+  it('are the bounds the saved sizes are held to', async () => {
+    const store = createLocalStore(new FakeStorage());
+    const low = await store.setPrefs({ arabicSize: 0, translationSize: 0 });
+    expect(low.arabicSize).toBe(PREF_LIMITS.arabicSize.min);
+    expect(low.translationSize).toBe(PREF_LIMITS.translationSize.min);
+    const high = await store.setPrefs({ arabicSize: 999, translationSize: 999 });
+    expect(high.arabicSize).toBe(PREF_LIMITS.arabicSize.max);
+    expect(high.translationSize).toBe(PREF_LIMITS.translationSize.max);
   });
 });

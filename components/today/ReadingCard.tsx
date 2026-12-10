@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { profileHref } from '@/lib/profile/tab';
 import type { ReadingView } from '@/lib/today/view';
 import { Kicker } from './Kicker';
 import styles from './ReadingCard.module.css';
@@ -12,10 +13,11 @@ interface ReadingCardProps {
   tall: boolean;
   storyLabel: string;
   startLabel: string;
+  changeGoalLabel: string;
 }
 
 /** Today's reading (board §2, the tall bento card). `null` while progress loads: same shape, no text. */
-export function ReadingCard({ view, tall, storyLabel, startLabel }: ReadingCardProps) {
+export function ReadingCard({ view, tall, storyLabel, startLabel, changeGoalLabel }: ReadingCardProps) {
   return (
     <TodayCard
       labelledBy={view ? 'rd-h' : undefined}
@@ -56,9 +58,14 @@ export function ReadingCard({ view, tall, storyLabel, startLabel }: ReadingCardP
       </div>
       <div className={styles.actions}>
         {view ? (
-          <Button href={view.startHref} iconEnd={<Icon name="arrow" size={16} />}>
-            {startLabel}
-          </Button>
+          <>
+            <Button href={view.startHref} iconEnd={<Icon name="arrow" size={16} />}>
+              {startLabel}
+            </Button>
+            <Button variant="link" href={profileHref('goal')} className={styles.changeGoal}>
+              {changeGoalLabel}
+            </Button>
+          </>
         ) : (
           <Skeleton width={170} height={48} shape="pill" />
         )}

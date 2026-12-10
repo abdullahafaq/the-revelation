@@ -11,6 +11,7 @@ import { ayahFromHash, isStoryHash, noteFromHash } from '@/lib/quran/route-param
 import { parseVerseKey } from '@/lib/quran/verse-key';
 import { type BookmarkHome, intentsToReplay, mergeLoaded, withBookmark } from '@/lib/reader/bookmarks';
 import { readerKeyAction } from '@/lib/reader/keys';
+import { chosenReciterId } from '@/lib/reader/reciter';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
 import { useRecitation } from '@/lib/reader/use-recitation';
@@ -131,9 +132,7 @@ export function Reader({ data, t }: ReaderProps) {
     [],
   );
 
-  const reciterId = data.reciters.some((r) => r.id === prefs.reciterId)
-    ? (prefs.reciterId ?? data.defaultReciterId)
-    : data.defaultReciterId;
+  const reciterId = chosenReciterId(data.reciters, prefs.reciterId, data.defaultReciterId);
   const recitation = useRecitation({
     surah: surah.number,
     reciterId,

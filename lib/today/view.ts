@@ -54,6 +54,8 @@ export interface SeasonView {
   /** `main` is the gold pill; otherwise the glass one (the countdown). */
   action: { label: string; href: string; main: boolean };
   link: { label: string; href: string } | null;
+  /** Ramadan's tonight juz, which the reader can mark as read from the card; null on other days. */
+  juz: number | null;
 }
 
 export interface StoryView {
@@ -199,6 +201,7 @@ export function dayView(data: TodayData, t: T, now: Date, season: TodaySeason): 
         }),
         action: { label: t.ramadanButton, href: readerHref(first.surah, first.from), main: true },
         link: null,
+        juz: season.night,
       };
     }
   } else if (season.kind === 'friday') {
@@ -209,6 +212,7 @@ export function dayView(data: TodayData, t: T, now: Date, season: TodaySeason): 
       text: t.fridayText,
       action: { label: t.fridayButton, href: readerHref(kahf.number), main: true },
       link: kahf.hasStory ? { label: t.fridayLink, href: storyHref(kahf.number) } : null,
+      juz: null,
     };
   } else if (season.kind === 'countdown') {
     const title =
@@ -226,6 +230,7 @@ export function dayView(data: TodayData, t: T, now: Date, season: TodaySeason): 
       text: t.countdownText,
       action: { label: t.countdownButton, href: readerHref(content.countdownSurah), main: false },
       link: null,
+      juz: null,
     };
   }
 
