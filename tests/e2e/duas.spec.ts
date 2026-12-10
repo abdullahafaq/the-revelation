@@ -117,6 +117,43 @@ test.describe('duas', () => {
     );
   });
 
+  test("Back after closing a dua doesn't reopen it", async ({ page }) => {
+    test.slow();
+    await page.goto('/duas');
+    await page.locator(`main a[href="/duas#${firstId}"]`).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(firstTitle);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('radiogroup')).toBeVisible();
+    await expect(page).toHaveURL(/\/duas$/);
+    // The card that opened the dua has focus again.
+    await expect(page.locator(`main a[href="/duas#${firstId}"]`)).toBeFocused();
+
+    // Nothing to go back to before the list, so Back stays on it rather than reopening the dua.
+    await page.goBack();
+    await expect(page.getByRole('radiogroup')).toBeVisible();
+    await expect(page).not.toHaveURL(new RegExp(`#${firstId}$`));
+  });
+
+  test('a direct load of a dua never shows the list', async ({ page }) => {
+    test.slow();
+    // Counts the frames in which the list's switch is visible, from the first one.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __listFrames: number };
+      w.__listFrames = 0;
+      const tick = () => {
+        const list = document.querySelector('[role="radiogroup"]');
+        if (list && getComputedStyle(list).visibility !== 'hidden') w.__listFrames++;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.goto(`/duas#${firstId}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(firstTitle);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as unknown as { __listFrames: number }).__listFrames)).toBe(0);
+    await expect(page.locator('html')).not.toHaveAttribute('data-dua-pending', '');
+  });
+
   test('an unknown fragment shows the list', async ({ page }) => {
     test.slow();
     await page.goto('/duas#nope');
