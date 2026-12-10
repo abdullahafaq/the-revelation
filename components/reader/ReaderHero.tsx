@@ -18,6 +18,8 @@ interface ReaderHeroProps {
   /** Only surahs with "behind" paragraphs get the story button (owner, 8 Dec). */
   story: { label: string; onOpen(): void } | null;
   info: { label: string; onOpen(): void };
+  /** Opens ambient mode from the top of the page, not only from the reader bar once scrolled. */
+  ambient: { label: string; onOpen(): void };
   /** "Continue from 68:12 →" when the last session stopped part-way through this surah. */
   resume: { label: string; onResume(): void } | null;
 }
@@ -91,6 +93,14 @@ export function ReaderHero(props: ReaderHeroProps) {
             onClick={props.onListen}
           >
             {props.listenLabel}
+          </Button>
+          <Button
+            variant="glass"
+            tone="art"
+            icon={<Icon name="ambient" size={14} />}
+            onClick={props.ambient.onOpen}
+          >
+            {props.ambient.label}
           </Button>
           {props.story ? (
             <Button variant="glass" tone="art" onClick={props.story.onOpen}>

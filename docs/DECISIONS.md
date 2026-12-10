@@ -571,6 +571,12 @@ Ayah marks and joining across coloured spans were fine. **What QF sends:** on wo
 
 **Why:** Quran recitation must reach the listener unaltered as served by Quran Foundation (CLAUDE.md rule 2). **Revisit when:** never.
 
+### D-094 · 2026-12-10 · Ambient mode gets its own player; the reader takes over on exit
+
+**Decision:** ambient mode plays through its own `useRecitation` instance and audio element, not the reader's. Opening it pauses the reader and starts ambient from the ayah playing, or else the ayah on screen. Closing it stops ambient, scrolls the reader to the ayah ambient reached and, if ambient was playing, carries on from that ayah with the reader's own player, so the verse buttons, word highlight and follow-along track it as usual. Focus returns to whichever button opened ambient. The surah header also gets an **Ambient mode** button next to Listen, since the reader bar's button only appears after scrolling.
+
+**Why:** with one shared player, the owner found that after opening and closing ambient the verse play buttons and highlight stopped matching what was playing (10 Dec). Two players with a clean hand-off keep each one simple. **Revisit when:** ambient needs to keep playing in the background while the reader is browsed.
+
 ### D-096 · 2026-12-10 · Explore hub and shorter top-level nav
 
 **Decision:** the top-level navigation groups Feelings, Duas, Story mode and They Ask You under **Explore** (`/explore`), shortening desktop pills to four (`Today · Quran · Journey · Explore`, plus search and profile) and the phone tab bar to five (`Today · Quran · Journey · Explore · Profile`). Active-path matching is content-driven via an optional `children` path list on each `content/site.json` → `nav` entry (`isNavItemActive` in `lib/nav/active.ts`), so Explore stays active on `/explore`, `/feelings`, `/feelings/*`, `/duas`, `/story` and `/they-ask` without hardcoded paths in `NavBar`. The `/explore` hub reads its hero painting and painted card grid from `content/explore.json` (zod-checked by `pnpm content:check`), so adding a new section later is one JSON entry. `/explore` uses the hidden-route pattern (`HIDDEN_PAGES.explore` → `app/(app)/cached/explore/[view]`, `revalidate = 518400`, D-037) with zero QF calls. **KV budget (D-031, D-039):** adds 1 cached page entry (`/explore`). **Why:** keeps the phone tab bar at five comfortable targets and stops the nav from crowding as new content sections land. **Revisit when:** Explore grows past 6–8 cards and needs grouping.

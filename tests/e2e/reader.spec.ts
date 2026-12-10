@@ -348,16 +348,21 @@ test.describe('Ambient mode', () => {
       await silenceAudio(page);
       await page.goto('/quran/68');
 
-      // Scroll past the hero so ReaderBar (with Ambient button) slides in.
-      await page.locator('main #ayah-2').scrollIntoViewIfNeeded();
-      const ambientBtn = page.getByRole('button', { name: 'Enter ambient mode' });
+      // The surah header's Ambient mode button opens it from the top of the page, at ayah 1.
+      const ambientBtn = page.getByRole('button', { name: 'Ambient mode', exact: true });
       await expect(ambientBtn).toBeVisible();
       await ambientBtn.click();
 
       const dialog = page.getByRole('dialog', { name: /Ambient mode, Al-Qalam/ });
       await expect(dialog).toBeVisible();
       // The page behind ambient must be inert / out of the accessibility tree while open.
-      await expect(page.getByRole('button', { name: 'Play 68:1', exact: true })).toHaveCount(0);
+      // showModal makes the reader inert: its verse buttons can't take focus while ambient is open.
+      const behindFocusable = await page.evaluate(() => {
+        const button = document.querySelector<HTMLButtonElement>('main #ayah-1 button');
+        button?.focus();
+        return button !== null && document.activeElement === button;
+      });
+      expect(behindFocusable).toBe(false);
       await expect(page.getByRole('region', { name: 'Audio player' })).toHaveCount(0);
       // Pause right away so the 1.5 s silence fixture does not end and auto-advance mid-test.
       const pauseBtn = dialog.getByRole('button', { name: 'Pause' });
@@ -368,7 +373,11 @@ test.describe('Ambient mode', () => {
       await expect(dialog.locator('p[lang="ar"]')).not.toBeEmpty();
       await axe(page);
 
+      // The controls tuck away after 3 s without input (the axe scan takes longer); a mouse move brings them back.
+      const wake = () => page.mouse.move(viewport.width / 2, viewport.height / 2 + 7);
+
       // Switch to Plain and back to Painting.
+      await wake();
       const plainBtn = dialog.getByRole('button', { name: 'Plain', exact: true });
       const paintingBtn = dialog.getByRole('button', { name: 'Painting', exact: true });
       await plainBtn.click();
@@ -376,12 +385,14 @@ test.describe('Ambient mode', () => {
       await expect(dialog.locator('img')).toHaveCount(0);
       await axe(page);
 
+      await wake();
       await paintingBtn.click();
       await expect(dialog).toHaveAttribute('data-bg', 'painting');
       await expect(dialog.locator('img')).toBeVisible();
 
       // Step to the next ayah.
       const beforeAyah = (await dialog.locator('p[lang="ar"]').textContent()) ?? '';
+      await wake();
       await dialog.getByRole('button', { name: 'Next verse' }).click();
       await expect(dialog.locator('p[lang="ar"]')).not.toHaveText(beforeAyah);
 
@@ -393,6 +404,13 @@ test.describe('Ambient mode', () => {
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
       await expect(ambientBtn).toBeFocused();
+
+      // Ambient has its own player: after closing it, a verse's own play button still plays and
+      // tracks that verse in the reader (the bug owner hit on 10 Dec).
+      await page.locator('main #ayah-1').scrollIntoViewIfNeeded();
+      await page.getByRole('button', { name: 'Play 68:1', exact: true }).click();
+      await expect(page.locator('#ayah-1')).toHaveAttribute('data-audio', /playing|paused/);
+      await expect(page.getByRole('region', { name: 'Audio player' })).toContainText('68:1');
     });
   }
 });

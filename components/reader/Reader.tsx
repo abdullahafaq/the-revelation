@@ -184,6 +184,8 @@ export function Reader({ data, t }: ReaderProps) {
   const [ambientEnded, setAmbientEnded] = useState(false);
   const [ambientPinBar, setAmbientPinBar] = useState(false);
   const ambientButtonRef = useRef<HTMLButtonElement>(null);
+  /** Whichever button opened ambient (the header's or the reader bar's), so closing returns there. */
+  const ambientTrigger = useRef<HTMLElement | null>(null);
   const ambientOpenRef = useRef(false);
   ambientOpenRef.current = ambientOpen;
   const [sheet, setSheet] = useState<StudyPanelState>({ view: null, open: false });
@@ -240,6 +242,14 @@ export function Reader({ data, t }: ReaderProps) {
 
   const reciterId = chosenReciterId(data.reciters, prefs.reciterId, data.defaultReciterId);
   const recitation = useRecitation({
+    surah: surah.number,
+    reciterId,
+    ensureLoaded: pages.ensureLoaded,
+    onError: () => toast({ message: t.surah.playerError }),
+  });
+  // Ambient mode has its own player, so opening and closing it never leaves the reader's verse
+  // buttons, highlight and follow-along out of step with what is actually playing (D-094).
+  const ambientRecitation = useRecitation({
     surah: surah.number,
     reciterId,
     ensureLoaded: pages.ensureLoaded,
@@ -664,58 +674,81 @@ export function Reader({ data, t }: ReaderProps) {
       setAmbientAyah(1);
       setAmbientEnded(false);
       setAmbientOpen(true);
-      void recitation.playFrom(firstKey);
+      void ambientRecitation.playFrom(firstKey);
     }
-  }, [surah.number, firstKey, recitation.playFrom]);
+  }, [surah.number, firstKey, ambientRecitation.playFrom]);
 
   const activePlayingAyah = playingKey ? Number(playingKey.split(':')[1]) : null;
+  const ambientPlayingKey =
+    ambientRecitation.state === 'off' ? null : (ambientRecitation.current?.verseKey ?? null);
+  const ambientPlayingAyah = ambientPlayingKey ? Number(ambientPlayingKey.split(':')[1]) : null;
+  const ambientActive = ambientRecitation.state === 'playing' || ambientRecitation.state === 'loading';
   useEffect(() => {
-    if (ambientOpen && activePlayingAyah !== null) {
-      setAmbientAyah(activePlayingAyah);
-      if (recitation.state === 'playing') setAmbientEnded(false);
+    if (ambientOpen && ambientPlayingAyah !== null) {
+      setAmbientAyah(ambientPlayingAyah);
+      if (ambientRecitation.state === 'playing') setAmbientEnded(false);
     }
-  }, [ambientOpen, activePlayingAyah, recitation.state]);
+  }, [ambientOpen, ambientPlayingAyah, ambientRecitation.state]);
 
   const openAmbient = useCallback(() => {
+    // Ambient picks up where the reader is: the ayah playing, else the one on screen.
     const startAyah = activePlayingAyah ?? current ?? 1;
+    ambientTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (recitation.state === 'playing' || recitation.state === 'loading') recitation.pause();
     setAmbientAyah(startAyah);
     setAmbientEnded(false);
     setAaOpen(false);
     setAmbientOpen(true);
-    const key = `${surah.number}:${startAyah}`;
     void pages.ensureLoaded(startAyah);
-    if (recitation.state === 'paused' && activePlayingAyah === startAyah) {
-      recitation.toggle(key);
-    } else if (recitation.state !== 'playing' && recitation.state !== 'loading') {
-      void recitation.playFrom(key);
-    }
-  }, [activePlayingAyah, current, surah.number, pages.ensureLoaded, recitation]);
+    void ambientRecitation.playFrom(`${surah.number}:${startAyah}`);
+  }, [activePlayingAyah, current, surah.number, pages.ensureLoaded, recitation, ambientRecitation]);
 
   const exitAmbient = useCallback(() => {
-    const returnAyah = activePlayingAyah ?? ambientAyah;
+    // Closing lands the reader on the ayah ambient reached and, if it was playing, carries on
+    // there with the reader's own player, so the verse buttons and highlight follow as usual.
+    const returnAyah = ambientPlayingAyah ?? ambientAyah;
+    const wasPlaying = ambientActive;
+    ambientRecitation.stop();
     setAmbientOpen(false);
     setAmbientEnded(false);
     setAmbientPinBar(true);
+    userScrolledAt.current = 0;
     void scrollToAyah(returnAyah);
+    if (wasPlaying) void recitation.playFrom(`${surah.number}:${returnAyah}`);
     requestAnimationFrame(() => {
-      ambientButtonRef.current?.focus();
+      const trigger = ambientTrigger.current;
+      (trigger?.isConnected ? trigger : ambientButtonRef.current)?.focus({ preventScroll: true });
     });
     window.setTimeout(() => setAmbientPinBar(false), 1200);
-  }, [activePlayingAyah, ambientAyah, scrollToAyah]);
+  }, [
+    ambientPlayingAyah,
+    ambientAyah,
+    ambientActive,
+    ambientRecitation,
+    recitation,
+    surah.number,
+    scrollToAyah,
+  ]);
 
   const stepAmbient = useCallback(
     (dir: 1 | -1) => {
-      const base = recitation.state === 'playing' ? (activePlayingAyah ?? ambientAyah) : ambientAyah;
+      const base = ambientRecitation.state === 'playing' ? (ambientPlayingAyah ?? ambientAyah) : ambientAyah;
       const next = Math.min(surah.versesCount, Math.max(1, base + dir));
       if (next === base) return;
       setAmbientAyah(next);
       setAmbientEnded(false);
       void pages.ensureLoaded(next);
-      if (recitation.state === 'playing' || recitation.state === 'loading') {
-        void recitation.playFrom(`${surah.number}:${next}`);
-      }
+      if (ambientActive) void ambientRecitation.playFrom(`${surah.number}:${next}`);
     },
-    [activePlayingAyah, ambientAyah, surah.versesCount, surah.number, pages.ensureLoaded, recitation],
+    [
+      ambientPlayingAyah,
+      ambientAyah,
+      ambientActive,
+      surah.versesCount,
+      surah.number,
+      pages.ensureLoaded,
+      ambientRecitation,
+    ],
   );
 
   const continueAmbientNext = useCallback(
@@ -727,7 +760,8 @@ export function Reader({ data, t }: ReaderProps) {
   );
 
   const ambientNextSurah = nextAmbientSurah(prefs.roadOrder, data.neighbours);
-  const shownAmbientAyah = recitation.state === 'playing' ? (activePlayingAyah ?? ambientAyah) : ambientAyah;
+  const shownAmbientAyah =
+    ambientRecitation.state === 'playing' ? (ambientPlayingAyah ?? ambientAyah) : ambientAyah;
 
   return (
     <div
@@ -751,6 +785,7 @@ export function Reader({ data, t }: ReaderProps) {
             : null
         }
         info={{ label: t.surah.surahInfoButton, onOpen: () => openSheet({ kind: 'info' }) }}
+        ambient={{ label: t.surah.ambientHeroButton, onOpen: openAmbient }}
         resume={
           resumeAyah === null
             ? null
@@ -932,8 +967,8 @@ export function Reader({ data, t }: ReaderProps) {
           image={data.image}
           verses={verses}
           ayahNumber={shownAmbientAyah}
-          playing={recitation.state === 'playing' || recitation.state === 'loading'}
-          loading={recitation.state === 'loading'}
+          playing={ambientActive}
+          loading={ambientRecitation.state === 'loading'}
           reciters={data.reciters}
           calmReciterIds={data.calmReciterIds}
           reciterId={reciterId}
@@ -944,18 +979,18 @@ export function Reader({ data, t }: ReaderProps) {
           surahEnded={ambientEnded}
           onTogglePlay={() => {
             const key = `${surah.number}:${shownAmbientAyah}`;
-            if (recitation.state === 'paused' && activePlayingAyah !== shownAmbientAyah) {
-              void recitation.playFrom(key);
+            if (ambientRecitation.state === 'paused' && ambientPlayingAyah !== shownAmbientAyah) {
+              void ambientRecitation.playFrom(key);
             } else {
-              recitation.toggle(key);
+              ambientRecitation.toggle(key);
             }
           }}
-          onPause={recitation.pause}
+          onPause={ambientRecitation.pause}
           onStep={stepAmbient}
           onReciter={(id) => updatePrefs({ reciterId: id })}
           onBackground={(ambientBackground) => updatePrefs({ ambientBackground })}
           onTextSize={(dir) => updatePrefs(stepAmbientTextSize(prefs, dir))}
-          onSetVolume={recitation.setVolume}
+          onSetVolume={ambientRecitation.setVolume}
           onContinueNext={continueAmbientNext}
           onClearEnded={() => setAmbientEnded(false)}
           onExit={exitAmbient}

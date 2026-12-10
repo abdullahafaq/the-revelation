@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FeelingsNote } from '@/components/feelings/FeelingsNote';
 import { AyahText } from '@/components/story/AyahText';
 import { PlayAyah } from '@/components/story/PlayAyah';
@@ -70,6 +70,37 @@ export function TheyAskList({
   const [translationRetry, setTranslationRetry] = useState(0);
   const [retriedVerses, setRetriedVerses] = useState<Readonly<Record<string, StoryAyah>>>({});
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const listTop = useRef<HTMLDivElement>(null);
+
+  // A shared link (#new-moons) opens with that question first.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (data.questions.some((q) => q.id === id)) setChosen(id);
+  }, [data.questions]);
+
+  const choose = useCallback((id: string | null) => {
+    setChosen(id);
+    const url = id ? `#${id}` : window.location.pathname + window.location.search;
+    window.history.replaceState(null, '', url);
+    // Bring the start of the list into view: the chosen card now sits there, just below the menu.
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    listTop.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }, []);
+
+  const ordered = useMemo(() => {
+    if (!chosen) return data.questions;
+    const first = data.questions.find((q) => q.id === chosen);
+    return first ? [first, ...data.questions.filter((q) => q.id !== chosen)] : data.questions;
+  }, [data.questions, chosen]);
+
+  const groups = useMemo(
+    () =>
+      (['makkah', 'madinah'] as const)
+        .map((place) => ({ place, questions: data.questions.filter((q) => q.place === place) }))
+        .filter((g) => g.questions.length > 0),
+    [data.questions],
+  );
 
   const clip = useAyahClip({
     reciterId,
@@ -105,7 +136,8 @@ export function TheyAskList({
           signal: controller.signal,
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return (await res.json()) as Record<string, string>;
+        const body = (await res.json()) as { texts?: Record<string, string> };
+        return body.texts ?? {};
       }),
     )
       .then((chunks) => {
@@ -154,124 +186,153 @@ export function TheyAskList({
   return (
     <div className={styles.body}>
       <nav aria-label={t.theyAsk.topicsAria} className={styles.topics}>
-        <ul className={styles.topicList}>
-          {data.questions.map((q) => (
-            <li key={q.id}>
-              <a href={`#${q.id}`} className={styles.chip}>
-                {q.topic}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <p className={styles.topicsHeading}>{t.theyAsk.topicsHeading}</p>
+        <button
+          type="button"
+          className={styles.chip}
+          aria-pressed={chosen === null}
+          onClick={() => choose(null)}
+        >
+          {t.theyAsk.showAll}
+        </button>
+        {groups.map((g) => (
+          <div key={g.place} className={styles.topicGroup}>
+            <p className={styles.groupLabel}>{placeLabel(g.place)}</p>
+            <ul className={styles.topicList}>
+              {g.questions.map((q) => (
+                <li key={q.id}>
+                  <button
+                    type="button"
+                    className={styles.chip}
+                    aria-pressed={chosen === q.id}
+                    onClick={() => choose(q.id)}
+                  >
+                    {q.topic}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
 
-      {translationError ? (
-        <div className={styles.notice} role="status">
-          <p className={styles.noticeText}>
-            {fill(t.theyAsk.translationError ?? '', { fallback: t.defaultTranslationName })}
-          </p>
-          <button
-            type="button"
-            className={styles.retryButton}
-            onClick={() => setTranslationRetry((n) => n + 1)}
-          >
-            {t.theyAsk.tryAgain}
-          </button>
-        </div>
-      ) : null}
+      <div className={styles.main} ref={listTop}>
+        {translationError ? (
+          <div className={styles.notice} role="status">
+            <p className={styles.noticeText}>
+              {fill(t.theyAsk.translationError ?? '', { fallback: t.defaultTranslationName })}
+            </p>
+            <button
+              type="button"
+              className={styles.retryButton}
+              onClick={() => setTranslationRetry((n) => n + 1)}
+            >
+              {t.theyAsk.tryAgain}
+            </button>
+          </div>
+        ) : null}
 
-      <section aria-label={t.theyAsk.questionsAria} className={styles.list}>
-        {data.questions.map((q) => {
-          const multi = q.verses.length > 1;
-          return (
-            <article key={q.id} id={q.id} aria-labelledby={`${q.id}-heading`} className={styles.card}>
-              <header className={styles.cardHeader}>
-                <div className={styles.metaRow}>
-                  <span className={styles.topic}>{q.topic}</span>
-                  <span className={styles.place}>{placeLabel(q.place)}</span>
-                </div>
-                <h2 id={`${q.id}-heading`} className={styles.question}>
-                  {q.question}
-                </h2>
-                <p className={styles.asker}>
-                  <span>
-                    <span className={styles.askedLabel}>{t.theyAsk.askedBy}</span> {q.asker}
-                  </span>
-                  <span className={styles.dot} aria-hidden="true">
-                    ·
-                  </span>
-                  <span>{fill(t.theyAsk.surahRef ?? '', { surah: q.surahName, number: q.surah })}</span>
-                </p>
-              </header>
+        <section aria-label={t.theyAsk.questionsAria} className={styles.list}>
+          {ordered.map((q) => {
+            const multi = q.verses.length > 1;
+            return (
+              <article
+                key={q.id}
+                id={q.id}
+                aria-labelledby={`${q.id}-heading`}
+                className={styles.card}
+                data-chosen={chosen === q.id || undefined}
+              >
+                <header className={styles.cardHeader}>
+                  <div className={styles.metaRow}>
+                    <span className={styles.topic}>{q.topic}</span>
+                    <span className={styles.place}>{placeLabel(q.place)}</span>
+                  </div>
+                  <h2 id={`${q.id}-heading`} className={styles.question}>
+                    {q.question}
+                  </h2>
+                  <p className={styles.asker}>
+                    <span>
+                      <span className={styles.askedLabel}>{t.theyAsk.askedBy}</span> {q.asker}
+                    </span>
+                    <span className={styles.dot} aria-hidden="true">
+                      ·
+                    </span>
+                    <span>{fill(t.theyAsk.surahRef ?? '', { surah: q.surahName, number: q.surah })}</span>
+                  </p>
+                </header>
 
-              <div className={styles.verses}>
-                {q.verses.map((v) => {
-                  const ayah = v.ayah ?? retriedVerses[v.key] ?? null;
-                  const playing = ayah !== null && clip.playing === ayah.key;
-                  const translated = translationMap[v.key];
-                  return (
-                    <div key={v.key} className={styles.verseBlock} data-playing={playing || undefined}>
-                      <div className={styles.verseTop}>
-                        <span className={styles.verseKey}>{multi ? `${v.surahName} · ${v.key}` : v.key}</span>
-                        {ayah ? <PlayAyah ayah={ayah} clip={clip} size="end" tone="ink" t={t} /> : null}
-                      </div>
-
-                      {ayah ? (
-                        <AyahText
-                          ayah={ayah}
-                          arabicClassName={styles.arabic}
-                          translationClassName={styles.translation}
-                          translationText={translated}
-                          tone="ivory"
-                        >
-                          <div className={styles.rule} aria-hidden="true">
-                            <Divider />
-                          </div>
-                        </AyahText>
-                      ) : (
-                        <div className={styles.verseError}>
-                          <p className={styles.verseErrorText}>{t.theyAsk.verseError}</p>
-                          <button
-                            type="button"
-                            className={styles.retryButton}
-                            disabled={retryingKey === v.key}
-                            onClick={() => void retryVerse(v)}
-                          >
-                            {t.theyAsk.tryAgain}
-                          </button>
+                <div className={styles.verses}>
+                  {q.verses.map((v) => {
+                    const ayah = v.ayah ?? retriedVerses[v.key] ?? null;
+                    const playing = ayah !== null && clip.playing === ayah.key;
+                    const translated = translationMap[v.key];
+                    return (
+                      <div key={v.key} className={styles.verseBlock} data-playing={playing || undefined}>
+                        <div className={styles.verseTop}>
+                          <span className={styles.verseKey}>
+                            {multi ? `${v.surahName} · ${v.key}` : v.key}
+                          </span>
+                          {ayah ? <PlayAyah ayah={ayah} clip={clip} size="end" tone="ink" t={t} /> : null}
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
 
-              <div className={styles.story}>
-                <p className={styles.context}>{q.context}</p>
-                {q.note ? <p className={styles.note}>{q.note}</p> : null}
-              </div>
+                        {ayah ? (
+                          <AyahText
+                            ayah={ayah}
+                            arabicClassName={styles.arabic}
+                            translationClassName={styles.translation}
+                            translationText={translated}
+                            tone="ivory"
+                          >
+                            <div className={styles.rule} aria-hidden="true">
+                              <Divider />
+                            </div>
+                          </AyahText>
+                        ) : (
+                          <div className={styles.verseError}>
+                            <p className={styles.verseErrorText}>{t.theyAsk.verseError}</p>
+                            <button
+                              type="button"
+                              className={styles.retryButton}
+                              disabled={retryingKey === v.key}
+                              onClick={() => void retryVerse(v)}
+                            >
+                              {t.theyAsk.tryAgain}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
 
-              <footer className={styles.cardFooter}>
-                <p className={styles.source}>
-                  <span>{fill(t.theyAsk.sourceLine ?? '', { source: q.source })}</span>{' '}
-                  <Link href={tafsirHref(q.surah, q.firstAyah)} className={styles.link}>
-                    {t.theyAsk.readTafsir} <span aria-hidden="true">→</span>
+                <div className={styles.story}>
+                  <p className={styles.context}>{q.context}</p>
+                  {q.note ? <p className={styles.note}>{q.note}</p> : null}
+                </div>
+
+                <footer className={styles.cardFooter}>
+                  <p className={styles.source}>
+                    <span>{fill(t.theyAsk.sourceLine ?? '', { source: q.source })}</span>{' '}
+                    <Link href={tafsirHref(q.surah, q.firstAyah)} className={styles.link}>
+                      {t.theyAsk.readTafsir} <span aria-hidden="true">→</span>
+                    </Link>
+                  </p>
+                  <Link href={readerHref(q.surah, q.firstAyah)} className={styles.link}>
+                    {t.theyAsk.readSurah} <span aria-hidden="true">→</span>
                   </Link>
-                </p>
-                <Link href={readerHref(q.surah, q.firstAyah)} className={styles.link}>
-                  {t.theyAsk.readSurah} <span aria-hidden="true">→</span>
-                </Link>
-              </footer>
-            </article>
-          );
-        })}
-      </section>
+                </footer>
+              </article>
+            );
+          })}
+        </section>
 
-      <FeelingsNote
-        text={t.theyAsk.safetyNote ?? ''}
-        reportLabel={t.theyAsk.reportErrorLink ?? ''}
-        reportHref={reportHref}
-      />
+        <FeelingsNote
+          text={t.theyAsk.safetyNote ?? ''}
+          reportLabel={t.theyAsk.reportErrorLink ?? ''}
+          reportHref={reportHref}
+        />
+      </div>
     </div>
   );
 }
