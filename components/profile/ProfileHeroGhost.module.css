@@ -1,0 +1,37 @@
+.kicker {
+  height: var(--text-md);
+}
+
+.name {
+  width: var(--profile-skeleton-name-w);
+  height: var(--profile-name);
+}
+
+.line {
+  width: var(--profile-skeleton-line-w);
+  max-width: 100%;
+  height: var(--text-md);
+}
+
+.signIn,
+.signOut {
+  flex: none;
+  height: var(--tap);
+}
+
+.signIn {
+  width: var(--profile-skeleton-sign-in-w);
+}
+
+.signOut {
+  display: none;
+  width: var(--profile-skeleton-sign-out-w);
+}
+
+:global([data-account="in"]) .signOut {
+  display: block;
+}
+
+:global([data-account="in"]) .signIn {
+  display: none;
+}

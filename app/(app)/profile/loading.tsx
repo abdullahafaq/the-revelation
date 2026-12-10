@@ -1,14 +1,13 @@
-import { AccountCardSkeleton } from '@/components/account/AccountCardSkeleton';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { copy, copyGroup } from '@/lib/content/copy';
-import styles from './page.module.css';
+import { ProfileSkeleton } from '@/components/profile/ProfileSkeleton';
+import { copy } from '@/lib/content/copy';
+import { getSite } from '@/lib/content/site';
 
 export default function Loading() {
   return (
-    <div className={styles.page} role="status" aria-busy="true">
-      <span className="visually-hidden">{copy('common.loading')}</span>
-      <Skeleton shape="text" width="8ch" className={styles.headingSkeleton} />
-      <AccountCardSkeleton copy={copyGroup('account')} />
-    </div>
+    <ProfileSkeleton
+      imageKey={getSite().heroes.profile}
+      badgeLabel={copy('profile.guestName')}
+      loadingLabel={copy('common.loading')}
+    />
   );
 }

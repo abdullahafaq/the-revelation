@@ -7,6 +7,7 @@ import type {
 import type { Chapter } from '../qf/types.ts';
 import type { ChapterMeta, JuzMeta } from '../quran/meta.ts';
 import { toTodayImage } from '../today/to-today-image.ts';
+import { chapterOfSurahs } from './chapter-of.ts';
 import { juzRangeLabel, juzStart } from './juz.ts';
 import type { JourneyChapter, JourneyData, JourneyJuz, JourneyStretch, JourneySurah } from './types.ts';
 
@@ -36,13 +37,8 @@ export function buildJourneyData(input: JourneyInput): JourneyData {
   const storyOf = new Map(input.stories.map((s) => [s.number, s]));
   const ordinalOf = new Map(input.order.map((n, i) => [n, i + 1]));
 
-  // A surah without a story file yet stays with its neighbour so each chapter is still one run.
-  const chapterOf = new Map<number, number>();
-  let last = input.chapters[0]?.id ?? 1;
-  for (const n of input.order) {
-    last = storyOf.get(n)?.chapter ?? last;
-    chapterOf.set(n, last);
-  }
+  const chapterOf = chapterOfSurahs(input.order, input.stories, input.chapters);
+  const last = input.chapters[0]?.id ?? 1;
 
   const surahs: JourneySurah[] = input.meta.map((meta) => {
     const qf = names.get(meta.number);

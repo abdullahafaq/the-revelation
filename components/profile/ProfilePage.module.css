@@ -1,0 +1,20 @@
+/* Profile board: the 1120 px column the open tab's panel sits in, 22 px under the tabs. */
+
+.body {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: calc(var(--account-page-max) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--space-4) var(--gutter) var(--space-12);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--profile-panel-gap);
+}
+
+.panel[hidden] {
+  display: none;
+}

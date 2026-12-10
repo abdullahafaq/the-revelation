@@ -998,6 +998,26 @@
   --account-row-pad: var(--space-5-5);
   --account-gap: var(--space-5-5);
 
+  /* Profile board, hero and tabs: the badge, the name, and the frosted tab control that sticks under the nav. */
+  --profile-badge: 88px;
+  --profile-badge-gap: 22px;
+  --profile-badge-initial: 36px;
+  --profile-name: 54px;
+  --profile-tab-top: calc(var(--nav-h) - 10px);
+  --profile-tab-pad: var(--space-1);
+  --profile-tab-gap: var(--space-0-5);
+  --profile-band-fade: 22px;
+  --profile-badge-ink: var(--journey-stop-read-ink);
+  --profile-skeleton-name-w: 9ch;
+  --profile-skeleton-line-w: 26ch;
+  --profile-skeleton-sign-in-w: 196px;
+  --profile-skeleton-sign-out-w: 112px;
+  --profile-panel-gap: var(--space-5-5);
+  --profile-grid-gap: var(--space-4);
+  --profile-skeleton-tab-w: 104px;
+  --profile-skeleton-stat-h: 132px;
+  --profile-skeleton-block-h: 260px;
+
   /* Feelings (Comfort board): the grid of feelings, and one feeling's reading card. Phone values below. */
   --feel-title: 60px;
   --feel-lead: 18px;
@@ -1169,6 +1189,14 @@
 @media (max-width: 743px) {
   :root {
     --gutter: 20px;
+    --profile-badge: 68px;
+    --profile-badge-gap: 14px;
+    --profile-badge-initial: 28px;
+    --profile-name: 40px;
+    --profile-tab-top: calc(var(--nav-h) - 4px);
+    --profile-tab-pad: 0px;
+    --profile-tab-gap: var(--space-1-5);
+    --profile-grid-gap: var(--space-3);
     --land-hero-h: max(600px, 100svh);
     --nav-h: 54px;
     --nav-top: 10px;

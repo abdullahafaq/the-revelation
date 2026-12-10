@@ -1,0 +1,44 @@
+/* Profile board, hero: the badge, then the kicker / name / line stack, and the sign button on the
+   right, all standing on the painting's lower edge. */
+
+.row {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--profile-badge-gap);
+  /* Lets the row reach the hero's height, so it sits at the bottom of the painting. */
+  min-height: calc(var(--hero-h) - var(--nav-reserve) - var(--hero-pad) - var(--space-10));
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  min-width: 200px;
+}
+
+.kicker {
+  min-height: calc(var(--text-md) * 1.5);
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  color: var(--on-art-2);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--profile-name);
+  font-weight: var(--weight-light);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.line {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--on-art-2);
+}

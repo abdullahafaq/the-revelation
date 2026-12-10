@@ -1,0 +1,47 @@
+.badge {
+  position: relative;
+  flex: none;
+  width: var(--profile-badge);
+  height: var(--profile-badge);
+}
+
+.star {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.45));
+}
+
+.top {
+  stop-color: var(--gold-300);
+}
+
+.bottom {
+  stop-color: var(--gold-600);
+}
+
+.fill {
+  stroke: var(--on-art);
+  stroke-width: 0.5;
+}
+
+.inner {
+  fill: none;
+  stroke: rgb(42 28 5 / 0.35);
+  stroke-width: 0.35;
+}
+
+.initial {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--profile-badge-initial);
+  color: var(--profile-badge-ink);
+  text-shadow: none;
+}

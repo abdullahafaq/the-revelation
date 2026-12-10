@@ -77,7 +77,8 @@
     "quran": "scene.makkah-predawn",
     "feelings": "scene.desert-night",
     "duas": "scene.makkah-predawn",
-    "duasCalligraphy": "calligraphy.duas"
+    "duasCalligraphy": "calligraphy.duas",
+    "profile": "scene.makkah-predawn"
   },
   "signIn": true,
   "quran": {
