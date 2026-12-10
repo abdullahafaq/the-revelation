@@ -11,7 +11,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.45));
+  filter: var(--profile-badge-drop);
 }
 
 .top {
@@ -29,7 +29,7 @@
 
 .inner {
   fill: none;
-  stroke: rgb(42 28 5 / 0.35);
+  stroke: var(--profile-badge-inner);
   stroke-width: 0.35;
 }
 

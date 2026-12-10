@@ -82,7 +82,7 @@
 
 .tab[aria-selected="true"] {
   background: var(--ivory-50);
-  box-shadow: 0 1px 4px rgb(27 26 46 / 0.14);
+  box-shadow: var(--profile-tab-on-shadow);
   font-weight: var(--weight-semibold);
 }
 

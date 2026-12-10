@@ -123,12 +123,12 @@
 
 .sign {
   position: absolute;
-  top: -52px;
-  left: -2px;
-  padding: 3px 9px;
+  top: calc(-1 * var(--profile-road-sign-lift));
+  left: calc(-1 * var(--profile-road-post-w));
+  padding: var(--profile-road-sign-pad);
   border-radius: var(--radius-xs);
   background: var(--profile-road-post);
-  font-size: 10px;
+  font-size: var(--profile-road-sign-text);
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--on-dark);
@@ -137,20 +137,20 @@
 
 .post {
   position: absolute;
-  top: -44px;
-  left: -1px;
-  width: 2px;
-  height: 44px;
-  border-radius: 1px;
+  top: calc(-1 * var(--profile-road-post-h));
+  left: calc(var(--profile-road-post-w) / -2);
+  width: var(--profile-road-post-w);
+  height: var(--profile-road-post-h);
+  border-radius: calc(var(--profile-road-post-w) / 2);
   background: var(--profile-road-post);
 }
 
 .glow {
   position: absolute;
-  top: -40px;
-  left: -40px;
-  width: 80px;
-  height: 80px;
+  top: calc(var(--profile-road-glow-size) / -2);
+  left: calc(var(--profile-road-glow-size) / -2);
+  width: var(--profile-road-glow-size);
+  height: var(--profile-road-glow-size);
   border-radius: 50%;
   background: var(--profile-road-glow);
   animation: breathe var(--dur-breathe) ease-in-out infinite;
@@ -191,8 +191,8 @@
 }
 
 .check {
-  width: 13px;
-  height: 13px;
+  width: var(--profile-road-check);
+  height: var(--profile-road-check);
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;

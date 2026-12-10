@@ -1009,6 +1009,10 @@
   --profile-tab-gap: var(--space-0-5);
   --profile-band-fade: 22px;
   --profile-badge-ink: var(--journey-stop-read-ink);
+  --profile-badge-drop: drop-shadow(0 10px 22px rgb(0 0 0 / 0.45));
+  --profile-badge-inner: rgb(42 28 5 / 0.35);
+  --profile-hero-text-min: 200px;
+  --profile-tab-on-shadow: 0 1px 4px rgb(27 26 46 / 0.14);
   --profile-skeleton-name-w: 9ch;
   --profile-skeleton-line-w: 26ch;
   --profile-skeleton-sign-in-w: 196px;
@@ -1026,6 +1030,10 @@
   --profile-journal-thumb-w: 92px;
   --profile-journal-thumb-h: 92px;
   --profile-journal-thumb-r: 16px;
+  --profile-journal-rail-line: linear-gradient(180deg, rgb(217 164 65 / 0.5), rgb(217 164 65 / 0.08));
+  --profile-journal-dot: 9px;
+  --profile-journal-dot-halo: 0 0 0 4px var(--ivory-200);
+  --profile-journal-menu-min: 140px;
 
   /* Profile board, Overview: the road card, the four stats, the chapters and week cards, the reflection. */
   --profile-card-radius: 26px;
@@ -1038,6 +1046,14 @@
   --profile-road-stop: 24px;
   --profile-road-stop-current: 34px;
   --profile-road-stop-label: 11px;
+  /* A chapter's sign on its post, 52 px over the road, with the glow and the read stop's check. */
+  --profile-road-sign-lift: 52px;
+  --profile-road-sign-pad: 3px 9px;
+  --profile-road-sign-text: 10px;
+  --profile-road-post-w: 2px;
+  --profile-road-post-h: 44px;
+  --profile-road-glow-size: 80px;
+  --profile-road-check: 13px;
   --profile-road-shadow: rgb(70 48 20 / 0.1);
   --profile-road-edge: #a9875c;
   --profile-road-sand: #e4cea4;
@@ -1059,9 +1075,14 @@
   --profile-stat-ring: 40px;
   --profile-stat-label: 13px;
   --profile-chapter-bar: 140px;
+  --profile-chapter-num-w: 22px;
+  --profile-chapter-count-w: 40px;
+  --profile-chapter-row-h: 30px;
   --profile-week-bar-h: 110px;
   --profile-week-bar-min: 6px;
   --profile-week-bar-zero: 3px;
+  --profile-week-bar-w: 28px;
+  --profile-week-bar-r: 6px 6px 3px 3px;
   --profile-week-chart-min: 150px;
   --profile-reflection-clamp: 5;
 

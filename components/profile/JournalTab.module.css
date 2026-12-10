@@ -66,7 +66,7 @@
   bottom: var(--space-2);
   left: 0;
   width: 1px;
-  background: linear-gradient(180deg, rgb(217 164 65 / 0.5), rgb(217 164 65 / 0.08));
+  background: var(--profile-journal-rail-line);
 }
 
 .item {
@@ -77,12 +77,13 @@
   content: "";
   position: absolute;
   top: var(--space-6);
-  left: calc(-1 * var(--profile-journal-rail) - 4px);
-  width: 9px;
-  height: 9px;
+  /* Centred on the 1 px rail. */
+  left: calc(-1 * var(--profile-journal-rail) - var(--profile-journal-dot) / 2 + 0.5px);
+  width: var(--profile-journal-dot);
+  height: var(--profile-journal-dot);
   border-radius: 50%;
   background: var(--gold-500);
-  box-shadow: 0 0 0 4px var(--ivory-200);
+  box-shadow: var(--profile-journal-dot-halo);
 }
 
 .entry {
@@ -120,7 +121,7 @@
 .menu {
   display: flex;
   flex-direction: column;
-  min-width: 140px;
+  min-width: var(--profile-journal-menu-min);
   margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
 }
 

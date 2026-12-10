@@ -19,10 +19,12 @@
 
 .row {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) var(--profile-chapter-bar) 40px;
+  grid-template-columns:
+    var(--profile-chapter-num-w) minmax(0, 1fr) var(--profile-chapter-bar)
+    var(--profile-chapter-count-w);
   align-items: center;
   gap: var(--space-3);
-  min-height: 30px;
+  min-height: var(--profile-chapter-row-h);
 }
 
 .number {
