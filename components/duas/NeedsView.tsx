@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { activeNeed } from '@/lib/duas/need-spy';
-import { fill } from '@/lib/text/template';
 import { DuaCard } from './DuaCard';
 import { DuasCount } from './DuasCount';
 import { useDuasSession } from './DuasSession';
@@ -109,16 +108,7 @@ export function NeedsView() {
                   const lastOdd = need.duaIds.length % 2 === 1 && j === need.duaIds.length - 1;
                   return (
                     <li key={id} className={lastOdd ? styles.span : undefined}>
-                      <DuaCard
-                        dua={dua}
-                        variant="need"
-                        top={dua.eyebrow}
-                        label={fill(t.duas.needCardAria, {
-                          eyebrow: dua.eyebrow.toLowerCase(),
-                          need: need.label.toLowerCase(),
-                          ref: dua.ref,
-                        })}
-                      />
+                      <DuaCard dua={dua} variant="need" top={dua.eyebrow} />
                     </li>
                   );
                 })}

@@ -37,12 +37,7 @@ export function PeopleTimeline() {
                   if (!dua) return null;
                   return (
                     <li key={id}>
-                      <DuaCard
-                        dua={dua}
-                        variant="person"
-                        top={dua.when}
-                        label={fill(t.duas.cardAria, { name: person.name, moment: dua.when, ref: dua.ref })}
-                      />
+                      <DuaCard dua={dua} variant="person" top={dua.when} />
                     </li>
                   );
                 })}

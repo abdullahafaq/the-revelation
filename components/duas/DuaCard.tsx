@@ -12,21 +12,13 @@ interface DuaCardProps {
   /** The prophets' cards lead with the moment it was said; the needs' with who said it. */
   variant: 'person' | 'need';
   top: string;
-  /** What a screen reader hears for the whole card, since its text is Arabic and English together. */
-  label: string;
 }
 
 /** One dua in a list (Duas board): the words and where they are from. Opens the dua's reading card. */
-export function DuaCard({ dua, variant, top, label }: DuaCardProps) {
+export function DuaCard({ dua, variant, top }: DuaCardProps) {
   const { rememberScroll } = useDuasSession();
   return (
-    <a
-      href={duaHref(dua.id)}
-      className={styles.card}
-      data-variant={variant}
-      aria-label={label}
-      onClick={rememberScroll}
-    >
+    <a href={duaHref(dua.id)} className={styles.card} data-variant={variant} onClick={rememberScroll}>
       <span className={styles.top}>{top}</span>
       <AyahText
         ayah={dua.ayah}
