@@ -1016,7 +1016,47 @@
   --profile-grid-gap: var(--space-4);
   --profile-skeleton-tab-w: 104px;
   --profile-skeleton-stat-h: 132px;
-  --profile-skeleton-block-h: 260px;
+  --profile-skeleton-block-h: 420px;
+  --profile-skeleton-road-h: 300px;
+  --profile-skeleton-reflection-h: 170px;
+
+  /* Profile board, Overview: the road card, the four stats, the chapters and week cards, the reflection. */
+  --profile-card-radius: 26px;
+  --profile-card-pad: 24px 28px;
+  --profile-road-pad-x: 28px;
+  --profile-road-pad: 26px var(--profile-road-pad-x) 14px;
+  --profile-road-title: 28px;
+  --profile-road-h: 150px;
+  --profile-road-fade: 7%;
+  --profile-road-stop: 24px;
+  --profile-road-stop-current: 34px;
+  --profile-road-stop-label: 11px;
+  --profile-road-shadow: rgb(70 48 20 / 0.1);
+  --profile-road-edge: #a9875c;
+  --profile-road-sand: #e4cea4;
+  --profile-road-lit: #ebc06a;
+  --profile-road-track: rgb(92 64 30 / 0.45);
+  --profile-road-post: var(--journey-road-edge);
+  --profile-road-stop-unread: #1b1d3a;
+  --profile-road-stop-ring: rgb(245 239 228 / 0.7);
+  --profile-road-stop-halo: 0 0 0 2px rgb(255 236 190 / 0.45), 0 6px 12px -6px rgb(27 26 46 / 0.5);
+  --profile-road-stop-lift: 0 6px 12px -6px rgb(27 26 46 / 0.5);
+  --profile-road-glow: radial-gradient(
+    circle,
+    rgb(240 196 106 / 0.6) 0%,
+    rgb(240 196 106 / 0.2) 42%,
+    rgb(240 196 106 / 0) 70%
+  );
+  --profile-stat-pad: 22px 24px;
+  --profile-stat-num: 44px;
+  --profile-stat-ring: 40px;
+  --profile-stat-label: 13px;
+  --profile-chapter-bar: 140px;
+  --profile-week-bar-h: 110px;
+  --profile-week-bar-min: 6px;
+  --profile-week-bar-zero: 3px;
+  --profile-week-chart-min: 150px;
+  --profile-reflection-clamp: 5;
 
   /* Profile board §11, the settings rows' segmented pills (segRows), and #goal's scroll and gold flash. */
   --profile-seg-h: 34px;
@@ -1207,6 +1247,16 @@
     --profile-tab-pad: 0px;
     --profile-tab-gap: var(--space-1-5);
     --profile-grid-gap: var(--space-3);
+    --profile-card-pad: 20px 20px;
+    --profile-road-pad-x: 20px;
+    --profile-road-pad: 22px var(--profile-road-pad-x) 12px;
+    --profile-road-title: 24px;
+    --profile-road-h: 130px;
+    --profile-stat-pad: 16px 16px 18px;
+    --profile-stat-num: 34px;
+    --profile-stat-ring: 30px;
+    --profile-stat-label: 12px;
+    --profile-chapter-bar: 48px;
     --land-hero-h: max(600px, 100svh);
     --nav-h: 54px;
     --nav-top: 10px;

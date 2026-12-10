@@ -1,0 +1,236 @@
+/* Profile board §2, "Your road": the title and its two actions over the board's own 1000 x 150 road
+   (a window of stops in revelation order), faded out at both edges. */
+
+.card {
+  composes: card from "./OverviewCard.module.css";
+  grid-column: 1 / -1;
+  gap: var(--space-1);
+  padding: var(--profile-road-pad);
+  overflow: hidden;
+  border-radius: var(--profile-card-radius);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3-5) var(--space-6);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--profile-road-title);
+  font-weight: 300;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.15;
+}
+
+.next {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3-5);
+}
+
+.box {
+  position: relative;
+  height: var(--profile-road-h);
+  margin: 0 calc(-1 * var(--profile-road-pad-x));
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 var(--profile-road-fade),
+    #000 calc(100% - var(--profile-road-fade)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 var(--profile-road-fade),
+    #000 calc(100% - var(--profile-road-fade)),
+    transparent 100%
+  );
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bed,
+.edge,
+.sand,
+.lit,
+.track {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.bed {
+  stroke: var(--profile-road-shadow);
+  stroke-width: 34;
+}
+
+.edge {
+  stroke: var(--profile-road-edge);
+  stroke-width: 24;
+}
+
+.sand {
+  stroke: var(--profile-road-sand);
+  stroke-width: 19;
+}
+
+.lit {
+  stroke: var(--profile-road-lit);
+  stroke-width: 19;
+  opacity: 0.95;
+}
+
+.track {
+  stroke: var(--profile-road-track);
+  stroke-dasharray: 3 10;
+  stroke-width: 1.4;
+}
+
+.spot {
+  --size: var(--profile-road-stop);
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.spotCurrent {
+  --size: var(--profile-road-stop-current);
+}
+
+.sign {
+  position: absolute;
+  top: -52px;
+  left: -2px;
+  padding: 3px 9px;
+  border-radius: var(--radius-xs);
+  background: var(--profile-road-post);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--on-dark);
+  white-space: nowrap;
+}
+
+.post {
+  position: absolute;
+  top: -44px;
+  left: -1px;
+  width: 2px;
+  height: 44px;
+  border-radius: 1px;
+  background: var(--profile-road-post);
+}
+
+.glow {
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--profile-road-glow);
+  animation: breathe var(--dur-breathe) ease-in-out infinite;
+}
+
+.stop {
+  position: absolute;
+  top: calc(var(--size) / -2);
+  left: calc(var(--size) / -2);
+  display: flex;
+  width: var(--size);
+  height: var(--size);
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--profile-road-stop-ring);
+  border-radius: 50%;
+  background: var(--profile-road-stop-unread);
+  box-shadow: var(--profile-road-stop-lift);
+  font-size: var(--profile-road-stop-label);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--on-dark);
+}
+
+.read {
+  border: 0;
+  background: var(--gold-500);
+  box-shadow: var(--profile-road-stop-halo);
+  color: var(--journey-stop-read-ink);
+}
+
+.current {
+  border: 2px solid var(--gold-glow);
+  background: var(--navy-700);
+  font-size: var(--text-sm);
+  color: var(--gold-ring);
+}
+
+.check {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.name {
+  position: absolute;
+  top: calc(var(--size) / 2 + var(--space-2));
+  left: 0;
+  transform: translateX(-50%);
+  font-size: var(--profile-road-stop-label);
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.nameCurrent {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    animation: none;
+  }
+}

@@ -1,0 +1,27 @@
+import 'server-only';
+import { getRevelationOrder } from '../content/revelation-order.ts';
+import { getChapters } from '../qf/content.ts';
+import { getChapterMeta } from '../quran/chapters.ts';
+
+/** What the Overview needs about the 114 surahs, worked out once when the page renders (D-037). */
+export interface OverviewData {
+  /** Surah number to its English name (QF), for every page of the profile. */
+  names: Record<number, string>;
+  /** Surahs in revelation order. */
+  order: number[];
+  /** Ayahs per surah, indexed by surah number minus one. */
+  ayahCounts: number[];
+  /** The Madani surahs; every other one is Makkan. */
+  madani: number[];
+}
+
+/** One QF call for the names; a QfError is left to throw, as Today does. */
+export async function loadOverviewData(): Promise<OverviewData> {
+  const [chapters, meta] = [await getChapters(), getChapterMeta()];
+  return {
+    names: Object.fromEntries(chapters.map((chapter) => [chapter.number, chapter.nameSimple])),
+    order: [...getRevelationOrder()],
+    ayahCounts: meta.map((chapter) => chapter.versesCount),
+    madani: meta.filter((chapter) => chapter.revelationPlace === 'madinah').map((chapter) => chapter.number),
+  };
+}

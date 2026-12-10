@@ -1,0 +1,97 @@
+/* Profile board §3, one of the four even stats: label, big number, optional ring, line, thin bar. */
+
+.card {
+  composes: card from "./OverviewCard.module.css";
+  grid-column: span 3;
+  gap: var(--space-1-5);
+  padding: var(--profile-stat-pad);
+  border-radius: var(--radius-md);
+}
+
+.label {
+  overflow: hidden;
+  font-size: var(--profile-stat-label);
+  font-weight: 600;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.figure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2-5);
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: var(--profile-stat-num);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display);
+  line-height: 1;
+}
+
+.of {
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.ring {
+  flex: none;
+  width: var(--profile-stat-ring);
+  height: var(--profile-stat-ring);
+  transform: rotate(-90deg);
+}
+
+.ringTrack {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 3.5;
+}
+
+.ringFill {
+  fill: none;
+  stroke: var(--gold-500);
+  stroke-linecap: round;
+  stroke-width: 3.5;
+}
+
+.line {
+  margin-top: auto;
+  font-size: var(--profile-stat-label);
+  color: var(--ink-muted);
+}
+
+.bar {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.fill {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--gold-500);
+}
+
+@media (max-width: 999px) {
+  .card {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 743px) {
+  .card {
+    grid-column: span 1;
+  }
+}

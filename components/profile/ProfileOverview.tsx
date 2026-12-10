@@ -1,0 +1,300 @@
+'use client';
+
+import { ErrorState } from '@/components/ui/ErrorState';
+import { currentChapter, type RoadChapter } from '@/lib/profile/chapter';
+import { latestNote } from '@/lib/profile/latest-note';
+import type { OverviewData } from '@/lib/profile/load-overview';
+import {
+  ayahsRead,
+  balance,
+  chapterProgress,
+  isRollingWeek,
+  nextUnread,
+  percent,
+  roadStops,
+  roadWindow,
+  splitMinutes,
+  weekBars,
+} from '@/lib/profile/overview';
+import { profileHref } from '@/lib/profile/tab';
+import { useOverviewProgress } from '@/lib/profile/use-overview-progress';
+import { readingMinutes } from '@/lib/quran/reading-time';
+import { noteHref, readerHref } from '@/lib/quran/route-params';
+import { HIDDEN_PAGES } from '@/lib/routes/hidden-pages';
+import { fill } from '@/lib/text/template';
+import { useNarrow } from '@/lib/ui/use-narrow';
+import { ChaptersCard } from './ChaptersCard';
+import { LatestReflection } from './LatestReflection';
+import styles from './ProfileOverview.module.css';
+import { ProfileRoad, type RoadSign } from './ProfileRoad';
+import { OverviewSkeleton } from './ProfileSkeleton';
+import { StatCard } from './StatCard';
+import { WeekCard } from './WeekCard';
+
+interface OverviewCopy {
+  roadEyebrow: string;
+  roadTitle: string;
+  roadTitleComplete: string;
+  roadNext: string;
+  roadComplete: string;
+  roadSign: string;
+  roadTimeMinutes: string;
+  roadTimeHours: string;
+  roadTimeHoursOnly: string;
+  readNextButton: string;
+  openJourneyLink: string;
+  statSurahsLabel: string;
+  statSurahsOf: string;
+  statSurahsNext: string;
+  statSurahsDone: string;
+  statJuzLabel: string;
+  statJuzOf: string;
+  statJuzDone: string;
+  statJuzToGo: string;
+  statAyahsLabel: string;
+  statAyahsLine: string;
+  statReflectionsLabel: string;
+  statReflectionsLine: string;
+  chaptersHeading: string;
+  chapterAria: string;
+  balanceEmpty: string;
+  balanceLine: string;
+  balanceMostlyMakkan: string;
+  balanceMostlyMadani: string;
+  balanceEven: string;
+  weekHeading: string;
+  weekCountRolling: string;
+  weekCountRollingOne: string;
+  weekCountThisWeek: string;
+  weekCountThisWeekOne: string;
+  weekEmptyRolling: string;
+  weekEmpty: string;
+  weekAriaSurahs: string;
+  weekRangeRolling: string;
+  weekRangeThisWeek: string;
+  weekDayLetters: string;
+  latestReflectionEyebrow: string;
+  allReflectionsLink: string;
+  reflectEmptyText: string;
+  reflectFirstButton: string;
+  reflectionMeta: string;
+}
+
+interface ProfileOverviewProps {
+  copy: OverviewCopy;
+  data: OverviewData;
+  chapters: readonly RoadChapter[];
+  /** Locale for the reflection's date, from content. */
+  dateLocale: string;
+  loadingLabel: string;
+  error: { title: string; body: string; retry: string };
+}
+
+function minutesLabel(copy: OverviewCopy, total: number): string {
+  const { hours, minutes } = splitMinutes(total);
+  if (hours === 0) return fill(copy.roadTimeMinutes, { n: minutes });
+  return minutes === 0
+    ? fill(copy.roadTimeHoursOnly, { h: hours })
+    : fill(copy.roadTimeHours, { h: hours, m: minutes });
+}
+
+/** The Overview tab (board §2 to §6): the road, four stats, the chapters, this week and the latest reflection. */
+export function ProfileOverview({
+  copy,
+  data,
+  chapters,
+  dateLocale,
+  loadingLabel,
+  error,
+}: ProfileOverviewProps) {
+  const { progress, retry } = useOverviewProgress();
+  const narrow = useNarrow();
+
+  if (progress.status === 'loading') {
+    return (
+      <div role="status" aria-busy="true">
+        <span className="visually-hidden">{loadingLabel}</span>
+        <OverviewSkeleton />
+      </div>
+    );
+  }
+  if (progress.status === 'error') {
+    return (
+      <div className={styles.grid}>
+        <div className={styles.error}>
+          <ErrorState title={error.title} body={error.body} retryLabel={error.retry} onRetry={retry} />
+        </div>
+      </div>
+    );
+  }
+
+  const { readSurahs, readJuz, notes } = progress;
+  const name = (surah: number) => data.names[surah] ?? '';
+  const readCount = Object.keys(readSurahs).length;
+  const juzCount = Object.keys(readJuz).length;
+  const next = nextUnread(readSurahs, data.order);
+  const ayahs = ayahsRead(readSurahs, data.ayahCounts);
+  const ayahTotal = data.ayahCounts.reduce((sum, count) => sum + count, 0);
+  const chapterTitle = currentChapter(chapters, readSurahs) ?? '';
+  const chapterOf = new Map(chapters.flatMap((chapter) => chapter.surahs.map((surah) => [surah, chapter])));
+
+  const stops = roadStops(roadWindow(data.order, next, narrow ? 5 : 8), readSurahs, next).map((stop) => ({
+    ...stop,
+    // A phone has room for only the current stop's name.
+    name: narrow && !stop.current ? '' : name(stop.surah),
+  }));
+  const signs: RoadSign[] = [];
+  stops.forEach((stop, index) => {
+    const before = stops[index - 1];
+    const chapter = chapterOf.get(stop.surah);
+    if (before && chapter && chapterOf.get(before.surah) !== chapter) {
+      signs.push({
+        index,
+        text: fill(copy.roadSign, { chapter: chapter.title, year: chapter.years.split('–')[0] ?? '' }),
+      });
+    }
+  });
+
+  const rows = chapterProgress(chapters, readSurahs, next).map((chapter) => ({
+    ...chapter,
+    count: `${chapter.read}/${chapter.total}`,
+    percent: percent(chapter.read, chapter.total),
+    aria: fill(copy.chapterAria, {
+      n: chapter.number,
+      title: chapter.title,
+      read: chapter.read,
+      total: chapter.total,
+    }),
+    started: chapter.read > 0,
+    done: chapter.total > 0 && chapter.read === chapter.total,
+  }));
+  const { makkan, madani, lean } = balance(readSurahs, new Set(data.madani));
+  const leanNote = {
+    makkan: copy.balanceMostlyMakkan,
+    madani: copy.balanceMostlyMadani,
+    even: copy.balanceEven,
+  };
+  const balanceNote =
+    lean === null ? copy.balanceEmpty : fill(copy.balanceLine, { makkan, madani, note: leanNote[lean] });
+
+  const now = new Date();
+  const bars = weekBars(readSurahs, now);
+  const rolling = isRollingWeek(now);
+  const weekTotal = bars.reduce((sum, bar) => sum + bar.count, 0);
+  const weekMax = Math.max(1, ...bars.map((bar) => bar.count));
+  const letters = copy.weekDayLetters.split(' ');
+  const weekLine =
+    weekTotal === 0
+      ? rolling
+        ? copy.weekEmptyRolling
+        : copy.weekEmpty
+      : fill(
+          weekTotal === 1
+            ? rolling
+              ? copy.weekCountRollingOne
+              : copy.weekCountThisWeekOne
+            : rolling
+              ? copy.weekCountRolling
+              : copy.weekCountThisWeek,
+          { n: weekTotal },
+        );
+
+  const latest = latestNote(notes);
+  const nextSurah = next === null ? null : name(next);
+
+  return (
+    <div className={styles.grid}>
+      <ProfileRoad
+        eyebrow={copy.roadEyebrow}
+        heading={
+          next === null
+            ? copy.roadTitleComplete
+            : fill(copy.roadTitle, { n: Math.min(114, readCount + 1), chapter: chapterTitle })
+        }
+        nextLine={
+          next === null
+            ? copy.roadComplete
+            : fill(copy.roadNext, {
+                surah: nextSurah ?? '',
+                time: minutesLabel(copy, readingMinutes(data.ayahCounts[next - 1] ?? 0)),
+              })
+        }
+        read={
+          next === null
+            ? null
+            : { label: fill(copy.readNextButton, { surah: nextSurah ?? '' }), href: readerHref(next) }
+        }
+        journey={{ label: copy.openJourneyLink, href: HIDDEN_PAGES.journey }}
+        stops={stops}
+        signs={signs}
+        narrow={narrow}
+      />
+      <StatCard
+        label={copy.statSurahsLabel}
+        value={String(readCount)}
+        of={copy.statSurahsOf}
+        line={nextSurah === null ? copy.statSurahsDone : fill(copy.statSurahsNext, { surah: nextSurah })}
+        percent={percent(readCount, data.order.length)}
+      />
+      <StatCard
+        label={copy.statJuzLabel}
+        value={String(juzCount)}
+        of={copy.statJuzOf}
+        line={juzCount >= 30 ? copy.statJuzDone : fill(copy.statJuzToGo, { n: 30 - juzCount })}
+        percent={percent(juzCount, 30)}
+        ring={percent(juzCount, 30)}
+      />
+      <StatCard
+        label={copy.statAyahsLabel}
+        value={ayahs.toLocaleString('en')}
+        line={copy.statAyahsLine}
+        percent={percent(ayahs, ayahTotal)}
+      />
+      <StatCard
+        label={copy.statReflectionsLabel}
+        value={notes.length.toLocaleString('en')}
+        line={copy.statReflectionsLine}
+      />
+      <ChaptersCard heading={copy.chaptersHeading} rows={rows} note={balanceNote} />
+      <WeekCard
+        heading={copy.weekHeading}
+        line={weekLine}
+        ariaLabel={fill(copy.weekAriaSurahs, {
+          range: rolling ? copy.weekRangeRolling : copy.weekRangeThisWeek,
+          values: bars.map((bar) => bar.count).join(', '),
+        })}
+        days={bars.map((bar) => ({
+          letter: letters[bar.weekday] ?? '',
+          count: bar.count,
+          ratio: bar.count / weekMax,
+          today: bar.today,
+        }))}
+      />
+      <LatestReflection
+        eyebrow={copy.latestReflectionEyebrow}
+        note={
+          latest
+            ? {
+                text: latest.note.text,
+                meta: fill(copy.reflectionMeta, {
+                  surah: name(latest.surah),
+                  key: latest.note.key,
+                  date: new Date(latest.note.updatedAt).toLocaleDateString(dateLocale, {
+                    day: 'numeric',
+                    month: 'long',
+                  }),
+                }),
+                href: noteHref(latest.surah, latest.ayah),
+              }
+            : null
+        }
+        allLink={{ label: copy.allReflectionsLink, href: profileHref('journal') }}
+        empty={{
+          text: copy.reflectEmptyText,
+          label: copy.reflectFirstButton,
+          href: readerHref(next ?? 1),
+        }}
+      />
+    </div>
+  );
+}

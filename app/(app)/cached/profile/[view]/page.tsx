@@ -4,11 +4,14 @@ import { AccountRow } from '@/components/account/AccountRow';
 import { PaintedHero } from '@/components/layout/PaintedHero';
 import { GoalSetting } from '@/components/profile/GoalSetting';
 import { ProfileHero } from '@/components/profile/ProfileHero';
+import { ProfileOverview } from '@/components/profile/ProfileOverview';
 import { ProfilePage } from '@/components/profile/ProfilePage';
 import { copy, copyGroup, pageCopy } from '@/lib/content/copy';
 import { getLanding } from '@/lib/content/landing';
 import { getSite } from '@/lib/content/site';
+import { getToday } from '@/lib/content/today';
 import { loadChapterSurahs } from '@/lib/profile/load-chapters';
+import { loadOverviewData } from '@/lib/profile/load-overview';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
 
 // Reached only through the /profile rewrite; proxy.ts 404s this path when asked for directly (D-037).
@@ -38,7 +41,7 @@ export default async function Page({ params }: Props) {
   const account = copyGroup('account');
   const here = site.nav.find((item) => item.id === 'profile')?.href ?? '/';
   const signInHref = `${getLanding().links.signIn}?next=${encodeURIComponent(here)}`;
-  const chapters = await loadChapterSurahs();
+  const [chapters, overview] = await Promise.all([loadChapterSurahs(), loadOverviewData()]);
 
   return (
     <ProfilePage
@@ -69,7 +72,67 @@ export default async function Page({ params }: Props) {
         </PaintedHero>
       }
       panels={{
-        overview: null,
+        overview: (
+          <ProfileOverview
+            copy={{
+              roadEyebrow: profile.roadEyebrow,
+              roadTitle: profile.roadTitle,
+              roadTitleComplete: profile.roadTitleComplete,
+              roadNext: profile.roadNext,
+              roadComplete: profile.roadComplete,
+              roadSign: profile.roadSign,
+              roadTimeMinutes: profile.roadTimeMinutes,
+              roadTimeHours: profile.roadTimeHours,
+              roadTimeHoursOnly: profile.roadTimeHoursOnly,
+              readNextButton: profile.readNextButton,
+              openJourneyLink: profile.openJourneyLink,
+              statSurahsLabel: profile.statSurahsLabel,
+              statSurahsOf: profile.statSurahsOf,
+              statSurahsNext: profile.statSurahsNext,
+              statSurahsDone: profile.statSurahsDone,
+              statJuzLabel: profile.statJuzLabel,
+              statJuzOf: profile.statJuzOf,
+              statJuzDone: profile.statJuzDone,
+              statJuzToGo: profile.statJuzToGo,
+              statAyahsLabel: profile.statAyahsLabel,
+              statAyahsLine: profile.statAyahsLine,
+              statReflectionsLabel: profile.statReflectionsLabel,
+              statReflectionsLine: profile.statReflectionsLine,
+              chaptersHeading: profile.chaptersHeading,
+              chapterAria: profile.chapterAria,
+              balanceEmpty: profile.balanceEmpty,
+              balanceLine: profile.balanceLine,
+              balanceMostlyMakkan: profile.balanceMostlyMakkan,
+              balanceMostlyMadani: profile.balanceMostlyMadani,
+              balanceEven: profile.balanceEven,
+              weekHeading: profile.weekHeading,
+              weekCountRolling: profile.weekCountRolling,
+              weekCountRollingOne: profile.weekCountRollingOne,
+              weekCountThisWeek: profile.weekCountThisWeek,
+              weekCountThisWeekOne: profile.weekCountThisWeekOne,
+              weekEmptyRolling: profile.weekEmptyRolling,
+              weekEmpty: profile.weekEmpty,
+              weekAriaSurahs: profile.weekAriaSurahs,
+              weekRangeRolling: profile.weekRangeRolling,
+              weekRangeThisWeek: profile.weekRangeThisWeek,
+              weekDayLetters: profile.weekDayLetters,
+              latestReflectionEyebrow: profile.latestReflectionEyebrow,
+              allReflectionsLink: profile.allReflectionsLink,
+              reflectEmptyText: profile.reflectEmptyText,
+              reflectFirstButton: profile.reflectFirstButton,
+              reflectionMeta: profile.reflectionMeta,
+            }}
+            data={overview}
+            chapters={chapters}
+            dateLocale={getToday().dateLocale}
+            loadingLabel={copy('common.loading')}
+            error={{
+              title: copy('common.errorTitle'),
+              body: copy('common.errorBody'),
+              retry: copy('common.tryAgain'),
+            }}
+          />
+        ),
         journal: null,
         bookmarks: null,
         // The goal and account rows move into the Settings panel proper with the rest of Settings.

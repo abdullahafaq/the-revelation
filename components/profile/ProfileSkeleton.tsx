@@ -3,6 +3,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { ProfileBadge } from './ProfileBadge';
 import hero from './ProfileHero.module.css';
 import { ProfileHeroGhost } from './ProfileHeroGhost';
+import overview from './ProfileOverview.module.css';
 import styles from './ProfileSkeleton.module.css';
 
 interface ProfileSkeletonProps {
@@ -14,7 +15,22 @@ interface ProfileSkeletonProps {
 const STAT_SLOTS = ['one', 'two', 'three', 'four'];
 const TAB_SLOTS = ['overview', 'journal', 'bookmarks', 'settings'];
 
-/** The page as it will be (hero, tabs, the Overview grid), under the shimmer until the real one arrives. */
+/** The Overview's cards as blocks of their own size, so the page doesn't jump when they arrive. */
+export function OverviewSkeleton() {
+  return (
+    <div className={overview.grid} aria-hidden="true">
+      <Skeleton className={styles.road} />
+      {STAT_SLOTS.map((slot) => (
+        <Skeleton key={slot} className={styles.stat} />
+      ))}
+      <Skeleton className={styles.chapters} />
+      <Skeleton className={styles.week} />
+      <Skeleton className={styles.reflection} />
+    </div>
+  );
+}
+
+/** The page as it will be (hero, tabs, the Overview), under the shimmer until the real one arrives. */
 export function ProfileSkeleton({ imageKey, badgeLabel, loadingLabel }: ProfileSkeletonProps) {
   return (
     <div role="status" aria-busy="true">
@@ -30,12 +46,8 @@ export function ProfileSkeleton({ imageKey, badgeLabel, loadingLabel }: ProfileS
           <Skeleton key={slot} shape="pill" width="var(--profile-skeleton-tab-w)" height="var(--tap)" />
         ))}
       </div>
-      <div className={styles.grid} aria-hidden="true">
-        {STAT_SLOTS.map((slot) => (
-          <Skeleton key={slot} className={styles.stat} />
-        ))}
-        <Skeleton className={styles.block} />
-        <Skeleton className={styles.block} />
+      <div className={styles.page}>
+        <OverviewSkeleton />
       </div>
     </div>
   );

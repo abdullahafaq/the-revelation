@@ -8,33 +8,57 @@
   overflow: hidden;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--profile-grid-gap);
+.page {
   box-sizing: border-box;
   max-width: calc(var(--account-page-max) + 2 * var(--gutter));
   margin: 0 auto;
   padding: var(--space-4) var(--gutter) var(--space-12);
 }
 
+/* Each block is the height and column span of the card that replaces it. */
+.road {
+  grid-column: 1 / -1;
+  height: var(--profile-skeleton-road-h);
+  border-radius: var(--profile-card-radius);
+}
+
 .stat {
+  grid-column: span 3;
   height: var(--profile-skeleton-stat-h);
   border-radius: var(--radius-md);
 }
 
-.block {
-  grid-column: span 2;
+.chapters {
+  grid-column: span 7;
   height: var(--profile-skeleton-block-h);
-  border-radius: var(--radius-md);
+  border-radius: var(--profile-card-radius);
+}
+
+.week {
+  grid-column: span 5;
+  height: var(--profile-skeleton-block-h);
+  border-radius: var(--profile-card-radius);
+}
+
+.reflection {
+  grid-column: 1 / -1;
+  height: var(--profile-skeleton-reflection-h);
+  border-radius: var(--profile-card-radius);
+}
+
+@media (max-width: 999px) {
+  .stat {
+    grid-column: span 6;
+  }
+
+  .chapters,
+  .week {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 743px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .block {
-    grid-column: 1 / -1;
+  .stat {
+    grid-column: span 1;
   }
 }
