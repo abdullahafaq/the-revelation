@@ -73,6 +73,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         defaultReciterId: 1,
         hiddenReciters: [],
         calmReciters: [],
+        quranComVerseUrl: 'https://example.com/{surah}/{ayah}',
       },
     },
     copy: {

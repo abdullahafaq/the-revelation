@@ -101,4 +101,6 @@ export interface ReaderData {
     next: { title: string; year: string } | null;
   };
   reportHref: string;
+  /** The verse URL on quran.com, with `{surah}` and `{ayah}` to fill in. */
+  quranComVerseUrl: string;
 }

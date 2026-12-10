@@ -26,6 +26,7 @@ interface VerseRowProps {
   surahName: string;
   t: ReaderCopy['surah'];
   reportHref: string;
+  quranComVerseUrl: string;
   bookmarked: boolean;
   /** 'playing' while the recitation is on this verse, 'paused' when it stopped here. */
   audio: 'playing' | 'paused' | null;
@@ -41,6 +42,7 @@ export const VerseRow = memo(function VerseRow({
   surahName,
   t,
   reportHref,
+  quranComVerseUrl,
   bookmarked,
   audio,
   activeWord,
@@ -65,6 +67,11 @@ export const VerseRow = memo(function VerseRow({
     ...narrowItems,
     { label: t.menuCopyWithTranslation, icon: 'copy', onSelect: () => actions.copy(verse, true) },
     { label: t.menuGoToTafsir, icon: 'tafsir', onSelect: () => actions.sheet(key, 'tafsir') },
+    {
+      label: t.menuOpenOnQuranCom,
+      icon: 'external',
+      href: fill(quranComVerseUrl, { surah: key.slice(0, key.indexOf(':')), ayah: verse.number }),
+    },
     { label: t.menuReportError, icon: 'flag', href: reportHref },
   ];
 

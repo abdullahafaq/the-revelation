@@ -892,6 +892,7 @@ export function Reader({ data, t }: ReaderProps) {
                 surahName={surah.name}
                 t={t.surah}
                 reportHref={data.reportHref}
+                quranComVerseUrl={data.quranComVerseUrl}
                 bookmarked={bookmarks.has(verse.key)}
                 audio={
                   litKey === verse.key
