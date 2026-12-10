@@ -87,6 +87,7 @@ export interface ReaderData {
   era: {
     id: number;
     title: string;
+    years: string;
     surahs: number[];
     next: { title: string; year: string } | null;
   };
