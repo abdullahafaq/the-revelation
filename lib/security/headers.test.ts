@@ -24,6 +24,11 @@ describe('contentSecurityPolicy', () => {
     expect(directive(csp, 'media-src')).toBe("media-src 'self' https://audio.example");
     expect(directive(csp, 'connect-src')).toBe("connect-src 'self'");
   });
+
+  it('adds allowlisted script hosts after the base sources', () => {
+    const csp = contentSecurityPolicy({ dev: false, allow: { 'script-src': ['https://tag.example'] } });
+    expect(directive(csp, 'script-src')).toBe("script-src 'self' 'unsafe-inline' https://tag.example");
+  });
 });
 
 describe('securityHeaders', () => {

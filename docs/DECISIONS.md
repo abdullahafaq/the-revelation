@@ -511,3 +511,11 @@ It is offered once per account per device (`rv:v1:sync:<account key>`, the key a
 **Decision:** Added static Server Component pages `app/(app)/sources/page.tsx` and `app/(app)/privacy/page.tsx` sharing `components/static/StaticDoc.tsx`, with all copy in `content/copy/en.json` and footer label `footer.privacy` updated to `"Privacy and Terms"` (URL `/privacy` unchanged). `/sources` documents Quran Foundation as the source of Quran text, translation, tafsir, audio and fonts, Tanzil as one traditional revelation order, and our classical-source story summaries as not yet scholar-reviewed and open to correction via "Report an error". `/privacy` documents `localStorage` keys, Quran ID's `httpOnly` session cookie (up to 30 days) and account data, confirms zero analytics or tracking, links to `/profile#settings` for deleting device data, and includes a short Terms section (free, non-commercial, QF terms, our own summaries, as is).
 
 **Rejected:** claiming scholar review before review happens; adding painted heroes to static doc pages (keeps them fast, minimal, and avoids touching scene keys). **Revisit when:** scholar review starts or privacy requirements change.
+
+### D-080 · 2026-12-10 · Google Tag Manager (GA4) for visit counts
+
+**Decision:** The owner added Google Tag Manager container `GTM-PSSF4LJ2`, which carries a GA4 tag. The id lives in `content/site.json` as `googleTagId`, checked by the schema against `^GTM-[A-Z0-9]+$`. Remove it and no analytics load at all. `app/layout.tsx` loads Google's bootstrap and `gtm.js` with `next/script` `afterInteractive`, so analytics never delays the first paint. Consent Mode defaults deny `ad_storage`, `ad_user_data` and `ad_personalization` and grant `analytics_storage`. The CSP adds Google's GTM and GA4 hosts to `script-src`, `img-src` and `connect-src` (`lib/security/google-tag.ts`). `/privacy` now says what Google Analytics collects; D-078's "zero analytics" no longer holds.
+
+**Trade-off:** anyone with publish access to the GTM container can run script on the site, within what the CSP allows. The container must stay owner-only. GTM Preview mode is not in the CSP; add `tagmanager.google.com` if it's ever needed.
+
+**Revisit when:** we serve EU readers at scale, which would need a consent banner, or Cloudflare Web Analytics covers what we need.

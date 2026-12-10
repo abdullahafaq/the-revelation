@@ -42,6 +42,11 @@ export const siteSchema = z.strictObject({
   }),
   /** Shows the Sign in links (landing nav and the Quran ID note). Off until Quran ID sign-in lands (M5). */
   signIn: z.boolean(),
+  /** Google Tag Manager container (D-080); omit to load no analytics. */
+  googleTagId: z
+    .string()
+    .regex(/^GTM-[A-Z0-9]+$/)
+    .optional(),
   /** Quran Foundation resource ids, checked against the live API by `pnpm qf:smoke`. */
   quran: z
     .strictObject({

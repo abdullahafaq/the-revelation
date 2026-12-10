@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import type { ReactNode } from 'react';
 import { AccountProvider } from '@/lib/account/AccountProvider';
 import { copy } from '@/lib/content/copy';
 import { getSite } from '@/lib/content/site';
 import { PREPAINT_SCRIPT } from '@/lib/prepaint/script';
+import { GOOGLE_TAG_INIT, googleTagSrc } from '@/lib/security/google-tag';
 import { parseKeywords } from '@/lib/seo/metadata';
 import { arefRuqaa, fraunces, inter, notoNaskh, quranHafs } from './fonts';
 import '@/styles/globals.css';
@@ -42,6 +44,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <AccountProvider>{children}</AccountProvider>
+        {/* Analytics loads after the page is interactive, so it never delays the first paint (D-080). */}
+        {site.googleTagId ? (
+          <>
+            <Script id="google-tag-init" strategy="afterInteractive">
+              {GOOGLE_TAG_INIT}
+            </Script>
+            <Script src={googleTagSrc(site.googleTagId)} strategy="afterInteractive" />
+          </>
+        ) : null}
       </body>
     </html>
   );

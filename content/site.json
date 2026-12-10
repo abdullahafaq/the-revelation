@@ -81,6 +81,7 @@
     "profile": "scene.page-profile"
   },
   "signIn": true,
+  "googleTagId": "GTM-PSSF4LJ2",
   "quran": {
     "translationId": 20,
     "tafsirId": 169,

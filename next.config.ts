@@ -1,6 +1,7 @@
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import type { NextConfig } from 'next';
 import { HIDDEN_PAGES, type HiddenPage, hiddenPath } from './lib/routes/hidden-pages.ts';
+import { GOOGLE_TAG_HOSTS } from './lib/security/google-tag.ts';
 import { securityHeaders } from './lib/security/headers.ts';
 import { QF_AUDIO_HOSTS } from './lib/security/qf-hosts.ts';
 
@@ -25,7 +26,8 @@ const nextConfig: NextConfig = {
         headers: securityHeaders({
           dev,
           // Recitations stream straight from QF's audio hosts; every other QF call is server-side.
-          allow: { 'media-src': [...QF_AUDIO_HOSTS] },
+          // Google Tag Manager and GA4 need their script, beacon and pixel hosts (D-080).
+          allow: { 'media-src': [...QF_AUDIO_HOSTS], ...GOOGLE_TAG_HOSTS },
         }),
       },
       // The styleguide and OAuth callback are not for search engines.
