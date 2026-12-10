@@ -109,6 +109,12 @@
   color: var(--reader-ink);
 }
 
+@media (min-width: 1024px) {
+  :global([data-study-panel]) .bar {
+    right: var(--study-panel-w);
+  }
+}
+
 @media (max-width: 743px) {
   .row {
     padding: 0 8px;

@@ -1294,6 +1294,7 @@
   --reader-bar-h: 56px;
   /* The band the reader bar leaves for the site nav above it (board navBand). */
   --reader-nav-band: 76px;
+  --study-panel-w: clamp(360px, 32vw, 440px);
   --dusk-h: 200px;
   --tap: 44px;
   --focus-ring: 2px solid var(--gold-500);

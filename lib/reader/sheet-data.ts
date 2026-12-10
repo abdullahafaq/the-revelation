@@ -1,6 +1,6 @@
 import type { ReflectFeed, ReflectKind, Tafsir } from '@/lib/qf/types';
 
-export type SheetTab = 'tafsir' | ReflectKind;
+export type SheetTab = 'tafsir' | ReflectKind | 'words';
 
 /** Our own routes answer these; the guards keep a broken or cached-odd body from crashing the sheet. */
 export function isTafsir(value: unknown): value is Tafsir {
@@ -15,7 +15,7 @@ export function isReflectFeed(value: unknown): value is ReflectFeed {
   return Array.isArray(v.posts) && typeof v.moreUrl === 'string';
 }
 
-export function sheetUrl(surah: number, ayah: number, tab: SheetTab): string {
+export function sheetUrl(surah: number, ayah: number, tab: Exclude<SheetTab, 'words'>): string {
   return tab === 'tafsir' ? `/api/tafsir/${surah}/${ayah}` : `/api/reflect/${surah}/${ayah}/${tab}`;
 }
 

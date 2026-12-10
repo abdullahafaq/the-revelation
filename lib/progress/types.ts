@@ -15,6 +15,8 @@ export interface ReaderPrefs {
   readingTab: 'arabic' | 'translation';
   /** Which order Profile's "Your road" card shows. */
   roadOrder: JourneyMode;
+  /** Whether the desktop study panel follows the playing or scrolled-to ayah. */
+  followAlong: boolean;
 }
 
 export interface ReadingSession {

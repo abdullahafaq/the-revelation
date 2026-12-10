@@ -214,6 +214,16 @@
   }
 }
 
+@media (min-width: 1024px) {
+  :global([data-study-panel]) .player {
+    right: var(--study-panel-w);
+  }
+
+  :global([data-study-panel]) .mini {
+    right: calc(var(--study-panel-w) + 28px);
+  }
+}
+
 @media (max-width: 743px) {
   .inner {
     gap: 6px;
