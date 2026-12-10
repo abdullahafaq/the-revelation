@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useToast } from '@/components/ui/Toast';
@@ -7,8 +8,14 @@ import { DEFAULT_PREFS } from '@/lib/progress/local-store';
 import { useProgress, useSyncStores } from '@/lib/progress/ProgressProvider';
 import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
-import { ayahFromHash, isStoryHash, noteFromHash } from '@/lib/quran/route-params';
+import { ayahFromHash, isStoryHash, noteFromHash, readerHref } from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
+import {
+  consumeAmbientContinue,
+  markAmbientContinue,
+  nextAmbientSurah,
+  stepAmbientTextSize,
+} from '@/lib/reader/ambient';
 import { type BookmarkHome, intentsToReplay, mergeLoaded, withBookmark } from '@/lib/reader/bookmarks';
 import { readerKeyAction } from '@/lib/reader/keys';
 import { chosenReciterId } from '@/lib/reader/reciter';
@@ -36,6 +43,7 @@ import { ordinal } from '@/lib/text/ordinal';
 import { fill } from '@/lib/text/template';
 import { MODAL_OPEN } from '@/lib/ui/modal';
 import { AaPanel } from './AaPanel';
+import { AmbientPlayer } from './AmbientPlayer';
 import { Bismillah } from './Bismillah';
 import { LoadMore } from './LoadMore';
 import { Moment } from './Moment';
@@ -94,6 +102,7 @@ function prefersReducedMotion(): boolean {
 /** The surah reader: everything below the site nav that reacts to the reader. */
 export function Reader({ data, t }: ReaderProps) {
   const { surah } = data;
+  const router = useRouter();
   const store = useProgress();
   const { local } = useSyncStores();
   const home: BookmarkHome = store === local ? 'device' : 'account';
@@ -164,6 +173,13 @@ export function Reader({ data, t }: ReaderProps) {
   const [flash, setFlash] = useState<{ key: string; position: number } | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [aaOpen, setAaOpen] = useState(false);
+  const [ambientOpen, setAmbientOpen] = useState(false);
+  const [ambientAyah, setAmbientAyah] = useState(1);
+  const [ambientEnded, setAmbientEnded] = useState(false);
+  const [ambientPinBar, setAmbientPinBar] = useState(false);
+  const ambientButtonRef = useRef<HTMLButtonElement>(null);
+  const ambientOpenRef = useRef(false);
+  ambientOpenRef.current = ambientOpen;
   const [sheet, setSheet] = useState<StudyPanelState>({ view: null, open: false });
   const [momentOpen, setMomentOpen] = useState(false);
   const wide = useSyncExternalStore(subscribeWide, readWide, serverWide);
@@ -222,6 +238,9 @@ export function Reader({ data, t }: ReaderProps) {
     reciterId,
     ensureLoaded: pages.ensureLoaded,
     onError: () => toast({ message: t.surah.playerError }),
+    onEnded: () => {
+      if (ambientOpenRef.current) setAmbientEnded(true);
+    },
   });
   const playingKey = recitation.state === 'off' ? null : (recitation.current?.verseKey ?? null);
   // The verse the page may mark as playing: none when the timings don't fit the file (D-033).
@@ -477,7 +496,8 @@ export function Reader({ data, t }: ReaderProps) {
         ctrlKey: event.ctrlKey,
         altKey: event.altKey,
       });
-      if (!action || action === 'escape' || aaOpen || (sheet.open && !docked) || momentOpen) return;
+      if (!action || action === 'escape' || aaOpen || ambientOpen || (sheet.open && !docked) || momentOpen)
+        return;
       // A control that already used the key (a radiogroup, the ⋯ menu) or any open modal keeps it.
       if (
         event.defaultPrevented ||
@@ -511,6 +531,7 @@ export function Reader({ data, t }: ReaderProps) {
     surah.number,
     surah.versesCount,
     aaOpen,
+    ambientOpen,
     sheet.open,
     docked,
     momentOpen,
@@ -615,6 +636,80 @@ export function Reader({ data, t }: ReaderProps) {
       ? lastSession.ayah
       : null;
 
+  // Ambient mode: continuation handoff on mount, sync with playing ayah, open/exit/step handlers.
+  const ambientHandoffChecked = useRef(false);
+  useEffect(() => {
+    if (ambientHandoffChecked.current) return;
+    ambientHandoffChecked.current = true;
+    if (consumeAmbientContinue(surah.number)) {
+      setAmbientAyah(1);
+      setAmbientEnded(false);
+      setAmbientOpen(true);
+      void recitation.playFrom(firstKey);
+    }
+  }, [surah.number, firstKey, recitation.playFrom]);
+
+  const activePlayingAyah = playingKey ? Number(playingKey.split(':')[1]) : null;
+  useEffect(() => {
+    if (ambientOpen && activePlayingAyah !== null) {
+      setAmbientAyah(activePlayingAyah);
+      if (recitation.state === 'playing') setAmbientEnded(false);
+    }
+  }, [ambientOpen, activePlayingAyah, recitation.state]);
+
+  const openAmbient = useCallback(() => {
+    const startAyah = activePlayingAyah ?? current ?? 1;
+    setAmbientAyah(startAyah);
+    setAmbientEnded(false);
+    setAaOpen(false);
+    setAmbientOpen(true);
+    const key = `${surah.number}:${startAyah}`;
+    void pages.ensureLoaded(startAyah);
+    if (recitation.state === 'paused' && activePlayingAyah === startAyah) {
+      recitation.toggle(key);
+    } else if (recitation.state !== 'playing' && recitation.state !== 'loading') {
+      void recitation.playFrom(key);
+    }
+  }, [activePlayingAyah, current, surah.number, pages.ensureLoaded, recitation]);
+
+  const exitAmbient = useCallback(() => {
+    const returnAyah = activePlayingAyah ?? ambientAyah;
+    setAmbientOpen(false);
+    setAmbientEnded(false);
+    setAmbientPinBar(true);
+    void scrollToAyah(returnAyah);
+    requestAnimationFrame(() => {
+      ambientButtonRef.current?.focus();
+    });
+    window.setTimeout(() => setAmbientPinBar(false), 1200);
+  }, [activePlayingAyah, ambientAyah, scrollToAyah]);
+
+  const stepAmbient = useCallback(
+    (dir: 1 | -1) => {
+      const base = recitation.state === 'playing' ? (activePlayingAyah ?? ambientAyah) : ambientAyah;
+      const next = Math.min(surah.versesCount, Math.max(1, base + dir));
+      if (next === base) return;
+      setAmbientAyah(next);
+      setAmbientEnded(false);
+      void pages.ensureLoaded(next);
+      if (recitation.state === 'playing' || recitation.state === 'loading') {
+        void recitation.playFrom(`${surah.number}:${next}`);
+      }
+    },
+    [activePlayingAyah, ambientAyah, surah.versesCount, surah.number, pages.ensureLoaded, recitation],
+  );
+
+  const continueAmbientNext = useCallback(
+    (next: { number: number }) => {
+      markAmbientContinue(next.number);
+      router.push(readerHref(next.number));
+    },
+    [router],
+  );
+
+  const ambientNextSurah = nextAmbientSurah(prefs.roadOrder, data.neighbours);
+  const shownAmbientAyah = recitation.state === 'playing' ? (activePlayingAyah ?? ambientAyah) : ambientAyah;
+
   return (
     <div
       className={`${styles.reader} ${surahNameFont.variable}`}
@@ -656,7 +751,10 @@ export function Reader({ data, t }: ReaderProps) {
         onMode={switchMode}
         aaOpen={aaOpen}
         onAa={() => setAaOpen((open) => !open)}
-        pinned={aaOpen}
+        ambientOpen={ambientOpen}
+        onAmbient={openAmbient}
+        ambientRef={ambientButtonRef}
+        pinned={aaOpen || ambientPinBar}
       />
       {aaOpen ? (
         <AaPanel
@@ -806,6 +904,42 @@ export function Reader({ data, t }: ReaderProps) {
             setMomentOpen(false);
             void store.markMomentSeen(surah.number);
           }}
+        />
+      ) : null}
+      {ambientOpen ? (
+        <AmbientPlayer
+          t={t.surah}
+          surah={surah}
+          image={data.image}
+          verses={verses}
+          ayahNumber={shownAmbientAyah}
+          playing={recitation.state === 'playing' || recitation.state === 'loading'}
+          loading={recitation.state === 'loading'}
+          reciters={data.reciters}
+          calmReciterIds={data.calmReciterIds}
+          reciterId={reciterId}
+          background={prefs.ambientBackground}
+          arabicSize={prefs.arabicSize}
+          translationSize={prefs.translationSize}
+          nextSurah={ambientNextSurah}
+          surahEnded={ambientEnded}
+          onTogglePlay={() => {
+            const key = `${surah.number}:${shownAmbientAyah}`;
+            if (recitation.state === 'paused' && activePlayingAyah !== shownAmbientAyah) {
+              void recitation.playFrom(key);
+            } else {
+              recitation.toggle(key);
+            }
+          }}
+          onPause={recitation.pause}
+          onStep={stepAmbient}
+          onReciter={(id) => updatePrefs({ reciterId: id })}
+          onBackground={(ambientBackground) => updatePrefs({ ambientBackground })}
+          onTextSize={(dir) => updatePrefs(stepAmbientTextSize(prefs, dir))}
+          onSetVolume={recitation.setVolume}
+          onContinueNext={continueAmbientNext}
+          onClearEnded={() => setAmbientEnded(false)}
+          onExit={exitAmbient}
         />
       ) : null}
       <Player
