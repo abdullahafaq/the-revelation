@@ -111,7 +111,7 @@
 .surah {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--profile-journal-title);
   font-weight: 400;
   overflow-wrap: anywhere;
 }

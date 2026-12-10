@@ -19,6 +19,6 @@
 .heading {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--profile-card-title);
   font-weight: 400;
 }

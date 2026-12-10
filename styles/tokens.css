@@ -1034,10 +1034,12 @@
   --profile-journal-dot: 9px;
   --profile-journal-dot-halo: 0 0 0 4px var(--ivory-200);
   --profile-journal-menu-min: 140px;
+  --profile-journal-title: 21px;
 
   /* Profile board, Overview: the road card, the four stats, the chapters and week cards, the reflection. */
   --profile-card-radius: 26px;
   --profile-card-pad: 24px 28px;
+  --profile-card-title: 22px;
   --profile-road-pad-x: 28px;
   --profile-road-pad: 26px var(--profile-road-pad-x) 14px;
   --profile-road-title: 28px;
@@ -1085,6 +1087,7 @@
   --profile-week-bar-r: 6px 6px 3px 3px;
   --profile-week-chart-min: 150px;
   --profile-reflection-clamp: 5;
+  --profile-reflection-quote: 21px;
 
   /* Profile board §10, Bookmarks: a card per surah, its ayahs' text clamped with a fade past the board's lengths. */
   --profile-bookmark-pad: 6px 22px;
