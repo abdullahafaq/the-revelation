@@ -41,7 +41,7 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
     if (!searchControl) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    searchControl.open();
+    searchControl.open(event.currentTarget);
   }
 
   useEffect(() => {
@@ -85,6 +85,7 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
           href={search.href}
           className={styles.search}
           aria-label={search.label}
+          aria-keyshortcuts="Meta+K Control+K"
           onClick={handleSearchClick}
           onPointerEnter={searchControl?.prefetchChapters}
           onFocus={searchControl?.prefetchChapters}

@@ -16,7 +16,7 @@ import { MODAL_OPEN } from '@/lib/ui/modal';
 interface SearchContextValue {
   isOpen: boolean;
   chapters: SearchChapter[] | null;
-  open: () => void;
+  open: (trigger?: HTMLElement | null) => void;
   close: (options?: { restoreFocus?: boolean }) => void;
   prefetchChapters: () => void;
 }
@@ -35,32 +35,46 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const triggerRef = useRef<HTMLElement | null>(null);
   const fetchingRef = useRef(false);
   const loadedRef = useRef(false);
+  // Prevents hover/focus loops when /api/search/chapters is down; cleared once per palette open.
+  const failedRef = useRef(false);
 
-  const prefetchChapters = useCallback(() => {
+  const loadChapters = useCallback((allowRetry: boolean) => {
     if (loadedRef.current || fetchingRef.current) return;
+    if (!allowRetry && failedRef.current) return;
     fetchingRef.current = true;
     fetch('/api/search/chapters')
       .then((res) => (res.ok ? (res.json() as Promise<{ chapters?: SearchChapter[] }>) : null))
       .then((payload) => {
         if (payload?.chapters && Array.isArray(payload.chapters)) {
           loadedRef.current = true;
+          failedRef.current = false;
           setChapters(payload.chapters);
+        } else {
+          failedRef.current = true;
         }
       })
       .catch(() => {
-        // Surah numbers, verse keys and juz still work from meta.json; retry on next open.
+        // Surah numbers, verse keys and juz still work from meta.json; retry at most once per open.
+        failedRef.current = true;
       })
       .finally(() => {
         fetchingRef.current = false;
       });
   }, []);
 
-  const open = useCallback(() => {
-    const active = document.activeElement;
-    triggerRef.current = active instanceof HTMLElement ? active : null;
-    setIsOpen(true);
-    prefetchChapters();
-  }, [prefetchChapters]);
+  const prefetchChapters = useCallback(() => {
+    loadChapters(false);
+  }, [loadChapters]);
+
+  const open = useCallback(
+    (trigger?: HTMLElement | null) => {
+      const active = trigger ?? document.activeElement;
+      triggerRef.current = active instanceof HTMLElement ? active : null;
+      setIsOpen(true);
+      loadChapters(true);
+    },
+    [loadChapters],
+  );
 
   const close = useCallback((options?: { restoreFocus?: boolean }) => {
     setIsOpen(false);
@@ -77,7 +91,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && (event.key === 'k' || event.key === 'K')) {
+      if ((event.metaKey || event.ctrlKey) && event.code === 'KeyK') {
         if (!isOpen && document.querySelector(MODAL_OPEN)) return;
         event.preventDefault();
         if (isOpen) close();
