@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Icon } from '@/components/ui/Icon';
 import { Popover } from '@/components/ui/Popover';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { focusAfterRemove } from '@/lib/profile/bookmarks';
 import { journalEntries, journalSurahs } from '@/lib/profile/journal';
 import type { JournalImage } from '@/lib/profile/load-journal-images';
 import { nextUnread } from '@/lib/profile/overview';
@@ -61,6 +62,21 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
   const { state, retry, remove } = useJournal();
   const [filter, setFilter] = useState<'all' | number>('all');
   const [failedKey, setFailedKey] = useState<string | null>(null);
+  const [deletingKey, setDeletingKey] = useState<string | null>(null);
+  // Where focus goes once an entry is deleted: the next entry's text, or the heading when none is left.
+  const [focusTarget, setFocusTarget] = useState<{ key: string | null } | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+
+  // The deleted entry took its menu and the focused Delete with it, so focus moves on rather than falling to the page.
+  useEffect(() => {
+    if (!focusTarget) return;
+    const next = focusTarget.key
+      ? listRef.current?.querySelector<HTMLElement>(`[data-note-open="${CSS.escape(focusTarget.key)}"]`)
+      : null;
+    (next ?? headingRef.current)?.focus();
+    setFocusTarget(null);
+  }, [focusTarget]);
 
   if (state.status === 'loading') {
     return (
@@ -82,7 +98,16 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
   const newHref = readerHref(nextUnread(state.readSurahs, order) ?? 1);
 
   async function handleDelete(key: string) {
-    setFailedKey((await remove(key)) ? null : key);
+    if (deletingKey !== null) return;
+    const after = focusAfterRemove(
+      entries.map((note) => note.key),
+      key,
+    );
+    setDeletingKey(key);
+    const gone = await remove(key);
+    setDeletingKey(null);
+    setFailedKey(gone ? null : key);
+    if (gone) setFocusTarget({ key: after });
   }
 
   function entry(note: Note) {
@@ -118,14 +143,24 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
                   <Link href={noteHref(range.surah, range.from)} className={styles.menuItem}>
                     {copy.menuOpen}
                   </Link>
-                  <button type="button" className={styles.menuItem} onClick={() => handleDelete(note.key)}>
+                  <button
+                    type="button"
+                    className={styles.menuItem}
+                    aria-disabled={deletingKey === note.key || undefined}
+                    aria-busy={deletingKey === note.key || undefined}
+                    onClick={() => handleDelete(note.key)}
+                  >
                     {copy.menuDelete}
                   </button>
                 </div>
               </Popover>
             </div>
             <p className={styles.text}>
-              <Link href={noteHref(range.surah, range.from)} className={styles.textLink}>
+              <Link
+                href={noteHref(range.surah, range.from)}
+                className={styles.textLink}
+                data-note-open={note.key}
+              >
                 {note.text}
               </Link>
             </p>
@@ -153,7 +188,9 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
   return (
     <>
       <div className={styles.bar}>
-        <h2 className={styles.heading}>{copy.heading}</h2>
+        <h2 ref={headingRef} tabIndex={-1} className={styles.heading}>
+          {copy.heading}
+        </h2>
         <div className={styles.actions}>
           {surahs.length > 0 ? (
             <label className={styles.filter}>
@@ -184,7 +221,9 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
       {entries.length === 0 ? (
         <EmptyState title={copy.emptyText} />
       ) : (
-        <ol className={styles.list}>{entries.map(entry)}</ol>
+        <ol ref={listRef} className={styles.list}>
+          {entries.map(entry)}
+        </ol>
       )}
     </>
   );

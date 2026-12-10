@@ -16,6 +16,10 @@
   letter-spacing: -0.02em;
 }
 
+.heading:focus {
+  outline: none;
+}
+
 .actions {
   display: flex;
   align-items: center;
@@ -142,6 +146,11 @@
 
 .menuItem:hover {
   background: var(--gold-tint);
+}
+
+.menuItem[aria-disabled="true"] {
+  color: var(--ink-muted);
+  cursor: progress;
 }
 
 .text {
