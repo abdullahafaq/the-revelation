@@ -7,6 +7,7 @@ import { copy, copyGroup } from '@/lib/content/copy';
 import { getImage } from '@/lib/content/images';
 import { getToday } from '@/lib/content/today';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { loadToday } from '@/lib/today/load-today';
 import { toTodayImage } from '@/lib/today/to-today-image';
 import type { TodayCopy } from '@/lib/today/types';
@@ -24,11 +25,11 @@ export function generateStaticParams(): { view: string }[] {
   return [];
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: copy('today.metaTitle'),
   description: copy('today.metaDescription'),
-  alternates: { canonical: HIDDEN_PAGES.today },
-};
+  path: HIDDEN_PAGES.today,
+});
 
 // Strings travel to the client once, as templates; the client never imports lib/content.
 const todayCopy: TodayCopy = { today: copyGroup('today'), common: copyGroup('common') };

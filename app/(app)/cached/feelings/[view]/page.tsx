@@ -8,6 +8,7 @@ import { getFeelings } from '@/lib/content/feelings';
 import { getReportHref, getSite } from '@/lib/content/site';
 import { buildFeelingSummaries } from '@/lib/feelings/build-feeling';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
+import { pageMetadata } from '@/lib/seo/metadata';
 import styles from './page.module.css';
 
 // Reached only through the /feelings rewrite; proxy.ts 404s this path when asked for directly (D-036, D-037).
@@ -21,11 +22,11 @@ export function generateStaticParams(): { view: string }[] {
   return [];
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: copy('feelings.heroTitle'),
   description: copy('feelings.heroLead'),
-  alternates: { canonical: HIDDEN_PAGES.feelings },
-};
+  path: HIDDEN_PAGES.feelings,
+});
 
 export default async function FeelingsPage({ params }: Props) {
   if ((await params).view !== HIDDEN_PARAM) notFound();

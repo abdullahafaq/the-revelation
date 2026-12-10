@@ -53,6 +53,7 @@ function redirect(origin: string, next: string, cookies: string[]): Response {
   const headers = new Headers({
     Location: new URL(`${origin}${safeNext(next)}`).toString(),
     'Cache-Control': NO_STORE,
+    'X-Robots-Tag': 'noindex, nofollow',
   });
   for (const cookie of cookies) headers.append('Set-Cookie', cookie);
   return new Response(null, { status: 302, headers });

@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { buildSitemapEntries } from './sitemap.ts';
+
+describe('buildSitemapEntries', () => {
+  const date = new Date('2026-12-10T00:00:00.000Z');
+  const entries = buildSitemapEntries({
+    siteUrl: 'https://quranrevelation.org/',
+    feelingSlugs: ['anxious', 'grateful'],
+    lastModified: date,
+  });
+  const urls = entries.map((e) => e.url);
+
+  it('includes landing, main sections, all 114 surahs, both journey orders, feelings, sources and privacy', () => {
+    expect(urls).toContain('https://quranrevelation.org/');
+    expect(urls).toContain('https://quranrevelation.org/today');
+    expect(urls).toContain('https://quranrevelation.org/quran');
+    expect(urls).toContain('https://quranrevelation.org/quran/1');
+    expect(urls).toContain('https://quranrevelation.org/quran/114');
+    expect(urls).toContain('https://quranrevelation.org/journey');
+    expect(urls).toContain('https://quranrevelation.org/journey?order=mushaf');
+    expect(urls).toContain('https://quranrevelation.org/story');
+    expect(urls).toContain('https://quranrevelation.org/feelings');
+    expect(urls).toContain('https://quranrevelation.org/feelings/anxious');
+    expect(urls).toContain('https://quranrevelation.org/feelings/grateful');
+    expect(urls).toContain('https://quranrevelation.org/duas');
+    expect(urls).toContain('https://quranrevelation.org/sources');
+    expect(urls).toContain('https://quranrevelation.org/privacy');
+    // 1 landing + today + quran + 114 surahs + 2 journey + story + feelings + 2 feeling + duas + sources + privacy = 126
+    expect(entries).toHaveLength(126);
+    expect(entries.every((e) => e.lastModified === date)).toBe(true);
+  });
+
+  it('excludes /profile, /search, /callback, /styleguide and /api', () => {
+    for (const excluded of ['/profile', '/search', '/callback', '/styleguide', '/api']) {
+      expect(urls.some((url) => url.includes(excluded))).toBe(false);
+    }
+  });
+});

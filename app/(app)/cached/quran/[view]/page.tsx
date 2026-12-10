@@ -8,6 +8,7 @@ import type { QuranIndexCopy } from '@/lib/quran/index-types';
 import { ORDERS_EXPLAINER_HREF } from '@/lib/quran/links';
 import { loadQuranIndex } from '@/lib/quran/load-index';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
+import { pageMetadata } from '@/lib/seo/metadata';
 import styles from './page.module.css';
 
 // Reached only through the /quran rewrite; proxy.ts 404s this path when asked for directly (D-036, D-037).
@@ -22,11 +23,11 @@ export function generateStaticParams(): { view: string }[] {
   return [];
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: copy('quran.heroTitle'),
   description: copy('quran.metaDescription'),
-  alternates: { canonical: HIDDEN_PAGES.quran },
-};
+  path: HIDDEN_PAGES.quran,
+});
 
 // The index's strings travel to the client once, as templates; the client never imports lib/content.
 const indexCopy: QuranIndexCopy = {

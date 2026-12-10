@@ -1,0 +1,64 @@
+import type { Metadata } from 'next';
+import { ordinal } from '../text/ordinal.ts';
+import { fill } from '../text/template.ts';
+
+export interface PageMetadataInput {
+  /** Page title; omit on the landing page to keep the root default title. */
+  title?: string;
+  /** OpenGraph title when `title` is omitted (e.g. the site name on `/`). */
+  ogTitle?: string;
+  description: string;
+  path: string;
+  robots?: Metadata['robots'];
+}
+
+/** Builds per-page metadata with matching canonical URL and OpenGraph fields. */
+export function pageMetadata({ title, ogTitle, description, path, robots }: PageMetadataInput): Metadata {
+  const openGraphTitle = title ?? ogTitle;
+  return {
+    ...(title === undefined ? {} : { title }),
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      ...(openGraphTitle === undefined ? {} : { title: openGraphTitle }),
+      description,
+      url: path,
+    },
+    ...(robots === undefined ? {} : { robots }),
+  };
+}
+
+/** Splits a comma-separated keywords string from content/copy into trimmed terms. */
+export function parseKeywords(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((word) => word.trim())
+    .filter(Boolean);
+}
+
+/** Surah page `<title>` piece (root layout appends `· <site name>`): `"Al-Alaq · Surah 96"`. */
+export function surahMetaTitle(name: string, number: number, template: string): string {
+  return fill(template, { name, n: number });
+}
+
+interface SurahDescriptionInput {
+  place: 'makkah' | 'madinah';
+  revealed: number;
+  line: string | null;
+}
+
+interface SurahDescriptionCopy {
+  eraMakkan: string;
+  eraMadani: string;
+  withLine: string;
+  withoutLine: string;
+}
+
+/** Surah page meta description built from its revelation place, order and story line (never Quran text). */
+export function surahMetaDescription(input: SurahDescriptionInput, copy: SurahDescriptionCopy): string {
+  const era = input.place === 'madinah' ? copy.eraMadani : copy.eraMakkan;
+  const order = ordinal(input.revealed);
+  const line = input.line?.trim();
+  if (!line) return fill(copy.withoutLine, { era, ordinal: order });
+  return fill(copy.withLine, { era, ordinal: order, line });
+}

@@ -18,6 +18,7 @@ import { loadJournalImages } from '@/lib/profile/load-journal-images';
 import { loadOverviewData } from '@/lib/profile/load-overview';
 import { loadSettingsData } from '@/lib/profile/load-settings';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { PREVIEW_PARAM } from '@/lib/today/preview';
 
 // Reached only through the /profile rewrite; proxy.ts 404s this path when asked for directly (D-037).
@@ -34,16 +35,18 @@ export function generateStaticParams(): { view: string }[] {
 }
 
 // A per-reader page, so it stays out of search.
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: pageCopy('nav', 'profile'),
-  alternates: { canonical: HIDDEN_PAGES.profile },
+  description: copy('profile.metaDescription'),
+  path: HIDDEN_PAGES.profile,
   robots: { index: false, follow: false },
-};
+});
 
 export default async function Page({ params }: Props) {
   if ((await params).view !== HIDDEN_PARAM) notFound();
   const site = getSite();
   const profile = copyGroup('profile');
+  const journey = copyGroup('journey');
   const account = copyGroup('account');
   const here = site.nav.find((item) => item.id === 'profile')?.href ?? '/';
   const quranHref = site.nav.find((item) => item.id === 'quran')?.href ?? '/';
@@ -99,7 +102,13 @@ export default async function Page({ params }: Props) {
               roadTitleComplete: profile.roadTitleComplete,
               roadNext: profile.roadNext,
               roadComplete: profile.roadComplete,
+              roadCompleteMushaf: profile.roadCompleteMushaf,
               roadSign: profile.roadSign,
+              roadOrderAria: journey.orderAria,
+              roadOrderRevelation: profile.roadOrderRevelation,
+              roadOrderRevelationShort: journey.modeRevelation,
+              roadOrderMushaf: journey.modeMushaf,
+              roadMushafPartTitle: journey.partTitle,
               roadTimeMinutes: profile.roadTimeMinutes,
               roadTimeHours: profile.roadTimeHours,
               roadTimeHoursOnly: profile.roadTimeHoursOnly,

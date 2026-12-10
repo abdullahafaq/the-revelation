@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { StoryPage } from '@/components/story/StoryPage';
 import { copy, copyGroup } from '@/lib/content/copy';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { loadStory } from '@/lib/story/load-story';
 import type { StoryCopy } from '@/lib/story/types';
 
@@ -19,11 +20,11 @@ export function generateStaticParams(): { view: string }[] {
   return [];
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: copy('story.metaTitle'),
   description: copy('story.metaDescription'),
-  alternates: { canonical: HIDDEN_PAGES.story },
-};
+  path: HIDDEN_PAGES.story,
+});
 
 // Strings travel to the client once, as templates; the client never imports lib/content.
 const storyCopy: StoryCopy = {

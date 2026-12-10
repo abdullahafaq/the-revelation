@@ -15,6 +15,7 @@ import { getReportHref, getSite } from '@/lib/content/site';
 import { loadDuas } from '@/lib/duas/load-duas';
 import type { DuasCopy } from '@/lib/duas/types';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
+import { pageMetadata } from '@/lib/seo/metadata';
 import styles from './page.module.css';
 
 // Reached only through the /duas rewrite; proxy.ts 404s this path when asked for directly (D-036, D-037).
@@ -28,11 +29,11 @@ export function generateStaticParams(): { view: string }[] {
   return [];
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: copy('duas.heroTitle'),
   description: copy('duas.heroLead'),
-  alternates: { canonical: HIDDEN_PAGES.duas },
-};
+  path: HIDDEN_PAGES.duas,
+});
 
 // The page's strings travel to the client once, as templates; the client never imports lib/content.
 const duasCopy: DuasCopy = {
