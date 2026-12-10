@@ -478,6 +478,8 @@ const exploreCardSchema = z.strictObject({
   href: z.string().startsWith('/'),
   image: imageKey,
   title: text,
+  /** A short gold line at the card's foot, e.g. "16 questions". */
+  meta: text,
   description: text,
 });
 

@@ -10,7 +10,7 @@ const HERO = {
   '--hero-m': `${heroGeometry('feelings', 'mobile').heroHeight}px`,
 } as CSSProperties;
 
-/** Loading shape for /explore: the hero's lines and the two-column painted card grid. */
+/** Loading shape for /explore: the hero's lines and the painted card grid. */
 export function ExploreSkeleton({ label }: { label: string }) {
   return (
     <div className={styles.page} role="status" aria-busy="true">

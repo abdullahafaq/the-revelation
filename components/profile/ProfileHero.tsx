@@ -31,7 +31,7 @@ interface ProfileHeroProps {
   signOutCopy: { toastSignedOut: string; signOutFailed: string };
   /** `/api/auth/login`, coming back here. */
   signInHref: string;
-  /** The partner kit's White button: the hero sits on a painting. */
+  /** The partner kit's Dark button: the hero's painting is light where it sits. */
   quranIdArt: QuranIdArt;
   /** The road's chapters, to say which one the reader is in. */
   chapters: readonly ChapterSurahs[];
@@ -98,7 +98,7 @@ export function ProfileHero({ copy, signOutCopy, signInHref, quranIdArt, chapter
               {copy.signOutButton}
             </Button>
           ) : (
-            <QuranIdButton href={signInHref} label={copy.signInButton} art={quranIdArt} surface="dark" />
+            <QuranIdButton href={signInHref} label={copy.signInButton} art={quranIdArt} surface="light" />
           )}
         </>
       )}
