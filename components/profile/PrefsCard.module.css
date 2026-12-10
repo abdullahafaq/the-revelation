@@ -47,12 +47,6 @@
   font-size: var(--text-sm);
 }
 
-/* The one translation the site reads: a plain value where the board has its picker. */
-.value {
-  color: var(--ink-muted);
-  font-size: var(--text-md);
-}
-
 .select {
   box-sizing: border-box;
   min-width: 0;

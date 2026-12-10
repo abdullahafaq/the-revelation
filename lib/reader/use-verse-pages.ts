@@ -13,9 +13,17 @@ function isVersePage(value: unknown): value is VersePage {
 /**
  * The surah's verses: the server-rendered first page, then the rest 50 at a time from our
  * route (/api/verses), in order. One request at a time, retried once quietly; a failure after that
- * stops loading until the reader's Try again.
+ * stops loading until the reader's Try again. `withPage` runs beside each page's request and must
+ * succeed too before the page is shown: the reader uses it to bring a chosen translation's text
+ * for the same ayahs, so a surah never shows two translations at once (D-086).
  */
-export function useVersePages(surah: number, firstPage: VersePage) {
+export function useVersePages(
+  surah: number,
+  firstPage: VersePage,
+  withPage?: (page: number) => Promise<void>,
+) {
+  const alongside = useRef(withPage);
+  alongside.current = withPage;
   const [verses, setVerses] = useState<Verse[]>(firstPage.verses);
   const [status, setStatus] = useState<PagesStatus>(firstPage.nextPage === null ? 'done' : 'idle');
   const next = useRef<number | null>(firstPage.nextPage);
@@ -28,8 +36,8 @@ export function useVersePages(surah: number, firstPage: VersePage) {
     const page = next.current;
     if (page === null) return Promise.resolve(false);
     setStatus('loading');
-    const request = fetchWithRetry(`/api/verses/${surah}/${page}`)
-      .then(async (response) => {
+    const request = Promise.all([fetchWithRetry(`/api/verses/${surah}/${page}`), alongside.current?.(page)])
+      .then(async ([response]) => {
         if (!response.ok) throw new Error(`verses ${response.status}`);
         const data: unknown = await response.json();
         if (!isVersePage(data)) throw new Error('verses: unexpected response');

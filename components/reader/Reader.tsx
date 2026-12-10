@@ -12,7 +12,9 @@ import { parseVerseKey } from '@/lib/quran/verse-key';
 import { type BookmarkHome, intentsToReplay, mergeLoaded, withBookmark } from '@/lib/reader/bookmarks';
 import { readerKeyAction } from '@/lib/reader/keys';
 import { chosenReciterId } from '@/lib/reader/reciter';
+import { chosenTranslationId } from '@/lib/reader/translation';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
+import { useChosenTranslation } from '@/lib/reader/use-chosen-translation';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
 import { useRecitation } from '@/lib/reader/use-recitation';
 import { useVersePages } from '@/lib/reader/use-verse-pages';
@@ -30,6 +32,7 @@ import { ReaderHero } from './ReaderHero';
 import { ReaderSheet, type SheetView } from './ReaderSheet';
 import { ReadingView } from './ReadingView';
 import { SurahEnd } from './SurahEnd';
+import { TranslationStatus } from './TranslationStatus';
 import { type VerseActions, VerseRow } from './VerseRow';
 
 interface ReaderProps {
@@ -74,12 +77,53 @@ export function Reader({ data, t }: ReaderProps) {
   const hasMoment = data.story.moment !== null;
   const toast = useToast();
   const list = useRef<HTMLDivElement>(null);
-  const pages = useVersePages(surah.number, data.firstPage);
+  // A chosen translation's page must arrive with its ayahs, so it is fetched beside them (D-086).
+  const translationPage = useRef<(page: number) => Promise<void>>(() => Promise.resolve());
+  const withTranslationPage = useCallback((page: number) => translationPage.current(page), []);
+  const pages = useVersePages(surah.number, data.firstPage, withTranslationPage);
 
   const [prefs, setPrefs] = useState<ReaderPrefs>(DEFAULT_PREFS);
   // False until the saved prefs are read; until then the pre-paint script's values stand.
   const [prefsLoaded, setPrefsLoaded] = useState(false);
-  const current = useCurrentVerse(list, `${pages.verses.length}:${prefs.mode}:${prefs.readingTab}`);
+
+  const translationId = chosenTranslationId(
+    data.translations,
+    prefs.translationId,
+    data.defaultTranslationId,
+  );
+  const rawVerses = pages.verses;
+  const verseKeys = useMemo(() => rawVerses.map((v) => v.key), [rawVerses]);
+  const chosen = useChosenTranslation({
+    surah: surah.number,
+    translationId: translationId === data.defaultTranslationId ? null : translationId,
+    verseKeys,
+    bismillah: surah.bismillah,
+  });
+  translationPage.current = chosen.loadPage;
+  const chosenTexts = chosen.texts;
+  // One translation for the whole page: the chosen one once it covers every ayah, else the default.
+  const verses = useMemo(
+    () =>
+      chosenTexts
+        ? rawVerses.map((v) => ({ ...v, translation: chosenTexts[v.key] ?? v.translation }))
+        : rawVerses,
+    [rawVerses, chosenTexts],
+  );
+  const translationName = (id: number) =>
+    data.translations.find((t) => t.id === id)?.name ?? data.translationName;
+  const shownTranslationName = chosenTexts ? translationName(translationId) : data.translationName;
+  const pageData = useMemo(
+    () =>
+      chosenTexts
+        ? {
+            ...data,
+            translationName: shownTranslationName,
+            bismillah: { ...data.bismillah, translation: chosenTexts['1:1'] ?? data.bismillah.translation },
+          }
+        : data,
+    [data, chosenTexts, shownTranslationName],
+  );
+  const current = useCurrentVerse(list, `${verses.length}:${prefs.mode}:${prefs.readingTab}`);
   const [bookmarks, setBookmarks] = useState<ReadonlySet<string>>(new Set());
   // Verses toggled since the store's list started loading, as the reader left them, so a late load
   // keeps them; and a count per verse, so only a verse's latest toggle may settle or undo it.
@@ -459,9 +503,7 @@ export function Reader({ data, t }: ReaderProps) {
     return true;
   };
 
-  const lineVerse = pages.verses.find(
-    (v) => v.number === (litKey ? Number(litKey.split(':')[1]) : (current ?? 1)),
-  );
+  const lineVerse = verses.find((v) => v.number === (litKey ? Number(litKey.split(':')[1]) : (current ?? 1)));
   const pageLine = lineVerse
     ? fill(t.surah.pageLine, { page: lineVerse.page, juz: lineVerse.juz, hizb: lineVerse.hizb })
     : null;
@@ -533,7 +575,8 @@ export function Reader({ data, t }: ReaderProps) {
               .map((w) => w.text)
               .join(' ') ?? ''
           }
-          translationName={data.translationName}
+          translations={data.translations}
+          translationId={translationId}
           reciters={data.reciters}
           reciterId={reciterId}
           closeLabel={t.common.close}
@@ -542,12 +585,25 @@ export function Reader({ data, t }: ReaderProps) {
         />
       ) : null}
       <div className={styles.page}>
-        {surah.bismillah ? <Bismillah {...data.bismillah} /> : null}
+        {surah.bismillah ? <Bismillah {...pageData.bismillah} /> : null}
         <div ref={list} className={styles.list}>
+          <TranslationStatus
+            status={chosen.status}
+            loadingText={fill(t.translations.loading, {
+              name: translationName(translationId),
+              fallback: data.translationName,
+            })}
+            errorText={fill(t.translations.error, {
+              name: translationName(translationId),
+              fallback: data.translationName,
+            })}
+            retryLabel={t.common.tryAgain}
+            onRetry={chosen.retry}
+          />
           {prefs.mode === 'reading' ? (
             <ReadingView
               t={t.surah}
-              verses={pages.verses}
+              verses={verses}
               tab={prefs.readingTab}
               onTab={(readingTab) => updatePrefs({ readingTab })}
               playing={
@@ -564,7 +620,7 @@ export function Reader({ data, t }: ReaderProps) {
               partial={pages.status !== 'done'}
             />
           ) : (
-            pages.verses.map((verse) => (
+            verses.map((verse) => (
               <VerseRow
                 key={verse.key}
                 verse={verse}
@@ -604,7 +660,7 @@ export function Reader({ data, t }: ReaderProps) {
         </div>
         {pages.status === 'done' ? (
           <SurahEnd
-            data={data}
+            data={pageData}
             t={t}
             read={readMap}
             goal={goal}
@@ -620,9 +676,9 @@ export function Reader({ data, t }: ReaderProps) {
       <ReaderSheet
         view={sheet.view}
         open={sheet.open}
-        data={data}
+        data={pageData}
         t={t}
-        verses={pages.verses}
+        verses={verses}
         onView={(view) => setSheet({ view, open: true })}
         onClose={() => setSheet((was) => ({ ...was, open: false }))}
         onReplayMoment={
@@ -639,7 +695,7 @@ export function Reader({ data, t }: ReaderProps) {
         <Moment
           data={data}
           t={t}
-          highlight={pages.verses.find((v) => v.key === data.story.moment?.highlight) ?? null}
+          highlight={verses.find((v) => v.key === data.story.moment?.highlight) ?? null}
           onClose={() => {
             setMomentOpen(false);
             void store.markMomentSeen(surah.number);

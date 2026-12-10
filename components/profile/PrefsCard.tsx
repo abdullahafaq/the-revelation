@@ -9,12 +9,14 @@ import { PREF_LIMITS } from '@/lib/progress/local-store';
 import type { ReaderPrefs } from '@/lib/progress/types';
 import type { Reciter } from '@/lib/qf/types';
 import { chosenReciterId } from '@/lib/reader/reciter';
+import { chosenTranslationId } from '@/lib/reader/translation';
 import { fill } from '@/lib/text/template';
 import styles from './PrefsCard.module.css';
 
 export interface PrefsCardCopy {
   translation: string;
-  translationValue: string;
+  /** Says the choice applies to the surah reader (D-086). */
+  translationSub: string;
   reciter: string;
   arabicSize: string;
   arabicSizeValue: string;
@@ -32,6 +34,8 @@ interface PrefsCardProps {
   copy: PrefsCardCopy;
   reciters: Reciter[];
   defaultReciterId: number;
+  translations: { id: number; name: string }[];
+  defaultTranslationId: number;
   /** QF's bismillah, shown at the chosen Arabic size. */
   arabicSample: string;
   /** The reading goal row, which sits between the sizes and the switches as on the board. */
@@ -85,17 +89,62 @@ function SizeRow({
   );
 }
 
+function TranslationRow({
+  copy,
+  prefs,
+  update,
+  translations,
+  defaultTranslationId,
+}: RowsProps & Pick<PrefsCardProps, 'translations' | 'defaultTranslationId'>) {
+  const id = useId();
+  return (
+    <div className={styles.row}>
+      <span className={styles.text}>
+        <label htmlFor={id} className={styles.label}>
+          {copy.translation}
+        </label>
+        <span className={styles.sub}>{copy.translationSub}</span>
+      </span>
+      <select
+        id={id}
+        className={styles.select}
+        value={chosenTranslationId(translations, prefs.translationId, defaultTranslationId)}
+        onChange={(event) => update({ translationId: Number(event.target.value) })}
+      >
+        {translations.map((translation) => (
+          <option key={translation.id} value={translation.id}>
+            {translation.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 function SizeRows({
   copy,
   prefs,
   update,
   reciters,
   defaultReciterId,
+  translations,
+  defaultTranslationId,
   arabicSample,
-}: RowsProps & Pick<PrefsCardProps, 'reciters' | 'defaultReciterId' | 'arabicSample'>) {
+}: RowsProps &
+  Pick<
+    PrefsCardProps,
+    'reciters' | 'defaultReciterId' | 'translations' | 'defaultTranslationId' | 'arabicSample'
+  >) {
   const sampleSize = { '--sample-size': `${prefs.arabicSize}px` } as CSSProperties;
   return (
     <>
+      <TranslationRow
+        copy={copy}
+        prefs={prefs}
+        update={update}
+        translations={translations}
+        defaultTranslationId={defaultTranslationId}
+      />
       <label className={styles.row}>
         <span className={styles.label}>{copy.reciter}</span>
         <select
@@ -191,6 +240,8 @@ export function PrefsCard({
   copy,
   reciters,
   defaultReciterId,
+  translations,
+  defaultTranslationId,
   arabicSample,
   goal,
   loadingLabel,
@@ -200,10 +251,6 @@ export function PrefsCard({
 
   return (
     <div className={styles.card}>
-      <div className={styles.row}>
-        <span className={styles.label}>{copy.translation}</span>
-        <span className={styles.value}>{copy.translationValue}</span>
-      </div>
       {state.status === 'ready' ? (
         <SizeRows
           copy={copy}
@@ -211,6 +258,8 @@ export function PrefsCard({
           update={update}
           reciters={reciters}
           defaultReciterId={defaultReciterId}
+          translations={translations}
+          defaultTranslationId={defaultTranslationId}
           arabicSample={arabicSample}
         />
       ) : state.status === 'error' ? (
@@ -220,6 +269,7 @@ export function PrefsCard({
       ) : (
         <div className={styles.loading} role="status" aria-busy="true">
           <span className="visually-hidden">{loadingLabel}</span>
+          <GhostRow label={copy.translation} sub={copy.translationSub} wide />
           <GhostRow label={copy.reciter} wide />
           <GhostRow label={copy.arabicSize} wide />
           <GhostRow label={copy.translationSize} wide />

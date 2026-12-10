@@ -805,7 +805,6 @@
     "reminderCustomTimeLabel": "Custom time",
     "settingsHeading": "Settings",
     "settingTranslation": "Translation",
-    "settingTranslationValue": "Saheeh International",
     "settingReciter": "Reciter",
     "settingArabicSize": "Arabic text size",
     "settingArabicSizeValue": "{n} px",
@@ -1056,7 +1055,7 @@
     "title": "How we source stories",
     "lead": "The Quran text on this site comes directly from the Quran Foundation. The historical context around each surah is our own summary of cited classical works, open to correction.",
     "quranHeading": "Quran text, translation and recitation",
-    "quranBody": "We never type, generate or store Quran text ourselves. Every Arabic verse (Uthmani Hafs script), English translation (Saheeh International), tafsir (Ibn Kathir), chapter recitation, word-by-word timing and Quran font is fetched from the Quran Foundation.",
+    "quranBody": "We never type, generate or store Quran text ourselves. Every Arabic verse (Uthmani Hafs script), English translation (Saheeh International, or one of the other Quran Foundation translations you can pick in the reader), tafsir (Ibn Kathir), chapter recitation, word-by-word timing and Quran font is fetched from the Quran Foundation.",
     "quranLinkLabel": "Visit Quran Foundation",
     "orderHeading": "Revelation order",
     "orderBody": "Scholars have recorded more than one traditional ordering of the surahs by revelation. This site uses the widely cited Tanzil revelation order as one traditional order, alongside the standard mushaf order and juz divisions.",
@@ -1073,7 +1072,7 @@
     "lead": "Everything on The Revelation works without an account. There is no tracking, no advertising and no analytics.",
     "privacyHeading": "Privacy",
     "deviceHeading": "What this device stores",
-    "deviceBody": "When you read on this site, your browser's local storage keeps your read surahs, juz marked read, bookmarks, notes, reading place, reading goal and reading settings (text sizes, reciter, word by word, theme and road order). This data stays on your device.",
+    "deviceBody": "When you read on this site, your browser's local storage keeps your read surahs, juz marked read, bookmarks, notes, reading place, reading goal and reading settings (text sizes, translation, reciter, word by word, theme and road order). This data stays on your device.",
     "accountHeading": "What Quran ID sign-in keeps",
     "accountBody": "Signing in with Quran ID is optional. When you sign in, this site sets an httpOnly session cookie (lasting up to 30 days) so it can talk to Quran Foundation on your behalf. Your bookmarks, notes, reading goal and reading activity live in your Quran ID account on quran.com. Signing out here removes this site's cookie without affecting your Quran ID account.",
     "trackingHeading": "No tracking or analytics",
@@ -1089,5 +1088,10 @@
     "sourcesLinkLabel": "How we source stories",
     "quranFoundationLinkLabel": "Quran Foundation",
     "reportLinkLabel": "Report an error"
+  },
+  "translations": {
+    "loading": "Loading {name}. {fallback} is shown until it arrives.",
+    "error": "{name} couldn't load from Quran Foundation, so this is {fallback}.",
+    "settingSub": "Used in the surah reader"
   }
 }

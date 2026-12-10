@@ -28,7 +28,7 @@ export function isReaderPath(pathname: string): boolean {
   if (second === 'reflect') return parts.length === 5 && isAyah(a, b) && KINDS.has(c);
   if (parts.length !== 4) return false;
   if (second === 'tafsir') return isAyah(a, b);
-  if (second === 'verses') {
+  if (second === 'verses' || second === 'translation') {
     const surah = parseRouteInt(a, 1, SURAH_COUNT);
     const count = surah === null ? undefined : versesCount.get(surah);
     return count !== undefined && parseRouteInt(b, 1, pagesFor(count)) !== null;

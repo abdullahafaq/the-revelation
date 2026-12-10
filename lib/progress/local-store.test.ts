@@ -133,6 +133,16 @@ describe('corrupt data', () => {
     storage.setItem(PROGRESS_KEYS.prefs, JSON.stringify({ theme: 'night', mode: 'sideways' }));
     expect(await createLocalStore(storage).getPrefs()).toEqual({ ...DEFAULT_PREFS, theme: 'night' });
   });
+
+  it('keeps a saved translation id and reads a malformed one as the default', async () => {
+    const storage = new FakeStorage();
+    storage.setItem(PROGRESS_KEYS.prefs, JSON.stringify({ translationId: 85 }));
+    expect((await createLocalStore(storage).getPrefs()).translationId).toBe(85);
+    storage.setItem(PROGRESS_KEYS.prefs, JSON.stringify({ translationId: '85' }));
+    expect((await createLocalStore(storage).getPrefs()).translationId).toBeNull();
+    storage.setItem(PROGRESS_KEYS.prefs, JSON.stringify({ translationId: -1 }));
+    expect((await createLocalStore(storage).getPrefs()).translationId).toBeNull();
+  });
 });
 
 describe('prefs', () => {
