@@ -302,6 +302,13 @@
     transform: none;
     animation: paletteFade var(--dur-base) ease both;
   }
+
+  .sub {
+    line-height: var(--leading-snug);
+    white-space: normal;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 
 @keyframes paletteFade {

@@ -52,8 +52,9 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
   const pressedBackdrop = useRef(false);
 
   const listId = useId();
+  const wordsHeadingId = useId();
   const [query, setQuery] = useState('');
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
   const [lastSession, setLastSession] = useState<{ surah: number; ayah: number } | null>(null);
   const [ramadanNight, setRamadanNight] = useState<number | null>(null);
   const [wordState, setWordState] = useState<WordState>({ status: 'idle', matches: [] });
@@ -84,16 +85,21 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
     };
   }, [isOpen]);
 
-  // Refresh Ramadan night and Continue session each time the palette opens.
+  // Reset the query only when the palette opens (never when `progress` swaps on sign-in/refresh).
   useEffect(() => {
     if (!isOpen) return;
-    let cancelled = false;
     setQuery('');
-    setActiveIndex(0);
+    setActiveKey(null);
     setWordState({ status: 'idle', matches: [] });
     const preview = parsePreview(window.location.search);
     const season = seasonFor(new Date(), { previewRamadan: preview.season === 'ramadan' });
     setRamadanNight(season.ramadan ? season.night : null);
+  }, [isOpen]);
+
+  // Load Continue separately so an account refresh never wipes the reader's typed query.
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
     progress
       .getLastSession()
       .then((session) => {
@@ -159,8 +165,12 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
   );
 
   const allItems = useMemo(() => [...localItems, ...wordItems], [localItems, wordItems]);
-  const clampedActive = allItems.length > 0 ? Math.min(activeIndex, allItems.length - 1) : -1;
-  const activeId = clampedActive >= 0 ? `pal-${allItems[clampedActive]?.id}` : undefined;
+  // Track the highlighted row by id so late-arriving rows (e.g. Continue) don't jump the selection.
+  const activeItem = useMemo(() => {
+    if (allItems.length === 0) return undefined;
+    return (activeKey ? allItems.find((item) => item.id === activeKey) : undefined) ?? allItems[0];
+  }, [allItems, activeKey]);
+  const activeId = activeItem ? `pal-${activeItem.id}` : undefined;
 
   useEffect(() => {
     if (!isOpen || !activeId) return;
@@ -192,14 +202,20 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      if (allItems.length > 0) setActiveIndex((i) => Math.min(allItems.length - 1, i + 1));
+      if (allItems.length === 0) return;
+      const idx = activeItem ? allItems.indexOf(activeItem) : -1;
+      const next = allItems[Math.min(allItems.length - 1, idx + 1)];
+      if (next) setActiveKey(next.id);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      if (allItems.length > 0) setActiveIndex((i) => Math.max(0, i - 1));
+      if (allItems.length === 0) return;
+      const idx = activeItem ? allItems.indexOf(activeItem) : 0;
+      const prev = allItems[Math.max(0, idx - 1)];
+      if (prev) setActiveKey(prev.id);
     } else if (event.key === 'Enter') {
+      if (event.nativeEvent.isComposing) return;
       event.preventDefault();
-      const chosen = clampedActive >= 0 ? allItems[clampedActive] : undefined;
-      if (chosen) navigate(chosen);
+      if (activeItem) navigate(activeItem);
     } else if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -207,8 +223,7 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
     }
   }
 
-  const showWordSection =
-    wantsWords && (wordState.status === 'loading' || wordState.status === 'error' || wordItems.length > 0);
+  const showWordStatus = wantsWords && (wordState.status === 'loading' || wordState.status === 'error');
   const showEmpty =
     query.trim() !== '' &&
     localItems.length === 0 &&
@@ -224,8 +239,8 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
     return fill(copy.resultsCount ?? '', { n: allItems.length });
   }, [isOpen, wordState.status, showEmpty, allItems.length, copy]);
 
-  function renderOption(item: SearchResultItem, flatIndex: number) {
-    const selected = flatIndex === clampedActive;
+  function renderOption(item: SearchResultItem) {
+    const selected = activeItem?.id === item.id;
     const isVerseKeyBadge = item.isQuranText === true;
     return (
       // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard navigation is handled by the combobox input via aria-activedescendant.
@@ -239,7 +254,7 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
         data-selected={selected || undefined}
         onClick={() => navigate(item)}
         onMouseMove={() => {
-          if (activeIndex !== flatIndex) setActiveIndex(flatIndex);
+          if (activeKey !== item.id) setActiveKey(item.id);
         }}
       >
         <span aria-hidden="true" className={isVerseKeyBadge ? styles.badgeWide : styles.badge}>
@@ -278,7 +293,7 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
               ref={inputRef}
               type="text"
               role="combobox"
-              aria-expanded="true"
+              aria-expanded={allItems.length > 0}
               aria-controls={listId}
               aria-activedescendant={activeId}
               aria-autocomplete="list"
@@ -288,7 +303,7 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
-                setActiveIndex(0);
+                setActiveKey(null);
               }}
               onKeyDown={handleKeyDown}
               className={styles.input}
@@ -298,21 +313,37 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
             </button>
           </div>
 
-          <div id={listId} role="listbox" aria-label={copy.resultsAria} className={styles.list}>
+          <div className={styles.list}>
+            <div id={listId} role="listbox" aria-label={copy.resultsAria}>
+              {localItems.map((item) => renderOption(item))}
+
+              {wordItems.length > 0 ? (
+                // biome-ignore lint/a11y/useSemanticElements: ARIA listbox groups use role="group" with aria-labelledby, not <fieldset>.
+                <div
+                  role="group"
+                  aria-labelledby={wordsHeadingId}
+                  className={localItems.length > 0 ? styles.wordGroup : styles.wordGroupOnly}
+                >
+                  <p id={wordsHeadingId} role="presentation" className={styles.sectionLabel}>
+                    {copy.wordsHeading}
+                  </p>
+                  {wordItems.map((item) => renderOption(item))}
+                </div>
+              ) : null}
+            </div>
+
             {showEmpty ? <p className={styles.empty}>{copy.searchNoMatches}</p> : null}
 
-            {localItems.map((item, i) => renderOption(item, i))}
-
-            {showWordSection ? (
-              <div
-                className={localItems.length > 0 ? styles.wordGroup : styles.wordGroupOnly}
-                role="presentation"
-              >
-                <p className={styles.sectionLabel} role="presentation">
-                  {copy.wordsHeading}
-                </p>
+            {showWordStatus ? (
+              <div className={localItems.length > 0 ? styles.wordGroup : styles.wordGroupOnly}>
+                <p className={styles.sectionLabel}>{copy.wordsHeading}</p>
                 {wordState.status === 'loading' ? (
-                  <div className={styles.skeletons} aria-busy="true">
+                  <div
+                    className={styles.skeletons}
+                    role="status"
+                    aria-busy="true"
+                    aria-label={copy.wordsLoading}
+                  >
                     <div className={styles.skeletonRow}>
                       <Skeleton width={48} height={36} shape="pill" />
                       <div className={styles.skeletonText}>
@@ -332,12 +363,18 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
                 {wordState.status === 'error' ? (
                   <div className={styles.wordError}>
                     <span>{copy.wordsError}</span>
-                    <button type="button" className={styles.retry} onClick={() => setRetryTick((t) => t + 1)}>
+                    <button
+                      type="button"
+                      className={styles.retry}
+                      onClick={() => {
+                        setRetryTick((t) => t + 1);
+                        inputRef.current?.focus({ preventScroll: true });
+                      }}
+                    >
                       {copy.wordsRetry}
                     </button>
                   </div>
                 ) : null}
-                {wordItems.map((item, i) => renderOption(item, localItems.length + i))}
               </div>
             ) : null}
           </div>
