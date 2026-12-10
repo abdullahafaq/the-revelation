@@ -4,6 +4,8 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-10 · Quran ID, Feelings, Duas, Search and Profile (M5)
+
 ### Added
 
 - Sign in with Quran ID (D-043): Sign in on the landing page takes you to Quran ID and then to Today; Sign in on Profile brings you back to Profile. Sign-in lasts up to 30 days. Signing out here ends this site's access to your account; it doesn't sign you out of Quran ID itself. If sign-in doesn't finish, you're told and nothing changes.
