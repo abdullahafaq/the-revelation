@@ -158,11 +158,12 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
                 </div>
               </Popover>
             </div>
-            <p className={styles.text}>
+            <p className={styles.text} dir="auto">
               <Link
                 href={noteHref(range.surah, range.from)}
                 className={styles.textLink}
                 data-note-open={note.key}
+                dir="auto"
               >
                 {note.text}
               </Link>

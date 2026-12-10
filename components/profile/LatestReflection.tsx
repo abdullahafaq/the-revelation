@@ -38,8 +38,8 @@ export function LatestReflection({ eyebrow, note, allLink, empty, pending }: Lat
         </>
       ) : note ? (
         <>
-          <p className={reflection.quote}>
-            <Link href={note.href} className={reflection.quoteLink}>
+          <p className={reflection.quote} dir="auto">
+            <Link href={note.href} className={reflection.quoteLink} dir="auto">
               {`“${note.text}”`}
             </Link>
           </p>
