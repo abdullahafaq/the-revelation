@@ -55,7 +55,7 @@
 .source,
 .sourceText {
   margin: 0;
-  color: var(--reader-faint);
+  color: var(--reader-muted);
   font-size: var(--text-xs);
 }
 
