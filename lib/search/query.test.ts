@@ -1,10 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_SEARCH_QUERY, parseQuery, shouldSearchWords } from './query';
+import { MAX_SEARCH_QUERY, parseQuery, resolveParsedQuery, shouldSearchWords } from './query';
+import type { SearchChapter } from './types';
+
+const SAMPLE_CHAPTERS: SearchChapter[] = [
+  { number: 2, name: 'Al-Baqarah', arabic: 'البقرة', meaning: 'The Cow', versesCount: 286, place: 'madinah' },
+  { number: 18, name: 'Al-Kahf', arabic: 'الكهف', meaning: 'The Cave', versesCount: 110, place: 'makkah' },
+];
 
 describe('parseQuery', () => {
   it('treats blank input as empty', () => {
     expect(parseQuery('')).toEqual({ kind: 'empty' });
     expect(parseQuery('   \t ')).toEqual({ kind: 'empty' });
+  });
+
+  it('strips leading surah words in English and Arabic', () => {
+    for (const input of ['surah 18', 'sura 18', 'surat 18', 'chapter 18', 'سورة 18', 'سورة ١٨']) {
+      expect(parseQuery(input)).toEqual({ kind: 'surah_number', surah: 18 });
+    }
+    expect(parseQuery('surah 2:255')).toEqual({ kind: 'verse', surah: 2, ayah: 255 });
+    expect(parseQuery('surah kahf')).toEqual({ kind: 'text', raw: 'kahf' });
   });
 
   it('parses juz queries in common forms and Arabic digits', () => {
@@ -55,6 +69,18 @@ describe('parseQuery', () => {
   it('falls back to text for words and short names', () => {
     expect(parseQuery('mercy')).toEqual({ kind: 'text', raw: 'mercy' });
     expect(parseQuery('ya')).toEqual({ kind: 'text', raw: 'ya' });
+  });
+});
+
+describe('resolveParsedQuery', () => {
+  it('keeps a named_verse when it matches a surah and re-parses it as text when it does not', () => {
+    const matched = resolveParsedQuery(parseQuery('baqarah 255'), SAMPLE_CHAPTERS);
+    expect(matched.kind).toBe('named_verse');
+    expect(shouldSearchWords(matched)).toBe(false);
+
+    const unmatched = resolveParsedQuery(parseQuery('seven heavens 7'), SAMPLE_CHAPTERS);
+    expect(unmatched).toEqual({ kind: 'text', raw: 'seven heavens 7' });
+    expect(shouldSearchWords(unmatched)).toBe(true);
   });
 });
 

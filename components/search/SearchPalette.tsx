@@ -17,7 +17,7 @@ import {
 import { Icon } from '@/components/ui/Icon';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useProgress } from '@/lib/progress/ProgressProvider';
-import { MAX_SEARCH_QUERY, parseQuery, shouldSearchWords } from '@/lib/search/query';
+import { MAX_SEARCH_QUERY, parseQuery, resolveParsedQuery, shouldSearchWords } from '@/lib/search/query';
 import { buildLocalResults, buildWordResults } from '@/lib/search/results';
 import type { SearchCopy, SearchResultItem, SearchStaticData, WordMatch } from '@/lib/search/types';
 import { seasonFor } from '@/lib/season/hijri';
@@ -107,7 +107,7 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
     };
   }, [isOpen, progress]);
 
-  const parsed = useMemo(() => parseQuery(query), [query]);
+  const parsed = useMemo(() => resolveParsedQuery(parseQuery(query), chapters), [query, chapters]);
   const wantsWords = shouldSearchWords(parsed);
   const wordQuery = parsed.kind === 'text' ? parsed.raw : '';
 

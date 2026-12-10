@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { latinDigits } from '@/lib/quran/normalise';
 import { SURAH_COUNT } from '@/lib/quran/verse-key';
+import { matchSurahs } from './match';
+import type { SearchChapter } from './types';
 
 const JUZ_COUNT = 30;
 const MIN_WORD_QUERY = 3;
@@ -9,6 +11,7 @@ export const MAX_SEARCH_QUERY = 100;
 /** Shared zod schema for `/api/search?q=` and `/search?q=`. */
 export const searchQuerySchema = z.string().trim().min(1).max(MAX_SEARCH_QUERY);
 
+const SURAH_PREFIX_RE = /^(?:surah|sura|surat|chapter|سورة)\s+/i;
 const JUZ_RE = /^(?:juz|j|para)\s*(\d{1,2})$/i;
 const VERSE_RE = /^(\d{1,3})\s*[:\s]\s*(\d{1,3})$/;
 const SURAH_NUM_RE = /^(\d{1,3})$/;
@@ -26,13 +29,15 @@ export type ParsedQuery =
 
 /**
  * Classifies a search box string into the most specific direct navigation intent before falling
- * back to text search. Arabic-Indic and Persian digits work everywhere.
+ * back to text search. Leading surah words ("surah 18", "chapter 18", "سورة 18") and Arabic-Indic
+ * or Persian digits are normalised first.
  */
 export function parseQuery(input: string): ParsedQuery {
   const trimmed = input.trim();
   if (trimmed === '') return { kind: 'empty' };
 
-  const normalised = latinDigits(trimmed);
+  const normalised = latinDigits(trimmed).replace(SURAH_PREFIX_RE, '').trim();
+  if (normalised === '') return { kind: 'text', raw: trimmed };
 
   const juzMatch = JUZ_RE.exec(normalised);
   if (juzMatch) {
@@ -64,7 +69,19 @@ export function parseQuery(input: string): ParsedQuery {
     }
   }
 
-  return { kind: 'text', raw: trimmed };
+  return { kind: 'text', raw: normalised };
+}
+
+/**
+ * If a `named_verse` query matches no known surah once chapters are loaded, re-parses it as plain
+ * text so QF word search still runs.
+ */
+export function resolveParsedQuery(
+  parsed: ParsedQuery,
+  chapters: readonly SearchChapter[] | null,
+): ParsedQuery {
+  if (parsed.kind !== 'named_verse' || chapters === null) return parsed;
+  return matchSurahs(chapters, parsed.nameQuery, 1).length > 0 ? parsed : { kind: 'text', raw: parsed.raw };
 }
 
 /** Whether the query should hit QF Search for translation words (3+ chars, not a direct key/juz). */

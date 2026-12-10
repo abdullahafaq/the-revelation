@@ -5,7 +5,13 @@ import { copy } from '@/lib/content/copy';
 import { QfError } from '@/lib/qf/errors';
 import { loadSearchChapters } from '@/lib/search/load-chapters';
 import { MAX_WORD_RESULTS_API } from '@/lib/search/qf-results';
-import { MAX_SEARCH_QUERY, parseQuery, searchQuerySchema, shouldSearchWords } from '@/lib/search/query';
+import {
+  MAX_SEARCH_QUERY,
+  parseQuery,
+  resolveParsedQuery,
+  searchQuerySchema,
+  shouldSearchWords,
+} from '@/lib/search/query';
 import { buildLocalResults, buildWordResults } from '@/lib/search/results';
 import { searchQuranWords } from '@/lib/search/search-words';
 import { getSearchCopy, getSearchStaticData } from '@/lib/search/static-data';
@@ -52,9 +58,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const rawParam = Array.isArray(params.q) ? (params.q[0] ?? '') : (params.q ?? '');
   const validated = searchQuerySchema.safeParse(rawParam);
   const query = validated.success ? validated.data : '';
-  const parsed = parseQuery(query);
-  const wantsWords = shouldSearchWords(parsed);
-  const wordQuery = parsed.kind === 'text' ? parsed.raw : '';
+  const initialParsed = parseQuery(query);
 
   const searchData = getSearchStaticData();
   const searchCopy = getSearchCopy();
@@ -64,13 +68,21 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   let words: WordMatch[] = [];
   let wordError = false;
 
-  const chaptersPromise = loadSearchChapters()
-    .then((list) => {
-      chapters = list;
-    })
-    .catch((error) => {
-      if (!(error instanceof QfError)) throw error;
-    });
+  // Load chapters first when a query might be a named verse, so unmatched names fall back to word search.
+  const needsChaptersFirst = initialParsed.kind === 'named_verse';
+  const loadChapters = () =>
+    loadSearchChapters()
+      .then((list) => {
+        chapters = list;
+      })
+      .catch((error) => {
+        if (!(error instanceof QfError)) throw error;
+      });
+
+  if (needsChaptersFirst) await loadChapters();
+  const parsed = resolveParsedQuery(initialParsed, chapters);
+  const wantsWords = shouldSearchWords(parsed);
+  const wordQuery = parsed.kind === 'text' ? parsed.raw : '';
 
   const wordsPromise = wantsWords
     ? searchQuranWords(wordQuery, MAX_WORD_RESULTS_API)
@@ -83,7 +95,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         })
     : Promise.resolve();
 
-  await Promise.all([chaptersPromise, wordsPromise]);
+  await Promise.all([needsChaptersFirst ? Promise.resolve() : loadChapters(), wordsPromise]);
 
   const localItems = buildLocalResults({
     query,
