@@ -18,7 +18,7 @@ test.describe('Search palette', () => {
     await page.goto('/quran');
     await page.waitForLoadState('networkidle');
 
-    const trigger = page.getByRole('link', { name: /Search/i });
+    const trigger = page.getByRole('link', { name: /^Search$/ });
     await trigger.focus();
     await trigger.click();
 
@@ -47,33 +47,71 @@ test.describe('Search palette', () => {
     await expect(page).toHaveURL(/\/quran\/2#ayah-255$/, { timeout: 30_000 });
   });
 
-  test('shows QF word matches and keeps local results when QF Search fails', async ({ page }) => {
+  test('shows QF word matches and passes axe in empty, loading and error states', async ({ page }) => {
     test.slow();
     await page.goto('/quran');
     await page.waitForLoadState('networkidle');
 
-    await page.getByRole('link', { name: /Search/i }).click();
+    await page.getByRole('link', { name: /^Search$/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Search' });
     const input = dialog.getByRole('combobox');
 
-    // Word query hits /api/search and shows the "In the Quran" section with ayah matches.
+    // Word query hits /api/search and shows the "In the Quran" group with ayah matches.
     await input.fill('mercy');
     await expect(dialog.getByText('In the Quran')).toBeVisible({ timeout: 15_000 });
     await expect(dialog.locator('[id^="pal-word-"]').first()).toBeVisible({ timeout: 15_000 });
     await axe(page);
 
-    // No matches shows the empty-state line.
+    // No matches shows the empty-state line outside the listbox and passes axe.
     await input.fill('zzzzxqjv');
-    await expect(dialog.getByRole('listbox').getByText(/No matches\./)).toBeVisible({ timeout: 15_000 });
+    await expect(
+      dialog
+        .locator('p')
+        .filter({ hasText: /No matches\./ })
+        .first(),
+    ).toBeVisible({
+      timeout: 15_000,
+    });
+    await axe(page);
 
-    // When QF Search fails, the error line and Try again appear while local surah matches stay.
-    await page.route('**/api/search?*', (route) =>
-      route.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"upstream"}' }),
-    );
+    // Loading state shows skeletons outside the listbox and passes axe.
+    let releaseLoading: (() => void) | undefined;
+    await page.route('**/api/search?*', async (route) => {
+      await new Promise<void>((resolve) => {
+        releaseLoading = resolve;
+      });
+      await route.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"upstream"}' });
+    });
     await input.fill('kahf');
     await expect(dialog.getByRole('option').first()).toContainText(/Al-Kahf/);
+    await expect(dialog.getByRole('status', { name: /Searching the Quran/ })).toBeVisible({
+      timeout: 10_000,
+    });
+    await axe(page);
+
+    // Error state shows quiet message + Try again outside the listbox, keeps local matches and passes axe.
+    releaseLoading?.();
     await expect(dialog.getByText(/Couldn't search the words right now/)).toBeVisible({ timeout: 10_000 });
     await expect(dialog.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await axe(page);
+  });
+
+  test('does not trigger reader shortcuts behind the open palette', async ({ page }) => {
+    test.slow();
+    await page.goto('/quran/114');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    await page.getByRole('link', { name: /^Search$/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Search' });
+    await expect(dialog).toBeVisible();
+
+    // Move focus off the input onto the close button inside the dialog and press "b".
+    const closeBtn = dialog.getByRole('button', { name: /Esc|Cancel/ });
+    await closeBtn.focus();
+    await page.keyboard.press('b');
+
+    const bookmarks = await page.evaluate(() => localStorage.getItem('rv:v1:bookmarks'));
+    expect(bookmarks === null || bookmarks === '[]').toBe(true);
   });
 });
 
