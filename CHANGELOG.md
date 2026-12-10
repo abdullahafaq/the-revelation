@@ -4,6 +4,25 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-10 · Study panel, Words tab, translations and analytics
+
+### Added
+
+- **Docked study panel on desktop** (D-081). At 1024 px and wider, a verse's Tafsir, Lessons, Reflections and Words open in a panel beside the text instead of a modal. The page keeps scrolling and stays usable, the text column makes room, and tapping another ayah updates the open panel. Focus moves into it without being trapped, and Esc closes it when focus is inside. Phones keep the bottom sheet.
+- **Follow along** (D-081). A toggle in the panel, off by default and remembered on your device, moves the panel to the ayah being recited, or to the ayah you've scrolled to. An ayah you pick yourself always wins until the ayah you're on changes.
+- **Words tab** (D-082). Every word of the ayah in reading order, with its Arabic, transliteration, meaning and a play button, from Quran Foundation's word-by-word data. Each verse row gains a Words link. With the panel open, tapping a word in the ayah jumps to it.
+- **Translation picker** (D-086). Choose Saheeh International (the default), Abdel Haleem, Pickthall, Yusuf Ali, T. Usmani or Hilali & Khan in the reader's Aa panel or Profile → Settings. Other translations load from a new browser-cached `/api/translation/{surah}/{page}` route that never writes KV and refuses any id not on the list. The default keeps its cached path. Translations are never mixed on one page.
+- **Visit counts with Google Analytics** (D-080), loaded through Google Tag Manager after the page is interactive. Advertising and personalisation signals are switched off through Consent Mode, and the CSP allows only Google's tag and analytics hosts. Privacy and Terms now says what Google Analytics collects and how to opt out.
+
+### Changed
+
+- Sources and Privacy and Terms name the translation choice.
+- Source lines in the reader sheet use a darker tone to meet AA contrast.
+
+### Notes
+
+- Tajweed colours are deferred (D-087): QF's tajweed text doesn't match the QPC Hafs encoding our Quran font uses. The planned route is a tajweed colour font.
+
 ## [0.5.0] - 2026-12-10 · New paintings, brand, SEO and polish
 
 ### Added
