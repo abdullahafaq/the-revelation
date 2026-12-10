@@ -9,6 +9,7 @@ export const PROGRESS_KEYS = {
   notes: 'rv:v1:notes',
   read: 'rv:v1:read',
   goal: 'rv:v1:goal',
+  juz: 'rv:v1:juz',
   moments: 'rv:v1:moments',
 } as const;
 
@@ -55,6 +56,8 @@ const prefsSchema = z.object({
 
 const verseKey = z.string().refine((key) => parseVerseKey(key) !== null);
 const surahNumber = z.number().int().min(1).max(SURAH_COUNT);
+const JUZ_COUNT = 30;
+const juzNumber = z.number().int().min(1).max(JUZ_COUNT);
 // Strict, so `new Date(value)` is always valid wherever the UI reads these times.
 const isoTime = z.iso.datetime();
 
@@ -72,6 +75,18 @@ const goalSchema = z.intersection(
 
 function unique<T>(items: readonly T[]): T[] {
   return [...new Set(items)];
+}
+
+/** Forgets what this device holds of the reader's progress; sync and account keys stay. */
+export function clearDeviceProgress(storage: Storage | null): void {
+  if (!storage) return;
+  for (const key of Object.values(PROGRESS_KEYS)) {
+    try {
+      storage.removeItem(key);
+    } catch {
+      // Storage that won't take a removal has nothing more we can do.
+    }
+  }
 }
 
 type StorageSource = Storage | null | (() => Storage | null);
@@ -154,6 +169,10 @@ export function createLocalStore(source: StorageSource): ProgressStore {
     Object.fromEntries(
       loadEntries('read', isoTime).filter(([key]) => surahNumber.safeParse(Number(key)).success),
     );
+  const loadJuz = () =>
+    Object.fromEntries(
+      loadEntries('juz', isoTime).filter(([key]) => juzNumber.safeParse(Number(key)).success),
+    );
   const loadMoments = () => loadItems('moments', surahNumber);
   const loadPrefs = (): ReaderPrefs => load('prefs', prefsSchema, DEFAULT_PREFS);
 
@@ -215,6 +234,30 @@ export function createLocalStore(source: StorageSource): ProgressStore {
     },
     async getGoal() {
       return load<z.ZodType<Goal | null>>('goal', goalSchema, null);
+    },
+    async setGoal(goal) {
+      if (goal === null) {
+        fallback.delete(PROGRESS_KEYS.goal);
+        try {
+          getStorage()?.removeItem(PROGRESS_KEYS.goal);
+        } catch {
+          // Nothing more to do if storage won't take the removal.
+        }
+        return;
+      }
+      const parsed = goalSchema.safeParse(goal);
+      if (parsed.success) save('goal', parsed.data);
+    },
+    async getReadJuz() {
+      return Object.fromEntries(Object.entries(loadJuz()).map(([key, at]) => [Number(key), at]));
+    },
+    async markJuzRead(juz) {
+      if (!juzNumber.safeParse(juz).success) return;
+      save('juz', { ...loadJuz(), [juz]: new Date().toISOString() });
+    },
+    async unmarkJuzRead(juz) {
+      const { [String(juz)]: _removed, ...rest } = loadJuz();
+      save('juz', rest);
     },
     async getPrefs() {
       return loadPrefs();
