@@ -784,6 +784,8 @@
     "journalMoreAria": "More for {surah}",
     "journalMenuDelete": "Delete",
     "journalMenuOpen": "Open",
+    "journalEntryMeta": "{key} · {date}",
+    "journalDeleteFailed": "Couldn't delete that reflection. Check your connection, then try again.",
     "bookmarksHeading": "Bookmarks",
     "bookmarkCount": "{n} bookmarks",
     "bookmarkOpenLink": "Open →",

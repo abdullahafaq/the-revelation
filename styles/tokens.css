@@ -1019,6 +1019,8 @@
   --profile-skeleton-block-h: 420px;
   --profile-skeleton-road-h: 300px;
   --profile-skeleton-reflection-h: 170px;
+  --profile-skeleton-entry-h: 132px;
+  --profile-journal-rail: 22px;
 
   /* Profile board, Overview: the road card, the four stats, the chapters and week cards, the reflection. */
   --profile-card-radius: 26px;

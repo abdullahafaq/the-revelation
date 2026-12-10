@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { AccountRow } from '@/components/account/AccountRow';
 import { PaintedHero } from '@/components/layout/PaintedHero';
 import { GoalSetting } from '@/components/profile/GoalSetting';
+import { JournalTab } from '@/components/profile/JournalTab';
 import { ProfileHero } from '@/components/profile/ProfileHero';
 import { ProfileOverview } from '@/components/profile/ProfileOverview';
 import { ProfilePage } from '@/components/profile/ProfilePage';
@@ -12,6 +13,7 @@ import { getSite } from '@/lib/content/site';
 import { getToday } from '@/lib/content/today';
 import { loadChapterSurahs } from '@/lib/profile/load-chapters';
 import { loadOverviewData } from '@/lib/profile/load-overview';
+import { readerHref } from '@/lib/quran/route-params';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
 
 // Reached only through the /profile rewrite; proxy.ts 404s this path when asked for directly (D-037).
@@ -133,7 +135,31 @@ export default async function Page({ params }: Props) {
             }}
           />
         ),
-        journal: null,
+        journal: (
+          <JournalTab
+            copy={{
+              heading: profile.journalHeading,
+              filterAria: profile.journalFilterAria,
+              filterAll: profile.journalFilterAll,
+              newButton: profile.journalNewButton,
+              moreAria: profile.journalMoreAria,
+              menuOpen: profile.journalMenuOpen,
+              menuDelete: profile.journalMenuDelete,
+              deleteFailed: profile.journalDeleteFailed,
+              meta: profile.journalEntryMeta,
+              emptyText: copyGroup('empty').profileJournal,
+            }}
+            names={overview.names}
+            dateLocale={getToday().dateLocale}
+            newHref={readerHref(1)}
+            loadingLabel={copy('common.loading')}
+            error={{
+              title: copy('common.errorTitle'),
+              body: copy('common.errorBody'),
+              retry: copy('common.tryAgain'),
+            }}
+          />
+        ),
         bookmarks: null,
         // The goal and account rows move into the Settings panel proper with the rest of Settings.
         settings: (
