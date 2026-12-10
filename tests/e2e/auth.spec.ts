@@ -21,6 +21,22 @@ const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', impor
   >;
   nav: { profile: string };
   surah: { bookmarkAyahAria: string; removeBookmarkAyahAria: string };
+  profile: Record<
+    | 'tabSettings'
+    | 'settingReadingGoal'
+    | 'goalOptionSurah'
+    | 'goalOptionMonths'
+    | 'goalOptionOwn'
+    | 'goalMonthsMore'
+    | 'goalFromQuranId'
+    | 'goalReplaceConfirm'
+    | 'goalReplaceButton'
+    | 'goalRemoveConfirm'
+    | 'goalRemoveButton'
+    | 'goalKeepButton'
+    | 'goalSavedQuranId',
+    string
+  >;
 };
 
 const MOCK = 'http://localhost:4010';
@@ -37,9 +53,17 @@ const SIGN_OUT_DELAY_MS = 2000;
 /** Room for a few held lists in a row on a busy dev server. */
 const SLOW_MS = 30_000;
 
+interface MockGoal {
+  id: string;
+  type: string;
+  amount: string;
+  duration: number;
+}
+
 interface MockState {
   bookmarks: string[];
   revoked: number;
+  goal: MockGoal | null;
 }
 
 async function control(request: APIRequestContext, body: Record<string, unknown>): Promise<MockState> {
@@ -51,6 +75,13 @@ async function control(request: APIRequestContext, body: Record<string, unknown>
 const mockState = (request: APIRequestContext) => control(request, {});
 
 const fill = (template: string, key: string) => template.replace('{key}', key);
+
+/** Days Quran ID spreads the whole Quran over for "In N months" (D-056). */
+const DAYS_PER_MONTH = 30;
+/** Where the months stepper starts. */
+const MONTHS_DEFAULT = 6;
+/** A goal made on quran.com: time, not a range. */
+const QURAN_COM_GOAL = { type: 'QURAN_TIME', amount: '600' };
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -300,3 +331,57 @@ for (const viewport of VIEWPORTS) {
     });
   });
 }
+
+/** Signs in, then opens Settings, where the reading goal row is. */
+async function openGoal(page: Page) {
+  await signIn(page);
+  await expect(signOutButton(page)).toBeVisible();
+  await page.getByRole('tab', { name: copy.profile.tabSettings, exact: true }).click();
+  const row = page.getByRole('radiogroup', { name: copy.profile.settingReadingGoal });
+  await expect(row).toBeVisible();
+  return row;
+}
+
+const goalLine = (page: Page, message: string) => page.getByRole('status').filter({ hasText: message });
+
+test('a months goal goes to Quran ID as one range goal, and the stepper sends its last value', async ({
+  page,
+  request,
+}) => {
+  const row = await openGoal(page);
+  await row
+    .getByRole('radio', { name: copy.profile.goalOptionMonths.replace('{n}', String(MONTHS_DEFAULT)) })
+    .click();
+  await expect(goalLine(page, copy.profile.goalSavedQuranId)).toBeVisible();
+
+  const more = page.getByRole('button', { name: copy.profile.goalMonthsMore });
+  await more.click();
+  await more.click();
+  const months = MONTHS_DEFAULT + 2;
+  await expect
+    .poll(async () => (await mockState(request)).goal, { timeout: SLOW_MS })
+    .toMatchObject({ type: 'QURAN_RANGE', amount: '1:1-114:6', duration: months * DAYS_PER_MONTH });
+  await expect(goalLine(page, copy.profile.goalSavedQuranId)).toBeVisible();
+});
+
+test('a goal from quran.com is shown, kept unless the reader replaces it, and removed only on Remove', async ({
+  page,
+  request,
+}) => {
+  const seeded = (await control(request, { goal: QURAN_COM_GOAL })).goal;
+  const row = await openGoal(page);
+  await expect(page.getByText(copy.profile.goalFromQuranId)).toBeVisible();
+
+  await row.getByRole('radio', { name: copy.profile.goalOptionSurah }).click();
+  await expect(goalLine(page, copy.profile.goalReplaceConfirm)).toBeVisible();
+  await page.getByRole('button', { name: copy.profile.goalKeepButton }).click();
+  await expect(goalLine(page, copy.profile.goalReplaceConfirm)).toHaveCount(0);
+  await expect(page.getByText(copy.profile.goalFromQuranId)).toBeVisible();
+  expect((await mockState(request)).goal).toEqual(seeded);
+
+  await row.getByRole('radio', { name: copy.profile.goalOptionOwn }).click();
+  await expect(goalLine(page, copy.profile.goalRemoveConfirm)).toBeVisible();
+  await page.getByRole('button', { name: copy.profile.goalRemoveButton }).click();
+  await expect.poll(async () => (await mockState(request)).goal, { timeout: SLOW_MS }).toBeNull();
+  await expect(goalLine(page, copy.profile.goalSavedQuranId)).toBeVisible();
+});

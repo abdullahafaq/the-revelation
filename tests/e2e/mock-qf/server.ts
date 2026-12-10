@@ -289,7 +289,8 @@ async function userApi(req: IncomingMessage, res: ServerResponse, url: URL): Pro
   const method = req.method ?? 'GET';
   const path = url.pathname.slice('/auth/v1'.length);
   const q = url.searchParams;
-  const body = method === 'POST' || method === 'PATCH' ? parseJson(await readBody(req)) : {};
+  const body =
+    method === 'POST' || method === 'PATCH' || method === 'PUT' ? parseJson(await readBody(req)) : {};
   const size = Number(q.get('first') ?? q.get('limit') ?? PAGE_SIZE_DEFAULT) || PAGE_SIZE_DEFAULT;
 
   if (path === '/bookmarks' && method === 'GET') {
