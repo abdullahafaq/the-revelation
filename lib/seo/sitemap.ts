@@ -36,10 +36,12 @@ export function buildSitemapEntries({
     ...surahs,
     entry(HIDDEN_PAGES.journey, 0.9),
     entry(orderPath(HIDDEN_PAGES.journey, 'juz'), 0.8),
+    entry(HIDDEN_PAGES.explore, 0.8),
     entry(HIDDEN_PAGES.story, 0.8),
     entry(HIDDEN_PAGES.feelings, 0.8),
     ...feelings,
     entry(HIDDEN_PAGES.duas, 0.8),
+    entry(HIDDEN_PAGES['they-ask'], 0.8),
     entry('/sources', 0.5),
     entry('/privacy', 0.4),
   ];
