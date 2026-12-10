@@ -1,0 +1,84 @@
+.stage {
+  /* The skeleton primitive reads these two; on the dark stage they are light veils. */
+  --skeleton-base: var(--story-skeleton);
+  --skeleton-shine: var(--story-skeleton-shine);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: var(--space-5) var(--gutter) var(--space-6);
+  background: var(--story-base);
+}
+
+.top {
+  display: flex;
+  justify-content: center;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-7);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.intro,
+.quiet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.heading {
+  width: min(420px, 80%);
+  height: calc(var(--welcome-heading) * 0.9);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  padding: var(--space-1-5);
+  border-radius: var(--radius-md);
+  background: var(--glass-navy);
+}
+
+.row {
+  height: 104px;
+  border-radius: var(--radius-sm);
+}
+
+@media (min-width: 768px) {
+  .main {
+    max-width: var(--welcome-max);
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    padding: 0;
+    background: none;
+  }
+
+  .row {
+    height: 280px;
+    border-radius: var(--radius-lg);
+  }
+}
+
+@media (max-width: 599px) {
+  .main {
+    gap: var(--space-4);
+  }
+
+  .row {
+    height: 96px;
+  }
+}

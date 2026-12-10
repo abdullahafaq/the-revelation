@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { PROGRESS_KEYS } from './keys.ts';
 import {
   clearDeviceProgress,
   createLocalStore,
   DEFAULT_PREFS,
   forgetDevice,
   PREF_LIMITS,
-  PROGRESS_KEYS,
 } from './local-store.ts';
 import type { ReaderTheme } from './types.ts';
 

@@ -1,4 +1,4 @@
-import { PROGRESS_KEYS } from '../progress/local-store.ts';
+import { PROGRESS_KEYS } from '../progress/keys.ts';
 
 /**
  * Runs from the root layout's <head> while the page is parsed (lib/prepaint/script.ts), so a saved

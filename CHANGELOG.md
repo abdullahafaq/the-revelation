@@ -4,6 +4,18 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Added
+
+- **Welcome** (D-101 to D-104). A first visit's Open the app and Begin reading on the landing page now go through `/welcome`: one full-screen question over the dawn painting, "How would you like to start?", with three starts (cards on desktop, one panel of rows on phones).
+  - **Follow the story** opens Al-Alaq and sets your road to revelation order; **Read in mushaf order** opens Al-Fatihah in mushaf order; **Just exploring** opens Explore.
+  - Quran Foundation's own Sign in with Quran ID button and Skip for now sit below. Keys 1, 2 and 3 pick a start and S skips.
+  - The surah you land on shows a one-time tip about "The story behind it" (and, on desktop, the study panel).
+  - Shown once per device: anyone with reading progress or signed in never sees it, and deep links are never interrupted. Deleting this device's data in Profile shows it again.
+
+### Removed
+
+- The unused copy of the old four-step onboarding (order, goal, reminders, Quran ID).
+
 ### Fixed
 
 - Pages no longer load unstyled on a phone after a deploy. Browsers were showing a copy saved before the deploy; they now check for the current page on every visit, and a page that still arrives without its styles reloads itself once (D-105).

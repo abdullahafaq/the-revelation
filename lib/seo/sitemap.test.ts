@@ -32,8 +32,8 @@ describe('buildSitemapEntries', () => {
     expect(entries.every((e) => e.lastModified === date)).toBe(true);
   });
 
-  it('excludes /profile, /search, /callback, /styleguide and /api', () => {
-    for (const excluded of ['/profile', '/search', '/callback', '/styleguide', '/api']) {
+  it('excludes /profile, /search, /callback, /styleguide, /welcome and /api', () => {
+    for (const excluded of ['/profile', '/search', '/callback', '/styleguide', '/welcome', '/api']) {
       expect(urls.some((url) => url.includes(excluded))).toBe(false);
     }
   });

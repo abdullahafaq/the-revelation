@@ -12,6 +12,8 @@ export interface ReaderCopy {
   toasts: Copy['toasts'];
   common: Copy['common'];
   translations: Copy['translations'];
+  /** The one-time tip after a /welcome start (D-101): only these few lines, not the whole welcome copy. */
+  coachTip: { label: string; text: string; study: string; close: string };
 }
 
 export interface ReaderImage {

@@ -1,0 +1,333 @@
+.item {
+  display: flex;
+  animation: rise var(--welcome-enter) var(--ease-out) both;
+  animation-delay: calc(var(--welcome-stagger) * (var(--i, 0) + 3));
+}
+
+/* A hairline between rows, inset so it never touches the panel's rounded edge. */
+.item + .item {
+  position: relative;
+}
+
+.item + .item::before {
+  position: absolute;
+  top: 0;
+  right: var(--space-4);
+  left: var(--space-4);
+  height: 1px;
+  background: var(--welcome-hairline);
+  content: "";
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--welcome-rise));
+  }
+}
+
+.row {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--tap);
+  padding: var(--space-3-5) var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--on-art);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.row:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--space-0-5);
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--thumb-base, var(--navy-700));
+}
+
+/* The painting's own edge, so a dark crop never melts into the panel. */
+.thumb::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--welcome-thumb-edge);
+  content: "";
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.titleLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2-5);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-snug);
+}
+
+.recommended {
+  color: var(--gold-300);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caps);
+}
+
+.sub {
+  color: var(--on-dark-2);
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+  text-wrap: pretty;
+}
+
+.starts {
+  color: var(--on-dark-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-1-5);
+  min-width: var(--space-6);
+}
+
+.arabic {
+  color: var(--gold-400);
+  font-family: var(--font-aref-ruqaa-names), var(--font-surah-name);
+  font-size: var(--text-3xl);
+  line-height: 1;
+}
+
+.cue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--on-dark-muted);
+}
+
+/* The row's shortcut, only where there is a keyboard to press it on. */
+.key {
+  display: none;
+  min-width: var(--space-5);
+  padding: var(--space-0-5) var(--space-1-5);
+  border-radius: var(--radius-xs);
+  background: var(--welcome-key-bg);
+  box-shadow: var(--welcome-key-edge);
+  color: var(--on-dark-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-normal);
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .key {
+    display: inline-block;
+  }
+}
+
+.arrow {
+  flex: none;
+  max-width: none;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+.row[data-chosen] {
+  background: var(--gold-tint);
+  box-shadow: var(--welcome-row-chosen);
+}
+
+.row[data-chosen] .arrow {
+  color: var(--gold-300);
+}
+
+.row[data-pressed],
+.row:active {
+  transform: scale(var(--welcome-press-scale));
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--welcome-row-hover);
+  }
+
+  .row[data-chosen]:hover {
+    background: var(--gold-tint);
+  }
+
+  .row:hover .image {
+    transform: scale(1.06);
+  }
+
+  .row:hover .arrow {
+    color: var(--gold-300);
+    transform: translateX(3px);
+  }
+}
+
+/* Wider screens: each start is its own glass card, its painting melting into it from the top. */
+@media (min-width: 768px) {
+  .item + .item::before {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "thumb thumb"
+      "text end";
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--glass-navy);
+    box-shadow: var(--welcome-panel-edge);
+    backdrop-filter: var(--blur-glass);
+    -webkit-backdrop-filter: var(--blur-glass);
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+
+  .thumb {
+    grid-area: thumb;
+    aspect-ratio: 16 / 8;
+    border-radius: 0;
+    background: none;
+    mask-image: var(--welcome-thumb-fade);
+    -webkit-mask-image: var(--welcome-thumb-fade);
+  }
+
+  .thumb::after {
+    display: none;
+  }
+
+  .text {
+    grid-area: text;
+    gap: var(--space-1-5);
+    margin-top: calc(-1 * var(--space-6));
+    padding: 0 var(--space-3) var(--space-5) var(--space-5);
+  }
+
+  .starts {
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+
+  .end {
+    grid-area: end;
+    justify-content: space-between;
+    margin-top: calc(-1 * var(--space-6));
+    padding: 0 var(--space-5) var(--space-5) 0;
+  }
+
+  .arabic {
+    font-size: var(--text-2xl);
+  }
+
+  @media (hover: hover) {
+    .row:hover {
+      background: var(--glass-navy);
+      box-shadow: var(--welcome-card-hover-edge);
+      transform: translateY(var(--lift));
+    }
+  }
+
+  .row[data-chosen],
+  .row[data-chosen]:hover {
+    background: var(--glass-navy);
+    box-shadow: var(--welcome-row-chosen), var(--welcome-panel-edge);
+  }
+
+  .row[data-pressed],
+  .row:active {
+    transform: scale(var(--welcome-press-scale));
+  }
+}
+
+@media (max-width: 599px) {
+  .row {
+    grid-template-columns: 60px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .title {
+    font-size: var(--text-lg);
+  }
+
+  .sub {
+    font-size: var(--text-sm);
+  }
+
+  /* The sub already names where each start begins; the phone keeps the three rows on one screen. */
+  .arabic,
+  .starts {
+    display: none;
+  }
+
+  .end {
+    padding-top: var(--space-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    animation: none;
+  }
+
+  .row,
+  .image,
+  .arrow {
+    transition: none;
+  }
+
+  .row:hover .image,
+  .row:hover .arrow,
+  .row[data-pressed],
+  .row:active {
+    transform: none;
+  }
+}

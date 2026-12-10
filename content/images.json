@@ -289,5 +289,11 @@
     "width": 779,
     "height": 538,
     "alt": "أكملت, Akmaltu: I have perfected"
+  },
+  "brand.quran-id-button-white": {
+    "src": "/images/brand/quran-id-button-white.svg",
+    "width": 237,
+    "height": 48,
+    "alt": "Sign in with Quran ID"
   }
 }

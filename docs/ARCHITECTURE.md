@@ -24,7 +24,7 @@ proxy.ts                  sends reader URLs that can't exist, and the hidden /ca
 app/                      routes only: thin, compose components, no logic
   (marketing)/            the landing page `/`: its own nav and painted footer, no app shell; no loading.tsx (the page is prerendered, and a Suspense skeleton would hide the hero from LCP)
   (app)/                  app shell: nav + gradient footer, loading.tsx, error.tsx; styleguide/ (noindex)
-    quran/[surah]/ feelings/ duas/ wrapped/ welcome/
+    quran/[surah]/ feelings/ duas/ wrapped/
     cached/quran/[view]/  the Quran index, served as /quran by a next.config rewrite (D-036)
     cached/today/[view]/  Today, served as /today the same way (D-037)
     cached/journey/[view]/ Journey, served as /journey the same way (D-041)
@@ -35,6 +35,7 @@ app/                      routes only: thin, compose components, no logic
     cached/feelings/[view]/ the feelings grid, served as /feelings the same way (D-046)
     feelings/[slug]/      one feeling, cached like a surah page; proxy.ts 404s unlisted slugs (D-046)
     cached/duas/[view]/   the duas, served as /duas the same way; one dua is `/duas#<id>`, shown client-side (D-047)
+  (welcome)/              /welcome, full screen like (story): no nav or footer, the same providers, its own loading.tsx and error.tsx; static, revalidated hourly for two QF surah names (D-101, D-104)
   (search)/               /search no-JS fallback: shares (app)'s shell without loading.tsx so complete HTML streams without JS (D-065)
   callback/route.ts       Quran ID OAuth redirect (the exact URI registered with QF)
   api/auth/{login,logout,me}/route.ts   sign in, sign out (revokes), who is signed in (refreshes early)
@@ -49,8 +50,9 @@ components/
   ui/                     primitives: Button, GlassPanel, Card, Sheet, Skeleton, Tooltip, Pill …
   layout/                 Logo, Nav, Footer, PaintedHero, PageSkeleton, PageError
   styleguide/             demos for /styleguide only
-  landing/                the landing page's sections and bento cards
-  reader/                 the surah reader: Reader (the client island), hero, rows, player, Aa, Reading mode, sheet, Moment, end block
+  landing/                the landing page's sections and bento cards; StartButton (a call to action that a first visit takes through /welcome, D-103)
+  welcome/                /welcome: WelcomeScreen (the client island: starts, keys, the Quran ID button and Skip), StartRow, WelcomeBackdrop, skeleton (D-101)
+  reader/                 the surah reader: Reader (the client island), hero, rows, player, Aa, Reading mode, sheet, Moment, end block, the one-time CoachTip after /welcome
   quran/                  the Quran index: QuranIndex (the client island), toolbar, surah and juz tiles, chapter headings, skeleton
   today/                  Today: TodayHero (server; the painting and greeting picked by CSS from html[data-today-period]), TodayPage (the client island), the cards, MiniRoad, skeleton
   feelings/               Feelings: the grid (FeelingsGrid, FeelingTile), one feeling's session, hero, progress, card and actions, skeletons (D-046)
@@ -62,8 +64,9 @@ lib/
   qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers), user (the User API: bookmarks, reading session, notes, goal, activity days, preferences), user-schemas (raw User API shapes); __fixtures__/ (redacted, D-025)
   content/                loads + validates content/*.json: schemas.ts, one loader per file, references.ts + gaps.ts (used by content:check)
   auth/                   Quran ID sign-in (server-only): PKCE and sealed cookies (crypto, login, session), token exchange and refresh (tokens, refresh), ID token and JWKS checks, the write rule and safe `next` (request), `withUser` for the user routes, input schemas and body cap
+  onboarding/             the welcomed flag and who counts as welcomed (D-102), the landing's useWelcomeHref (D-103), /welcome's keys and Ramadan lead, the coach-tip hand-off, the start names loader (server-only, D-104)
   account/                the client's view of the account: AccountProvider (/me, the flash toast, expiry), SyncProvider, the offer-once rule and sync copy
-  progress/               one interface, two stores: quranIdStore + localStore; sync.ts plans and applies the one-time bring-across; note-limits (Quran ID's 6–10,000 characters)
+  progress/               one interface, two stores: quranIdStore + localStore; keys.ts (the localStorage keys, no zod); sync.ts plans and applies the one-time bring-across; note-limits (Quran ID's 6–10,000 characters)
   quran/                  pure helpers: verse keys, revelation order, juz/page maths, Latin/Arabic normaliser (normalise.ts); meta.json (QF chapter + juz metadata snapshot) + meta.ts; the index's loader (load-index.ts, server-only), the juz-name fetch it shares with Journey (load-juz-names.ts) and view logic (index-view.ts)
   search/                 pure query parser (query.ts), surah fuzzy matcher (match.ts), local + word result builders (results.ts), QF ayah filter (qf-results.ts), server chapter loader (load-chapters.ts) and static data helper (static-data.ts)
   season/                 the Hijri date, Ramadan night and the next 1 Ramadan from Intl's islamic-umalqura calendar (no dependency)
@@ -142,7 +145,7 @@ tests/                    e2e/ (Playwright + axe smoke per page; mock-qf/ is the
 
 - **Shipped (M3), signed out:** `createLocalStore(storage)`. Versioned keys (`rv:v1:<name>`, listed in `PROGRESS_KEYS`), each parsed with a zod schema. Invalid or corrupt data falls back to the default and never throws. Prefs are clamped (Arabic 26–48 in steps of 2, translation 15–26) and stored as a plain JSON object so the pre-paint theme script can read them raw. If `localStorage` is missing or a write fails (quota, private mode), values live in memory for the session. Prefs and progress only, never tokens.
 - **Server render:** the provider hands out an in-memory store until it mounts, then swaps in the `localStorage` one, so nothing touches `window` during SSR or hydration.
-- **Deleting this device's data** (Profile's Settings, D-058) removes every `PROGRESS_KEYS` key, sync and account keys aside, and the provider swaps in a fresh local store (`forgetDevice`), so values held only in memory go too and every reader of the store reloads.
+- **Deleting this device's data** (Profile's Settings, D-058) removes every `PROGRESS_KEYS` key and the welcomed flag (D-102), sync and account keys aside, and the provider swaps in a fresh local store (`forgetDevice`), so values held only in memory go too and every reader of the store reloads.
 - **Shipped (M5), signed in:** `createQuranIdStore` implements the same interface through our `/api/user/*` routes, which call the QF User APIs with the user's token (D-044). Bookmarks, the reading session (Continue) and notes live in Quran ID; read surahs, juz read, seen moments, reader prefs and the goal stay in `localStorage` on both stores; signed in, the goal is also saved to Quran ID as one range goal, behind a confirm when Quran ID holds one this device didn't choose (D-056). Requests go one at a time, so a tab never races its own token refresh. `AccountProvider` (in the root layout) asks `/api/auth/me` once and swaps the store; a failed refresh swaps back to the local one and shows a toast. On first sign-in on a device, `SyncProvider` offers to bring local bookmarks, notes and Continue across, adding only, never editing or deleting what the account holds. The check reads the device first and asks Quran ID only when the device has something it hasn't already found the account to hold (D-044). Besides `PROGRESS_KEYS`, the account keeps three kinds of `localStorage` key, none of them a token or an identity: `rv:v1:sync:<account key>` (offered), `rv:v1:sync:<account key>:checked` (a fingerprint of the device's side), and `rv:v1:account:seen` (`in` or `out`, what `/api/auth/me` last said). The pre-paint script copies the last one onto `<html data-account>` so `/profile`'s skeleton takes the shape of the row it will show; nothing trusts it.
 
 ### Quran ID sign-in (OAuth 2.0 + OIDC, confidential client)

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useToast } from '@/components/ui/Toast';
+import { consumeCoachTip } from '@/lib/onboarding/coach-tip';
 import { DEFAULT_PREFS } from '@/lib/progress/local-store';
 import { useProgress, useSyncStores } from '@/lib/progress/ProgressProvider';
 import type { Goal, ReaderPrefs, ReadingSession } from '@/lib/progress/types';
@@ -51,6 +52,7 @@ import { MODAL_OPEN } from '@/lib/ui/modal';
 import { AaPanel } from './AaPanel';
 import { AmbientPlayer } from './AmbientPlayer';
 import { Bismillah } from './Bismillah';
+import { CoachTip } from './CoachTip';
 import { LoadMore } from './LoadMore';
 import { Moment } from './Moment';
 import { Player } from './Player';
@@ -191,6 +193,12 @@ export function Reader({ data, t }: ReaderProps) {
   const [sheet, setSheet] = useState<StudyPanelState>({ view: null, open: false });
   const [momentOpen, setMomentOpen] = useState(false);
   const wide = useSyncExternalStore(subscribeWide, readWide, serverWide);
+  const [coachTip, setCoachTip] = useState(false);
+  const closeCoachTip = useCallback(() => setCoachTip(false), []);
+  // Read once after mount: only a /welcome start leaves the flag, so a reload or a direct visit never shows it.
+  useEffect(() => {
+    if (consumeCoachTip(surah.number)) setCoachTip(true);
+  }, [surah.number]);
   const docked = isDockedPanel(sheet.view, sheet.open, wide);
   const dockedMode = wide && isVerseView(sheet.view);
   const followBaseline = useRef<FollowBaseline>(null);
@@ -786,6 +794,18 @@ export function Reader({ data, t }: ReaderProps) {
         }
         info={{ label: t.surah.surahInfoButton, onOpen: () => openSheet({ kind: 'info' }) }}
         ambient={{ label: t.surah.ambientHeroButton, onOpen: openAmbient }}
+        tip={
+          // After the first visit's Moment, if it opens, so the tip is seen in front of the reader, not under it.
+          coachTip && prefsLoaded && !momentOpen ? (
+            <CoachTip
+              label={t.coachTip.label}
+              text={t.coachTip.text}
+              study={wide ? t.coachTip.study : null}
+              closeLabel={t.coachTip.close}
+              onClose={closeCoachTip}
+            />
+          ) : null
+        }
         resume={
           resumeAyah === null
             ? null

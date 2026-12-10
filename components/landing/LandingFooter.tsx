@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
 import { Footer } from '@/components/layout/Footer';
-import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import type { Star } from '@/lib/ui/stars';
 import styles from './LandingFooter.module.css';
 import { ParallaxPainting } from './ParallaxPainting';
 import reveal from './Reveal.module.css';
+import { StartButton } from './StartButton';
 
 interface Picture {
   src: string;
@@ -90,13 +90,13 @@ export function LandingFooter({ id, painting, word, name, heading, cta, stars }:
           <h2 id={id} className={[styles.heading, reveal.reveal].join(' ')} style={delay(2)}>
             {heading}
           </h2>
-          <Button
+          <StartButton
             href={cta.href}
             className={[styles.cta, reveal.reveal].join(' ')}
             iconEnd={<Icon name="arrow" size={16} />}
           >
             {cta.label}
-          </Button>
+          </StartButton>
         </section>
         <Footer painted />
       </div>

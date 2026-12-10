@@ -1,17 +1,8 @@
 import { z } from 'zod';
 import { parseVerseKey, SURAH_COUNT } from '@/lib/quran/verse-key';
+import { clearWelcomed } from '../onboarding/welcomed.ts';
+import { PROGRESS_KEYS } from './keys.ts';
 import type { Goal, Note, ProgressStore, ReaderPrefs, ReadingSession } from './types.ts';
-
-export const PROGRESS_KEYS = {
-  prefs: 'rv:v1:prefs',
-  bookmarks: 'rv:v1:bookmarks',
-  session: 'rv:v1:session',
-  notes: 'rv:v1:notes',
-  read: 'rv:v1:read',
-  goal: 'rv:v1:goal',
-  juz: 'rv:v1:juz',
-  moments: 'rv:v1:moments',
-} as const;
 
 type KeyName = keyof typeof PROGRESS_KEYS;
 
@@ -113,11 +104,14 @@ function storageOf(source: StorageSource): () => Storage | null {
 }
 
 /**
- * Clears this device's progress and hands back a new store to read it through: the old store's
+ * Clears this device's progress (and its welcome) and hands back a new store to read it through: the old store's
  * values held in memory (when storage refused them) go with it, which clearing storage alone can't reach.
  */
 export function forgetDevice(source: StorageSource): ProgressStore {
-  clearDeviceProgress(storageOf(source)());
+  const storage = storageOf(source)();
+  clearDeviceProgress(storage);
+  // A fresh device is welcomed again: the landing page's buttons offer /welcome once more (D-102).
+  clearWelcomed(storage);
   return createLocalStore(source);
 }
 
