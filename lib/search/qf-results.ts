@@ -7,6 +7,7 @@ import { SURAH_COUNT } from '@/lib/quran/verse-key';
 import type { WordMatch } from './types';
 
 export const MAX_WORD_RESULTS_API = 10;
+const MAX_SURAH_NAV_HITS = 3;
 const VERSE_FETCH_CONCURRENCY = 5;
 const HYDRATE_ATTEMPTS = 2;
 
@@ -20,8 +21,25 @@ export interface AyahKey {
 
 export interface ResolvedWords {
   matches: WordMatch[];
+  /** Surah numbers returned by QF's navigation list, used as fallback rows when local matching found none. */
+  surahs: number[];
   /** True when at least one matched verse failed hydration after retry; callers must not cache partial results. */
   partial: boolean;
+}
+
+/** Extracts up to `limit` canonical surah numbers from QF Search's navigation hits. */
+export function extractSurahNavHits(results: readonly SearchResult[], limit = MAX_SURAH_NAV_HITS): number[] {
+  const out: number[] = [];
+  const seen = new Set<number>();
+  for (const item of results) {
+    if (out.length >= limit) break;
+    if (item.type !== 'surah' && item.type !== 'chapter') continue;
+    const surah = parseRouteInt(item.key, 1, SURAH_COUNT);
+    if (surah === null || seen.has(surah)) continue;
+    seen.add(surah);
+    out.push(surah);
+  }
+  return out;
 }
 
 /**
@@ -66,8 +84,9 @@ export async function resolveWordMatches(
     signal,
   }: { limit?: number | undefined; signal?: AbortSignal | undefined } = {},
 ): Promise<ResolvedWords> {
+  const surahs = extractSurahNavHits(results);
   const keys = extractAyahSearchKeys(results, limit);
-  if (keys.length === 0) return { matches: [], partial: false };
+  if (keys.length === 0) return { matches: [], surahs, partial: false };
 
   let firstQfError: QfError | null = null;
   let qfFailures = 0;
@@ -100,6 +119,7 @@ export async function resolveWordMatches(
 
   return {
     matches: fetched.filter((match): match is WordMatch => match !== null),
+    surahs,
     partial: qfFailures > 0,
   };
 }

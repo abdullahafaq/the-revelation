@@ -431,6 +431,7 @@ export const searchContentSchema = z.strictObject({
       keywords: z.array(text).min(1),
     }),
   ),
+  aliases: z.record(z.string().regex(/^[a-z]+$/, 'use lowercase letters only'), surahNumber),
 });
 
 export type SearchContent = z.infer<typeof searchContentSchema>;

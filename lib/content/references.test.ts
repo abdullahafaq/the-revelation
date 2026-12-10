@@ -165,6 +165,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       defaults: [{ id: 'story', badge: '✦', storyPart: 1, titleKey: 'storyTitle', subKey: 'storySub' }],
       pages: [{ id: 'quran', href: '/quran', subKey: 'pageSub' }],
       shortcuts: [],
+      aliases: {},
     },
     ...patch,
   };

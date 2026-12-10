@@ -79,9 +79,12 @@ export function parseQuery(input: string): ParsedQuery {
 export function resolveParsedQuery(
   parsed: ParsedQuery,
   chapters: readonly SearchChapter[] | null,
+  aliases?: Readonly<Record<string, number>>,
 ): ParsedQuery {
   if (parsed.kind !== 'named_verse' || chapters === null) return parsed;
-  return matchSurahs(chapters, parsed.nameQuery, 1).length > 0 ? parsed : { kind: 'text', raw: parsed.raw };
+  return matchSurahs(chapters, parsed.nameQuery, 1, aliases).length > 0
+    ? parsed
+    : { kind: 'text', raw: parsed.raw };
 }
 
 /** Whether the query should hit QF Search for translation words (3+ chars, not a direct key/juz). */

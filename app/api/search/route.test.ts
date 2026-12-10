@@ -32,6 +32,7 @@ describe('GET /api/search', () => {
   it('accepts ?limit= clamped 1–10 and rejects invalid limit values', async () => {
     searchQuranWords.mockResolvedValue({
       matches: [{ key: '18:10', surah: 18, ayah: 10, text: 'Grant us mercy.' }],
+      surahs: [],
       partial: false,
     });
 
@@ -56,6 +57,7 @@ describe('GET /api/search', () => {
   it('returns hydrated ayah results with short public cache when complete and no-store when partial', async () => {
     searchQuranWords.mockResolvedValueOnce({
       matches: [{ key: '18:10', surah: 18, ayah: 10, text: 'Grant us mercy.' }],
+      surahs: [18],
       partial: false,
     });
     const full = await call('  mercy  ');
@@ -63,10 +65,12 @@ describe('GET /api/search', () => {
     expect(full.headers.get('Cache-Control')).toBe('public, max-age=300');
     await expect(full.json()).resolves.toEqual({
       results: [{ key: '18:10', surah: 18, ayah: 10, text: 'Grant us mercy.' }],
+      surahs: [18],
     });
 
     searchQuranWords.mockResolvedValueOnce({
       matches: [{ key: '18:10', surah: 18, ayah: 10, text: 'Grant us mercy.' }],
+      surahs: [],
       partial: true,
     });
     const partial = await call('mercy');

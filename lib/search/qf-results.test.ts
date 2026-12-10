@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { QfError } from '@/lib/qf/errors';
-import { extractAyahSearchKeys, resolveWordMatches } from './qf-results';
+import { extractAyahSearchKeys, extractSurahNavHits, resolveWordMatches } from './qf-results';
 
 describe('extractAyahSearchKeys', () => {
   it('keeps valid non-transliteration ayah keys and drops surah, out-of-range and transliteration-only hits', () => {
@@ -20,6 +20,21 @@ describe('extractAyahSearchKeys', () => {
       { key: '1:1', surah: 1, ayah: 1 },
       { key: '2:255', surah: 2, ayah: 255 },
     ]);
+  });
+});
+
+describe('extractSurahNavHits', () => {
+  it('extracts canonical surah numbers from QF navigation hits', () => {
+    expect(
+      extractSurahNavHits([
+        { key: '36', type: 'surah', text: 'Ya-Sin', arabic: null },
+        { key: '18', type: 'chapter', text: 'Al-Kahf', arabic: null },
+        { key: '36', type: 'surah', text: 'Duplicate', arabic: null },
+        { key: '12', type: 'juz', text: 'Juz 12', arabic: null },
+        { key: '1:1', type: 'ayah', text: 'Ayah', arabic: null },
+        { key: '999', type: 'surah', text: 'Out of range', arabic: null },
+      ]),
+    ).toEqual([36, 18]);
   });
 });
 
@@ -47,6 +62,7 @@ describe('resolveWordMatches', () => {
     expect(fetchVerse).not.toHaveBeenCalledWith('18:17');
     expect(resolved).toEqual({
       matches: [{ key: '18:9', surah: 18, ayah: 9, text: 'Site translation for 18:9.' }],
+      surahs: [],
       partial: false,
     });
   });
@@ -72,6 +88,7 @@ describe('resolveWordMatches', () => {
     expect(fetchVerse).toHaveBeenCalledTimes(4);
     expect(resolved).toEqual({
       matches: [{ key: '1:1', surah: 1, ayah: 1, text: 'Recovered on retry.' }],
+      surahs: [],
       partial: true,
     });
   });

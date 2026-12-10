@@ -101,7 +101,7 @@ function appendTextMatches(
 ): void {
   const rawLower = raw.toLowerCase();
 
-  for (const matched of matchSurahs(chapters, raw, MAX_LOCAL_RESULTS)) {
+  for (const matched of matchSurahs(chapters, raw, MAX_LOCAL_RESULTS, data.search.aliases)) {
     const row = surahRow(matched.number, chaptersByNum, copy);
     if (row) out.push(row);
   }
@@ -236,7 +236,7 @@ export function buildLocalResults(input: LocalResultsInput): SearchResultItem[] 
   }
 
   if (parsed.kind === 'named_verse') {
-    const matched = matchSurahs(chapterList, parsed.nameQuery, MAX_NAMED_VERSE_MATCHES);
+    const matched = matchSurahs(chapterList, parsed.nameQuery, MAX_NAMED_VERSE_MATCHES, data.search.aliases);
     if (matched.length > 0) {
       for (const ch of matched) {
         const ayah = clampAyah(parsed.ayah, ch.versesCount);
@@ -254,6 +254,21 @@ export function buildLocalResults(input: LocalResultsInput): SearchResultItem[] 
 
   appendTextMatches(out, parsed.raw, chapterList, chaptersByNum, data, copy);
   return out.slice(0, MAX_LOCAL_RESULTS);
+}
+
+/** Turns QF surah navigation hits into surah rows when local matching found none. */
+export function buildSurahRows(
+  surahNumbers: readonly number[],
+  chapters: readonly SearchChapter[] | null,
+  copy: Readonly<Record<string, string>>,
+): SearchResultItem[] {
+  const chaptersByNum = new Map((chapters ?? []).map((c) => [c.number, c]));
+  const out: SearchResultItem[] = [];
+  for (const n of surahNumbers) {
+    const row = surahRow(n, chaptersByNum, copy);
+    if (row) out.push(row);
+  }
+  return out;
 }
 
 /** Turns QF word-search ayah matches into rows pointing at `/quran/{s}#ayah-{a}`. */

@@ -18,7 +18,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import { MAX_SEARCH_QUERY, parseQuery, resolveParsedQuery, shouldSearchWords } from '@/lib/search/query';
-import { buildLocalResults, buildWordResults } from '@/lib/search/results';
+import { buildLocalResults, buildSurahRows, buildWordResults } from '@/lib/search/results';
 import type { SearchCopy, SearchResultItem, SearchStaticData, WordMatch } from '@/lib/search/types';
 import { seasonFor } from '@/lib/season/hijri';
 import { fill } from '@/lib/text/template';
@@ -36,10 +36,10 @@ interface SearchPaletteProps {
 }
 
 type WordState =
-  | { status: 'idle'; matches: WordMatch[] }
-  | { status: 'loading'; matches: WordMatch[] }
-  | { status: 'done'; matches: WordMatch[] }
-  | { status: 'error'; matches: WordMatch[] };
+  | { status: 'idle'; matches: WordMatch[]; surahs: number[] }
+  | { status: 'loading'; matches: WordMatch[]; surahs: number[] }
+  | { status: 'done'; matches: WordMatch[]; surahs: number[] }
+  | { status: 'error'; matches: WordMatch[]; surahs: number[] };
 
 export function SearchPalette({ data, copy }: SearchPaletteProps) {
   const ctx = useSearch();
@@ -57,7 +57,7 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [lastSession, setLastSession] = useState<{ surah: number; ayah: number } | null>(null);
   const [ramadanNight, setRamadanNight] = useState<number | null>(null);
-  const [wordState, setWordState] = useState<WordState>({ status: 'idle', matches: [] });
+  const [wordState, setWordState] = useState<WordState>({ status: 'idle', matches: [], surahs: [] });
   const [retryTick, setRetryTick] = useState(0);
 
   const isOpen = ctx?.isOpen ?? false;
@@ -90,7 +90,7 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
     if (!isOpen) return;
     setQuery('');
     setActiveKey(null);
-    setWordState({ status: 'idle', matches: [] });
+    setWordState({ status: 'idle', matches: [], surahs: [] });
     const preview = parsePreview(window.location.search);
     const season = seasonFor(new Date(), { previewRamadan: preview.season === 'ramadan' });
     setRamadanNight(season.ramadan ? season.night : null);
@@ -113,7 +113,10 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
     };
   }, [isOpen, progress]);
 
-  const parsed = useMemo(() => resolveParsedQuery(parseQuery(query), chapters), [query, chapters]);
+  const parsed = useMemo(
+    () => resolveParsedQuery(parseQuery(query), chapters, data.search.aliases),
+    [query, chapters, data.search.aliases],
+  );
   const wantsWords = shouldSearchWords(parsed);
   const wordQuery = parsed.kind === 'text' ? parsed.raw : '';
 
@@ -121,25 +124,31 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: retryTick retriggers the fetch on Try again.
   useEffect(() => {
     if (!isOpen || !wantsWords) {
-      setWordState({ status: 'idle', matches: [] });
+      setWordState({ status: 'idle', matches: [], surahs: [] });
       return;
     }
     const controller = new AbortController();
-    setWordState({ status: 'loading', matches: [] });
+    setWordState({ status: 'loading', matches: [], surahs: [] });
     const timer = window.setTimeout(() => {
       fetch(`/api/search?q=${encodeURIComponent(wordQuery)}&limit=${PALETTE_WORD_LIMIT}`, {
         signal: controller.signal,
       })
         .then((res) =>
-          res.ok ? (res.json() as Promise<{ results?: WordMatch[] }>) : Promise.reject(new Error('upstream')),
+          res.ok
+            ? (res.json() as Promise<{ results?: WordMatch[]; surahs?: number[] }>)
+            : Promise.reject(new Error('upstream')),
         )
         .then((payload) => {
           if (controller.signal.aborted) return;
-          setWordState({ status: 'done', matches: Array.isArray(payload.results) ? payload.results : [] });
+          setWordState({
+            status: 'done',
+            matches: Array.isArray(payload.results) ? payload.results : [],
+            surahs: Array.isArray(payload.surahs) ? payload.surahs : [],
+          });
         })
         .catch(() => {
           if (controller.signal.aborted) return;
-          setWordState({ status: 'error', matches: [] });
+          setWordState({ status: 'error', matches: [], surahs: [] });
         });
     }, WORD_DEBOUNCE_MS);
     return () => {
@@ -148,18 +157,20 @@ export function SearchPalette({ data, copy }: SearchPaletteProps) {
     };
   }, [isOpen, wantsWords, wordQuery, retryTick]);
 
-  const localItems = useMemo(
-    () =>
-      buildLocalResults({
-        query,
-        parsed,
-        chapters,
-        context: { lastSession, ramadanNight },
-        data,
-        copy,
-      }),
-    [query, parsed, chapters, lastSession, ramadanNight, data, copy],
-  );
+  const localItems = useMemo(() => {
+    const local = buildLocalResults({
+      query,
+      parsed,
+      chapters,
+      context: { lastSession, ramadanNight },
+      data,
+      copy,
+    });
+    if (local.length === 0 && wordState.surahs.length > 0) {
+      return buildSurahRows(wordState.surahs, chapters, copy);
+    }
+    return local;
+  }, [query, parsed, chapters, lastSession, ramadanNight, data, copy, wordState.surahs]);
 
   const wordItems = useMemo(
     () => buildWordResults(wordState.matches, chapters, copy, PALETTE_WORD_LIMIT),

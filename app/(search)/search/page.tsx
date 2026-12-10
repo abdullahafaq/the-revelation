@@ -12,7 +12,7 @@ import {
   searchQuerySchema,
   shouldSearchWords,
 } from '@/lib/search/query';
-import { buildLocalResults, buildWordResults } from '@/lib/search/results';
+import { buildLocalResults, buildSurahRows, buildWordResults } from '@/lib/search/results';
 import { searchQuranWords } from '@/lib/search/search-words';
 import { getSearchCopy, getSearchStaticData } from '@/lib/search/static-data';
 import type { SearchChapter, SearchResultItem, WordMatch } from '@/lib/search/types';
@@ -66,6 +66,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   let chapters: SearchChapter[] | null = null;
   let words: WordMatch[] = [];
+  let qfSurahs: number[] = [];
   let wordError = false;
 
   // Load chapters first when a query might be a named verse, so unmatched names fall back to word search.
@@ -80,14 +81,15 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       });
 
   if (needsChaptersFirst) await loadChapters();
-  const parsed = resolveParsedQuery(initialParsed, chapters);
+  const parsed = resolveParsedQuery(initialParsed, chapters, searchData.search.aliases);
   const wantsWords = shouldSearchWords(parsed);
   const wordQuery = parsed.kind === 'text' ? parsed.raw : '';
 
   const wordsPromise = wantsWords
     ? searchQuranWords(wordQuery, { limit: MAX_WORD_RESULTS_API })
-        .then(({ matches }) => {
+        .then(({ matches, surahs }) => {
           words = matches;
+          qfSurahs = surahs;
         })
         .catch((error) => {
           if (!(error instanceof QfError)) throw error;
@@ -97,7 +99,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   await Promise.all([needsChaptersFirst ? Promise.resolve() : loadChapters(), wordsPromise]);
 
-  const localItems = buildLocalResults({
+  const rawLocal = buildLocalResults({
     query,
     parsed,
     chapters,
@@ -105,6 +107,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     data: searchData,
     copy: searchCopy,
   });
+  const localItems =
+    rawLocal.length === 0 && qfSurahs.length > 0 ? buildSurahRows(qfSurahs, chapters, searchCopy) : rawLocal;
   const wordItems = buildWordResults(words, chapters, searchCopy, MAX_WORD_RESULTS_API);
 
   const showWordSection = wantsWords && (wordError || wordItems.length > 0);

@@ -37,6 +37,14 @@ const SAMPLE: SearchChapter[] = [
   { number: 92, name: 'Al-Layl', arabic: 'الليل', meaning: 'The Night', versesCount: 21, place: 'makkah' },
   { number: 96, name: 'Al-Alaq', arabic: 'العلق', meaning: 'The Clot', versesCount: 19, place: 'makkah' },
   {
+    number: 108,
+    name: 'Al-Kawthar',
+    arabic: 'الكوثر',
+    meaning: 'The Abundance',
+    versesCount: 3,
+    place: 'makkah',
+  },
+  {
     number: 113,
     name: 'Al-Falaq',
     arabic: 'الفلق',
@@ -45,6 +53,17 @@ const SAMPLE: SearchChapter[] = [
     place: 'makkah',
   },
 ];
+
+const ALIASES: Record<string, number> = {
+  yaseen: 36,
+  yasin: 36,
+  kahaf: 18,
+  fateha: 1,
+  fatiha: 1,
+  kawsar: 108,
+  baqra: 2,
+  rehman: 55,
+};
 
 describe('matchSurahs', () => {
   it('matches transliterated names with or without the Arabic article and punctuation', () => {
@@ -64,6 +83,18 @@ describe('matchSurahs', () => {
     expect(matchSurahs(SAMPLE, 'fatiha').map((c) => c.number)).toEqual([1]);
     expect(matchSurahs(SAMPLE, 'baqara').map((c) => c.number)).toEqual([2]);
     expect(matchSurahs(SAMPLE, 'rahmn').map((c) => c.number)).toEqual([55]);
+  });
+
+  it('matches common alternate spellings via aliases while keeping false-positive words empty', () => {
+    expect(matchSurahs(SAMPLE, 'yaseen', 8, ALIASES).map((c) => c.number)).toEqual([36]);
+    expect(matchSurahs(SAMPLE, 'kahaf', 8, ALIASES).map((c) => c.number)).toEqual([18]);
+    expect(matchSurahs(SAMPLE, 'fateha', 8, ALIASES).map((c) => c.number)).toEqual([1]);
+    expect(matchSurahs(SAMPLE, 'kawsar', 8, ALIASES).map((c) => c.number)).toEqual([108]);
+    expect(matchSurahs(SAMPLE, 'baqra', 8, ALIASES).map((c) => c.number)).toEqual([2]);
+    expect(matchSurahs(SAMPLE, 'rehman', 8, ALIASES).map((c) => c.number)).toEqual([55]);
+    for (const word of ['allah', 'faith', 'name', 'sabr', 'path']) {
+      expect(matchSurahs(SAMPLE, word, 8, ALIASES), word).toEqual([]);
+    }
   });
 
   it('does not fuzzy-match common words to unrelated surahs', () => {

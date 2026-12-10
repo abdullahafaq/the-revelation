@@ -36,13 +36,33 @@ function editDistance(a: string, b: string, max: number): number {
 
 const ARABIC_CHAR = /[\u0600-\u06FF]/;
 
+function aliasScore(
+  surahNumber: number,
+  latin: string,
+  bareQuery: string,
+  aliases?: Readonly<Record<string, number>>,
+): number | null {
+  if (!aliases || latin === '') return null;
+  if (aliases[latin] === surahNumber || aliases[bareQuery] === surahNumber) return 0;
+  if (latin.length >= 3) {
+    for (const [alias, target] of Object.entries(aliases)) {
+      if (target === surahNumber && (alias.startsWith(latin) || alias.startsWith(bareQuery))) return 1;
+    }
+  }
+  return null;
+}
+
 function scoreSurah(
   chapter: SearchChapter,
   rawLower: string,
   latin: string,
   bareQuery: string,
   arabic: string,
+  aliases?: Readonly<Record<string, number>>,
 ): number | null {
+  const fromAlias = aliasScore(chapter.number, latin, bareQuery, aliases);
+  if (fromAlias === 0) return 0;
+
   const full = normaliseLatin(chapter.name);
   const bare = normaliseLatin(stripArabicArticle(chapter.name));
   const meaning = chapter.meaning.toLowerCase();
@@ -52,6 +72,7 @@ function scoreSurah(
     if (full === latin || bare === latin || bare === bareQuery) return 0;
     if (full.startsWith(latin) || bare.startsWith(latin) || bare.startsWith(bareQuery)) return 1;
   }
+  if (fromAlias === 1) return 1;
   if (rawLower !== '') {
     if (meaning === rawLower) return 0;
     if (meaning.startsWith(rawLower)) return 1;
@@ -76,8 +97,13 @@ function scoreSurah(
   return null;
 }
 
-/** Ranks surahs against a free-text query (transliteration, English meaning, Arabic, small typos). */
-export function matchSurahs(chapters: readonly SearchChapter[], query: string, limit = 8): SearchChapter[] {
+/** Ranks surahs against a free-text query (transliteration, aliases, English meaning, Arabic, small typos). */
+export function matchSurahs(
+  chapters: readonly SearchChapter[],
+  query: string,
+  limit = 8,
+  aliases?: Readonly<Record<string, number>>,
+): SearchChapter[] {
   const trimmed = query.trim();
   if (trimmed === '' || chapters.length === 0) return [];
   const rawLower = trimmed.toLowerCase();
@@ -87,7 +113,7 @@ export function matchSurahs(chapters: readonly SearchChapter[], query: string, l
 
   const scored: { chapter: SearchChapter; score: number }[] = [];
   for (const chapter of chapters) {
-    const score = scoreSurah(chapter, rawLower, latin, bareQuery, arabic);
+    const score = scoreSurah(chapter, rawLower, latin, bareQuery, arabic, aliases);
     if (score !== null) scored.push({ chapter, score });
   }
   scored.sort((a, b) => a.score - b.score || a.chapter.number - b.chapter.number);

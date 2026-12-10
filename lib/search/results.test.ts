@@ -37,6 +37,7 @@ const DATA: SearchStaticData = {
         keywords: ['journal', 'bookmarks'],
       },
     ],
+    aliases: {},
   },
   journeyChapters: [
     { id: 1, title: 'The first words', years: '610', line: 'Cave Hira', storyPart: 1 },

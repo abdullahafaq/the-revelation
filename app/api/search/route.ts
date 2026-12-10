@@ -36,12 +36,12 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   try {
-    const { matches, partial } = await searchQuranWords(parsed.data, {
+    const { matches, surahs, partial } = await searchQuranWords(parsed.data, {
       limit,
       signal: request.signal,
     });
     return Response.json(
-      { results: matches },
+      { results: matches, surahs },
       { headers: { 'Cache-Control': partial ? 'no-store' : QUERY_CACHE } },
     );
   } catch (error) {

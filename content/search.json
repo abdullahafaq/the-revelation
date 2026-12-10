@@ -51,5 +51,21 @@
       "subKey": "journalBookmarksSub",
       "keywords": ["journal", "reflections", "bookmarks"]
     }
-  ]
+  ],
+  "aliases": {
+    "yaseen": 36,
+    "yasin": 36,
+    "kahaf": 18,
+    "fateha": 1,
+    "fatiha": 1,
+    "kawsar": 108,
+    "kauthar": 108,
+    "baqra": 2,
+    "rehman": 55,
+    "rahman": 55,
+    "mulk": 67,
+    "waqia": 56,
+    "waqiah": 56,
+    "ikhlas": 112
+  }
 }
