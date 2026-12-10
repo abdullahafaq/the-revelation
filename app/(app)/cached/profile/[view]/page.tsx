@@ -163,6 +163,7 @@ export default async function Page({ params }: Props) {
               deleteFailed: profile.journalDeleteFailed,
               meta: profile.journalEntryMeta,
               emptyText: copyGroup('empty').profileJournal,
+              emptyAction: profile.reflectFirstButton,
             }}
             names={overview.names}
             dateLocale={getToday().dateLocale}

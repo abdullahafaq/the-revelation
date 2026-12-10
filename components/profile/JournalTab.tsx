@@ -17,6 +17,7 @@ import type { Note } from '@/lib/progress/types';
 import { noteHref, readerHref } from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
 import { fill } from '@/lib/text/template';
+import { starPath } from '@/lib/ui/star';
 import styles from './JournalTab.module.css';
 
 interface JournalCopy {
@@ -30,6 +31,7 @@ interface JournalCopy {
   deleteFailed: string;
   meta: string;
   emptyText: string;
+  emptyAction: string;
 }
 
 interface JournalTabProps {
@@ -46,6 +48,25 @@ interface JournalTabProps {
 }
 
 const SKELETON_SLOTS = ['one', 'two', 'three'];
+const STAR = starPath(12, 12, 10);
+// The pen the board draws inside the empty state's star.
+const STAR_PEN = 'M9 15l5.5-5.5 1.5 1.5L10.5 16.5 8.6 17z';
+
+function JournalStar() {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      width="80"
+      height="80"
+      viewBox="0 0 24 24"
+      className={styles.star}
+    >
+      <path d={STAR} />
+      <path d={STAR_PEN} />
+    </svg>
+  );
+}
 
 function JournalSkeleton() {
   return (
@@ -223,7 +244,11 @@ export function JournalTab({ copy, names, dateLocale, order, images, loadingLabe
         </div>
       </div>
       {entries.length === 0 ? (
-        <EmptyState title={copy.emptyText} />
+        <EmptyState
+          title={copy.emptyText}
+          icon={<JournalStar />}
+          action={<Button href={newHref}>{copy.emptyAction}</Button>}
+        />
       ) : (
         <ol ref={listRef} className={styles.list}>
           {entries.map(entry)}
