@@ -4,6 +4,9 @@
 .row {
   box-sizing: border-box;
   display: flex;
+  /* The board's 1120 px column less its side padding, so the badge lines up with the tabs and cards. */
+  max-width: calc(var(--account-page-max) - 2 * var(--gutter));
+  margin: 0 auto;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-3) var(--profile-badge-gap);

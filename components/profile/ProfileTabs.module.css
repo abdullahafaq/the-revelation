@@ -10,7 +10,7 @@
   top: var(--profile-tab-top);
   z-index: 5;
   box-sizing: border-box;
-  max-width: calc(var(--account-page-max) + 2 * var(--gutter));
+  max-width: var(--account-page-max);
   margin: 0 auto;
   padding: var(--space-2) var(--gutter);
 }

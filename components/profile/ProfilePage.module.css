@@ -1,10 +1,10 @@
-/* Profile board: the 1120 px column the open tab's panel sits in, 22 px under the tabs. */
+/* Profile board: the 1120 px column (its side padding inside) the open tab's panel sits in, 22 px under the tabs. */
 
 .body {
   position: relative;
   z-index: 1;
   box-sizing: border-box;
-  max-width: calc(var(--account-page-max) + 2 * var(--gutter));
+  max-width: var(--account-page-max);
   margin: 0 auto;
   padding: var(--space-4) var(--gutter) var(--space-12);
 }
