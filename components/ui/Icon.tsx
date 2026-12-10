@@ -46,6 +46,7 @@ const PATHS = {
   cited: 'M6 4h9l4 4v12H6z M15 4v4h4 M9 12h7 M9 16h5',
   reviewed: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z M9 12l2 2 4-4',
   calm: 'M12 21c-4.5-3-8-6.5-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3.5c0 4-3.5 7.5-8 10.5z',
+  ambient: 'M4 9V5h4 M16 5h4v4 M20 15v4h-4 M8 19H4v-4 M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
 } as const;
 
 export type IconName = keyof typeof PATHS;

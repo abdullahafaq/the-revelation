@@ -20,6 +20,8 @@ interface Options {
   /** Called before a seek past the verses on screen, so the highlight has a row to land on. */
   ensureLoaded(ayah: number): Promise<boolean>;
   onError(): void;
+  /** Called when the recitation reaches the end of the surah audio file naturally. */
+  onEnded?: () => void;
 }
 
 /**
@@ -27,7 +29,7 @@ interface Options {
  * never preloaded), played from one <audio>, with the verse and word under the playhead found by
  * binary search each frame. Verses without word timings report `word: null` (verse-level glow).
  */
-export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Options) {
+export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded }: Options) {
   const [state, setState] = useState<RecitationState>('off');
   const [current, setCurrent] = useState<Located | null>(null);
   const [progress, setProgress] = useState(0);
@@ -47,6 +49,8 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
   ensureRef.current = ensureLoaded;
   const errorRef = useRef(onError);
   errorRef.current = onError;
+  const endedRef = useRef(onEnded);
+  endedRef.current = onEnded;
   // Bumped by every play, pause and stop: an async play that finds it changed has been overtaken.
   const generation = useRef(0);
 
@@ -186,6 +190,13 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
     [playFrom],
   );
 
+  /** Adjusts the audio element's volume directly (used only by the ambient sleep-timer fade). */
+  const setVolume = useCallback((level: number) => {
+    const el = element.current;
+    if (!el) return;
+    el.volume = Math.min(1, Math.max(0, level));
+  }, []);
+
   const stop = useCallback(() => {
     generation.current++;
     const el = element.current;
@@ -223,6 +234,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
     const ended = () => {
       cancelAnimationFrame(frame.current);
       setState('paused');
+      endedRef.current?.();
     };
     el.addEventListener('ended', ended);
     return () => {
@@ -250,6 +262,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
       pause,
       step,
       stop,
+      setVolume,
       cycleSpeed,
       toggleRepeat,
     }),
@@ -265,6 +278,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError }: Optio
       pause,
       step,
       stop,
+      setVolume,
       cycleSpeed,
       toggleRepeat,
     ],

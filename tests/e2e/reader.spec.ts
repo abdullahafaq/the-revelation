@@ -333,3 +333,66 @@ test.describe('Reader deep links', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 });
+
+test.describe('Ambient mode', () => {
+  for (const viewport of [
+    { name: '1440', width: 1440, height: 900 },
+    { name: '390', width: 390, height: 844 },
+  ]) {
+    test(`at ${viewport.name}, opens ambient, switches Painting/Plain, steps ayah, Tab reaches Exit, Esc returns focus, axe clean`, async ({
+      page,
+    }) => {
+      test.slow();
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await silenceAudio(page);
+      await page.goto('/quran/68');
+
+      // Scroll past the hero so ReaderBar (with Ambient button) slides in.
+      await page.locator('main #ayah-2').scrollIntoViewIfNeeded();
+      const ambientBtn = page.getByRole('button', { name: 'Enter ambient mode' });
+      await expect(ambientBtn).toBeVisible();
+      await ambientBtn.click();
+
+      const dialog = page.getByRole('dialog', { name: /Ambient mode, Al-Qalam/ });
+      await expect(dialog).toBeVisible();
+      // The page behind ambient must be inert / out of the accessibility tree while open.
+      await expect(page.getByRole('button', { name: 'Play 68:1', exact: true })).toHaveCount(0);
+      await expect(page.getByRole('region', { name: 'Audio player' })).toHaveCount(0);
+      // Pause right away so the 1.5 s silence fixture does not end and auto-advance mid-test.
+      const pauseBtn = dialog.getByRole('button', { name: 'Pause' });
+      await expect(pauseBtn).toBeVisible();
+      await pauseBtn.click();
+      await expect(dialog).toHaveAttribute('data-bg', 'painting');
+      await expect(dialog.locator('img')).toBeVisible();
+      await expect(dialog.locator('p[lang="ar"]')).not.toBeEmpty();
+      await axe(page);
+
+      // Switch to Plain and back to Painting.
+      const plainBtn = dialog.getByRole('button', { name: 'Plain', exact: true });
+      const paintingBtn = dialog.getByRole('button', { name: 'Painting', exact: true });
+      await plainBtn.click();
+      await expect(dialog).toHaveAttribute('data-bg', 'plain');
+      await expect(dialog.locator('img')).toHaveCount(0);
+      await axe(page);
+
+      await paintingBtn.click();
+      await expect(dialog).toHaveAttribute('data-bg', 'painting');
+      await expect(dialog.locator('img')).toBeVisible();
+
+      // Step to the next ayah.
+      const beforeAyah = (await dialog.locator('p[lang="ar"]').textContent()) ?? '';
+      await dialog.getByRole('button', { name: 'Next verse' }).click();
+      await expect(dialog.locator('p[lang="ar"]')).not.toHaveText(beforeAyah);
+
+      // Re-focus dialog root and verify Tab reaches Exit first, then Esc returns focus to Ambient button.
+      await dialog.focus();
+      await page.keyboard.press('Tab');
+      await expect(dialog.getByRole('button', { name: 'Exit ambient mode' })).toBeFocused();
+
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(ambientBtn).toBeFocused();
+    });
+  }
+});
