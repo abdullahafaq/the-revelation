@@ -795,7 +795,8 @@ export function Reader({ data, t }: ReaderProps) {
         info={{ label: t.surah.surahInfoButton, onOpen: () => openSheet({ kind: 'info' }) }}
         ambient={{ label: t.surah.ambientHeroButton, onOpen: openAmbient }}
         tip={
-          coachTip ? (
+          // After the first visit's Moment, if it opens, so the tip is seen in front of the reader, not under it.
+          coachTip && prefsLoaded && !momentOpen ? (
             <CoachTip
               label={t.coachTip.label}
               text={t.coachTip.text}

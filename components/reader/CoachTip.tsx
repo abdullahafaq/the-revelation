@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { IconButton } from '@/components/ui/IconButton';
+import { MODAL_OPEN } from '@/lib/ui/modal';
 import styles from './CoachTip.module.css';
 
 interface CoachTipProps {
@@ -15,12 +16,14 @@ interface CoachTipProps {
 
 /**
  * The one-time tip a /welcome start leaves under the surah's hero, in the popover's ivory card.
- * It sits in the hero's flow, never over the Arabic, and closes with ✕ or Escape.
+ * It sits in the hero's flow, never over the Arabic, and closes with ✕ or Escape (once no dialog is open).
  */
 export function CoachTip({ label, text, study, closeLabel, onClose }: CoachTipProps) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      // Escape belongs to an open sheet or dialog first; the tip waits its turn.
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector(MODAL_OPEN)) return;
+      onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

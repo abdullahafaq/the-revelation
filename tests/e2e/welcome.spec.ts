@@ -113,6 +113,13 @@ test.describe('welcome', () => {
     await start(page, t.storyTitle).click();
     await expect(page).toHaveURL(/\/quran\/96$/);
     const tip = page.getByRole('complementary', { name: t.tipAria });
+    // A first visit may open the surah's Moment first; Escape closes it and leaves the tip.
+    const moment = page.locator('dialog[open]');
+    await expect(tip.or(moment)).toBeVisible();
+    if (await moment.isVisible()) {
+      await page.keyboard.press('Escape');
+      await expect(moment).toHaveCount(0);
+    }
     await expect(tip).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(tip).toHaveCount(0);
