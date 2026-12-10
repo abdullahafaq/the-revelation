@@ -194,6 +194,12 @@ describe('notes', () => {
     expect(await noteForVerse('t', '2:255')).toBeNull();
   });
 
+  it('is null when QF answers 404 for a verse with no notes', async () => {
+    replies = [json({ message: 'not found', success: false }, 404)];
+    const { noteForVerse } = await load();
+    expect(await noteForVerse('t', '2:255')).toBeNull();
+  });
+
   it('saveNote PATCHes the existing note', async () => {
     replies = [json(fixture('notes-by-verse')), json(fixture('note'))];
     const { saveNote } = await load();

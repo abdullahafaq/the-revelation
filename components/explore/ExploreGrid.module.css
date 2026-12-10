@@ -143,12 +143,14 @@
   }
 
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
 
+  /* A minimum height, not a fixed shape: on a narrow phone the text needs more room than 16:7 gives,
+     and a fixed shape would widen the card past the screen instead. 150px is 16:7 at 390. */
   .card {
-    aspect-ratio: 16 / 7;
+    aspect-ratio: auto;
     min-height: 150px;
   }
 
