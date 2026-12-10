@@ -184,7 +184,14 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
     explore: {
       hero: 'scene.a',
       cards: [
-        { id: 'feelings', href: '/feelings', image: 'scene.a', title: 'Feelings', description: 'Desc.' },
+        {
+          id: 'feelings',
+          href: '/feelings',
+          image: 'scene.a',
+          title: 'Feelings',
+          meta: 'Meta',
+          description: 'Desc.',
+        },
       ],
     },
     theyAsk: {

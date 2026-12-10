@@ -13,17 +13,23 @@ interface ExploreGridProps {
   gridAria: string;
 }
 
-/** Two-column grid of painted section cards on /explore. */
+/**
+ * The painted ways in on /explore, in /welcome's card language: each painting melts into a navy
+ * glass card from the top, with the title, a line on what's inside and a quiet gold foot.
+ */
 export function ExploreGrid({ cards, gridAria }: ExploreGridProps) {
   return (
     <div className={styles.body}>
       <ul className={styles.grid} aria-label={gridAria}>
-        {cards.map((card) => {
+        {cards.map((card, index) => {
           const { imageEntry } = card;
-          const style = imageEntry.base ? ({ '--card-base': imageEntry.base } as CSSProperties) : undefined;
+          const style = {
+            '--i': index,
+            ...(imageEntry.base ? { '--card-base': imageEntry.base } : {}),
+          } as CSSProperties;
           return (
-            <li key={card.id} className={styles.item}>
-              <Link href={card.href} className={styles.card} style={style}>
+            <li key={card.id} className={styles.item} style={style}>
+              <Link href={card.href} className={styles.card}>
                 <picture className={styles.picture}>
                   {imageEntry.portrait ? (
                     <source media="(max-width: 743px)" srcSet={imageEntry.portrait} />
@@ -39,16 +45,14 @@ export function ExploreGrid({ cards, gridAria }: ExploreGridProps) {
                     decoding="async"
                   />
                 </picture>
-                <div className={styles.scrim} aria-hidden="true" />
-                <div className={styles.content}>
-                  <div className={styles.titleRow}>
-                    <h2 className={styles.title}>{card.title}</h2>
-                    <span className={styles.arrow} aria-hidden="true">
-                      <Icon name="arrow" size={18} />
-                    </span>
-                  </div>
-                  <p className={styles.description}>{card.description}</p>
-                </div>
+                <span className={styles.content}>
+                  <h2 className={styles.title}>{card.title}</h2>
+                  <span className={styles.description}>{card.description}</span>
+                  <span className={styles.foot}>
+                    <span className={styles.meta}>{card.meta}</span>
+                    <Icon name="arrow" size={16} className={styles.arrow} />
+                  </span>
+                </span>
               </Link>
             </li>
           );

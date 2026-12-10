@@ -4,29 +4,33 @@
     {
       "id": "feelings",
       "href": "/feelings",
-      "image": "scene.page-feelings",
+      "image": "scene.quba-morning",
       "title": "Feelings",
+      "meta": "10 feelings",
       "description": "Ten states of the heart, answered with ayahs, their occasion and a prophet's dua."
     },
     {
       "id": "duas",
       "href": "/duas",
-      "image": "scene.page-duas",
+      "image": "scene.today-day",
       "title": "Duas",
+      "meta": "36 duas from 16 people",
       "description": "The words the prophets called out with, on their timeline and by need."
     },
     {
       "id": "story",
       "href": "/story",
-      "image": "scene.hira-night",
+      "image": "scene.safa-sunrise",
       "title": "Story mode",
+      "meta": "6 parts · 610 to 632",
       "description": "Twenty-three years of revelation in six narrative parts, from Hira to Arafat."
     },
     {
       "id": "they-ask",
       "href": "/they-ask",
-      "image": "scene.makkah-night",
+      "image": "scene.madinah-golden",
       "title": "They Ask You…",
+      "meta": "16 questions",
       "description": "The questions people put to the Prophet ﷺ, who asked, and how revelation answered."
     }
   ]

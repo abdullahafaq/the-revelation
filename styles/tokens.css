@@ -1343,6 +1343,21 @@
   --welcome-rise: 10px;
   --welcome-stagger: 60ms;
   --welcome-enter: 400ms;
+  /* Explore's cards, in /welcome's language: a daylight painting fills the card and its lower part
+     turns to dusky glass, so the painting still shows faintly behind the words. */
+  --explore-card-shadow: 0 2px 6px rgb(27 22 14 / 0.12), 0 26px 50px -26px rgb(27 22 14 / 0.55);
+  --explore-card-shadow-hover: 0 3px 8px rgb(27 22 14 / 0.14), 0 34px 60px -26px rgb(27 22 14 / 0.65);
+  --explore-card-edge: inset 0 1px 0 rgb(245 239 228 / 0.22), inset 0 0 0 1px rgb(245 239 228 / 0.1);
+  --explore-glass: rgb(26 28 48 / 0.62);
+  --explore-picture-lift: -30%;
+  --explore-glass-blur: blur(14px) saturate(1.15);
+  --explore-glass-rise: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0) 56px);
+  --explore-shade: linear-gradient(
+    180deg,
+    rgb(26 28 48 / 0) 30%,
+    rgb(26 28 48 / 0.35) 62%,
+    rgb(26 28 48 / 0.55) 100%
+  );
 
   /* Ambient mode: full-screen calm player over the surah's painting or a dark plain surface. */
   --z-ambient: 60;
