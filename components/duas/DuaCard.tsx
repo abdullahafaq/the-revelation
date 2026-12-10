@@ -1,5 +1,6 @@
 'use client';
 
+import type { MouseEvent } from 'react';
 import { AyahText } from '@/components/story/AyahText';
 import { Icon } from '@/components/ui/Icon';
 import { openDua } from '@/lib/duas/hash-nav';
@@ -18,8 +19,16 @@ interface DuaCardProps {
 /** One dua in a list (Duas board): the words and where they are from. Opens the dua's reading card. */
 export function DuaCard({ dua, variant, top }: DuaCardProps) {
   const { rememberScroll } = useDuasSession();
+  // A plain click opens the card in-page with a flagged history entry, so closing steps back to the
+  // list (hash-nav.ts); a modified click (new tab, new window) keeps the link's own behaviour.
+  const open = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    rememberScroll();
+    openDua(dua.id);
+  };
   return (
-    <a href={duaHref(dua.id)} className={styles.card} data-variant={variant} onClick={rememberScroll}>
+    <a href={duaHref(dua.id)} className={styles.card} data-variant={variant} onClick={open}>
       <span className={styles.top}>{top}</span>
       <AyahText
         ayah={dua.ayah}

@@ -119,6 +119,7 @@ test.describe('duas', () => {
 
   test("Back after closing a dua doesn't reopen it", async ({ page }) => {
     test.slow();
+    await page.goto('/feelings');
     await page.goto('/duas');
     await page.locator(`main a[href="/duas#${firstId}"]`).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(firstTitle);
@@ -128,10 +129,10 @@ test.describe('duas', () => {
     // The card that opened the dua has focus again.
     await expect(page.locator(`main a[href="/duas#${firstId}"]`)).toBeFocused();
 
-    // Nothing to go back to before the list, so Back stays on it rather than reopening the dua.
+    // Closing stepped back to the list's own entry: one Back leaves /duas for the page before it,
+    // never reopening the dua or landing on a second copy of the list.
     await page.goBack();
-    await expect(page.getByRole('radiogroup')).toBeVisible();
-    await expect(page).not.toHaveURL(new RegExp(`#${firstId}$`));
+    await expect(page).toHaveURL(/\/feelings$/);
   });
 
   test('a direct load of a dua never shows the list', async ({ page }) => {
