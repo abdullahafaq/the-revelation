@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
   useEffect,
@@ -29,8 +30,9 @@ interface PractisePickerProps {
 }
 
 /**
- * Right-docked glass sheet on desktop (bottom sheet on mobile), matching AmbientPlayer's Display
- * sheet language, with searchable Arabic surah names, from–to steppers, and segmented visibility.
+ * Centred rounded-rectangle palette matching SearchPalette on desktop and bottom sheet on phones,
+ * with keyboard navigation (ArrowUp/ArrowDown/Enter/Escape), Arabic surah names, practice log,
+ * verse-range steppers, and visibility segmented control.
  */
 export function PractisePicker({
   open,
@@ -45,13 +47,16 @@ export function PractisePicker({
 }: PractisePickerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const pressedBackdrop = useRef(false);
   const titleId = useId();
+  const listId = useId();
   const fromId = useId();
   const toId = useId();
 
   const [query, setQuery] = useState('');
   const [selectedSurah, setSelectedSurah] = useState<number>(initialPassage?.surah ?? 67);
+  const [highlightedIdx, setHighlightedIdx] = useState<number>(0);
   const [fromAyah, setFromAyah] = useState<number>(initialPassage?.fromAyah ?? 1);
   const [toAyah, setToAyah] = useState<number>(initialPassage?.toAyah ?? 30);
 
@@ -73,6 +78,7 @@ export function PractisePicker({
       }
     }
     setQuery('');
+    setHighlightedIdx(0);
   }, [open, initialPassage, surahMap, surahs]);
 
   useLayoutEffect(() => {
@@ -98,10 +104,44 @@ export function PractisePicker({
     );
   }, [surahs, query]);
 
+  // Keep highlighted index in bounds when filter changes.
+  useEffect(() => {
+    if (filtered.length === 0) {
+      setHighlightedIdx(0);
+      return;
+    }
+    const selIdx = filtered.findIndex((s) => s.number === selectedSurah);
+    setHighlightedIdx(Math.max(selIdx, 0));
+  }, [filtered, selectedSurah]);
+
   const selectSurah = (surah: ReciteSurahMeta) => {
     setSelectedSurah(surah.number);
     setFromAyah(1);
     setToAyah(surah.versesCount);
+  };
+
+  const scrollRowIntoView = (index: number) => {
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-idx="${index}"]`);
+    row?.scrollIntoView({ block: 'nearest' });
+  };
+
+  const handleSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (filtered.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = (highlightedIdx + 1) % filtered.length;
+      setHighlightedIdx(next);
+      scrollRowIntoView(next);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const next = (highlightedIdx - 1 + filtered.length) % filtered.length;
+      setHighlightedIdx(next);
+      scrollRowIntoView(next);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = filtered[highlightedIdx];
+      if (target) selectSurah(target);
+    }
   };
 
   const todayIso = new Date().toISOString();
@@ -159,57 +199,74 @@ export function PractisePicker({
       onClick={handleBackdropClick}
     >
       {open ? (
-        <div className={styles.sheet}>
+        <div className={styles.panel}>
           <div className={styles.header}>
-            <h2 id={titleId} className={styles.title}>
+            <span className={styles.searchIcon} aria-hidden="true">
+              <Icon name="search" size={18} />
+            </span>
+            <h2 id={titleId} className={styles.srOnly}>
               {copy.pickerTitle}
             </h2>
-            <button
-              type="button"
-              className={styles.closeBtn}
-              onClick={onClose}
-              aria-label={copy.pickerCloseAria}
-            >
-              <Icon name="close" size={18} />
-            </button>
-          </div>
-
-          <div className={styles.searchWrap}>
-            <Icon name="search" size={16} className={styles.searchIcon} />
             <input
               ref={searchRef}
               type="search"
-              className={styles.searchInput}
+              className={styles.input}
+              role="combobox"
+              aria-expanded={true}
+              aria-controls={listId}
+              aria-activedescendant={
+                filtered[highlightedIdx] ? `${listId}-opt-${filtered[highlightedIdx].number}` : undefined
+              }
               aria-label={copy.pickerSearchLabel}
               placeholder={copy.pickerSearchPlaceholder}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
             />
+            <button
+              type="button"
+              className={styles.close}
+              onClick={onClose}
+              aria-label={copy.pickerCloseAria}
+            >
+              <Icon name="close" size={16} />
+            </button>
           </div>
 
-          <div className={styles.list} role="listbox" aria-label={copy.pickerSearchLabel}>
-            {filtered.map((s) => {
+          <div
+            ref={listRef}
+            id={listId}
+            className={styles.list}
+            role="listbox"
+            aria-label={copy.pickerSearchLabel}
+          >
+            {filtered.map((s, idx) => {
               const selected = s.number === activeSurah?.number;
+              const highlighted = idx === highlightedIdx;
               const logLine = formatLogLine(s.number);
               return (
                 <button
                   key={s.number}
+                  id={`${listId}-opt-${s.number}`}
+                  data-idx={idx}
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  className={styles.surahRow}
+                  className={styles.option}
                   data-selected={selected || undefined}
+                  data-highlighted={highlighted || undefined}
+                  onMouseEnter={() => setHighlightedIdx(idx)}
                   onClick={() => selectSurah(s)}
                 >
-                  <span className={styles.surahNum}>{s.number}</span>
-                  <span className={styles.surahMeta}>
-                    <span className={styles.surahName}>{s.name}</span>
-                    <span className={styles.surahSub}>
+                  <span className={styles.badge}>{s.number}</span>
+                  <span className={styles.meta}>
+                    <span className={styles.title}>{s.name}</span>
+                    <span className={styles.sub}>
                       {s.meaning} · {s.versesCount}
                     </span>
                     {logLine ? <span className={styles.logLine}>{logLine}</span> : null}
                   </span>
-                  <span lang="ar" dir="rtl" className={styles.surahAr}>
+                  <span lang="ar" dir="rtl" className={styles.arabic}>
                     {s.nameArabic}
                   </span>
                 </button>
@@ -324,25 +381,29 @@ export function PractisePicker({
                 </fieldset>
               </div>
 
-              <p className={styles.rangeSummary}>
-                {fill(copy.pickerRangeSummary ?? '', {
-                  surah: activeSurah.name,
-                  from: clampedFrom,
-                  to: clampedTo,
-                  count: verseCount,
-                })}
-              </p>
-
-              <button
-                type="button"
-                className={styles.startBtn}
-                onClick={() =>
-                  onStart({ surah: activeSurah.number, fromAyah: clampedFrom, toAyah: clampedTo }, visibility)
-                }
-              >
-                <Icon name="mic" size={17} />
-                <span>{copy.pickerStart}</span>
-              </button>
+              <div className={styles.footerRow}>
+                <p className={styles.rangeSummary}>
+                  {fill(copy.pickerRangeSummary ?? '', {
+                    surah: activeSurah.name,
+                    from: clampedFrom,
+                    to: clampedTo,
+                    count: verseCount,
+                  })}
+                </p>
+                <button
+                  type="button"
+                  className={styles.startBtn}
+                  onClick={() =>
+                    onStart(
+                      { surah: activeSurah.number, fromAyah: clampedFrom, toAyah: clampedTo },
+                      visibility,
+                    )
+                  }
+                >
+                  <Icon name="mic" size={17} />
+                  <span>{copy.pickerStart}</span>
+                </button>
+              </div>
             </div>
           ) : null}
         </div>

@@ -10,9 +10,9 @@ import type { ReaderImage } from '../reader/types.ts';
 import { ordinal } from '../text/ordinal.ts';
 import type { RecitePageData, ReciteSurahMeta } from './types.ts';
 
-const DEFAULT_RECITE_SCENE = 'scene.hira-night';
-const PRACTISE_CARD_SCENE = 'scene.makkah-night';
-const MUSHAF_CARD_SCENE = 'scene.ramadan-night';
+const DEFAULT_RECITE_SCENE = 'scene.quba-morning';
+const PRACTISE_CARD_SCENE = 'scene.safa-sunrise';
+const MUSHAF_CARD_SCENE = 'scene.madinah-golden';
 
 function toImage(key: string): ReaderImage {
   const image = getImage(key);

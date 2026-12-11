@@ -60,6 +60,11 @@ export interface PracticePassage {
   toAyah: number;
 }
 
+export interface ReviewVerseDetail {
+  ayah: number;
+  errorClass: string;
+}
+
 export interface PracticeSummary {
   surah: number;
   fromAyah: number;
@@ -68,6 +73,8 @@ export interface PracticeSummary {
   recitedCount: number;
   cleanCount: number;
   reviewAyahs: number[];
+  reviewDetails: ReviewVerseDetail[];
+  elapsedSeconds: number;
   furthestAyah: number;
   cleanRun: boolean;
   slipRange: PracticePassage | null;

@@ -1,9 +1,12 @@
 import 'server-only';
 import { cache } from 'react';
+import { getImage } from '../content/images.ts';
 import { getVerse } from '../qf/content.ts';
 import { getChapterMeta } from '../quran/chapters.ts';
 import { loadReciteData } from './load-recite-data.ts';
 import type { RecitePageData } from './types.ts';
+
+const MUSHAF_BACKDROP_SCENE = 'scene.today-day';
 
 /** Standard 15-line Madani mushaf start page for each of the 30 juz. */
 const JUZ_START_PAGES: readonly number[] = [
@@ -25,8 +28,18 @@ export const loadMushafData = cache(async (): Promise<MushafShellData> => {
   for (const ch of getChapterMeta()) {
     surahStartPages[ch.number] = ch.pages[0];
   }
+  const img = getImage(MUSHAF_BACKDROP_SCENE);
   return {
     ...base,
+    mushafScene: {
+      src: img.src,
+      portrait: img.portrait ?? null,
+      width: img.width,
+      height: img.height,
+      alt: img.alt,
+      focal: img.focal ?? null,
+      base: img.base ?? null,
+    },
     surahStartPages,
     bismillahText: bismillah.text,
     juzStartPages: JUZ_START_PAGES,

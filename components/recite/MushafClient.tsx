@@ -2,7 +2,16 @@
 
 import type { LoadProgress, Microphone, Tilawa, TilawaSession } from '@tilawa/core';
 import Link from 'next/link';
-import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/components/ui/Toast';
 import { fetchWithRetry } from '@/lib/async/fetch-retry';
@@ -10,10 +19,17 @@ import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { VersePage } from '@/lib/qf/types';
 import { useWakeLock } from '@/lib/reader/use-wake-lock';
 import type { MushafShellData } from '@/lib/recite/load-mushaf-data';
+import {
+  type BookZoomTransform,
+  computeLineZoomTransform,
+  computeMushafWindow,
+  computePageStackThickness,
+  formatMushafSessionSummary,
+  needsMushafRewindow,
+} from '@/lib/recite/mushaf-book';
 import { MUSHAF_PAGES, type MushafPagePayload } from '@/lib/recite/mushaf-lines';
 import { readLastMushafPage, writeLastMushafPage } from '@/lib/recite/mushaf-page-store';
 import {
-  adjacentPagesToPreload,
   clampMushafPage,
   nextSpreadPage,
   prevSpreadPage,
@@ -33,15 +49,23 @@ import styles from './MushafClient.module.css';
 import { MushafPageSheet } from './MushafPageSheet';
 import { ReciteBackdrop } from './ReciteBackdrop';
 
-const TURN_DURATION_MS = 550;
-const SWIPE_THRESHOLD_PX = 50;
+const PAGE_RATIO = 3 / 4.6;
+const FLIP_MS = 620;
+
+interface PageFlipInstance {
+  loadFromHTML(items: NodeListOf<HTMLElement> | HTMLElement[]): void;
+  flipNext(corner?: 'top' | 'bottom'): void;
+  flipPrev(corner?: 'top' | 'bottom'): void;
+  turnToPage(pageIndex: number): void;
+  getCurrentPageIndex(): number;
+  on(event: string, cb: (e: { data: number | string }) => void): void;
+  destroy(): void;
+}
 
 interface MushafClientProps {
   data: MushafShellData;
   initialPage: number | null;
 }
-
-type TurnAnim = 'turn-next' | 'turn-prev' | 'fade' | null;
 
 export function MushafClient({ data, initialPage }: MushafClientProps) {
   const { surahs, mushafScene, surahStartPages, bismillahText, juzStartPages, copy } = data;
@@ -51,23 +75,38 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   const surahByNumber = useMemo(() => new Map(surahs.map((s) => [s.number, s])), [surahs]);
 
   const [currentPage, setCurrentPage] = useState<number>(() => clampMushafPage(initialPage ?? 1));
+  const [windowAnchor, setWindowAnchor] = useState<number>(() => clampMushafPage(initialPage ?? 1));
   const [twoPage, setTwoPage] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [bookDims, setBookDims] = useState<{ pageW: number; pageH: number }>({ pageW: 420, pageH: 644 });
+  const [fadingJump, setFadingJump] = useState(false);
   const [pages, setPages] = useState<ReadonlyMap<number, MushafPagePayload>>(new Map());
   const [loadingPages, setLoadingPages] = useState<ReadonlySet<number>>(new Set());
   const [errorPages, setErrorPages] = useState<ReadonlySet<number>>(new Set());
-  const [turnAnim, setTurnAnim] = useState<TurnAnim>(null);
   const [hideWords, setHideWords] = useState(false);
+  const [zoomEnabled, setZoomEnabled] = useState(true);
+  const [zoomTransform, setZoomTransform] = useState<BookZoomTransform>({
+    scale: 1,
+    translateX: 0,
+    translateY: 0,
+  });
   const [jumpOpen, setJumpOpen] = useState(false);
   const [jumpPageInput, setJumpPageInput] = useState(String(initialPage ?? 1));
   const [selectedAyah, setSelectedAyah] = useState<{ key: string; surah: number; ayah: number } | null>(null);
   const [bookmarks, setBookmarks] = useState<ReadonlySet<string>>(new Set());
   const [micStatus, setMicStatus] = useState<'idle' | 'loading' | 'listening' | 'error'>('idle');
+  const [voiceLevel, setVoiceLevel] = useState(0);
   const [loadProgress, setLoadProgress] = useState<LoadProgress | null>(null);
   const [errorKind, setErrorKind] = useState<ReciteErrorKind | null>(null);
   const [sessionState, setSessionState] = useState<ReciteSessionState>(() => initialReciteState());
+  const [endSummaryText, setEndSummaryText] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [modelTier, setModelTier] = useState<'lite' | 'full'>('full');
 
+  const stageRef = useRef<HTMLDivElement>(null);
+  const flipMountRef = useRef<HTMLDivElement>(null);
+  const [flipSlots, setFlipSlots] = useState<ReadonlyMap<number, HTMLElement>>(new Map());
+  const pageFlipRef = useRef<PageFlipInstance | null>(null);
   const cacheRef = useRef<Map<number, MushafPagePayload>>(new Map());
   const inflightRef = useRef<Set<number>>(new Set());
   const ayahPageCacheRef = useRef<Map<string, number>>(new Map());
@@ -76,8 +115,8 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   const micRef = useRef<Microphone | null>(null);
   const unsubRef = useRef<(() => void) | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const turnTimerRef = useRef<number>(0);
-  const swipeStartX = useRef<number | null>(null);
+  const sessionStateRef = useRef(sessionState);
+  sessionStateRef.current = sessionState;
   const currentPageRef = useRef(currentPage);
   currentPageRef.current = currentPage;
   const twoPageRef = useRef(twoPage);
@@ -92,6 +131,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       const saved = readLastMushafPage();
       if (saved !== null) {
         setCurrentPage(saved);
+        setWindowAnchor(saved);
         setJumpPageInput(String(saved));
       }
     }
@@ -103,13 +143,34 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
     setJumpPageInput(String(currentPage));
   }, [currentPage]);
 
-  // Track two-page desktop spread breakpoint (>= 1100px).
+  // Track two-page desktop spread breakpoint (>= 1100px), reduced motion, and viewport-fitted book dimensions.
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1100px)');
-    const update = () => setTwoPage(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    const mqWide = window.matchMedia('(min-width: 1100px)');
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const recompute = () => {
+      const wide = mqWide.matches;
+      setTwoPage(wide);
+      setReducedMotion(mqReduced.matches);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      // Reserve slim space for top nav + story pill and bottom capsule (~224px on desktop, ~210px on phones).
+      const availH = Math.max(380, Math.min(vh * 0.88, vh - (wide ? 224 : 210)));
+      const availW = Math.max(280, vw - (wide ? 120 : 28));
+      const maxPageWByHeight = availH * PAGE_RATIO;
+      const maxPageWByWidth = wide ? (availW - 44) / 2 : availW - 24;
+      const pageW = Math.floor(Math.max(220, Math.min(maxPageWByHeight, maxPageWByWidth, 560)));
+      const pageH = Math.floor(pageW / PAGE_RATIO);
+      setBookDims({ pageW, pageH });
+    };
+    recompute();
+    mqWide.addEventListener('change', recompute);
+    mqReduced.addEventListener('change', recompute);
+    window.addEventListener('resize', recompute);
+    return () => {
+      mqWide.removeEventListener('change', recompute);
+      mqReduced.removeEventListener('change', recompute);
+      window.removeEventListener('resize', recompute);
+    };
   }, []);
 
   useEffect(() => {
@@ -144,7 +205,6 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       if (!res.ok) throw new Error(`mushaf ${res.status}`);
       const payload = (await res.json()) as MushafPagePayload;
       cacheRef.current.set(pageNum, payload);
-      // Index every ayah on this page for instant recitation page lookup.
       for (const line of payload.lines) {
         if (line.kind === 'words') {
           for (const w of line.words) {
@@ -166,14 +226,112 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   }, []);
 
   const spread = useMemo(() => spreadForPage(currentPage, twoPage), [currentPage, twoPage]);
+  const mushafWindow = useMemo(() => computeMushafWindow(windowAnchor, twoPage, 4), [windowAnchor, twoPage]);
 
-  // Load current spread and preload one spread either side.
+  // Fetch all pages in the active ±4 window so curls always reveal loaded pages.
   useEffect(() => {
-    const toLoad = [spread.rightPage];
-    if (spread.leftPage !== null) toLoad.push(spread.leftPage);
-    for (const p of toLoad) void fetchPage(p);
-    for (const p of adjacentPagesToPreload(currentPage, twoPage)) void fetchPage(p);
-  }, [currentPage, fetchPage, spread.leftPage, spread.rightPage, twoPage]);
+    for (const p of mushafWindow.pages) void fetchPage(p);
+  }, [fetchPage, mushafWindow]);
+
+  // Mount / re-mount StPageFlip whenever the page window, orientation, or dimensions change.
+  // Each page container is created imperatively and populated via `createPortal`, so React and
+  // StPageFlip never conflict over DOM ownership.
+  useEffect(() => {
+    if (reducedMotion) {
+      pageFlipRef.current = null;
+      setFlipSlots(new Map());
+      return;
+    }
+    const mountEl = flipMountRef.current;
+    if (!mountEl) return;
+
+    let cancelled = false;
+    let instance: PageFlipInstance | null = null;
+    let hostEl: HTMLDivElement | null = null;
+
+    const setup = async () => {
+      const { PageFlip } = await import('page-flip');
+      if (cancelled) return;
+
+      hostEl = document.createElement('div');
+      hostEl.className = styles.flipHost ?? '';
+      mountEl.innerHTML = '';
+      mountEl.appendChild(hostEl);
+
+      const slots: HTMLDivElement[] = [];
+      const slotMap = new Map<number, HTMLElement>();
+      for (const p of mushafWindow.pages) {
+        const slot = document.createElement('div');
+        slot.className = styles.flipSlot ?? '';
+        slot.dataset.flipSlot = String(p);
+        slots.push(slot);
+        slotMap.set(p, slot);
+      }
+
+      const startSpread = spreadForPage(currentPageRef.current, twoPage);
+      const startAnchor =
+        twoPage && startSpread.leftPage !== null ? startSpread.leftPage : startSpread.rightPage;
+      const startIndex = Math.max(0, mushafWindow.pages.indexOf(startAnchor));
+
+      const pf = new PageFlip(hostEl, {
+        width: bookDims.pageW,
+        height: bookDims.pageH,
+        size: 'fixed',
+        usePortrait: !twoPage,
+        showCover: false,
+        startPage: startIndex,
+        flippingTime: FLIP_MS,
+        drawShadow: true,
+        maxShadowOpacity: 0.42,
+        showPageCorners: true,
+        mobileScrollSupport: false,
+        useMouseEvents: true,
+        clickEventForward: true,
+        autoSize: false,
+      }) as unknown as PageFlipInstance;
+
+      pf.loadFromHTML(slots);
+      instance = pf;
+      pageFlipRef.current = pf;
+      setFlipSlots(slotMap);
+
+      pf.on('flip', (ev) => {
+        const idx = typeof ev.data === 'number' ? ev.data : Number(ev.data);
+        const landedLeftOrSingle = mushafWindow.pages[idx];
+        if (landedLeftOrSingle === undefined) return;
+        // In two-page RTL, StPageFlip reports the left-page index (`even`), while our canonical
+        // spread page is the right-hand odd page (`even - 1`).
+        const canonical = twoPage ? Math.max(1, landedLeftOrSingle - 1) : landedLeftOrSingle;
+        if (canonical !== currentPageRef.current) {
+          setCurrentPage(canonical);
+          setSelectedAyah(null);
+          setAnnouncement(fill(copy.mushafPageTurnAnnounce ?? 'Page {n}', { n: canonical }));
+        }
+        if (needsMushafRewindow(canonical, mushafWindow, twoPage)) {
+          window.setTimeout(() => {
+            setWindowAnchor(canonical);
+          }, 80);
+        }
+      });
+    };
+
+    void setup();
+
+    return () => {
+      cancelled = true;
+      pageFlipRef.current = null;
+      setFlipSlots(new Map());
+      if (instance) {
+        try {
+          instance.destroy();
+        } catch {
+          // Ignore teardown errors if host already removed.
+        }
+      } else if (hostEl) {
+        hostEl.remove();
+      }
+    };
+  }, [bookDims.pageW, bookDims.pageH, reducedMotion, twoPage, mushafWindow, copy.mushafPageTurnAnnounce]);
 
   const goToPage = useCallback(
     (target: number) => {
@@ -181,18 +339,28 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       const decision = turnDecision(currentPageRef.current, clamped, twoPageRef.current);
       if (decision === 'none') return;
 
-      window.clearTimeout(turnTimerRef.current);
-      setTurnAnim(decision);
       setSelectedAyah(null);
       setJumpOpen(false);
-      setCurrentPage(clamped);
-      setAnnouncement(fill(copy.mushafPageTurnAnnounce ?? 'Page {n}', { n: clamped }));
 
-      turnTimerRef.current = window.setTimeout(() => {
-        setTurnAnim(null);
-      }, TURN_DURATION_MS);
+      const pf = pageFlipRef.current;
+      if (!reducedMotion && pf && (decision === 'turn-next' || decision === 'turn-prev')) {
+        // In RTL descending array: advancing forward (next spread) flips the LEFT page right (`flipPrev`).
+        if (decision === 'turn-next') {
+          pf.flipPrev('bottom');
+        } else {
+          pf.flipNext('bottom');
+        }
+        return;
+      }
+
+      // Multi-spread jump (or reduced motion): quick crossfade and re-window cleanly.
+      setFadingJump(true);
+      setCurrentPage(clamped);
+      setWindowAnchor(clamped);
+      setAnnouncement(fill(copy.mushafPageTurnAnnounce ?? 'Page {n}', { n: clamped }));
+      window.setTimeout(() => setFadingJump(false), 240);
     },
-    [copy.mushafPageTurnAnnounce],
+    [copy.mushafPageTurnAnnounce, reducedMotion],
   );
 
   const goNext = useCallback(() => {
@@ -205,6 +373,34 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
     if (prev !== null) goToPage(prev);
   }, [goToPage]);
 
+  // Zoom in on the active line (1.7×) while reciting and zoom toggle is on; pull back when stopped.
+  useLayoutEffect(() => {
+    if (micStatus !== 'listening' || !zoomEnabled || reducedMotion || !sessionState.activeWord) {
+      setZoomTransform({ scale: 1, translateX: 0, translateY: 0 });
+      return;
+    }
+    const stageEl = stageRef.current;
+    if (!stageEl) return;
+    const { surah, ayah, word } = sessionState.activeWord;
+    const wordEl = stageEl.querySelector<HTMLElement>(`[data-mushaf-word="${surah}:${ayah}:${word}"]`);
+    const lineEl = wordEl?.closest<HTMLElement>('[data-active-line]');
+    if (!lineEl) return;
+
+    const bookRect = stageEl.getBoundingClientRect();
+    const lineRect = lineEl.getBoundingClientRect();
+    if (bookRect.width === 0 || lineRect.width === 0) return;
+
+    // Undo current transform to compute unscaled coordinates relative to viewport.
+    if (!pages.has(currentPage)) return;
+    const next = computeLineZoomTransform(
+      lineRect,
+      bookRect,
+      { width: window.innerWidth, height: window.innerHeight },
+      1.7,
+    );
+    setZoomTransform(next);
+  }, [micStatus, zoomEnabled, reducedMotion, sessionState.activeWord, currentPage, pages]);
+
   const stopMic = useCallback(async () => {
     abortRef.current?.abort();
     abortRef.current = null;
@@ -216,8 +412,17 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
     const sess = sessionRef.current;
     sessionRef.current = null;
     if (sess) sess.dispose();
+
+    const snap = sessionStateRef.current;
+    if (snap.recitedAyahs.size > 0) {
+      const reviewKeys = [
+        ...new Set([...snap.slipsByWord.values()].map((s) => `${s.location.surah}:${s.location.ayah}`)),
+      ];
+      setEndSummaryText(formatMushafSessionSummary(snap.recitedAyahs.size, reviewKeys, copy));
+    }
+    setVoiceLevel(0);
     setMicStatus('idle');
-  }, []);
+  }, [copy]);
 
   const disposeAll = useCallback(async () => {
     await stopMic();
@@ -233,7 +438,6 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
     document.addEventListener('visibilitychange', onVis);
     return () => {
       document.removeEventListener('visibilitychange', onVis);
-      window.clearTimeout(turnTimerRef.current);
       void disposeAll();
     };
   }, [disposeAll]);
@@ -248,20 +452,22 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         return;
       }
       try {
-        const apiPage = Math.max(1, Math.floor((ayah - 1) / 50) + 1);
+        const apiPage = Math.ceil(ayah / 50);
         const res = await fetchWithRetry(`/api/verses/${surah}/${apiPage}`);
         if (!res.ok) return;
-        const versePage = (await res.json()) as VersePage;
-        for (const v of versePage.verses) {
-          ayahPageCacheRef.current.set(v.key, v.page);
+        const vp = (await res.json()) as VersePage;
+        const verse = vp.verses.find((v) => v.number === ayah);
+        const targetPage = verse?.page ?? surahStartPages[surah];
+        if (targetPage) {
+          ayahPageCacheRef.current.set(key, targetPage);
+          goToPage(targetPage);
         }
-        const resolved = ayahPageCacheRef.current.get(key);
-        if (resolved !== undefined) goToPage(resolved);
       } catch {
-        // Keep current page if lookup fails.
+        const fallback = surahStartPages[surah];
+        if (fallback) goToPage(fallback);
       }
     },
-    [goToPage],
+    [goToPage, surahStartPages],
   );
 
   const toggleMic = useCallback(async () => {
@@ -269,19 +475,29 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       await stopMic();
       return;
     }
+    if (!isBrowserSupported()) {
+      setErrorKind('unsupported');
+      setMicStatus('error');
+      return;
+    }
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      setErrorKind('insecure-context');
+      setMicStatus('error');
+      return;
+    }
+
+    setEndSummaryText(null);
     setErrorKind(null);
     setSessionState(initialReciteState());
+
     try {
-      if (!tilawaRef.current) {
-        if (!isBrowserSupported()) {
-          setErrorKind('unsupported');
-          setMicStatus('error');
-          return;
-        }
+      let tilawa = tilawaRef.current;
+      if (!tilawa) {
         setMicStatus('loading');
+        setLoadProgress(null);
         const controller = new AbortController();
         abortRef.current = controller;
-        const tilawa = await initTilawa({
+        tilawa = await initTilawa({
           signal: controller.signal,
           onProgress: (p) => setLoadProgress(p),
         });
@@ -289,23 +505,23 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         abortRef.current = null;
       }
 
-      const tilawa = tilawaRef.current;
-      if (!tilawa) return;
       const session = tilawa.startFreeRecitation();
       sessionRef.current = session;
+
       unsubRef.current = session.subscribe((event) => {
-        setSessionState((prev) => {
-          const next = reduceReciteEvent(prev, event);
-          if (event.type === 'position' && event.state === 'locked' && next.activeWord) {
-            void followAyahPage(next.activeWord.surah, next.activeWord.ayah);
-          } else if (event.type === 'checker' && event.state === 'confirmed') {
-            setAnnouncement(fill(copy.slipAnnounce ?? '', { ayah: event.location.ayah }));
-          }
-          return next;
-        });
+        setSessionState((prev) => reduceReciteEvent(prev, event));
+        if (event.type === 'position' && event.state === 'locked') {
+          const w = event.observed[0]?.word;
+          if (w) void followAyahPage(w.surah, w.ayah);
+        }
       });
 
-      const mic = await tilawa.listen(session);
+      const mic = await tilawa.listen(session, {
+        onLevel: (db) => {
+          const normalized = Math.max(0, Math.min(1, (db + 55) / 45));
+          setVoiceLevel(normalized);
+        },
+      });
       micRef.current = mic;
       setMicStatus('listening');
     } catch (error) {
@@ -316,19 +532,15 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       setErrorKind(classifyReciteError(error));
       setMicStatus('error');
     }
-  }, [copy.slipAnnounce, followAyahPage, micStatus, stopMic]);
+  }, [followAyahPage, micStatus, stopMic]);
 
-  // Keyboard navigation: ArrowLeft advances RTL, ArrowRight goes back, Escape closes popovers/mic.
+  // Keyboard navigation: ArrowLeft advances forward (RTL), ArrowRight goes back, Escape closes popovers or stops mic.
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       const target = e.target instanceof HTMLElement ? e.target : null;
       const tag = target?.tagName ?? '';
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
-        if (e.key === 'Escape') {
-          setJumpOpen(false);
-        }
-        return;
-      }
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         goNext();
@@ -336,30 +548,45 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         e.preventDefault();
         goPrev();
       } else if (e.key === 'Escape') {
-        if (selectedAyah) setSelectedAyah(null);
-        else if (jumpOpen) setJumpOpen(false);
-        else if (micStatus === 'listening' || micStatus === 'loading') void stopMic();
+        if (selectedAyah) {
+          setSelectedAyah(null);
+        } else if (jumpOpen) {
+          setJumpOpen(false);
+        } else if (micStatus === 'listening' || micStatus === 'loading') {
+          void stopMic();
+        }
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [goNext, goPrev, jumpOpen, micStatus, selectedAyah, stopMic]);
 
-  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    swipeStartX.current = e.clientX;
-  };
+  const rightPayload = pages.get(spread.rightPage) ?? null;
+  const leftPayload = spread.leftPage !== null ? (pages.get(spread.leftPage) ?? null) : null;
 
-  const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
-    if (swipeStartX.current === null) return;
-    const dx = e.clientX - swipeStartX.current;
-    swipeStartX.current = null;
-    if (Math.abs(dx) < SWIPE_THRESHOLD_PX) return;
-    // RTL book: swiping right pulls the next page from the left; swiping left returns to previous.
-    if (dx > 0) goNext();
-    else goPrev();
-  };
+  const activeSurahMeta = useMemo(() => {
+    const num = rightPayload?.surahs[0] ?? leftPayload?.surahs[0];
+    return num ? (surahByNumber.get(num) ?? null) : null;
+  }, [leftPayload, rightPayload, surahByNumber]);
 
-  const handleBookmarkAyah = async () => {
+  const activeJuz = rightPayload?.juz ?? leftPayload?.juz ?? 1;
+  const placeLabel =
+    activeSurahMeta?.place === 'madinah' ? (copy.placeMadinah ?? 'Madinah') : (copy.placeMakkah ?? 'Makkah');
+  const whereLabel = activeSurahMeta?.year ? `${placeLabel}, ${activeSurahMeta.year}` : placeLabel;
+
+  const spreadLabel =
+    twoPage && spread.leftPage !== null
+      ? fill(copy.mushafSpreadMeta ?? 'Pages {right}–{left} · Juz {juz}', {
+          right: spread.rightPage,
+          left: spread.leftPage,
+          juz: activeJuz,
+        })
+      : fill(copy.mushafPageMeta ?? 'Page {page} · Juz {juz}', {
+          page: spread.rightPage,
+          juz: activeJuz,
+        });
+
+  const handleBookmarkSelected = async () => {
     if (!selectedAyah) return;
     const nextVal = !bookmarks.has(selectedAyah.key);
     try {
@@ -380,293 +607,249 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
     }
   };
 
-  const rightData = pages.get(spread.rightPage) ?? null;
-  const leftData = spread.leftPage !== null ? (pages.get(spread.leftPage) ?? null) : null;
-  const primarySurahNum = rightData?.surahs[0] ?? leftData?.surahs[0] ?? null;
-  const primarySurah = primarySurahNum ? (surahByNumber.get(primarySurahNum) ?? null) : null;
-  const juzNumber = rightData?.juz ?? leftData?.juz ?? 1;
-
-  const contextWhere = primarySurah
-    ? [primarySurah.place === 'madinah' ? copy.placeMadinah : copy.placeMakkah, primarySurah.year]
-        .filter(Boolean)
-        .join(', ')
-    : '';
-
-  const pageMetaText =
-    spread.leftPage !== null
-      ? fill(copy.mushafSpreadMeta ?? '', {
-          right: spread.rightPage,
-          left: spread.leftPage,
-          juz: juzNumber,
-        })
-      : fill(copy.mushafPageMeta ?? '', { page: spread.rightPage, juz: juzNumber });
-
-  const canPrev = prevSpreadPage(currentPage, twoPage) !== null;
-  const canNext = nextSpreadPage(currentPage, twoPage) !== null;
   const sizeLabel = modelTier === 'lite' ? (copy.sizeLite ?? '25 MB') : (copy.sizeFull ?? '68 MB');
+  const stacks = computePageStackThickness(currentPage);
+  const listeningWord = sessionState.activeWord;
+  const listeningSurah = listeningWord ? surahByNumber.get(listeningWord.surah) : null;
+  const bookTotalW = twoPage ? bookDims.pageW * 2 : bookDims.pageW;
 
-  const errorBannerText =
-    errorKind === 'mic-denied'
-      ? copy.errorMicDeniedBody
-      : errorKind === 'mic-unavailable'
-        ? copy.errorMicUnavailableBody
-        : errorKind === 'insecure-context'
-          ? copy.errorInsecureBody
-          : copy.errorDownloadBody;
+  const cameraStyle: CSSProperties =
+    zoomTransform.scale > 1
+      ? {
+          transform: `translate3d(${zoomTransform.translateX}px, ${zoomTransform.translateY}px, 0) scale(${zoomTransform.scale})`,
+        }
+      : { transform: 'translate3d(0, 0, 0) scale(1)' };
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.srOnly}>{copy.mushafMetaTitle}</h1>
-      <ReciteBackdrop image={primarySurah?.image ?? mushafScene} variant="dense" />
+      <h1 className={styles.srOnly}>{copy.mushafMetaTitle ?? 'Mushaf'}</h1>
+      <ReciteBackdrop image={mushafScene} variant="center" />
+
+      {/* Top-left live status pill while reciting (e.g. "Al-Falaq 113:2" + voice-level bars). */}
+      {micStatus === 'listening' ? (
+        <div className={styles.liveStatus} role="status" aria-live="polite">
+          <span className={styles.voiceBars} aria-hidden="true">
+            <span className={styles.voiceBar} style={{ transform: `scaleY(${0.35 + voiceLevel * 0.65})` }} />
+            <span className={styles.voiceBar} style={{ transform: `scaleY(${0.5 + voiceLevel * 0.5})` }} />
+            <span className={styles.voiceBar} style={{ transform: `scaleY(${0.3 + voiceLevel * 0.7})` }} />
+          </span>
+          <span className={styles.liveLabel}>
+            {listeningSurah && listeningWord
+              ? `${listeningSurah.name} ${listeningWord.surah}:${listeningWord.ayah}`
+              : copy.listeningPrompt}
+          </span>
+        </div>
+      ) : null}
 
       <div className={styles.stage}>
-        {primarySurah ? (
-          <Link href={`/quran/${primarySurah.number}#story`} className={styles.contextPill}>
-            <span>
-              {fill(copy.mushafContextPill ?? '', {
-                surah: primarySurah.name,
-                where: contextWhere,
-              })}
-            </span>
-            <Icon name="arrow" size={14} />
-          </Link>
-        ) : (
-          <div className={styles.contextSpacer} />
-        )}
+        {/* Slim veiled pill above the book: surah context from content/surahs. */}
+        <div className={styles.topRow}>
+          {activeSurahMeta ? (
+            <Link href={`/quran/${activeSurahMeta.number}#story`} className={styles.contextPill}>
+              <span>
+                {fill(copy.mushafContextPill ?? '{surah} · {where} · Read its story', {
+                  surah: activeSurahMeta.name,
+                  where: whereLabel,
+                })}
+              </span>
+              <Icon name="arrow" size={14} />
+            </Link>
+          ) : (
+            <div className={styles.contextPlaceholder} aria-hidden="true" />
+          )}
+        </div>
 
+        {/* Physical book with navy hardcover edge, proportional page stacks, spine shadow, and gold silk ribbon. */}
+        <div className={styles.bookArea}>
+          <div
+            className={styles.camera}
+            style={cameraStyle}
+            data-zoomed={zoomTransform.scale > 1 || undefined}
+          >
+            <div
+              ref={stageRef}
+              className={styles.hardcover}
+              data-fading={fadingJump || undefined}
+              style={{ width: `${bookTotalW + stacks.leftPx + stacks.rightPx + 12}px` }}
+            >
+              <div
+                className={styles.pageStackLeft}
+                style={{ width: `${stacks.leftPx}px` }}
+                aria-hidden="true"
+              />
+
+              <div
+                className={styles.bookInner}
+                style={{ width: `${bookTotalW}px`, height: `${bookDims.pageH}px` }}
+              >
+                {reducedMotion ? (
+                  <div className={styles.spreadStatic} data-two-page={twoPage || undefined}>
+                    {twoPage && spread.leftPage !== null ? (
+                      <MushafPageSheet
+                        pageNumber={spread.leftPage}
+                        side="left"
+                        data={leftPayload}
+                        loading={loadingPages.has(spread.leftPage)}
+                        error={errorPages.has(spread.leftPage)}
+                        surahByNumber={surahByNumber}
+                        bismillahText={bismillahText}
+                        hideWords={hideWords}
+                        activeWord={sessionState.activeWord}
+                        clearedWords={sessionState.clearedWords}
+                        slipsByWord={sessionState.slipsByWord}
+                        copy={copy}
+                        onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
+                        onRetry={(p) => void fetchPage(p, true)}
+                        onEdgeTurn={goNext}
+                        edgeTurnLabel={copy.mushafNextPageAria}
+                      />
+                    ) : null}
+
+                    <MushafPageSheet
+                      pageNumber={spread.rightPage}
+                      side={twoPage ? 'right' : 'single'}
+                      data={rightPayload}
+                      loading={loadingPages.has(spread.rightPage)}
+                      error={errorPages.has(spread.rightPage)}
+                      surahByNumber={surahByNumber}
+                      bismillahText={bismillahText}
+                      hideWords={hideWords}
+                      activeWord={sessionState.activeWord}
+                      clearedWords={sessionState.clearedWords}
+                      slipsByWord={sessionState.slipsByWord}
+                      copy={copy}
+                      onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
+                      onRetry={(p) => void fetchPage(p, true)}
+                      onEdgeTurn={twoPage ? goPrev : goNext}
+                      edgeTurnLabel={twoPage ? copy.mushafPrevPageAria : copy.mushafNextPageAria}
+                    />
+                  </div>
+                ) : (
+                  <>
+                    <div ref={flipMountRef} className={styles.flipMount} />
+                    {mushafWindow.pages.map((p) => {
+                      const slotEl = flipSlots.get(p);
+                      if (!slotEl) return null;
+                      return createPortal(
+                        <MushafPageSheet
+                          key={p}
+                          pageNumber={p}
+                          side={twoPage ? (p % 2 === 1 ? 'right' : 'left') : 'single'}
+                          data={pages.get(p) ?? null}
+                          loading={loadingPages.has(p)}
+                          error={errorPages.has(p)}
+                          surahByNumber={surahByNumber}
+                          bismillahText={bismillahText}
+                          hideWords={hideWords}
+                          activeWord={sessionState.activeWord}
+                          clearedWords={sessionState.clearedWords}
+                          slipsByWord={sessionState.slipsByWord}
+                          copy={copy}
+                          onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
+                          onRetry={(pageNum) => void fetchPage(pageNum, true)}
+                        />,
+                        slotEl,
+                        `mushaf-slot-${p}`,
+                      );
+                    })}
+                  </>
+                )}
+
+                {twoPage ? <div className={styles.spineShadow} aria-hidden="true" /> : null}
+              </div>
+
+              <div
+                className={styles.pageStackRight}
+                style={{ width: `${stacks.rightPx}px` }}
+                aria-hidden="true"
+              />
+
+              {/* Gold silk bookmark ribbon hanging from the bottom of the spine. */}
+              <div
+                className={styles.ribbon}
+                title={fill(copy.mushafRibbonAria ?? 'Bookmark ribbon: page {n}', { n: currentPage })}
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Loading or error toast strip for the listener. */}
         {micStatus === 'loading' ? (
-          <div className={styles.statusBanner} role="status">
+          <div className={styles.statusStrip} role="status">
             <span>
               {loadProgress?.fromCache
                 ? copy.loadingCached
                 : fill(copy.loadingTitle ?? '', { size: sizeLabel })}
             </span>
-            {loadProgress && !loadProgress.fromCache ? (
-              <span className={styles.pct}>{Math.round(loadProgress.fraction * 100)}%</span>
-            ) : null}
-          </div>
-        ) : null}
-
-        {micStatus === 'error' && errorKind ? (
-          <div className={styles.statusBanner} role="alert">
-            <span>{errorBannerText}</span>
-            <button type="button" className={styles.bannerBtn} onClick={() => void toggleMic()}>
-              {copy.errorRetry}
+            <button type="button" className={styles.stripAction} onClick={() => void stopMic()}>
+              {copy.loadingCancel}
             </button>
           </div>
         ) : null}
 
-        <div className={styles.bookRow}>
-          <button
-            type="button"
-            className={styles.navArrow}
-            disabled={!canNext}
-            onClick={goNext}
-            aria-label={copy.mushafNextPageAria}
-          >
-            <Icon name="left" size={20} />
-          </button>
-
-          <div
-            className={styles.book}
-            data-spread={twoPage ? 'two' : 'one'}
-            data-turn={turnAnim ?? undefined}
-            onPointerDown={handlePointerDown}
-            onPointerUp={handlePointerUp}
-          >
-            {twoPage && spread.leftPage !== null ? (
-              <MushafPageSheet
-                pageNumber={spread.leftPage}
-                side="left"
-                data={leftData}
-                loading={loadingPages.has(spread.leftPage)}
-                error={errorPages.has(spread.leftPage)}
-                surahByNumber={surahByNumber}
-                bismillahText={bismillahText}
-                hideWords={hideWords}
-                activeWord={sessionState.activeWord}
-                clearedWords={sessionState.clearedWords}
-                slipsByWord={sessionState.slipsByWord}
-                copy={copy}
-                onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
-                onRetry={(p) => void fetchPage(p, true)}
-                onEdgeTurn={canNext ? goNext : undefined}
-                edgeTurnLabel={copy.mushafNextPageAria}
-              />
-            ) : null}
-
-            <MushafPageSheet
-              pageNumber={spread.rightPage}
-              side={twoPage ? 'right' : 'single'}
-              data={rightData}
-              loading={loadingPages.has(spread.rightPage)}
-              error={errorPages.has(spread.rightPage)}
-              surahByNumber={surahByNumber}
-              bismillahText={bismillahText}
-              hideWords={hideWords}
-              activeWord={sessionState.activeWord}
-              clearedWords={sessionState.clearedWords}
-              slipsByWord={sessionState.slipsByWord}
-              copy={copy}
-              onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
-              onRetry={(p) => void fetchPage(p, true)}
-              onEdgeTurn={twoPage && canPrev ? goPrev : undefined}
-              edgeTurnLabel={copy.mushafPrevPageAria}
-            />
-          </div>
-
-          <button
-            type="button"
-            className={styles.navArrow}
-            disabled={!canPrev}
-            onClick={goPrev}
-            aria-label={copy.mushafPrevPageAria}
-          >
-            <Icon name="right" size={20} />
-          </button>
-        </div>
-
-        {selectedAyah ? (
-          <div className={styles.ayahPopover} role="dialog" aria-label={selectedAyah.key}>
-            <div className={styles.popoverHead}>
-              <span className={styles.popoverKey}>{selectedAyah.key}</span>
-              <button
-                type="button"
-                className={styles.popoverClose}
-                aria-label={copy.pickerCloseAria}
-                onClick={() => setSelectedAyah(null)}
-              >
-                <Icon name="close" size={16} />
-              </button>
-            </div>
-            <div className={styles.popoverActions}>
-              <Link
-                href={`/quran/${selectedAyah.surah}#ayah-${selectedAyah.ayah}`}
-                className={styles.popoverLink}
-              >
-                <Icon name="quran" size={15} />
-                <span>{copy.mushafActionReader}</span>
-              </Link>
-              <Link
-                href={`/quran/${selectedAyah.surah}#tafsir-${selectedAyah.ayah}`}
-                className={styles.popoverLink}
-              >
-                <Icon name="tafsir" size={15} />
-                <span>{copy.mushafActionTafsir}</span>
-              </Link>
-              <button type="button" className={styles.popoverLink} onClick={() => void handleBookmarkAyah()}>
-                <Icon name="bookmark" size={15} filled={bookmarks.has(selectedAyah.key)} />
-                <span>
-                  {bookmarks.has(selectedAyah.key) ? copy.mushafActionBookmarked : copy.mushafActionBookmark}
-                </span>
-              </button>
-              <Link href={`/quran/${selectedAyah.surah}#story`} className={styles.popoverLink}>
-                <Icon name="story" size={15} />
-                <span>{copy.mushafActionStory}</span>
-              </Link>
-            </div>
+        {micStatus === 'error' ? (
+          <div className={styles.statusStrip} role="alert">
+            <span>
+              {errorKind === 'mic-denied'
+                ? copy.errorMicDeniedBody
+                : errorKind === 'mic-unavailable'
+                  ? copy.errorMicUnavailableBody
+                  : errorKind === 'insecure-context'
+                    ? copy.errorInsecureBody
+                    : copy.errorDownloadBody}
+            </span>
+            <button type="button" className={styles.stripAction} onClick={() => setMicStatus('idle')}>
+              {copy.errorDismiss}
+            </button>
           </div>
         ) : null}
 
+        {endSummaryText && micStatus === 'idle' ? (
+          <div className={styles.statusStrip} role="status">
+            <span>{endSummaryText}</span>
+            <button type="button" className={styles.stripAction} onClick={() => setEndSummaryText(null)}>
+              {copy.summaryDone}
+            </button>
+          </div>
+        ) : null}
+
+        {/* Ambient bottom capsule: ‹ › · Page X · Juz Y · Jump · Mic · Zoom · Hide words. */}
         <div className={styles.capsuleWrap}>
-          {jumpOpen ? (
-            <div className={styles.jumpPopover} role="dialog" aria-label={copy.mushafJumpTitle}>
-              <label className={styles.jumpField}>
-                <span className={styles.jumpLabel}>{copy.mushafJumpSurah}</span>
-                <select
-                  className={styles.jumpSelect}
-                  value={primarySurahNum ?? 1}
-                  onChange={(e) => {
-                    const s = Number(e.target.value);
-                    const startPage = surahStartPages[s];
-                    if (startPage) goToPage(startPage);
-                  }}
-                >
-                  {surahs.map((s) => (
-                    <option key={s.number} value={s.number}>
-                      {s.number}. {s.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className={styles.jumpField}>
-                <span className={styles.jumpLabel}>{copy.mushafJumpJuz}</span>
-                <select
-                  className={styles.jumpSelect}
-                  value={juzNumber}
-                  onChange={(e) => {
-                    const j = Number(e.target.value);
-                    const p = juzStartPages[j - 1];
-                    if (p) goToPage(p);
-                  }}
-                >
-                  {juzStartPages.map((startP, idx) => (
-                    <option key={startP} value={idx + 1}>
-                      Juz {idx + 1} (p. {startP})
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <form
-                className={styles.jumpPageForm}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const p = Number(jumpPageInput);
-                  if (Number.isFinite(p)) goToPage(p);
-                }}
-              >
-                <label className={styles.jumpField}>
-                  <span className={styles.jumpLabel}>{copy.mushafJumpPage}</span>
-                  <div className={styles.jumpRow}>
-                    <input
-                      type="number"
-                      min={1}
-                      max={MUSHAF_PAGES}
-                      value={jumpPageInput}
-                      onChange={(e) => setJumpPageInput(e.target.value)}
-                      className={styles.jumpInput}
-                    />
-                    <button type="submit" className={styles.jumpGoBtn}>
-                      {copy.mushafJumpGo}
-                    </button>
-                  </div>
-                </label>
-              </form>
-            </div>
-          ) : null}
-
           <div className={styles.capsule} role="toolbar" aria-label={copy.mushafMetaTitle}>
             <button
               type="button"
-              className={styles.capIconBtn}
-              disabled={!canNext}
-              onClick={goNext}
+              className={styles.iconBtn}
               aria-label={copy.mushafNextPageAria}
+              disabled={nextSpreadPage(currentPage, twoPage) === null}
+              onClick={goNext}
             >
-              <Icon name="left" size={17} />
+              <Icon name="left" size={18} />
             </button>
-            <button
-              type="button"
-              className={styles.capIconBtn}
-              disabled={!canPrev}
-              onClick={goPrev}
-              aria-label={copy.mushafPrevPageAria}
-            >
-              <Icon name="right" size={17} />
-            </button>
-
-            <span className={styles.metaText}>{pageMetaText}</span>
 
             <button
               type="button"
-              className={styles.capBtn}
+              className={styles.metaBtn}
               aria-expanded={jumpOpen}
-              onClick={() => setJumpOpen((o) => !o)}
+              onClick={() => {
+                setSelectedAyah(null);
+                setJumpOpen((v) => !v);
+              }}
             >
-              <span>{copy.mushafJumpLabel}</span>
+              <span>{spreadLabel}</span>
             </button>
+
+            <button
+              type="button"
+              className={styles.iconBtn}
+              aria-label={copy.mushafPrevPageAria}
+              disabled={prevSpreadPage(currentPage, twoPage) === null}
+              onClick={goPrev}
+            >
+              <Icon name="right" size={18} />
+            </button>
+
+            <span className={styles.sep} aria-hidden="true" />
 
             <button
               type="button"
@@ -676,7 +859,18 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
               aria-label={micStatus === 'listening' ? copy.mushafMicStopAria : copy.mushafMicStartAria}
               onClick={() => void toggleMic()}
             >
-              <Icon name="mic" size={17} />
+              <Icon name="mic" size={18} />
+            </button>
+
+            <button
+              type="button"
+              className={styles.capBtn}
+              aria-pressed={zoomEnabled}
+              aria-label={copy.mushafZoomAria ?? 'Toggle zoom on active line'}
+              onClick={() => setZoomEnabled((v) => !v)}
+            >
+              <Icon name="search" size={15} />
+              <span className={styles.capLabel}>{zoomEnabled ? copy.mushafZoomOn : copy.mushafZoomOff}</span>
             </button>
 
             <button
@@ -684,10 +878,9 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
               className={styles.capBtn}
               aria-pressed={hideWords}
               aria-label={hideWords ? copy.mushafShowWords : copy.mushafHideWords}
-              data-active={hideWords || undefined}
-              onClick={() => setHideWords((h) => !h)}
+              onClick={() => setHideWords((v) => !v)}
             >
-              <Icon name={hideWords ? 'eye' : 'eyeOff'} size={15} />
+              <Icon name={hideWords ? 'eye' : 'eyeOff'} size={16} />
               <span className={styles.capLabel}>
                 {hideWords ? copy.mushafShowWords : copy.mushafHideWords}
               </span>
@@ -695,6 +888,142 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
           </div>
         </div>
       </div>
+
+      {/* Jump popover: Surah, Juz, or Page 1–604. */}
+      {jumpOpen ? (
+        <div className={styles.popoverBackdrop} onClick={() => setJumpOpen(false)} aria-hidden="true" />
+      ) : null}
+      {jumpOpen ? (
+        <div className={styles.jumpPopover} role="dialog" aria-label={copy.mushafJumpTitle}>
+          <div className={styles.popHead}>
+            <span className={styles.popTitle}>{copy.mushafJumpTitle}</span>
+            <button
+              type="button"
+              className={styles.popClose}
+              aria-label={copy.pickerCloseAria}
+              onClick={() => setJumpOpen(false)}
+            >
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+
+          <form
+            className={styles.jumpForm}
+            onSubmit={(e) => {
+              e.preventDefault();
+              goToPage(Number(jumpPageInput) || 1);
+            }}
+          >
+            <label className={styles.jumpField}>
+              <span>{copy.mushafJumpPage}</span>
+              <div className={styles.jumpRow}>
+                <input
+                  type="number"
+                  min={1}
+                  max={MUSHAF_PAGES}
+                  value={jumpPageInput}
+                  onChange={(e) => setJumpPageInput(e.target.value)}
+                  className={styles.jumpInput}
+                />
+                <button type="submit" className={styles.jumpGoBtn}>
+                  {copy.mushafJumpGo}
+                </button>
+              </div>
+            </label>
+
+            <label className={styles.jumpField}>
+              <span>{copy.mushafJumpJuz}</span>
+              <select
+                className={styles.jumpSelect}
+                value={activeJuz}
+                onChange={(e) => {
+                  const j = Number(e.target.value);
+                  const target = juzStartPages[j - 1];
+                  if (target) goToPage(target);
+                }}
+              >
+                {juzStartPages.map((startP, idx) => (
+                  <option key={startP} value={idx + 1}>
+                    Juz {idx + 1} · p. {startP}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className={styles.jumpField}>
+              <span>{copy.mushafJumpSurah}</span>
+              <select
+                className={styles.jumpSelect}
+                value={activeSurahMeta?.number ?? 1}
+                onChange={(e) => {
+                  const s = Number(e.target.value);
+                  const target = surahStartPages[s];
+                  if (target) goToPage(target);
+                }}
+              >
+                {surahs.map((s) => (
+                  <option key={s.number} value={s.number}>
+                    {s.number}. {s.name} ({s.nameArabic})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </form>
+        </div>
+      ) : null}
+
+      {/* Verse-end marker action popover. */}
+      {selectedAyah ? (
+        <div className={styles.popoverBackdrop} onClick={() => setSelectedAyah(null)} aria-hidden="true" />
+      ) : null}
+      {selectedAyah ? (
+        <div
+          className={styles.ayahPopover}
+          role="dialog"
+          aria-label={fill(copy.mushafAyahActionsAria ?? '', { key: selectedAyah.key })}
+        >
+          <div className={styles.popHead}>
+            <span className={styles.popTitle}>
+              {surahByNumber.get(selectedAyah.surah)?.name} {selectedAyah.key}
+            </span>
+            <button
+              type="button"
+              className={styles.popClose}
+              aria-label={copy.pickerCloseAria}
+              onClick={() => setSelectedAyah(null)}
+            >
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+
+          <div className={styles.ayahActions}>
+            <Link
+              href={`/quran/${selectedAyah.surah}#ayah-${selectedAyah.ayah}`}
+              className={styles.ayahAction}
+            >
+              <Icon name="quran" size={16} />
+              <span>{copy.mushafActionReader}</span>
+            </Link>
+            <Link
+              href={`/quran/${selectedAyah.surah}#tafsir-${selectedAyah.ayah}`}
+              className={styles.ayahAction}
+            >
+              <Icon name="tafsir" size={16} />
+              <span>{copy.mushafActionTafsir}</span>
+            </Link>
+            <button type="button" className={styles.ayahAction} onClick={() => void handleBookmarkSelected()}>
+              <Icon name="bookmark" size={16} filled={bookmarks.has(selectedAyah.key)} />
+              <span>
+                {bookmarks.has(selectedAyah.key) ? copy.mushafActionBookmarked : copy.mushafActionBookmark}
+              </span>
+            </button>
+            <Link href={`/quran/${selectedAyah.surah}#story`} className={styles.ayahAction}>
+              <Icon name="story" size={16} />
+              <span>{copy.mushafActionStory}</span>
+            </Link>
+          </div>
+        </div>
+      ) : null}
 
       <span className={styles.srOnly} aria-live="polite" aria-atomic="true">
         {announcement}

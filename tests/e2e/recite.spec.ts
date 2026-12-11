@@ -57,15 +57,15 @@ test.describe('recite', () => {
     expect(tilawaRequests).toEqual([]);
     await axe(page);
 
-    // Open Practise sheet and check search + close.
+    // Open centred Practise palette, test search + Escape close.
     await practiseCard.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: copy.recite.pickerTitle })).toBeVisible();
     const search = dialog.getByPlaceholder(copy.recite.pickerSearchPlaceholder);
+    await expect(search).toBeVisible();
     await search.fill('112');
     await expect(dialog.getByRole('option').first()).toBeVisible();
-    await dialog.getByRole('button', { name: copy.recite.pickerCloseAria }).click();
+    await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 
     // Mobile viewport check

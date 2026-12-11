@@ -1,11 +1,17 @@
 'use client';
 
 import { motion, useReducedMotion } from 'motion/react';
-import Link from 'next/link';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { useAccount } from '@/lib/account/AccountProvider';
 import { useProgress } from '@/lib/progress/ProgressProvider';
+import type { Verse } from '@/lib/qf/types';
+import {
+  formatCleanStatLabel,
+  formatSessionDuration,
+  formatSlipReason,
+  formatSummaryTitle,
+} from '@/lib/recite/summary';
 import type { PracticePassage, PracticeSummary, ReciteSurahMeta } from '@/lib/recite/types';
 import { fill } from '@/lib/text/template';
 import styles from './PracticeSummaryCard.module.css';
@@ -13,24 +19,21 @@ import styles from './PracticeSummaryCard.module.css';
 interface PracticeSummaryCardProps {
   surah: ReciteSurahMeta;
   summary: PracticeSummary;
+  verses: Verse[];
   copy: Record<string, string>;
   onPractiseSlips(passage: PracticePassage): void;
   onDone(): void;
 }
 
-function formatReviewList(ayahs: number[]): string {
-  if (ayahs.length === 0) return '';
-  if (ayahs.length === 1) return String(ayahs[0]);
-  if (ayahs.length === 2) return `${ayahs[0]} and ${ayahs[1]}`;
-  return `${ayahs.slice(0, -1).join(', ')} and ${ayahs.at(-1)}`;
-}
-
 /**
- * Veiled-text session summary in the Moment style (no boxed card).
+ * Veiled-text session summary in the Moment layout over the surah's painting:
+ * gold kicker, display serif outcome title, three stat blocks, and tappable review list
+ * with Arabic excerpts and plain-English slip reasons.
  */
 export function PracticeSummaryCard({
   surah,
   summary,
+  verses,
   copy,
   onPractiseSlips,
   onDone,
@@ -41,28 +44,16 @@ export function PracticeSummaryCard({
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
   const signedIn = accountStatus === 'signed-in';
+  const verseByNumber = useMemo(() => new Map(verses.map((v) => [v.number, v])), [verses]);
 
-  const headline =
-    summary.reviewAyahs.length > 0
-      ? fill(copy.summaryWithReview ?? '', {
-          surah: surah.name,
-          from: summary.fromAyah,
-          to: summary.toAyah,
-          clean: summary.cleanCount,
-          verses: formatReviewList(summary.reviewAyahs),
-        })
-      : summary.cleanCount === 1
-        ? fill(copy.summaryCleanOne ?? '', {
-            surah: surah.name,
-            from: summary.fromAyah,
-            to: summary.toAyah,
-          })
-        : fill(copy.summaryCleanAll ?? '', {
-            surah: surah.name,
-            from: summary.fromAyah,
-            to: summary.toAyah,
-            clean: summary.cleanCount,
-          });
+  const kicker = fill(copy.summaryKicker ?? 'SESSION · {surah} {from}–{to}', {
+    surah: surah.name,
+    from: summary.fromAyah,
+    to: summary.toAyah,
+  });
+  const title = formatSummaryTitle(summary, copy);
+  const cleanLabel = formatCleanStatLabel(summary.cleanCount, copy);
+  const durationLabel = formatSessionDuration(summary.elapsedSeconds);
 
   const handleSaveQuranId = async () => {
     if (!signedIn || saveState === 'saving' || saveState === 'saved') return;
@@ -90,55 +81,123 @@ export function PracticeSummaryCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reducedMotion ? 0.12 : 0.44, ease: [0.22, 1, 0.36, 1] }}
     >
-      <p className={styles.eyebrow}>{copy.summaryEyebrow}</p>
-      <h2 className={styles.headline}>{headline}</h2>
+      <p className={styles.eyebrow}>{kicker}</p>
+      <h1 className={styles.headline}>{title}</h1>
 
-      {summary.reviewAyahs.length > 0 ? (
+      <dl className={styles.stats}>
+        <div className={styles.stat}>
+          <dd className={styles.statNum}>{summary.cleanCount}</dd>
+          <dt className={styles.statLabel}>{cleanLabel}</dt>
+        </div>
+        <div className={styles.stat}>
+          <dd className={styles.statNum}>{summary.reviewAyahs.length}</dd>
+          <dt className={styles.statLabel}>{copy.summaryStatReview ?? 'To review'}</dt>
+        </div>
+        <div className={styles.stat}>
+          <dd className={styles.statNum}>{durationLabel}</dd>
+          <dt className={styles.statLabel}>{copy.summaryStatTime ?? 'Time'}</dt>
+        </div>
+      </dl>
+
+      {summary.reviewDetails.length > 0 ? (
         <div className={styles.reviewBlock}>
           <p className={styles.reviewLabel}>{copy.summaryReviewHeading}</p>
-          <div className={styles.chips}>
-            {summary.reviewAyahs.map((ayah) => (
-              <Link key={ayah} href={`/quran/${summary.surah}#ayah-${ayah}`} className={styles.chip}>
-                {fill(copy.summaryChip ?? '', { n: ayah })}
-              </Link>
-            ))}
-          </div>
+          <ul className={styles.reviewList}>
+            {summary.reviewDetails.map((item) => {
+              const v = verseByNumber.get(item.ayah);
+              const excerpt = v
+                ? v.words
+                    .slice(0, 6)
+                    .map((w) => w.text)
+                    .join(' ')
+                : null;
+              const reason = formatSlipReason(item.errorClass, copy);
+              return (
+                <li key={item.ayah}>
+                  <button
+                    type="button"
+                    className={styles.reviewRow}
+                    aria-label={fill(copy.summaryJumpAria ?? 'Practise again from verse {n}', {
+                      n: item.ayah,
+                    })}
+                    onClick={() =>
+                      onPractiseSlips({
+                        surah: summary.surah,
+                        fromAyah: item.ayah,
+                        toAyah: summary.toAyah,
+                      })
+                    }
+                  >
+                    <span className={styles.medallion}>{item.ayah}</span>
+                    <span className={styles.reviewText}>
+                      {excerpt ? (
+                        <span lang="ar" dir="rtl" className={styles.reviewArabic}>
+                          {excerpt}
+                        </span>
+                      ) : null}
+                      <span className={styles.reviewReason}>{reason}</span>
+                    </span>
+                    <Icon name="arrow" size={16} className={styles.reviewArrow} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       ) : null}
 
       {saveState === 'error' ? <p className={styles.saveError}>{copy.summarySaveFailed}</p> : null}
 
       <div className={styles.actions}>
-        {summary.slipRange ? (
+        {summary.cleanRun ? (
           <button
             type="button"
             className={styles.primaryBtn}
-            onClick={() => summary.slipRange && onPractiseSlips(summary.slipRange)}
+            onClick={() =>
+              onPractiseSlips({
+                surah: summary.surah,
+                fromAyah: summary.fromAyah,
+                toAyah: summary.toAyah,
+              })
+            }
           >
             <Icon name="repeat" size={16} />
-            <span>{copy.summaryPractiseSlips}</span>
+            <span>{copy.summaryPractiseAgain ?? 'Practise again'}</span>
           </button>
-        ) : null}
+        ) : (
+          <>
+            {summary.slipRange ? (
+              <button
+                type="button"
+                className={styles.primaryBtn}
+                onClick={() => summary.slipRange && onPractiseSlips(summary.slipRange)}
+              >
+                <Icon name="repeat" size={16} />
+                <span>{copy.summaryPractiseSlips}</span>
+              </button>
+            ) : null}
 
-        {signedIn ? (
-          <button
-            type="button"
-            className={styles.secondaryBtn}
-            disabled={saveState === 'saving' || saveState === 'saved'}
-            onClick={handleSaveQuranId}
-          >
-            <Icon name={saveState === 'saved' ? 'check' : 'bookmark'} size={16} />
-            <span>{saveState === 'saved' ? copy.summarySavedQuranId : copy.summarySaveQuranId}</span>
-          </button>
-        ) : null}
+            {signedIn ? (
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                disabled={saveState === 'saving' || saveState === 'saved'}
+                onClick={handleSaveQuranId}
+              >
+                <Icon name={saveState === 'saved' ? 'check' : 'bookmark'} size={16} />
+                <span>{saveState === 'saved' ? copy.summarySavedQuranId : copy.summarySaveQuranId}</span>
+              </button>
+            ) : null}
 
-        <button
-          type="button"
-          className={summary.slipRange ? styles.secondaryBtn : styles.primaryBtn}
-          onClick={onDone}
-        >
-          {copy.summaryDone}
-        </button>
+            <button
+              type="button"
+              className={summary.slipRange ? styles.secondaryBtn : styles.primaryBtn}
+              onClick={onDone}
+            >
+              {copy.summaryDone}
+            </button>
+          </>
+        )}
       </div>
     </motion.section>
   );

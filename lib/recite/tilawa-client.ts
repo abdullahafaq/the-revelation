@@ -7,9 +7,15 @@ type TilawaWebModule = typeof import('@tilawa/core/web');
 
 let cachedModule: TilawaWebModule | null = null;
 
-/** The model the listener downloads, for the size shown before the first tap: always lite (D-116). */
+/**
+ * Mirrors Tilawa's `tier: 'auto'` heuristic for displaying the model size before the first tap:
+ * lite (25 MB) on phones/coarse-pointer viewports, full (68 MB) on desktop (D-116).
+ */
 export function estimateModelTier(): 'lite' | 'full' {
-  return 'lite';
+  if (typeof window === 'undefined') return 'full';
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  const narrow = window.innerWidth < 768;
+  return coarse || narrow ? 'lite' : 'full';
 }
 
 export function isBrowserSupported(): boolean {
@@ -58,9 +64,7 @@ export async function initTilawa(options: {
   }
   const mod = await loadTilawaModule();
   return mod.createTilawa({
-    // Lite everywhere (D-116): 25 MB instead of 68 MB on desktop, and Tilawa's own figures give it the same
-    // accuracy (82.9% of mistakes caught against 81.4%, with no false warnings on either).
-    tier: 'lite',
+    tier: 'auto',
     telemetry: false,
     threads: 1,
     wasmPaths: '/ort/1.30.0/',

@@ -5,13 +5,13 @@ import styles from './ReciteBackdrop.module.css';
 
 interface ReciteBackdropProps {
   image: ReaderImage;
-  /** 'center' for orb/start/listening, 'left' for Moment-style Found/Summary, 'dense' for Follow/Practise/Mushaf. */
-  variant?: 'center' | 'left' | 'dense';
+  /** 'center' for orb/start/listening/mushaf, 'left' for Moment-style Found/Summary. */
+  variant?: 'center' | 'left';
 }
 
 /**
- * Full-bleed night-sky or surah scene behind `/recite` and `/recite/mushaf`, matching AmbientPlayer
- * and Moment's soft-focus veil. Crossfades smoothly when the detected or practised surah changes.
+ * Full-bleed daylight or surah painting behind `/recite` and `/recite/mushaf`, using AmbientPlayer's
+ * soft-focus oval veil so the warm painting stays visible and sharp around the edges.
  */
 export function ReciteBackdrop({ image, variant = 'center' }: ReciteBackdropProps) {
   return (
@@ -36,7 +36,6 @@ export function ReciteBackdrop({ image, variant = 'center' }: ReciteBackdropProp
           </picture>
         </div>
       </div>
-      <div className={styles.dim} />
       <div className={styles.veil} />
       <div className={styles.floor} />
     </div>

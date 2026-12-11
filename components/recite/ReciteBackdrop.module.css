@@ -57,13 +57,6 @@
   }
 }
 
-.dim {
-  position: absolute;
-  inset: 0;
-  background: var(--ambient-painting-dim);
-  transition: opacity var(--dur-recite-scene) var(--ease-out);
-}
-
 .veil {
   position: absolute;
   inset: 0;
@@ -78,16 +71,8 @@
   background: var(--recite-veil-left);
   -webkit-backdrop-filter: var(--ambient-veil-blur);
   backdrop-filter: var(--ambient-veil-blur);
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-.scene[data-variant="dense"] .veil {
-  background: var(--ambient-full-tint);
-  -webkit-backdrop-filter: var(--ambient-full-blur);
-  backdrop-filter: var(--ambient-full-blur);
-  -webkit-mask-image: none;
-  mask-image: none;
+  -webkit-mask-image: var(--recite-veil-left-mask);
+  mask-image: var(--recite-veil-left-mask);
 }
 
 .floor {

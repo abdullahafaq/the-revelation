@@ -309,6 +309,8 @@ export function ReciteClient({ data, initialMode, initialPassage }: ReciteClient
         passage,
         recitedAyahs: current.recitedAyahs,
         unresolvedSlipAyahs: current.unresolvedSlipAyahs,
+        slips: current.slipsByWord.values(),
+        elapsedSeconds,
       });
       setSummary(result);
       setPracticeLog(recordPracticeRun(passage.surah, result.cleanRun));
@@ -326,7 +328,15 @@ export function ReciteClient({ data, initialMode, initialPassage }: ReciteClient
     } else {
       setStage('start');
     }
-  }, [copy.summaryAnnounce, copy.summaryCleanAll, mode, passage, stopAudioOnly, surahByNumber]);
+  }, [
+    copy.summaryAnnounce,
+    copy.summaryCleanAll,
+    elapsedSeconds,
+    mode,
+    passage,
+    stopAudioOnly,
+    surahByNumber,
+  ]);
 
   // Keyboard shortcuts: Space starts/stops listening; Escape stops.
   useEffect(() => {
@@ -431,8 +441,7 @@ export function ReciteClient({ data, initialMode, initialPassage }: ReciteClient
   });
 
   const sceneImage = activeSurahMeta ? activeSurahMeta.image : defaultScene;
-  const backdropVariant =
-    stage === 'follow' ? 'dense' : stage === 'found' || stage === 'summary' ? 'left' : 'center';
+  const backdropVariant = stage === 'found' || stage === 'summary' ? 'left' : 'center';
   const sizeLabel = modelTier === 'lite' ? (copy.sizeLite ?? '25 MB') : (copy.sizeFull ?? '68 MB');
   const progressFraction = loadProgress ? Math.max(0.06, Math.min(1, loadProgress.fraction)) : 0.08;
   const progressPercent = Math.round(progressFraction * 100);
@@ -457,268 +466,272 @@ export function ReciteClient({ data, initialMode, initialPassage }: ReciteClient
 
   return (
     <div className={styles.page}>
-      <ReciteBackdrop image={sceneImage} variant={backdropVariant} />
+      {stage !== 'follow' ? <ReciteBackdrop image={sceneImage} variant={backdropVariant} /> : null}
 
-      <div className={styles.stage} data-align={backdropVariant === 'left' ? 'left' : 'center'}>
-        {stage === 'start' ? (
-          <section className={styles.start} aria-label={copy.title}>
-            <p className={styles.eyebrow}>{copy.eyebrow}</p>
-            <h1 className={styles.heading}>{copy.title}</h1>
+      {stage === 'follow' && activeSurahMeta ? (
+        <ReciteFollowView
+          mode={mode}
+          surah={activeSurahMeta}
+          passage={passage}
+          verses={verses}
+          versesLoading={versesStatus === 'loading'}
+          versesError={versesStatus === 'error'}
+          visibility={visibility}
+          activeWord={sessionState.activeWord}
+          clearedWords={sessionState.clearedWords}
+          recitedAyahs={sessionState.recitedAyahs}
+          slipsByWord={sessionState.slipsByWord}
+          stuckHint={stuckHint}
+          skippedAyah={sessionState.skippedAyah}
+          elapsedSeconds={elapsedSeconds}
+          copy={copy}
+          onCycleVisibility={cycleVisibility}
+          onStop={() => void handleStop()}
+          onRetryVerses={retryVerses}
+        />
+      ) : (
+        <div className={styles.stage} data-align={backdropVariant === 'left' ? 'left' : 'center'}>
+          {stage === 'start' ? (
+            <section className={styles.start} aria-label={copy.title}>
+              <p className={styles.eyebrow}>{copy.eyebrow}</p>
+              <h1 className={styles.heading}>{copy.title}</h1>
 
-            <div className={styles.orbWrap}>
+              <div className={styles.orbWrap}>
+                <button
+                  type="button"
+                  className={styles.orb}
+                  onClick={() => void startFind()}
+                  aria-label={copy.findMicAria}
+                >
+                  <span className={styles.orbRing} aria-hidden="true" />
+                  <Icon name="mic" size={44} />
+                </button>
+              </div>
+
+              <p className={styles.privacyLine}>{copy.privacyLine}</p>
+
+              <div className={styles.cards}>
+                <button
+                  type="button"
+                  className={styles.optionCard}
+                  onClick={() => setPickerOpen(true)}
+                  style={
+                    practiseScene.base ? ({ '--card-base': practiseScene.base } as CSSProperties) : undefined
+                  }
+                >
+                  <picture className={styles.cardPicture}>
+                    {practiseScene.portrait ? (
+                      <source media="(max-width: 743px)" srcSet={practiseScene.portrait} />
+                    ) : null}
+                    <img
+                      src={practiseScene.src}
+                      alt=""
+                      width={practiseScene.width}
+                      height={practiseScene.height}
+                      className={styles.cardImage}
+                      style={practiseScene.focal ? { objectPosition: practiseScene.focal } : undefined}
+                    />
+                  </picture>
+                  <span className={styles.cardContent}>
+                    <span className={styles.cardTitle}>{copy.practiseTitle}</span>
+                    <span className={styles.cardDesc}>{copy.practiseSub}</span>
+                    <span className={styles.cardFoot}>
+                      <span className={styles.cardMeta}>{copy.practiseMeta}</span>
+                      <Icon name="arrow" size={16} className={styles.cardArrow} />
+                    </span>
+                  </span>
+                </button>
+
+                <Link
+                  href="/recite/mushaf"
+                  className={styles.optionCard}
+                  style={
+                    mushafScene.base ? ({ '--card-base': mushafScene.base } as CSSProperties) : undefined
+                  }
+                >
+                  <picture className={styles.cardPicture}>
+                    {mushafScene.portrait ? (
+                      <source media="(max-width: 743px)" srcSet={mushafScene.portrait} />
+                    ) : null}
+                    <img
+                      src={mushafScene.src}
+                      alt=""
+                      width={mushafScene.width}
+                      height={mushafScene.height}
+                      className={styles.cardImage}
+                      style={mushafScene.focal ? { objectPosition: mushafScene.focal } : undefined}
+                    />
+                  </picture>
+                  <span className={styles.cardContent}>
+                    <span className={styles.cardTitle}>{copy.mushafCardTitle}</span>
+                    <span className={styles.cardDesc}>{copy.mushafCardSub}</span>
+                    <span className={styles.cardFoot}>
+                      <span className={styles.cardMeta}>{copy.mushafCardMeta}</span>
+                      <Icon name="arrow" size={16} className={styles.cardArrow} />
+                    </span>
+                  </span>
+                </Link>
+              </div>
+            </section>
+          ) : null}
+
+          {stage === 'loading' ? (
+            <section className={styles.orbScreen} aria-busy="true">
+              <div className={styles.progressOrbWrap}>
+                <svg
+                  className={styles.progressSvg}
+                  viewBox="0 0 152 152"
+                  role="progressbar"
+                  aria-label={copy.loadingProgressAria}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={progressPercent}
+                >
+                  <circle className={styles.progressTrack} cx="76" cy="76" r={RING_RADIUS} />
+                  <circle
+                    className={styles.progressArc}
+                    cx="76"
+                    cy="76"
+                    r={RING_RADIUS}
+                    strokeDasharray={RING_CIRCUMFERENCE}
+                    strokeDashoffset={progressOffset}
+                  />
+                </svg>
+                <div className={styles.orbStatic} aria-hidden="true">
+                  <Icon name="mic" size={44} />
+                </div>
+              </div>
+              <p className={styles.orbLead}>
+                {loadProgress?.fromCache
+                  ? copy.loadingCached
+                  : fill(copy.loadingTitle ?? '', { size: sizeLabel })}
+              </p>
+              <button type="button" className={styles.textCancelBtn} onClick={() => void handleStop()}>
+                {copy.loadingCancel}
+              </button>
+            </section>
+          ) : null}
+
+          {stage === 'listening' ? (
+            <section className={styles.orbScreen} aria-label={copy.listeningPrompt}>
               <button
                 type="button"
                 className={styles.orb}
-                onClick={() => void startFind()}
-                aria-label={copy.findMicAria}
+                data-live="true"
+                style={{ '--voice-scale': voiceScale } as CSSProperties}
+                onClick={() => void handleStop()}
+                aria-label={copy.stopMicAria}
               >
                 <span className={styles.orbRing} aria-hidden="true" />
                 <Icon name="mic" size={44} />
               </button>
-            </div>
 
-            <p className={styles.privacyLine}>{copy.privacyLine}</p>
+              <p className={styles.orbLead}>
+                {sessionState.trackerState === 'lost' || slowListening
+                  ? copy.listeningSlow
+                  : copy.listeningPrompt}
+              </p>
 
-            <div className={styles.cards}>
-              <button
-                type="button"
-                className={styles.optionCard}
-                onClick={() => setPickerOpen(true)}
-                style={
-                  practiseScene.base ? ({ '--card-base': practiseScene.base } as CSSProperties) : undefined
-                }
-              >
-                <picture className={styles.cardPicture}>
-                  {practiseScene.portrait ? (
-                    <source media="(max-width: 743px)" srcSet={practiseScene.portrait} />
-                  ) : null}
-                  <img
-                    src={practiseScene.src}
-                    alt=""
-                    width={practiseScene.width}
-                    height={practiseScene.height}
-                    className={styles.cardImage}
-                    style={practiseScene.focal ? { objectPosition: practiseScene.focal } : undefined}
-                  />
-                </picture>
-                <span className={styles.cardContent}>
-                  <span className={styles.cardTitle}>{copy.practiseTitle}</span>
-                  <span className={styles.cardDesc}>{copy.practiseSub}</span>
-                  <span className={styles.cardFoot}>
-                    <span className={styles.cardMeta}>{copy.practiseMeta}</span>
-                    <Icon name="arrow" size={16} className={styles.cardArrow} />
-                  </span>
-                </span>
-              </button>
-
-              <Link
-                href="/recite/mushaf"
-                className={styles.optionCard}
-                style={mushafScene.base ? ({ '--card-base': mushafScene.base } as CSSProperties) : undefined}
-              >
-                <picture className={styles.cardPicture}>
-                  {mushafScene.portrait ? (
-                    <source media="(max-width: 743px)" srcSet={mushafScene.portrait} />
-                  ) : null}
-                  <img
-                    src={mushafScene.src}
-                    alt=""
-                    width={mushafScene.width}
-                    height={mushafScene.height}
-                    className={styles.cardImage}
-                    style={mushafScene.focal ? { objectPosition: mushafScene.focal } : undefined}
-                  />
-                </picture>
-                <span className={styles.cardContent}>
-                  <span className={styles.cardTitle}>{copy.mushafCardTitle}</span>
-                  <span className={styles.cardDesc}>{copy.mushafCardSub}</span>
-                  <span className={styles.cardFoot}>
-                    <span className={styles.cardMeta}>{copy.mushafCardMeta}</span>
-                    <Icon name="arrow" size={16} className={styles.cardArrow} />
-                  </span>
-                </span>
-              </Link>
-            </div>
-          </section>
-        ) : null}
-
-        {stage === 'loading' ? (
-          <section className={styles.orbScreen} aria-busy="true">
-            <div className={styles.progressOrbWrap}>
-              <svg
-                className={styles.progressSvg}
-                viewBox="0 0 152 152"
-                role="progressbar"
-                aria-label={copy.loadingProgressAria}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={progressPercent}
-              >
-                <circle className={styles.progressTrack} cx="76" cy="76" r={RING_RADIUS} />
-                <circle
-                  className={styles.progressArc}
-                  cx="76"
-                  cy="76"
-                  r={RING_RADIUS}
-                  strokeDasharray={RING_CIRCUMFERENCE}
-                  strokeDashoffset={progressOffset}
-                />
-              </svg>
-              <div className={styles.orbStatic} aria-hidden="true">
-                <Icon name="mic" size={44} />
-              </div>
-            </div>
-            <p className={styles.orbLead}>
-              {loadProgress?.fromCache
-                ? copy.loadingCached
-                : fill(copy.loadingTitle ?? '', { size: sizeLabel })}
-            </p>
-            <button type="button" className={styles.textCancelBtn} onClick={() => void handleStop()}>
-              {copy.loadingCancel}
-            </button>
-          </section>
-        ) : null}
-
-        {stage === 'listening' ? (
-          <section className={styles.orbScreen} aria-label={copy.listeningPrompt}>
-            <button
-              type="button"
-              className={styles.orb}
-              data-live="true"
-              style={{ '--voice-scale': voiceScale } as CSSProperties}
-              onClick={() => void handleStop()}
-              aria-label={copy.stopMicAria}
-            >
-              <span className={styles.orbRing} aria-hidden="true" />
-              <Icon name="mic" size={44} />
-            </button>
-
-            <p className={styles.orbLead}>
-              {sessionState.trackerState === 'lost' || slowListening
-                ? copy.listeningSlow
-                : copy.listeningPrompt}
-            </p>
-
-            {sessionState.trackerState === 'ambiguous' && sessionState.hypotheses.length > 0 ? (
-              <div className={styles.ambiguous}>
-                <p className={styles.ambiguousHeading}>
-                  {fill(copy.ambiguousHeading ?? '', { n: sessionState.hypotheses.length })}
-                </p>
-                <div className={styles.chips}>
-                  {sessionState.hypotheses.map((h) => {
-                    const s = surahByNumber.get(h.surah);
-                    return (
-                      <button
-                        key={`${h.surah}:${h.ayah}`}
-                        type="button"
-                        className={styles.chipBtn}
-                        onClick={() => handlePickHypothesis(h)}
-                      >
-                        {fill(copy.ambiguousChip ?? '', {
-                          surah: s?.name ?? String(h.surah),
-                          ayah: h.ayah,
-                        })}
-                      </button>
-                    );
-                  })}
+              {sessionState.trackerState === 'ambiguous' && sessionState.hypotheses.length > 0 ? (
+                <div className={styles.ambiguous}>
+                  <p className={styles.ambiguousHeading}>
+                    {fill(copy.ambiguousHeading ?? '', { n: sessionState.hypotheses.length })}
+                  </p>
+                  <div className={styles.chips}>
+                    {sessionState.hypotheses.map((h) => {
+                      const s = surahByNumber.get(h.surah);
+                      return (
+                        <button
+                          key={`${h.surah}:${h.ayah}`}
+                          type="button"
+                          className={styles.chipBtn}
+                          onClick={() => handlePickHypothesis(h)}
+                        >
+                          {fill(copy.ambiguousChip ?? '', {
+                            surah: s?.name ?? String(h.surah),
+                            ayah: h.ayah,
+                          })}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ) : null}
-          </section>
-        ) : null}
+              ) : null}
+            </section>
+          ) : null}
 
-        {stage === 'found' && activeSurahMeta && selectedFound ? (
-          <FoundCard
-            surah={activeSurahMeta}
-            ayahNumber={selectedFound.ayah}
-            verse={foundVerse}
-            versesLoading={versesStatus === 'loading'}
-            versesError={versesStatus === 'error'}
-            activeWord={
-              sessionState.activeWord &&
-              sessionState.activeWord.surah === selectedFound.surah &&
-              sessionState.activeWord.ayah === selectedFound.ayah
-                ? sessionState.activeWord.word
-                : null
-            }
-            bookmarked={bookmarks.has(`${selectedFound.surah}:${selectedFound.ayah}`)}
-            copy={copy}
-            onKeepReciting={() => setStage('follow')}
-            onBookmark={() => void handleBookmarkFound()}
-            onRetryVerses={retryVerses}
-            onReset={() => void startFind()}
-          />
-        ) : null}
+          {stage === 'found' && activeSurahMeta && selectedFound ? (
+            <FoundCard
+              surah={activeSurahMeta}
+              ayahNumber={selectedFound.ayah}
+              verse={foundVerse}
+              versesLoading={versesStatus === 'loading'}
+              versesError={versesStatus === 'error'}
+              activeWord={
+                sessionState.activeWord &&
+                sessionState.activeWord.surah === selectedFound.surah &&
+                sessionState.activeWord.ayah === selectedFound.ayah
+                  ? sessionState.activeWord.word
+                  : null
+              }
+              bookmarked={bookmarks.has(`${selectedFound.surah}:${selectedFound.ayah}`)}
+              copy={copy}
+              onKeepReciting={() => setStage('follow')}
+              onBookmark={() => void handleBookmarkFound()}
+              onRetryVerses={retryVerses}
+              onReset={() => void startFind()}
+            />
+          ) : null}
 
-        {stage === 'follow' && activeSurahMeta ? (
-          <ReciteFollowView
-            mode={mode}
-            surah={activeSurahMeta}
-            passage={passage}
-            verses={verses}
-            versesLoading={versesStatus === 'loading'}
-            versesError={versesStatus === 'error'}
-            visibility={visibility}
-            activeWord={sessionState.activeWord}
-            clearedWords={sessionState.clearedWords}
-            slipsByWord={sessionState.slipsByWord}
-            stuckHint={stuckHint}
-            skippedAyah={sessionState.skippedAyah}
-            elapsedSeconds={elapsedSeconds}
-            copy={copy}
-            onCycleVisibility={cycleVisibility}
-            onStop={() => void handleStop()}
-            onRetryVerses={retryVerses}
-          />
-        ) : null}
+          {stage === 'summary' && summary && activeSurahMeta ? (
+            <PracticeSummaryCard
+              surah={activeSurahMeta}
+              summary={summary}
+              verses={verses}
+              copy={copy}
+              onPractiseSlips={(slipRange) => void startPractise(slipRange, 'hide')}
+              onDone={() => {
+                setSummary(null);
+                setStage('start');
+              }}
+            />
+          ) : null}
 
-        {stage === 'summary' && summary && activeSurahMeta ? (
-          <PracticeSummaryCard
-            surah={activeSurahMeta}
-            summary={summary}
-            copy={copy}
-            onPractiseSlips={(slipRange) => void startPractise(slipRange, 'hide')}
-            onDone={() => {
-              setSummary(null);
-              setStage('start');
-            }}
-          />
-        ) : null}
-
-        {stage === 'error' ? (
-          <section className={styles.errorWrap} role="alert">
-            <h2 className={styles.errorTitle}>{errorCopy.title}</h2>
-            <p className={styles.errorBody}>{errorCopy.body}</p>
-            <div className={styles.errorActions}>
-              {errorCopy.retryable ? (
+          {stage === 'error' ? (
+            <section className={styles.errorWrap} role="alert">
+              <h2 className={styles.errorTitle}>{errorCopy.title}</h2>
+              <p className={styles.errorBody}>{errorCopy.body}</p>
+              <div className={styles.errorActions}>
+                {errorCopy.retryable ? (
+                  <button
+                    type="button"
+                    className={styles.retryPrimaryBtn}
+                    onClick={() => {
+                      if (mode === 'practise' && passage) {
+                        void startPractise(passage, visibility);
+                      } else {
+                        void startFind();
+                      }
+                    }}
+                  >
+                    {copy.errorRetry}
+                  </button>
+                ) : null}
                 <button
                   type="button"
-                  className={styles.retryPrimaryBtn}
+                  className={styles.textCancelBtn}
                   onClick={() => {
-                    if (mode === 'practise' && passage) {
-                      void startPractise(passage, visibility);
-                    } else {
-                      void startFind();
-                    }
+                    setErrorKind(null);
+                    setStage('start');
                   }}
                 >
-                  {copy.errorRetry}
+                  {copy.errorDismiss}
                 </button>
-              ) : null}
-              <button
-                type="button"
-                className={styles.textCancelBtn}
-                onClick={() => {
-                  setErrorKind(null);
-                  setStage('start');
-                }}
-              >
-                {copy.errorDismiss}
-              </button>
-            </div>
-          </section>
-        ) : null}
-      </div>
+              </div>
+            </section>
+          ) : null}
+        </div>
+      )}
 
       <PractisePicker
         open={pickerOpen}

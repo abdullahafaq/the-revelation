@@ -6,7 +6,7 @@ import type { Verse } from '@/lib/qf/types';
 import type { SheetTab } from '@/lib/reader/sheet-data';
 import type { ReaderCopy } from '@/lib/reader/types';
 import { fill } from '@/lib/text/template';
-import { ArabicLine } from './ArabicLine';
+import { ArabicLine, type ArabicWordState } from './ArabicLine';
 import { VerseMenu, type VerseMenuItem } from './VerseMenu';
 import styles from './VerseRow.module.css';
 
@@ -21,58 +21,87 @@ export interface VerseActions {
   word(verse: Verse, position: number): void;
 }
 
+const NOOP_WORD = () => undefined;
+
 interface VerseRowProps {
   verse: Verse;
   surahName: string;
-  t: ReaderCopy['surah'];
-  reportHref: string;
-  bookmarked: boolean;
+  t?: ReaderCopy['surah'] | undefined;
+  reportHref?: string | undefined;
+  bookmarked?: boolean | undefined;
   /** 'playing' while the recitation is on this verse, 'paused' when it stopped here. */
   audio: 'playing' | 'paused' | null;
   activeWord: number | null;
   wordByWord: boolean;
   /** The index of a "behind" paragraph that starts at this ayah, if any. */
-  storyIndex: number | null;
-  actions: VerseActions;
+  storyIndex?: number | null | undefined;
+  actions?: VerseActions | undefined;
+  /** Hides verse action buttons, ⋯ menu, and bottom chips (used by Recite Follow/Practise). */
+  hideTools?: boolean | undefined;
+  /** Controls whether the translation is rendered below the Arabic line (default true). */
+  showTranslation?: boolean | undefined;
+  /** Screen-reader label when words in this verse are hidden during Practise. */
+  hiddenVerseAria?: string | undefined;
+  /** Per-word state callback for Recite hiding, slips, hints, and recited ink. */
+  wordState?: ((position: number) => ArabicWordState | undefined) | undefined;
+  /** Suppresses per-word active glow when an external gliding pill is used. */
+  suppressActiveGlow?: boolean | undefined;
+  /** Optional custom aria-label override when `t` is omitted. */
+  ayahAriaLabel?: string | undefined;
 }
 
 export const VerseRow = memo(function VerseRow({
   verse,
   surahName,
   t,
-  reportHref,
-  bookmarked,
+  reportHref = '',
+  bookmarked = false,
   audio,
   activeWord,
   wordByWord,
-  storyIndex,
+  storyIndex = null,
   actions,
+  hideTools = false,
+  showTranslation = true,
+  hiddenVerseAria,
+  wordState,
+  suppressActiveGlow,
+  ayahAriaLabel,
 }: VerseRowProps) {
   const key = verse.key;
   const playing = audio === 'playing';
+  const showMenus = !hideTools && t && actions;
   // On phones copy, share and note move into the ⋯ menu (board: wideTools).
-  const narrowItems: VerseMenuItem[] = [
-    { label: t.menuCopy, icon: 'copy', onSelect: () => actions.copy(verse, false), narrowOnly: true },
-    { label: t.menuShare, icon: 'share', onSelect: () => actions.share(verse), narrowOnly: true },
-    {
-      label: t.menuWriteReflection,
-      icon: 'pen',
-      onSelect: () => actions.sheet(key, 'reflections'),
-      narrowOnly: true,
-    },
-  ];
+  const narrowItems: VerseMenuItem[] = showMenus
+    ? [
+        { label: t.menuCopy, icon: 'copy', onSelect: () => actions.copy(verse, false), narrowOnly: true },
+        { label: t.menuShare, icon: 'share', onSelect: () => actions.share(verse), narrowOnly: true },
+        {
+          label: t.menuWriteReflection,
+          icon: 'pen',
+          onSelect: () => actions.sheet(key, 'reflections'),
+          narrowOnly: true,
+        },
+      ]
+    : [];
   const surahNumber = Number(key.split(':')[0]);
-  const items: VerseMenuItem[] = [
-    ...narrowItems,
-    { label: t.menuCopyWithTranslation, icon: 'copy', onSelect: () => actions.copy(verse, true) },
-    { label: t.menuGoToTafsir, icon: 'tafsir', onSelect: () => actions.sheet(key, 'tafsir') },
-    {
-      label: t.menuPractiseFromHere,
-      icon: 'mic',
-      href: `/recite?mode=practise&surah=${surahNumber}&from=${verse.number}`,
-    },
-    { label: t.menuReportError, icon: 'flag', href: reportHref },
-  ];
+  const items: VerseMenuItem[] = showMenus
+    ? [
+        ...narrowItems,
+        { label: t.menuCopyWithTranslation, icon: 'copy', onSelect: () => actions.copy(verse, true) },
+        { label: t.menuGoToTafsir, icon: 'tafsir', onSelect: () => actions.sheet(key, 'tafsir') },
+        {
+          label: t.menuPractiseFromHere,
+          icon: 'mic',
+          href: `/recite?mode=practise&surah=${surahNumber}&from=${verse.number}`,
+        },
+        { label: t.menuReportError, icon: 'flag', href: reportHref },
+      ]
+    : [];
+
+  const ariaLabel =
+    ayahAriaLabel ??
+    (t ? fill(t.ayahAria, { surah: surahName, n: verse.number }) : `${surahName} ${verse.number}`);
 
   return (
     <article
@@ -80,115 +109,131 @@ export const VerseRow = memo(function VerseRow({
       data-ayah={verse.number}
       className={styles.row}
       data-audio={audio ?? undefined}
-      aria-label={fill(t.ayahAria, { surah: surahName, n: verse.number })}
+      aria-label={ariaLabel}
     >
       <div className={styles.tools}>
         <div className={styles.group}>
           <span className={styles.key}>{key}</span>
-          <button
-            type="button"
-            className={styles.tool}
-            onClick={() => actions.play(key)}
-            aria-label={fill(playing ? t.pauseAyahAria : t.playAyahAria, { key })}
-          >
-            <Icon name={playing ? 'pause' : 'play'} size={13} />
-          </button>
-          <button
-            type="button"
-            className={styles.tool}
-            data-on={bookmarked || undefined}
-            onClick={() => actions.bookmark(key)}
-            aria-label={fill(bookmarked ? t.removeBookmarkAyahAria : t.bookmarkAyahAria, { key })}
-            aria-pressed={bookmarked}
-          >
-            <Icon name="bookmark" size={16} filled={bookmarked} />
-          </button>
+          {hiddenVerseAria ? <span className={styles.srOnly}>{hiddenVerseAria}</span> : null}
+          {showMenus ? (
+            <>
+              <button
+                type="button"
+                className={styles.tool}
+                onClick={() => actions.play(key)}
+                aria-label={fill(playing ? t.pauseAyahAria : t.playAyahAria, { key })}
+              >
+                <Icon name={playing ? 'pause' : 'play'} size={13} />
+              </button>
+              <button
+                type="button"
+                className={styles.tool}
+                data-on={bookmarked || undefined}
+                onClick={() => actions.bookmark(key)}
+                aria-label={fill(bookmarked ? t.removeBookmarkAyahAria : t.bookmarkAyahAria, { key })}
+                aria-pressed={bookmarked}
+              >
+                <Icon name="bookmark" size={16} filled={bookmarked} />
+              </button>
+            </>
+          ) : null}
         </div>
-        <div className={styles.group}>
-          <button
-            type="button"
-            className={`${styles.tool} ${styles.wide}`}
-            onClick={() => actions.copy(verse, false)}
-            aria-label={fill(t.copyAyahAria, { key })}
-          >
-            <Icon name="copy" size={16} />
-          </button>
-          <button
-            type="button"
-            className={`${styles.tool} ${styles.wide}`}
-            onClick={() => actions.share(verse)}
-            aria-label={fill(t.shareAyahAria, { key })}
-          >
-            <Icon name="share" size={16} />
-          </button>
-          <button
-            type="button"
-            className={`${styles.tool} ${styles.wide}`}
-            onClick={() => actions.sheet(key, 'reflections')}
-            aria-label={fill(t.reflectAyahAria, { key })}
-          >
-            <Icon name="pen" size={16} />
-          </button>
-          <VerseMenu label={fill(t.moreAyahAria, { key })} items={items} triggerClassName={styles.tool} />
-        </div>
-      </div>
-      <p lang="ar" dir="rtl" className={styles.arabic}>
-        <ArabicLine verse={verse} activeWord={activeWord} wordByWord={wordByWord} onWord={actions.word} />
-      </p>
-      <p className={styles.translation}>{verse.translation}</p>
-      <div className={styles.chips}>
-        <button
-          type="button"
-          className={styles.chip}
-          onClick={() => actions.sheet(key, 'tafsir')}
-          aria-label={fill(t.chipTafsirsAria, { key })}
-        >
-          <Icon name="tafsir" size={14} />
-          {t.chipTafsirs}
-        </button>
-        <span aria-hidden="true" className={styles.dot}>
-          ·
-        </span>
-        <button
-          type="button"
-          className={styles.chip}
-          onClick={() => actions.sheet(key, 'lessons')}
-          aria-label={fill(t.chipLessonsAria, { key })}
-        >
-          <Icon name="lessons" size={14} />
-          {t.chipLessons}
-        </button>
-        <span aria-hidden="true" className={styles.dot}>
-          ·
-        </span>
-        <button
-          type="button"
-          className={styles.chip}
-          onClick={() => actions.sheet(key, 'reflections')}
-          aria-label={fill(t.chipReflectionsAria, { key })}
-        >
-          <Icon name="reflections" size={14} />
-          {t.chipReflections}
-        </button>
-        <span aria-hidden="true" className={styles.dot}>
-          ·
-        </span>
-        <button
-          type="button"
-          className={styles.chip}
-          onClick={() => actions.sheet(key, 'words')}
-          aria-label={fill(t.chipWordsAria, { key })}
-        >
-          <Icon name="words" size={14} />
-          {t.chipWords}
-        </button>
-        {storyIndex !== null ? (
-          <button type="button" className={styles.story} onClick={() => actions.story(storyIndex)}>
-            <Icon name="story" size={14} />
-            {t.chipStory}
-          </button>
+        {showMenus ? (
+          <div className={styles.group}>
+            <button
+              type="button"
+              className={`${styles.tool} ${styles.wide}`}
+              onClick={() => actions.copy(verse, false)}
+              aria-label={fill(t.copyAyahAria, { key })}
+            >
+              <Icon name="copy" size={16} />
+            </button>
+            <button
+              type="button"
+              className={`${styles.tool} ${styles.wide}`}
+              onClick={() => actions.share(verse)}
+              aria-label={fill(t.shareAyahAria, { key })}
+            >
+              <Icon name="share" size={16} />
+            </button>
+            <button
+              type="button"
+              className={`${styles.tool} ${styles.wide}`}
+              onClick={() => actions.sheet(key, 'reflections')}
+              aria-label={fill(t.reflectAyahAria, { key })}
+            >
+              <Icon name="pen" size={16} />
+            </button>
+            <VerseMenu label={fill(t.moreAyahAria, { key })} items={items} triggerClassName={styles.tool} />
+          </div>
         ) : null}
       </div>
+      <p lang="ar" dir="rtl" className={styles.arabic}>
+        <ArabicLine
+          verse={verse}
+          activeWord={activeWord}
+          wordByWord={wordByWord}
+          onWord={actions?.word ?? NOOP_WORD}
+          wordState={wordState}
+          suppressActiveGlow={suppressActiveGlow}
+        />
+      </p>
+      {showTranslation ? <p className={styles.translation}>{verse.translation}</p> : null}
+      {showMenus ? (
+        <div className={styles.chips}>
+          <button
+            type="button"
+            className={styles.chip}
+            onClick={() => actions.sheet(key, 'tafsir')}
+            aria-label={fill(t.chipTafsirsAria, { key })}
+          >
+            <Icon name="tafsir" size={14} />
+            {t.chipTafsirs}
+          </button>
+          <span aria-hidden="true" className={styles.dot}>
+            ·
+          </span>
+          <button
+            type="button"
+            className={styles.chip}
+            onClick={() => actions.sheet(key, 'lessons')}
+            aria-label={fill(t.chipLessonsAria, { key })}
+          >
+            <Icon name="lessons" size={14} />
+            {t.chipLessons}
+          </button>
+          <span aria-hidden="true" className={styles.dot}>
+            ·
+          </span>
+          <button
+            type="button"
+            className={styles.chip}
+            onClick={() => actions.sheet(key, 'reflections')}
+            aria-label={fill(t.chipReflectionsAria, { key })}
+          >
+            <Icon name="reflections" size={14} />
+            {t.chipReflections}
+          </button>
+          <span aria-hidden="true" className={styles.dot}>
+            ·
+          </span>
+          <button
+            type="button"
+            className={styles.chip}
+            onClick={() => actions.sheet(key, 'words')}
+            aria-label={fill(t.chipWordsAria, { key })}
+          >
+            <Icon name="words" size={14} />
+            {t.chipWords}
+          </button>
+          {storyIndex !== null ? (
+            <button type="button" className={styles.story} onClick={() => actions.story(storyIndex)}>
+              <Icon name="story" size={14} />
+              {t.chipStory}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </article>
   );
 });
