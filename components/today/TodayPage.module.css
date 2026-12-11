@@ -26,6 +26,41 @@
   gap: var(--space-6);
 }
 
+.somewhereRow {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-2);
+}
+
+.somewhereBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--ivory-50);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.somewhereBtn:hover {
+  border-color: var(--gold-500);
+  color: var(--ink);
+}
+
+.somewhereBtn:active {
+  transform: scale(var(--press-scale));
+}
+
 @media (max-width: 743px) {
   .body {
     padding-bottom: var(--space-9);

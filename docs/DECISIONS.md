@@ -792,3 +792,7 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 ### D-146 · 2026-12-11 · "Revise today" card on `/today` when on-device slips exist
 
 **Decision:** wired `slipsBySurah(readPracticeLog())` from C5 into `TodayPage` (`components/today/ReviseTodayCard.tsx`). When at least one ayah has been slipped 2+ times in the last 30 days, `/today` shows one small card (`"{n} ayahs to revise from {surah}"`) linking directly to `"Practise these"` (`/recite?mode=practise&surah=…&from=…&to=…`). When there are no slips, nothing renders. Zero streak or gamification copy. **Why:** brings memorisation revision gently into the daily home screen only when there is something real to revise. **Revisit when:** a reader wants to dismiss the card for the day.
+
+### D-147 · 2026-12-11 · "Somewhere new" button on `/today`
+
+**Decision:** added pure `pickSomewhereNew(chapters, opened)` (`lib/today/somewhere-new.ts` + unit tests) and a quiet `"Somewhere new"` pill button on `TodayPage`. It inspects on-device opened surahs (`read` + `positions`), picks an unopened surah favouring the reader's current Journey chapter, and navigates to `/quran/<n>`. Hidden once all 114 surahs have been opened. **Why:** lowers the friction of choosing what to read next while staying anchored to the reader's current revelation era. **Revisit when:** readers want to filter by short/long surahs.

@@ -6,6 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **"Somewhere new" on `/today` (D-147).** Added a quiet button that opens an unopened surah favouring your current Journey era, automatically hidden once all 114 surahs have been opened.
 - **"Revise today" card on `/today` (D-146).** When on-device Practise slips exist, Today surfaces one quiet card ("{n} ayahs to revise from {surah}") linking directly to Practise; hidden when there are no slips.
 - **Share a verse as an image (D-145).** Added "Share as image" to the verse `⋯` menu, previewing a 1080×1350 `<canvas>` card with the surah's painting, QF Arabic, translation, reference, and logo mark, shared via Web Share API or downloaded as PNG.
 - **Per-surah link preview images (D-144).** Generated 114 static 1200×630 OpenGraph JPGs (`public/og/surah-<n>.jpg`) pairing each surah's painting with the gold logo mark and surah title, wired through `pageMetadata`.
