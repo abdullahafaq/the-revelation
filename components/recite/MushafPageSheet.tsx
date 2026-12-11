@@ -246,7 +246,7 @@ export function MushafPageSheet({
         </svg>
 
         <div className={styles.innerBorder}>
-          <div className={styles.body} lang="ar" dir="rtl">
+          <div className={`${styles.body} notranslate`} lang="ar" dir="rtl" translate="no">
             {!data && !error ? (
               <div className={styles.skeleton} role="status" aria-label={copy.versesLoading}>
                 {Array.from({ length: SKELETON_LINE_COUNT }, (_, i) => (

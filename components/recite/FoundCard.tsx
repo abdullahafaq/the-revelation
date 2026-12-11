@@ -100,7 +100,7 @@ export function FoundCard({
           </div>
         ) : verse ? (
           <>
-            <p lang="ar" dir="rtl" className={styles.arabic}>
+            <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
               {verse.words.map((w) => {
                 const isWordActive = highlight.kind === 'word' && highlight.position === w.position;
                 return (
@@ -113,7 +113,11 @@ export function FoundCard({
               })}
               <AyahMark number={verse.number} />
             </p>
-            {verse.translation ? <p className={styles.translation}>{verse.translation}</p> : null}
+            {verse.translation ? (
+              <p translate="no" className={`${styles.translation} notranslate`}>
+                {verse.translation}
+              </p>
+            ) : null}
           </>
         ) : null}
       </div>

@@ -192,7 +192,7 @@ export const VerseRow = memo(function VerseRow({
           </div>
         ) : null}
       </div>
-      <p lang="ar" dir="rtl" className={styles.arabic}>
+      <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
         <ArabicLine
           verse={verse}
           activeWord={activeWord}
@@ -202,7 +202,11 @@ export const VerseRow = memo(function VerseRow({
           suppressActiveGlow={suppressActiveGlow}
         />
       </p>
-      {showTranslation ? <p className={styles.translation}>{verse.translation}</p> : null}
+      {showTranslation ? (
+        <p translate="no" className={`${styles.translation} notranslate`}>
+          {verse.translation}
+        </p>
+      ) : null}
       {showMenus ? (
         <div className={styles.chips}>
           <button

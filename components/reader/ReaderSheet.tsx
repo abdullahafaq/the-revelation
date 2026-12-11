@@ -159,10 +159,12 @@ export function ReaderSheet({
       <>
         {verse ? (
           <div className={styles.verse}>
-            <p lang="ar" dir="rtl" className={styles.arabic}>
+            <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
               {verse.text}
             </p>
-            <p className={styles.translation}>{verse.translation}</p>
+            <p translate="no" className={`${styles.translation} notranslate`}>
+              {verse.translation}
+            </p>
           </div>
         ) : null}
         <div id={PANEL_ID} role="tabpanel" aria-labelledby={`${PANEL_ID}-${tab}`} className={styles.panel}>
@@ -676,7 +678,7 @@ function WordsPanel({
               data-highlighted={on ? '' : undefined}
               className={styles.wordCard}
             >
-              <span lang="ar" dir="rtl" className={styles.wordArabic}>
+              <span lang="ar" dir="rtl" translate="no" className={`${styles.wordArabic} notranslate`}>
                 {word.text}
               </span>
               {word.transliteration ? (

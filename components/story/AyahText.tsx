@@ -58,7 +58,8 @@ export function AyahText({
       <p
         lang="ar"
         dir="rtl"
-        className={[styles.arabic, arabicClassName].filter(Boolean).join(' ')}
+        translate="no"
+        className={[styles.arabic, 'notranslate', arabicClassName].filter(Boolean).join(' ')}
         data-tone={tone}
         style={arabicSize === undefined ? undefined : { fontSize: arabicSize }}
       >
@@ -73,7 +74,10 @@ export function AyahText({
         )}
       </p>
       {children}
-      <p className={[styles.translation, translationClassName].filter(Boolean).join(' ')}>
+      <p
+        translate="no"
+        className={[styles.translation, 'notranslate', translationClassName].filter(Boolean).join(' ')}
+      >
         {translationText ?? ayah.translation}
       </p>
     </>

@@ -457,10 +457,14 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
             >
               {verse ? (
                 <div key={verse.key} className={styles.ayahFade}>
-                  <p lang="ar" dir="rtl" className={styles.arabic}>
+                  <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
                     {arabicText}
                   </p>
-                  {translationText ? <p className={styles.translation}>{translationText}</p> : null}
+                  {translationText ? (
+                    <p translate="no" className={`${styles.translation} notranslate`}>
+                      {translationText}
+                    </p>
+                  ) : null}
                 </div>
               ) : (
                 <p className={styles.loading}>{t.ambientLoading}</p>

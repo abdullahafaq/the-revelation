@@ -40,11 +40,15 @@ export function FeelingsCard({ title, line, feelings }: FeelingsCardProps) {
           <div key={current.slug} className={[styles.ayahInner, reveal.film].join(' ')}>
             <span className={styles.kicker}>{current.kicker}</span>
             {current.arabic ? (
-              <p lang="ar" dir="rtl" className={styles.arabic}>
+              <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
                 {current.arabic}
               </p>
             ) : null}
-            {current.translation ? <p className={styles.translation}>{current.translation}</p> : null}
+            {current.translation ? (
+              <p translate="no" className={`${styles.translation} notranslate`}>
+                {current.translation}
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>

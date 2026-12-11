@@ -39,7 +39,7 @@ export function ReaderCard({ title, line, kicker, words, translation, unavailabl
         <span className={styles.kicker}>{kicker}</span>
         {words ? (
           <>
-            <p lang="ar" dir="rtl" className={styles.arabic}>
+            <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
               {words.map((word, i) => (
                 <span
                   // Words repeat within an ayah, so their position is the key.
@@ -52,7 +52,9 @@ export function ReaderCard({ title, line, kicker, words, translation, unavailabl
                 </span>
               ))}
             </p>
-            <p className={styles.translation}>{translation}</p>
+            <p translate="no" className={`${styles.translation} notranslate`}>
+              {translation}
+            </p>
           </>
         ) : (
           <p className={styles.unavailable}>{unavailable}</p>
