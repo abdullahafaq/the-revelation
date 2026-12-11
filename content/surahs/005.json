@@ -1,8 +1,29 @@
 {
   "number": 5,
   "status": "draft",
-  "line": "Among the last revealed; includes 5:3 from the Farewell Pilgrimage.",
+  "line": "Among the last surahs, completing the law; one verse came at Arafah on the Farewell Pilgrimage.",
+  "short": "honour your covenants",
   "chapter": 9,
   "image": "scene.arafat-morning",
-  "behind": []
+  "behind": [
+    {
+      "text": "One of the very last surahs, revealed piece by piece in the final years, mainly 9 and 10 AH, when Arabia was under the Prophet's ﷺ authority. It opens with a command to keep every covenant and completes much of Islamic law.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "This verse, announcing that the religion had been completed, came down at Arafah during the Farewell Pilgrimage in 10 AH.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "5:3"
+    }
+  ],
+  "moment": {
+    "place": "Arafah",
+    "year": "632",
+    "stage": "The final years",
+    "happening": "The Prophet ﷺ was performing the Farewell Pilgrimage. Arabia was secure, and the law was reaching its final form.",
+    "known": true,
+    "highlight": "5:3",
+    "listen": ["Keeping your word", "Justice even toward enemies", "The sanctity of life"],
+    "prompt": "Which promise you have made deserves more care from you this week?"
+  }
 }

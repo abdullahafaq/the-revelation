@@ -1,8 +1,33 @@
 {
   "number": 42,
   "status": "draft",
-  "line": "Makkah; consultation, and how revelation reaches people.",
+  "line": "Came in a time of sharp confrontation, tying the Prophet's ﷺ message to every earlier one.",
+  "short": "mutual consultation",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Most scholars hold it Makkan, from a late period of hard confrontation. It affirms one God and the Quran, shows that every prophet received the same kind of revelation, and warns against splitting the faith into factions.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It praises believers whose affairs are settled by mutual consultation. Some held this referred to the first Madinan Helpers, before the Emigrants joined them.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "42:38"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah",
+    "happening": "The polytheists were openly challenging the Prophet's ﷺ claim to revelation, and the confrontation between them had become severe.",
+    "known": false,
+    "highlight": "42:38",
+    "listen": [
+      "One message, many messengers",
+      "Deciding together by consultation",
+      "Everything returns to Allah"
+    ],
+    "prompt": "Whose voice do you leave out when you make decisions?"
+  }
 }

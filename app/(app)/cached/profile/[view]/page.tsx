@@ -222,6 +222,7 @@ export default async function Page({ params }: Props) {
               emptyText: copyGroup('empty').profileBookmarks,
               emptyAction: copyGroup('empty').profileBookmarksAction,
             }}
+            folders={copyGroup('folders')}
             names={overview.names}
             quranHref={quranHref}
             loadingLabel={copy('common.loading')}

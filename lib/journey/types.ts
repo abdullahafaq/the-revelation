@@ -17,6 +17,8 @@ export interface JourneySurah {
   lineDraft: boolean;
   /** Whether the reader can open this surah's story sheet (its `behind` has paragraphs). */
   hasStory: boolean;
+  /** Whether its stop wears the book mark: the occasion of revelation is known (D-122). */
+  knownStory: boolean;
 }
 
 export interface JourneyChapter {

@@ -1,8 +1,29 @@
 {
   "number": 78,
   "status": "draft",
-  "line": "Makkah; the great news people argued about.",
+  "line": "Came as Makkah questioned and mocked the news that the dead would be raised.",
+  "short": "the great news",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah takes up the questions the polytheists of Makkah traded in mockery about the Resurrection, and answers with the earth, mountains, sleep, night, sun and rain as signs of the power to create again.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Ibn Ashur counts it among the earliest surahs, 33rd or 40th in order of revelation. Its close warns of a Day when every soul regrets its deeds and the denier wishes he were dust.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "78:37-40"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~612",
+    "stage": "Early Makkah",
+    "happening": "The polytheists of Makkah were questioning and disputing the Resurrection, and mocking the Prophet ﷺ, who kept warning them of it.",
+    "known": false,
+    "highlight": "78:2",
+    "listen": ["The news they argued over", "Signs in sleep, night and rain", "A Day of reward and regret"],
+    "prompt": "What everyday sign, like sleep or rain, reminds you that life can begin again?"
+  }
 }

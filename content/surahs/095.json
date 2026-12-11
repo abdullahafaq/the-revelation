@@ -1,8 +1,33 @@
 {
   "number": 95,
   "status": "draft",
-  "line": "Makkah; humans created in the best form.",
+  "line": "Came to remind Makkah that people were made in the best form, and will be judged.",
+  "short": "the best of forms",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded, and most count it Makkan. It came early to teach that faith fits humanity's original nature, and to answer the polytheists' claims that people are weak by nature and not accountable.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Humanity falls low by corrupting that nature, but faith and righteous deeds reverse the fall and bring an unfailing reward.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "95:5-6"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "Early in the mission, the polytheists of Makkah claimed people were weak by nature and would not be held to account.",
+    "known": false,
+    "highlight": "95:4",
+    "listen": [
+      "Made in the best of forms",
+      "Falling low, and rising again",
+      "Allah, the most just of judges"
+    ],
+    "prompt": "What part of your original, good nature would you like to return to?"
+  }
 }

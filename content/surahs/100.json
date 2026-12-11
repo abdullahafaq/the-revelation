@@ -1,8 +1,29 @@
 {
   "number": 100,
   "status": "draft",
-  "line": "Makkah; the chargers, and human ingratitude.",
+  "line": "An oath by charging horses, warning people against ingratitude and the love of wealth.",
+  "short": "the chargers",
   "chapter": 2,
   "image": "scene.makkah-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "Most early scholars count it Makkan, and on that view no single occasion is recorded. It warns against ingratitude and an excessive love of wealth, and reminds that graves will be emptied and hidden intentions brought to light.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "A strong rival view links it to a raid led by al-Mundhir ibn Amr. The force was missing for a month and the hypocrites claimed it had been wiped out; on this view, the surah confirmed it was safe and successful.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "100:1-5"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~612",
+    "stage": "Early Makkah",
+    "happening": "On the Makkan view it came early, about fourteenth in order, as the first surahs warned people about ingratitude, greed and the coming Judgment.",
+    "known": false,
+    "highlight": "100:6",
+    "listen": ["Ingratitude to one's Lord", "Love of wealth that blinds", "Hidden secrets brought to light"],
+    "prompt": "What blessing have you been taking for granted lately?"
+  }
 }

@@ -1,8 +1,38 @@
 {
   "number": 21,
   "status": "draft",
-  "line": "Makkah; many prophets and their trust in Allah.",
+  "line": "A late Makkan answer to mockery, recalling prophets whose prayers were answered.",
+  "short": "prophets who called",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Ibn Ashur places it late in Makkah, while the polytheists plotted in secret and mocked the Prophet ﷺ even as the believers grew. It sets his mission beside those of earlier prophets, who were human and faced the same rejection.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "A long run of prophets is recalled, among them Nuh, Ibrahim, Lut, Musa and Yunus, each calling on Allah in hardship and each answered.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "21:48-91"
+    },
+    {
+      "text": "Near the end, the Prophet ﷺ is described as sent as a mercy to all the worlds.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "21:107"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah",
+    "happening": "The polytheists mocked the Prophet ﷺ and plotted quietly, while the number of believers kept rising. Some people of Madinah may already have accepted Islam.",
+    "known": false,
+    "highlight": "21:107",
+    "listen": [
+      "Every messenger brought one message",
+      "Prayers in hardship are heard",
+      "A mercy to the worlds"
+    ],
+    "prompt": "When you called out in a hard moment, what did you ask for?"
+  }
 }

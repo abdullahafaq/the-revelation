@@ -1,8 +1,34 @@
 {
   "number": 52,
   "status": "draft",
-  "line": "Makkah; the Mount, and questions for those who deny.",
+  "line": "Came in a time of severe confrontation, asking the deniers who created them.",
+  "short": "the mount",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It came during a severe confrontation in Makkah. Opening with oaths that include Mount Sinai, it affirms the Day of Judgment and the Quran, and contrasts the deniers' fate with the peace of the God-conscious.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It comforts the Prophet ﷺ against his people's mockery, including their hopes for his death, and tells him to be patient.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "52:29-31"
+    },
+    {
+      "text": "It challenges the deniers with questions: did they create themselves, or the heavens and earth?",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "52:35-36"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah",
+    "happening": "Confrontation in Makkah was severe. The Prophet's ﷺ opponents mocked him and even spoke of waiting for his death.",
+    "known": false,
+    "highlight": "52:35",
+    "listen": ["Who made you?", "Families reunited in Paradise", "Patience under your Lord's eye"],
+    "prompt": "When did you last stop and ask where you came from?"
+  }
 }

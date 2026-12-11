@@ -1,8 +1,33 @@
 {
   "number": 89,
   "status": "draft",
-  "line": "Makkah; the dawn and the ten nights.",
+  "line": "Came to challenge the Makkan belief that wealth meant Allah's favour and poverty His scorn.",
+  "short": "the dawn",
   "chapter": 2,
   "image": "scene.makkah-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Revealed early, tenth in order, the surah refutes the polytheists' view that riches show Allah's honour and poverty His contempt. It recalls 'Ad, Thamud and Pharaoh, and ends with the welcome of the soul at peace.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It names the Makkans' real failings: neglecting the orphan, not feeding the poor, and holding back charity.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "89:17-20"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~612",
+    "stage": "Early Makkah",
+    "happening": "In early Makkah the powerful took their wealth as a sign of Allah's approval, and the poverty of others as a sign of His disgrace.",
+    "known": false,
+    "highlight": "89:15",
+    "listen": [
+      "Wealth is not proof of honour",
+      "Care for the orphan and the poor",
+      "The soul at peace returns home"
+    ],
+    "prompt": "Do you ever judge someone's worth by what they have?"
+  }
 }

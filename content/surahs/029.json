@@ -1,8 +1,34 @@
 {
   "number": 29,
   "status": "draft",
-  "line": "Late Makkah; faith tested, and the fragile web of the spider.",
+  "line": "Came at the very end of Makkah, while believers were tortured to make them abandon faith.",
+  "short": "faith under trial",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "Belonging to the very end of the Makkan period, though some scholars held that parts came in Madinah. It was revealed while the Makkans tortured believers to break their faith and keep them from emigrating, and it teaches that faith is proven through trials.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Reports say these ayahs came after the Hijrah, about a group of believers weak in faith who stayed in Makkah and were tested there.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "29:10-11"
+    },
+    {
+      "text": "Taking protectors other than Allah is likened to the spider's web, the flimsiest of houses.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "29:41"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~621",
+    "stage": "Late Makkah",
+    "happening": "Believers in Makkah were being persecuted and tortured to turn them from Islam and to stop them from emigrating.",
+    "known": true,
+    "highlight": "29:2",
+    "listen": ["Faith is proven by trial", "Allah's earth is wide", "The spider's fragile house"],
+    "prompt": "What has a hard season taught you about what you really believe?"
+  }
 }

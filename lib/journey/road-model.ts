@@ -139,9 +139,9 @@ function revModel(data: JourneyData, t: JourneyCopy): RoadModel {
         arabic: s.nameArabic,
         quran: false,
         sub: null,
-        book: s.hasStory,
+        book: s.knownStory,
         aria: fill(j.stopAria, { n: s.number, surah: s.name, meaning: s.meaning }),
-        ariaEnd: s.hasStory ? j.stopAriaHasStory : '',
+        ariaEnd: s.knownStory ? j.stopAriaHasStory : '',
       },
     ]),
   );

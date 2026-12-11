@@ -1,8 +1,34 @@
 {
   "number": 9,
   "status": "draft",
-  "line": "Late Madinah, around Tabuk; the only surah without Bismillah.",
+  "line": "Revealed after Tabuk, when treaties had been broken; its opening was proclaimed at the pilgrimage.",
+  "short": "a final reckoning",
   "chapter": 9,
   "image": "scene.arafat-morning",
-  "behind": []
+  "behind": [
+    {
+      "text": "Revealed in 9 AH after the return from Tabuk, and often called the last surah revealed. Several tribes had broken their treaties. It sets the community's final terms with every group around it, and it alone has no Basmalah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These opening verses were proclaimed by Ali ibn Abi Talib during the pilgrimage led by Abu Bakr, honouring kept treaties and giving a four-month respite.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "9:1-5"
+    },
+    {
+      "text": "This passage tells of three companions who missed Tabuk, were cut off, and were then forgiven.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "9:117-118"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~631",
+    "stage": "The final years",
+    "happening": "The Prophet ﷺ had returned from Tabuk. Islam was dominant in Arabia, and some tribes had broken their pledges.",
+    "known": true,
+    "highlight": "9:118",
+    "listen": ["The door of repentance", "Sincerity over excuses", "Keeping covenants"],
+    "prompt": "Is there something you have put off that you could still turn back to?"
+  }
 }

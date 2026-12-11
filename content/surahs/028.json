@@ -1,8 +1,34 @@
 {
   "number": 28,
   "status": "draft",
-  "line": "Late Makkah; the fullest telling of Musa's early life.",
+  "line": "Makkan; Musa's early life, told to comfort the weak with the promise that the proud fall.",
+  "short": "the story of Musa",
   "chapter": 4,
   "image": "scene.hijr-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. This Makkan surah tells Musa's early life in Pharaoh's house up to his call, the fullest such account. It comforts the Prophet ﷺ and the oppressed believers: Allah humbles the arrogant and raises the weak, and the surah hints at the coming emigration.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Some said this ayah came while the Prophet ﷺ was on the road to Madinah, as comfort for leaving his home.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "28:85"
+    },
+    {
+      "text": "Qarun, rich and proud in Musa's time, is brought down by his own arrogance.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "28:76-84"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~617",
+    "stage": "Middle Makkah",
+    "happening": "The believers in Makkah were few and pressed hard. The surah hints at a coming emigration and promises the weak a better end.",
+    "known": false,
+    "highlight": "28:5",
+    "listen": ["The weak are raised up", "Pride brings its own fall", "Guidance is Allah's alone"],
+    "prompt": "Where have you seen someone overlooked turn out to be strong?"
+  }
 }

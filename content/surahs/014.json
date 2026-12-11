@@ -1,8 +1,29 @@
 {
   "number": 14,
   "status": "draft",
-  "line": "Ibrahim's prayer for a safe Makkah.",
+  "line": "A Makkan warning built around Abraham's prayer for Makkah, from darkness into light.",
+  "short": "Abraham's prayer",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It is Makkan by the majority view. It warns the deniers with the fate of past nations and uses Abraham's prayer for Makkah to show who truly follows his path.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Some called these verses Madinan, about the polytheists at Badr. Ibn Ashur reads them as a possible allusion to Badr that does not require a later date.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "14:28-30"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah",
+    "happening": "The leaders of Makkah had answered Allah's blessings with disbelief and were leading their people toward ruin.",
+    "known": false,
+    "highlight": "14:24",
+    "listen": ["From darkness into light", "The good word, like a tree", "Gratitude for blessings"],
+    "prompt": "Which blessing in your life have you stopped noticing?"
+  }
 }

@@ -136,15 +136,15 @@ test.describe('surah reader', () => {
     await expect(page.locator('[data-active]')).toHaveCount(0);
   });
 
-  test('The Moment opens on the first visit only', async ({ page }) => {
+  test('The Moment opens only from Watch its story', async ({ page }) => {
     await page.goto('/quran/96');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const moment = page.getByRole('dialog', { name: /The story behind/ });
+    await expect(moment).toBeHidden();
+    await page.getByRole('button', { name: 'Watch its story' }).click();
     await expect(moment).toBeVisible();
     await axe(page);
     await page.getByRole('button', { name: 'Skip to reading' }).click();
-    await expect(moment).toBeHidden();
-    await page.reload();
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(moment).toBeHidden();
   });
 
@@ -325,12 +325,6 @@ test.describe('Reader deep links', () => {
     await retry.click();
     await expect(line).not.toHaveText(fallback, { timeout: 15_000 });
     await expect(retry).toHaveCount(0);
-  });
-
-  test('#story on a surah with no story just opens the reader', async ({ page }) => {
-    await page.goto('/quran/2#story');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 });
 

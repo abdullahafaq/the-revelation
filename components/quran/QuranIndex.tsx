@@ -199,11 +199,11 @@ export function QuranIndex({ data, t, ordersHref }: QuranIndexProps) {
                   : q.surahsGroupAria
               }
               className={styles.group}
-              data-banner={group.divider || undefined}
+              data-banner={group.chapter ? true : undefined}
               data-headless={group.chapter ? undefined : true}
             >
               {group.chapter ? (
-                <ChapterHeading chapter={group.chapter} count={group.count} banner={group.divider} t={q} />
+                <ChapterHeading chapter={group.chapter} count={group.count} hijrah={group.divider} t={q} />
               ) : null}
               <div className={styles.grid}>
                 {group.surahs.map((card, i) => (

@@ -83,6 +83,8 @@ export const siteSchema = z.strictObject({
       hiddenReciters: z.array(z.int().positive()),
       /** Chapter-reciter ids marked "Calm" inside Ambient mode only (checked against QF chapter_reciters). */
       calmReciters: z.array(z.int().positive()).default([]),
+      /** The verse on quran.com, for the verse menu's "Open on Quran.com"; `{surah}` and `{ayah}` are filled in. */
+      quranComVerseUrl: z.url({ protocol: /^https$/ }),
     })
     .refine((quran) => quran.translations.some((t) => t.id === quran.translationId), {
       message: 'the default translation must be in the list',

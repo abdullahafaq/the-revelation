@@ -1,8 +1,28 @@
 {
   "number": 71,
   "status": "draft",
-  "line": "Makkah; Nuh's long, patient call to his people.",
+  "line": "Makkah; Nuh's long call to his people, told while the Prophet ﷺ faced denial.",
+  "short": "the call of Nuh",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah came when the Prophet ﷺ faced intense denial in Makkah. It tells of Nuh's long call to his people, the first nation destroyed for rejecting its messenger, as a parallel and a warning.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~619",
+    "stage": "Late Makkah",
+    "happening": "The Prophet ﷺ was meeting intense denial and resistance from the polytheists of Makkah.",
+    "known": false,
+    "highlight": "71:5",
+    "listen": [
+      "Calling night and day without giving up",
+      "Signs in the sun, moon and rain",
+      "Forgiveness that brings blessing"
+    ],
+    "prompt": "Who have you stopped calling toward good, and could you try once more?"
+  }
 }

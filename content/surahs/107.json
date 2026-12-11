@@ -1,8 +1,29 @@
 {
   "number": 107,
   "status": "draft",
-  "line": "Makkah; neglecting small kindnesses.",
+  "line": "Revealed about those who deny the Judgment: harsh to orphans, careless in prayer, mean with help.",
+  "short": "small kindnesses",
   "chapter": 2,
   "image": "scene.makkah-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah addresses wealthy men, such as al-Walid ibn al-Mughirah, who mistreated the poor and prayed without sincerity. Scholars differ on its era: some see the first half as Makkan and the second, on prayer, as Madinan, about the hypocrites.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Its second half ties prayer to people: worship done for show, alongside refusing even small help, is condemned.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "107:4-7"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~612",
+    "stage": "Early Makkah",
+    "happening": "Wealthy men in Makkah were pushing away orphans and the poor while making a show of worship.",
+    "known": false,
+    "highlight": "107:1",
+    "listen": ["Caring for the orphan", "Feeding the poor", "Sincere prayer and generous small help"],
+    "prompt": "What small help could you offer someone near you this week?"
+  }
 }

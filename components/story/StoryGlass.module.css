@@ -1,9 +1,19 @@
-/* The dark glass every story text panel shares (Story board rv-stglass); each screen composes it
-   and sets its own width and layout. */
+/* What every story text panel shares (D-120): no box, a soft-focus veil behind the words that fades
+   into the painting, as in ambient. Each screen composes it and sets its own width and layout. */
 .glass {
-  border-radius: var(--story-glass-radius);
-  background: var(--story-glass-bg);
-  backdrop-filter: var(--story-glass-blur);
-  -webkit-backdrop-filter: var(--story-glass-blur);
-  box-shadow: var(--story-glass-shadow);
+  position: relative;
+  isolation: isolate;
+}
+
+.glass::before {
+  position: absolute;
+  z-index: -1;
+  inset: var(--story-veil-bleed);
+  background: var(--story-veil-tint);
+  -webkit-backdrop-filter: var(--story-veil-blur);
+  backdrop-filter: var(--story-veil-blur);
+  -webkit-mask-image: var(--story-veil-mask);
+  mask-image: var(--story-veil-mask);
+  content: "";
+  pointer-events: none;
 }

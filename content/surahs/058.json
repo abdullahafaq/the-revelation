@@ -1,8 +1,29 @@
 {
   "number": 58,
   "status": "draft",
-  "line": "Madinah; opens with a woman whose plea Allah heard.",
+  "line": "A wife's plea over an old vow of separation, heard and answered in Madinah.",
+  "short": "the woman who pleaded",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "Ibn Ashur places this surah in Madinah, though some held that parts are Makkan. It came to settle the case of Khawlah bint Tha'labah, whose husband Aws ibn al-Samit had pronounced zihar on her, likening her to his mother. It then exposes the hypocrites' secret meetings and false oaths.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The opening ruling declares the pre-Islamic vow of zihar a falsehood and sets a penance for a man who has spoken it.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "58:1-4"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~627",
+    "stage": "Building Madinah",
+    "happening": "Khawlah bint Tha'labah came to the Prophet ﷺ to argue her case, after her husband had declared her like his mother.",
+    "known": true,
+    "highlight": "58:1",
+    "listen": ["A plea that was heard", "No secret talk is hidden from Allah", "Loyalty to Allah above all"],
+    "prompt": "Is there a worry you have not yet brought to Allah in your own words?"
+  }
 }

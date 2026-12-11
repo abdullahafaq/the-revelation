@@ -1,24 +1,28 @@
 {
   "number": 19,
   "status": "draft",
-  "line": "Makkah; its opening was recited before the king of Abyssinia.",
-  "short": "recited before a king",
+  "line": "An early Makkan surah of mercy, defending Maryam's honour and telling of Jesus' birth.",
+  "short": "a story of mercy",
   "chapter": 4,
   "image": "scene.hijr-dusk",
   "behind": [
     {
-      "text": "No occasion of revelation is reliably reported. Reports say Ja'far ibn Abi Talib recited its opening before the king of Abyssinia, who wept.",
-      "source": "Ibn Ishaq, Sirah; Musnad Ahmad (Umm Salamah)"
+      "text": "No single occasion is recorded. Most scholars hold it is Makkan. It defends Maryam's honour, tells of Jesus' birth while denying he is divine, and returns again and again to Allah's name al-Rahman.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Since Ta-Ha came before Umar ibn al-Khattab's conversion and this surah came before Ta-Ha, Ibn Ashur places it early, probably in the fourth year of prophethood.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
     }
   ],
   "moment": {
     "place": "Makkah",
-    "year": "~615",
-    "stage": "Before the migration to Abyssinia",
-    "happening": "Persecution was severe. Some Muslims fled to Abyssinia, ruled by a Christian king.",
+    "year": "~613",
+    "stage": "The public call",
+    "happening": "The message was still young in Makkah, and the polytheists rejected Allah's name al-Rahman, the Most Merciful.",
     "known": false,
     "highlight": "19:2",
-    "listen": ["Mercy, mentioned again and again", "Zakariyya's quiet prayer", "Maryam's courage"],
+    "listen": ["Mercy throughout", "Zakariyya's quiet prayer", "Maryam's honour"],
     "prompt": "Zakariyya prayed quietly for something that seemed impossible. What would you ask for?"
   }
 }

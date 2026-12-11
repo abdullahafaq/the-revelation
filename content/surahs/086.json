@@ -1,8 +1,29 @@
 {
   "number": 86,
   "status": "draft",
-  "line": "Makkah; every soul has a guardian over it.",
+  "line": "Came to answer Makkah's denial of the Resurrection with the sky and the human body.",
+  "short": "the nightcomer",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Revealed before the tenth year of prophethood, the surah answers those who denied the Resurrection with proofs from the sky and from how a human is formed, and says every deed is counted.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Its close comforts the Prophet ﷺ, warns the polytheists, and promises him help and victory soon.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "86:15-17"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "The polytheists of Makkah denied that the dead would rise, and stood against the Prophet ﷺ and his warnings.",
+    "known": false,
+    "highlight": "86:4",
+    "listen": ["A watcher over every soul", "Made from a humble fluid", "A decisive word, not a jest"],
+    "prompt": "If every deed is counted, which small one today would you want counted?"
+  }
 }

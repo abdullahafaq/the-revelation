@@ -1,21 +1,26 @@
 {
   "number": 94,
   "status": "draft",
-  "line": "Early; with hardship comes ease.",
+  "line": "Came after Ad-Duha, to strengthen the Prophet ﷺ through a hard time in Makkah.",
   "short": "with hardship, ease",
   "chapter": 2,
   "image": "scene.makkah-night",
   "behind": [
     {
-      "text": "No specific occasion is reliably reported. It is often read together with Ad-Duha, which came just before it.",
-      "source": "Ibn Kathir, Tafsir"
+      "text": "No single occasion is recorded. It came right after Ad-Duha, in a difficult time in Makkah, to encourage the Prophet ﷺ further by recalling graces already given: an opened heart, a lifted burden and a raised name.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These ayahs set down the principle that ease comes with every hardship, then tell the Prophet ﷺ to turn to worship and his Lord when his work is done.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "94:5-8"
     }
   ],
   "moment": {
     "place": "Makkah",
     "year": "~612",
-    "stage": "The early years",
-    "happening": "The message was heavy, and opposition in Makkah was growing.",
+    "stage": "Early Makkah",
+    "happening": "The Prophet ﷺ was facing persecution in Makkah, shortly after the consolation of Ad-Duha.",
     "known": false,
     "highlight": "94:5",
     "listen": [

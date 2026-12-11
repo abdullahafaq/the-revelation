@@ -1,8 +1,33 @@
 {
   "number": 75,
   "status": "draft",
-  "line": "Early Makkah; the Day of Resurrection.",
+  "line": "Makkah; an answer to those who mocked the idea of life after death.",
+  "short": "the resurrection",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah answers the polytheists' steady mockery and denial of life after death, opening with an oath by the Day of Resurrection. It points to the stages of human creation and warns against loving this passing life over the next.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These ayahs answer the Prophet's ﷺ concern about memorising the Quran, assuring him that Allah would take care of its recitation and preservation.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "75:16-19"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "The polytheists of Makkah kept mocking and denying that people would be raised after death.",
+    "known": false,
+    "highlight": "75:3",
+    "listen": [
+      "The Day that will surely come",
+      "Loving the passing life too much",
+      "Allah keeps His word safe"
+    ],
+    "prompt": "What would change if you truly believed you will be raised again?"
+  }
 }

@@ -1,8 +1,34 @@
 {
   "number": 57,
   "status": "draft",
-  "line": "Madinah; iron, generosity and the hardness of hearts.",
+  "line": "Called believers to faith and spending, and warned against hearts that grow hard over time.",
+  "short": "the iron",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Most count it Madinan, though its opening may be Makkan: Umar ibn al-Khattab read it before he accepted Islam. It speaks to believers in different states, urging faith, spending and justice.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It warns believers not to let their hearts harden like those given scripture before them.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "57:16"
+    },
+    {
+      "text": "Messengers were sent with the Book, the Balance and iron so that people would uphold justice.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "57:25"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~629",
+    "stage": "Building Madinah",
+    "happening": "Its parts may span years. Some believers were struggling with hardened hearts, while others weighed the reward of giving and striving before and after the Conquest.",
+    "known": false,
+    "highlight": "57:16",
+    "listen": ["Has the time not come?", "Give, for wealth is on loan", "Light for the believers"],
+    "prompt": "What has slowly hardened in you that you want softened?"
+  }
 }

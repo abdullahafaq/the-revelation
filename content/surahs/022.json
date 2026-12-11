@@ -1,8 +1,34 @@
 {
   "number": 22,
   "status": "draft",
-  "line": "Opens with the Hour; pilgrimage, and permission to defend.",
+  "line": "Part Makkan, part Madinan; it holds the first permission to fight back against oppression.",
+  "short": "permission to defend",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "Scholars differ on whether it is Makkan or Madinan. Most hold that it mixes both, woven too closely to separate; Ibn Ashur thinks parts came late in Makkah and the rest in Madinah. It warns of the Hour, honours the Hajj and refutes idolatry.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These ayahs, which are definitely Madinan, gave the believers their first permission to fight, because they had been wronged and driven from their homes without right.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "22:39-41"
+    },
+    {
+      "text": "The command to Ibrahim to call people to the Hajj is recalled, with its rites, and those who bar others from the Sacred Mosque are condemned.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "22:25-37"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~624",
+    "stage": "Building Madinah",
+    "happening": "Believers driven from their homes were given, for the first time, permission to defend themselves, with a promise of victory to those who would uphold prayer and justice.",
+    "known": true,
+    "highlight": "22:39",
+    "listen": ["The Hour is coming", "The House and its pilgrims", "Standing up to wrong"],
+    "prompt": "What would you do with strength if it were given to you?"
+  }
 }

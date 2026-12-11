@@ -19,6 +19,8 @@
 }
 
 .ref {
+  flex: 1;
+  min-width: 0;
   font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.12em;

@@ -1,8 +1,33 @@
 {
   "number": 88,
   "status": "draft",
-  "line": "Makkah; look at the camel, the sky, the mountains.",
+  "line": "Came to answer Makkah's denial of life after death with camels, sky and mountains.",
+  "short": "the Overwhelming",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah answers the polytheists' denial of life after death and their mockery of warnings. It sets the toil of the wicked beside the joy of the righteous, and points to camels, sky, mountains and earth as signs.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These ayahs console the Prophet ﷺ and tell him to keep reminding people, since his duty is only to warn.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "88:21-22"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~612",
+    "stage": "Early Makkah",
+    "happening": "The polytheists of Makkah denied life after death and mocked the warnings the Prophet ﷺ brought them.",
+    "known": false,
+    "highlight": "88:17",
+    "listen": [
+      "Two kinds of faces on the Last Day",
+      "Look at the camel and the sky",
+      "Your task is to remind"
+    ],
+    "prompt": "When did something ordinary in nature last make you stop and wonder?"
+  }
 }

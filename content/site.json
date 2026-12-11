@@ -108,6 +108,7 @@
     "tafsirId": 169,
     "defaultReciterId": 7,
     "hiddenReciters": [158],
-    "calmReciters": [6, 9, 4]
+    "calmReciters": [6, 9, 4],
+    "quranComVerseUrl": "https://quran.com/{surah}/{ayah}"
   }
 }

@@ -1,8 +1,29 @@
 {
   "number": 69,
   "status": "draft",
-  "line": "Makkah; the Reality that cannot be denied.",
+  "line": "The Day that cannot be denied; its ayahs on poetry moved Umar's heart.",
+  "short": "the reality",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded beyond the polytheists' mockery of the Quran, which the surah answers. Ibn Ashur dates it to the fifth year of the Prophethood, shortly before the emigration to Abyssinia. It points to the fall of Thamud, 'Ad and Pharaoh's people to affirm the Judgment.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It is narrated that Umar ibn al-Khattab heard the Prophet ﷺ reciting this surah in Makkah, and that these ayahs, rejecting the claim that it was poetry, first turned his heart toward Islam.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "69:41-42"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "The polytheists of Makkah were mocking the Quran and calling the Prophet ﷺ a poet or a soothsayer.",
+    "known": false,
+    "highlight": "69:41",
+    "listen": ["The Day no one can deny", "Records received with joy or regret", "Not the words of a poet"],
+    "prompt": "If the Day of Judgment felt certain to you today, what would you change?"
+  }
 }

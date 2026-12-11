@@ -1,8 +1,34 @@
 {
   "number": 27,
   "status": "draft",
-  "line": "Makkah; Sulayman, the ant and the Queen of Sheba.",
+  "line": "Makkan; Sulayman's kingdom set against Thamud to answer the Makkans' pride.",
+  "short": "Sulayman's kingdom",
   "chapter": 4,
   "image": "scene.hijr-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Makkan by agreement, it sets Sulayman's kingdom, guided by a prophet, against the ruin of proud Thamud. Ibn Ashur reads the account of Sulayman and the wealth of the queen of Saba as a challenge to the Makkans' material pride.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Sulayman's knowledge of the ant and the hoopoe and the story of the queen of Saba hint, for Ibn Ashur, that the Prophet's ﷺ mission would one day also build a lasting polity.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "27:18-44"
+    },
+    {
+      "text": "The surah ends by telling the Prophet ﷺ to keep reciting the Quran, assured that Allah watches what people do.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "27:91-93"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~616",
+    "stage": "Middle Makkah",
+    "happening": "The Makkans took pride in their wealth and standing, while the Prophet ﷺ kept calling them to Allah.",
+    "known": false,
+    "highlight": "27:16",
+    "listen": ["Power that bows to Allah", "Pride that ends in ruin", "Keep reciting"],
+    "prompt": "What blessing in your life could you turn into gratitude today?"
+  }
 }

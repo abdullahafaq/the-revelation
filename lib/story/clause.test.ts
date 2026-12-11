@@ -19,7 +19,13 @@ function endingAyah(patch: Partial<StoryPart> = {}, verse: Verse = recorded): St
     chapters: [],
     stories: [],
     qf: [],
-    ayahs: new Map([['5:3', [verse]]]),
+    // The part's other steps may cite other ayahs; any verse serves them, the test reads only the ending.
+    ayahs: new Map([
+      ...real.steps.flatMap((step) =>
+        'verses' in step && step.verses ? [[step.verses, [verse]] as const] : [],
+      ),
+      ['5:3', [verse]],
+    ]),
     order: [],
     images: () => ({ src: '/a.webp', width: 1, height: 1, alt: 'a' }),
     reciters: { defaultId: 1, shownIds: [1] },

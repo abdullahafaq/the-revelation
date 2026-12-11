@@ -1,8 +1,29 @@
 {
   "number": 53,
   "status": "draft",
-  "line": "Early Makkah; reported as the first surah with a prostration revealed.",
+  "line": "Answered the claim that the Prophet ﷺ made up the Quran, and ended in his first public prostration.",
+  "short": "the star",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "Revealed in answer to the polytheists' claim that the Prophet ﷺ had invented the Quran. It affirms he speaks only from revelation, describes Gabriel's descent, and denies the idols any power. Its style places it early in the confrontation.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Its closing command to prostrate led to the first public prostration by the Prophet ﷺ, and even the polytheists nearby were overcome and bowed with him.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "53:62"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "The polytheists claimed the Prophet ﷺ was fabricating the Quran. When he recited this surah, those nearby, believers and polytheists, prostrated with him.",
+    "known": true,
+    "highlight": "53:62",
+    "listen": ["Not from his own desire", "Names with no reality behind them", "Bow down and worship"],
+    "prompt": "What moves you so deeply that you would simply bow?"
+  }
 }

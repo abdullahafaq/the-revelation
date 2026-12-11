@@ -1,8 +1,33 @@
 {
   "number": 70,
   "status": "draft",
-  "line": "Makkah; patience, and the stairways of ascent.",
+  "line": "Answered a scoffer who dared Allah to bring the punishment down at once.",
+  "short": "the ascending ways",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "Makkan by consensus. It came to answer a polytheist who mocked the warning of punishment and asked for it to fall on them at once. The surah affirms the Day of Judgment and contrasts the arrogance of the deniers with the steady virtues of believers.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These ayahs describe the believers' qualities: keeping up prayer, giving from their wealth, guarding their chastity and honouring their trusts.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "70:22-35"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~619",
+    "stage": "Late Makkah",
+    "happening": "A polytheist scoffed at the threat of punishment and challenged Allah to bring it on them immediately.",
+    "known": true,
+    "highlight": "70:1",
+    "listen": [
+      "Steadfast in the face of mockery",
+      "The long Day of ascent",
+      "Prayer, giving and keeping trusts"
+    ],
+    "prompt": "Which good habit, prayer, giving or keeping your word, needs more of your care?"
+  }
 }
