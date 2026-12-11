@@ -235,3 +235,8 @@
     gap: var(--space-4);
   }
 }
+
+/* Focus lands here when the summary opens; the outline is for keyboard users only. */
+.headline:focus:not(:focus-visible) {
+  outline: none;
+}

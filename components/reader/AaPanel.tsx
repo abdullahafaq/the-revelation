@@ -15,11 +15,16 @@ interface AaPanelProps {
   prefs: ReaderPrefs;
   /** A word from the surah's first ayah, to preview the Arabic size. */
   previewWord: string;
-  /** The translations the reader offers (D-086) and the one in use. */
-  translations: { id: number; name: string }[];
-  translationId: number;
-  reciters: Reciter[];
-  reciterId: number;
+  /** The translations the reader offers (D-086) and the one in use; the picker is left out without them. */
+  translations?: { id: number; name: string }[] | undefined;
+  translationId?: number | undefined;
+  /** The reciter picker is left out without them (Recite's Practise view has no recitation). */
+  reciters?: Reciter[] | undefined;
+  reciterId?: number | undefined;
+  /** Recite's Practise view has no reading mode, so it leaves the phone-only mode switch out. */
+  hideMode?: boolean | undefined;
+  /** Extra class on the panel, for a host that places it somewhere else (beside its own toolbar). */
+  className?: string | undefined;
   closeLabel: string;
   onChange(patch: Partial<ReaderPrefs>): void;
   onClose(): void;
@@ -34,6 +39,8 @@ export function AaPanel({
   translationId,
   reciters,
   reciterId,
+  hideMode = false,
+  className,
   closeLabel,
   onChange,
   onClose,
@@ -68,26 +75,33 @@ export function AaPanel({
       {/* biome-ignore lint/a11y/noStaticElementInteractions: pointer-only dismiss, see above. */}
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: pointer-only dismiss, see above. */}
       <div className={styles.scrim} onClick={onClose} />
-      <section ref={panel} role="dialog" aria-label={t.aaTitle} className={styles.panel}>
+      <section
+        ref={panel}
+        role="dialog"
+        aria-label={t.aaTitle}
+        className={className ? `${styles.panel} ${className}` : styles.panel}
+      >
         <div className={styles.head}>
           <h2 className={styles.title}>{t.aaTitle}</h2>
           <button type="button" className={styles.close} onClick={onClose} aria-label={closeLabel}>
             <Icon name="close" size={13} />
           </button>
         </div>
-        <div className={`${styles.field} ${styles.narrow}`}>
-          <span className={styles.label}>{t.aaMode}</span>
-          <ReaderSegmented
-            stretch
-            label={t.readingModeAria}
-            value={prefs.mode}
-            onChange={(mode) => onChange({ mode })}
-            options={[
-              { value: 'verse', label: t.modeVerseByVerse },
-              { value: 'reading', label: t.modeReading },
-            ]}
-          />
-        </div>
+        {hideMode ? null : (
+          <div className={`${styles.field} ${styles.narrow}`}>
+            <span className={styles.label}>{t.aaMode}</span>
+            <ReaderSegmented
+              stretch
+              label={t.readingModeAria}
+              value={prefs.mode}
+              onChange={(mode) => onChange({ mode })}
+              options={[
+                { value: 'verse', label: t.modeVerseByVerse },
+                { value: 'reading', label: t.modeReading },
+              ]}
+            />
+          </div>
+        )}
         <div className={styles.field}>
           <label htmlFor="aa-ar" className={styles.label}>
             {t.aaArabicSize}
@@ -123,34 +137,38 @@ export function AaPanel({
             className={styles.range}
           />
         </div>
-        <label className={styles.field}>
-          <span className={styles.label}>{t.aaTranslation}</span>
-          <select
-            className={styles.select}
-            value={translationId}
-            onChange={(e) => onChange({ translationId: Number(e.target.value) })}
-          >
-            {translations.map((translation) => (
-              <option key={translation.id} value={translation.id}>
-                {translation.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          <span className={styles.label}>{t.aaReciter}</span>
-          <select
-            className={styles.select}
-            value={reciterId}
-            onChange={(e) => onChange({ reciterId: Number(e.target.value) })}
-          >
-            {reciters.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {translations ? (
+          <label className={styles.field}>
+            <span className={styles.label}>{t.aaTranslation}</span>
+            <select
+              className={styles.select}
+              value={translationId}
+              onChange={(e) => onChange({ translationId: Number(e.target.value) })}
+            >
+              {translations.map((translation) => (
+                <option key={translation.id} value={translation.id}>
+                  {translation.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {reciters ? (
+          <label className={styles.field}>
+            <span className={styles.label}>{t.aaReciter}</span>
+            <select
+              className={styles.select}
+              value={reciterId}
+              onChange={(e) => onChange({ reciterId: Number(e.target.value) })}
+            >
+              {reciters.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <button
           type="button"
           role="switch"

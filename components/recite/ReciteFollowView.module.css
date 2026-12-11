@@ -110,7 +110,7 @@
 
 .capsuleWrap {
   position: fixed;
-  z-index: var(--z-nav);
+  z-index: var(--z-recite-capsule);
   right: 0;
   bottom: max(var(--space-5), env(safe-area-inset-bottom));
   left: 0;
@@ -138,6 +138,8 @@
 .capsuleBtn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
   gap: var(--space-1-5);
   min-height: var(--tap);
   padding: 0 var(--space-3-5);
@@ -149,11 +151,31 @@
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   cursor: pointer;
-  transition: background-color var(--dur-fast) ease;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur-fast) ease;
 }
 
 .capsuleBtn:hover {
   background: var(--ambient-bar-hover);
+}
+
+.capsuleBtn[data-on] {
+  background: var(--ambient-bar-hover);
+  color: var(--gold-300);
+}
+
+/* Desktop: the reader's Aa card rises from the toolbar instead of hanging under the reader bar. */
+@media (min-width: 744px) {
+  .shell .aaPanel {
+    top: auto;
+    right: 0;
+    bottom: calc(max(var(--space-5), env(safe-area-inset-bottom)) + var(--recite-aa-gap));
+    left: 0;
+    max-height: calc(100dvh - var(--nav-reserve) - var(--recite-aa-gap) - var(--space-8));
+    margin-inline: auto;
+  }
 }
 
 .progressText {
@@ -186,6 +208,18 @@
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   cursor: pointer;
+  transition: transform var(--dur-fast) ease;
+}
+
+.capsuleBtn:focus-visible,
+.stopBtn:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 2px;
+}
+
+.capsuleBtn:active,
+.stopBtn:active {
+  transform: scale(var(--press-scale));
 }
 
 @media (max-width: 743px) {

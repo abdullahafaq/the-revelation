@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ReciteClient } from '@/components/recite/ReciteClient';
-import { copy } from '@/lib/content/copy';
+import { copy, copyGroup } from '@/lib/content/copy';
 import { loadReciteData } from '@/lib/recite/load-recite-data';
 import { parseReciteParams } from '@/lib/recite/range';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -20,5 +20,12 @@ export default async function RecitePage({
   const versesBySurah = new Map(data.surahs.map((s) => [s.number, s.versesCount]));
   const parsed = parseReciteParams(params, (s) => versesBySurah.get(s));
 
-  return <ReciteClient data={data} initialMode={parsed.mode} initialPassage={parsed.passage} />;
+  return (
+    <ReciteClient
+      data={data}
+      displayCopy={{ surah: copyGroup('surah'), close: copy('common.close') }}
+      initialMode={parsed.mode}
+      initialPassage={parsed.passage}
+    />
+  );
 }

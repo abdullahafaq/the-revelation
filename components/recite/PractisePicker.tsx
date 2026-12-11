@@ -114,6 +114,19 @@ export function PractisePicker({
     setHighlightedIdx(Math.max(selIdx, 0));
   }, [filtered, selectedSurah]);
 
+  // On opening, bring the chosen surah into sight (Al-Mulk sits far down the list). A frame later,
+  // so rows that grew a practice line are already laid out.
+  useEffect(() => {
+    if (!open) return;
+    const frame = window.requestAnimationFrame(() => {
+      const list = listRef.current;
+      const row = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+      // Scrolls the list alone: scrollIntoView would also nudge the clipped panel around it.
+      if (list && row) list.scrollTop = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [open]);
+
   const selectSurah = (surah: ReciteSurahMeta) => {
     setSelectedSurah(surah.number);
     setFromAyah(1);

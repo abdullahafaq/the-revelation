@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useReducedMotion } from 'motion/react';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { useAccount } from '@/lib/account/AccountProvider';
 import { useProgress } from '@/lib/progress/ProgressProvider';
@@ -42,6 +42,14 @@ export function PracticeSummaryCard({
   const { status: accountStatus } = useAccount();
   const progress = useProgress();
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // The session ends wherever the reciter had scrolled to; the results start at the top, and focus
+  // follows them so a keyboard or screen-reader user lands on the outcome.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
 
   const signedIn = accountStatus === 'signed-in';
   const verseByNumber = useMemo(() => new Map(verses.map((v) => [v.number, v])), [verses]);
@@ -82,7 +90,9 @@ export function PracticeSummaryCard({
       transition={{ duration: reducedMotion ? 0.12 : 0.44, ease: [0.22, 1, 0.36, 1] }}
     >
       <p className={styles.eyebrow}>{kicker}</p>
-      <h1 className={styles.headline}>{title}</h1>
+      <h1 ref={headingRef} tabIndex={-1} className={styles.headline}>
+        {title}
+      </h1>
 
       <dl className={styles.stats}>
         <div className={styles.stat}>
@@ -163,6 +173,11 @@ export function PracticeSummaryCard({
           >
             <Icon name="repeat" size={16} />
             <span>{copy.summaryPractiseAgain ?? 'Practise again'}</span>
+          </button>
+        ) : null}
+        {summary.cleanRun ? (
+          <button type="button" className={styles.secondaryBtn} onClick={onDone}>
+            {copy.summaryDone}
           </button>
         ) : (
           <>
