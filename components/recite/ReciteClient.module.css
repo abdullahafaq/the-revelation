@@ -1,6 +1,7 @@
 .page {
   position: relative;
   min-height: 100svh;
+  background: var(--navy-900);
   color: var(--on-dark);
 }
 
