@@ -327,6 +327,17 @@ export const imagesSchema = z.record(imageKey, imageSchema);
 
 export const copySchema = z.record(z.string(), z.record(z.string(), text));
 
+const shortcutItemSchema = z.strictObject({
+  keys: z.array(text).min(1),
+  labelKey: z.string().regex(/^[a-z][a-zA-Z0-9]*$/, 'a key under "shortcuts" in copy/en.json'),
+});
+
+export const shortcutsSchema = z.strictObject({
+  reader: z.array(shortcutItemSchema).min(1),
+  mushaf: z.array(shortcutItemSchema).min(1),
+});
+export type ShortcutsContent = z.infer<typeof shortcutsSchema>;
+
 export const revelationOrderSchema = z.array(surahNumber).length(114);
 
 /** Points at the words of QF's text that make a juz's traditional name; the text itself is never ours. */

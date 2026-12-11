@@ -20,8 +20,17 @@ describe('readerKeyAction', () => {
     expect(press(' ')).toBe('toggle');
     expect(press('ArrowRight')).toBe('next');
     expect(press('ArrowLeft')).toBe('prev');
+    expect(press('j')).toBe('next');
+    expect(press('J')).toBe('next');
+    expect(press('k')).toBe('prev');
+    expect(press('K')).toBe('prev');
     expect(press('b')).toBe('bookmark');
     expect(press('B')).toBe('bookmark');
+    expect(press('t')).toBe('tafsir');
+    expect(press('T')).toBe('tafsir');
+    expect(press('r')).toBe('recite');
+    expect(press('R')).toBe('recite');
+    expect(press('?')).toBe('help');
     expect(press('Escape')).toBe('escape');
     expect(press('x')).toBeNull();
     expect(press(' ', null)).toBe('toggle');
@@ -31,6 +40,10 @@ describe('readerKeyAction', () => {
     for (const tagName of ['TEXTAREA', 'INPUT', 'SELECT']) {
       expect(press(' ', { tagName })).toBeNull();
       expect(press('b', { tagName })).toBeNull();
+      expect(press('j', { tagName })).toBeNull();
+      expect(press('t', { tagName })).toBeNull();
+      expect(press('r', { tagName })).toBeNull();
+      expect(press('?', { tagName })).toBeNull();
       expect(press('ArrowRight', { tagName })).toBeNull();
     }
     expect(press('b', { tagName: 'DIV', isContentEditable: true })).toBeNull();
@@ -44,6 +57,8 @@ describe('readerKeyAction', () => {
 
   it('ignores shortcuts with a modifier, so browser and system keys keep working', () => {
     expect(press('b', undefined, { metaKey: true })).toBeNull();
+    expect(press('r', undefined, { metaKey: true })).toBeNull();
+    expect(press('t', undefined, { ctrlKey: true })).toBeNull();
     expect(press('ArrowLeft', undefined, { altKey: true })).toBeNull();
     expect(press(' ', undefined, { ctrlKey: true })).toBeNull();
   });

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { MushafClient } from '@/components/recite/MushafClient';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { copy } from '@/lib/content/copy';
+import { getShortcuts } from '@/lib/content/shortcuts';
 import { getSite } from '@/lib/content/site';
 import { parseRouteInt } from '@/lib/quran/route-params';
 import { loadMushafData } from '@/lib/recite/load-mushaf-data';
@@ -46,7 +47,7 @@ export default async function MushafPage({
   return (
     <>
       <JsonLd data={structuredData()} />
-      <MushafClient data={data} initialPage={initialPage} />
+      <MushafClient data={data} initialPage={initialPage} shortcuts={getShortcuts('mushaf')} />
     </>
   );
 }

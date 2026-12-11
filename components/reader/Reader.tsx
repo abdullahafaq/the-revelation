@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { FolderPicker } from '@/components/folders/FolderPicker';
+import { ShortcutsDialog } from '@/components/ui/ShortcutsDialog';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useToast } from '@/components/ui/Toast';
 import { consumeCoachTip } from '@/lib/onboarding/coach-tip';
@@ -205,6 +206,7 @@ export function Reader({ data, t }: ReaderProps) {
   ambientOpenRef.current = ambientOpen;
   const [sheet, setSheet] = useState<StudyPanelState>({ view: null, open: false });
   const [momentOpen, setMomentOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const wide = useSyncExternalStore(subscribeWide, readWide, serverWide);
   const [coachTip, setCoachTip] = useState(false);
   const closeCoachTip = useCallback(() => setCoachTip(false), []);
@@ -551,7 +553,15 @@ export function Reader({ data, t }: ReaderProps) {
         ctrlKey: event.ctrlKey,
         altKey: event.altKey,
       });
-      if (!action || action === 'escape' || aaOpen || ambientOpen || (sheet.open && !docked) || momentOpen)
+      if (
+        !action ||
+        action === 'escape' ||
+        aaOpen ||
+        ambientOpen ||
+        (sheet.open && !docked) ||
+        momentOpen ||
+        shortcutsOpen
+      )
         return;
       // A control that already used the key (a radiogroup, the ⋯ menu) or any open modal keeps it.
       if (
@@ -561,12 +571,21 @@ export function Reader({ data, t }: ReaderProps) {
       )
         return;
       event.preventDefault();
+      if (action === 'help') {
+        setShortcutsOpen(true);
+        return;
+      }
+      if (action === 'recite') {
+        router.push('/recite');
+        return;
+      }
       const playingAyah = playingKey ? Number(playingKey.split(':')[1]) : null;
       // While playing, the recitation is "here"; once paused, the verse picked with ←/→ is.
       const here =
         (recitation.state === 'playing' ? playingAyah : null) ?? selected ?? playingAyah ?? current ?? 1;
       if (action === 'toggle') recitation.toggle(`${surah.number}:${here}`);
       else if (action === 'bookmark') actions.bookmark(`${surah.number}:${here}`);
+      else if (action === 'tafsir') openSheet({ kind: 'verse', ayah: here, tab: 'tafsir' });
       else if (recitation.state === 'playing') recitation.step(action === 'next' ? 1 : -1);
       else {
         const to = Math.min(surah.versesCount, Math.max(1, here + (action === 'next' ? 1 : -1)));
@@ -582,6 +601,8 @@ export function Reader({ data, t }: ReaderProps) {
     current,
     recitation,
     actions,
+    openSheet,
+    router,
     scrollToAyah,
     surah.number,
     surah.versesCount,
@@ -590,6 +611,7 @@ export function Reader({ data, t }: ReaderProps) {
     sheet.open,
     docked,
     momentOpen,
+    shortcutsOpen,
   ]);
 
   // Each "behind" paragraph about some ayahs gets an "Its story" chip on its first ayah.
@@ -1098,6 +1120,7 @@ export function Reader({ data, t }: ReaderProps) {
           onReciter={(id) => updatePrefs({ reciterId: id })}
         />
       )}
+      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} data={t.shortcuts} />
     </div>
   );
 }

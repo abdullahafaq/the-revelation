@@ -4,6 +4,7 @@ import { Reader } from '@/components/reader/Reader';
 import { SurahStorySection } from '@/components/reader/SurahStorySection';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { copy, copyGroup } from '@/lib/content/copy';
+import { getShortcuts } from '@/lib/content/shortcuts';
 import { getSite } from '@/lib/content/site';
 import { parseRouteInt, readerHref } from '@/lib/quran/route-params';
 import { SURAH_COUNT } from '@/lib/quran/verse-key';
@@ -64,6 +65,7 @@ const readerCopy: ReaderCopy = {
     study: copy('onboarding.tipStudy'),
     close: copy('onboarding.tipCloseAria'),
   },
+  shortcuts: getShortcuts('reader'),
 };
 
 export default async function SurahPage({ params }: Props) {

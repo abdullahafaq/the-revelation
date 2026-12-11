@@ -1404,5 +1404,22 @@
     "body": "What seems wrong:\n\nSuggested correction:\n\nPage: {url}",
     "textIssueSubject": "Text or translation issue: {context}",
     "textIssueBody": "Translation: {translation}\n\nWhat seems wrong:\n\nSuggested correction:\n\nPage: {url}"
+  },
+  "shortcuts": {
+    "kicker": "KEYBOARD",
+    "readerTitle": "Reader shortcuts",
+    "mushafTitle": "Mushaf shortcuts",
+    "closeAria": "Close keyboard shortcuts",
+    "readerToggle": "Play or pause recitation",
+    "readerNext": "Next ayah",
+    "readerPrev": "Previous ayah",
+    "readerBookmark": "Bookmark current ayah",
+    "readerTafsir": "Open tafsir for current ayah",
+    "readerRecite": "Open Recite",
+    "mushafNext": "Next spread",
+    "mushafPrev": "Previous spread",
+    "mushafClose": "Close panel or stop listening",
+    "openHelp": "Show keyboard shortcuts",
+    "close": "Close open panel"
   }
 }

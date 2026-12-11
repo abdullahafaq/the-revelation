@@ -1,0 +1,18 @@
+{
+  "reader": [
+    { "keys": ["Space"], "labelKey": "readerToggle" },
+    { "keys": ["J", "→"], "labelKey": "readerNext" },
+    { "keys": ["K", "←"], "labelKey": "readerPrev" },
+    { "keys": ["B"], "labelKey": "readerBookmark" },
+    { "keys": ["T"], "labelKey": "readerTafsir" },
+    { "keys": ["R"], "labelKey": "readerRecite" },
+    { "keys": ["?"], "labelKey": "openHelp" },
+    { "keys": ["Esc"], "labelKey": "close" }
+  ],
+  "mushaf": [
+    { "keys": ["←"], "labelKey": "mushafNext" },
+    { "keys": ["→"], "labelKey": "mushafPrev" },
+    { "keys": ["?"], "labelKey": "openHelp" },
+    { "keys": ["Esc"], "labelKey": "mushafClose" }
+  ]
+}

@@ -1,6 +1,7 @@
 // What the surah page hands the reader's client island: plain JSON, built on the server from
 // lib/qf and lib/content, so the client never imports either (ARCHITECTURE.md, "Our content").
 import type en from '@/content/copy/en.json';
+import type { ShortcutsDialogData } from '../content/shortcuts.ts';
 import type { ChapterInfo, Reciter, VersePage } from '../qf/types.ts';
 import type { ReportTemplate } from '../report/report-href.ts';
 
@@ -16,6 +17,7 @@ export interface ReaderCopy {
   folders: Copy['folders'];
   /** The one-time tip after a /welcome start (D-101): only these few lines, not the whole welcome copy. */
   coachTip: { label: string; text: string; study: string; close: string };
+  shortcuts: ShortcutsDialogData;
 }
 
 export interface ReaderImage {
