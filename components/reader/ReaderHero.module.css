@@ -109,7 +109,8 @@
 
 .actions {
   display: flex;
-  flex-wrap: nowrap;
+  /* Four buttons never fit one phone row: wrap into centred rows instead of running off both edges. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
@@ -171,7 +172,7 @@
   }
 
   .actions {
-    gap: var(--space-2);
+    gap: var(--space-2-5) var(--space-2);
   }
 }
 
