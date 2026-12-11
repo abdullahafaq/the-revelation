@@ -8,13 +8,13 @@ describe('pageMetadata', () => {
 
   const shareAlt = copy('seo.shareImageAlt');
   const ogImage = {
-    url: '/opengraph-image.jpg',
+    url: '/opengraph-image.jpg?v=2',
     width: 1200,
     height: 630,
     alt: shareAlt,
   };
   const twitterImage = {
-    url: '/twitter-image.jpg',
+    url: '/twitter-image.jpg?v=2',
     alt: shareAlt,
   };
 
