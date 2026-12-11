@@ -1,7 +1,7 @@
 # v1 Features Build Progress (`feat/v1-features`)
 
 **Branch:** `feat/v1-features` (worktree `/Users/abd/dev/abdullahafaq/TheRevelation/qr-features`)
-**Last full `pnpm check`:** GREEN (185/185 test files, 1,455/1,455 tests, 0 TypeScript/Biome/Knip errors, `content:check` 114/114 surahs, 0 warnings)
+**Last full `pnpm check`:** GREEN (189/189 test files, 1,472/1,472 tests, 0 TypeScript/Biome/Knip errors, `content:check` 114/114 surahs, 0 warnings)
 **Pushed:** No (per rules; local commits only)
 
 ---
@@ -23,10 +23,24 @@
 
 ---
 
+## Completed Items (Part C)
+
+| Item | Status | Commit | Decision | Screenshots (`docs/screenshots/v1/`) | Notes |
+| --- | --- | --- | --- | --- | --- |
+| **C1** Across the 23 years (`/across`) | Done | `63b6cae` | D-137 | `c1-across-{calls,themes,openings}-{1440,390}.png` | Hidden page (`HIDDEN_PAGES.across`, `scene.arafat-morning` hero, sitemap + `llms.txt` + JSON-LD + `tests/e2e/across.spec.ts`). Dev script `scripts/build-across.ts` queries QF Search API (`mode=advanced`) and writes verse keys only to `content/across.json`. |
+| **C2** Questions Allah asks you (`/questions`) | Done | `f3076e0` | D-138 | `c2-questions-{deck,grid}-{1440,390}.png` | Hidden page (`HIDDEN_PAGES.questions`, `scene.hero-dawn` hero, sitemap + `llms.txt` + JSON-LD + `tests/e2e/questions.spec.ts`). 28 curated direct questions verified against QF in `content/questions.json`, quiet single-card deck with Play (`useAyahClip`), swipe, arrows, and Grid toggle. |
+| **C3** Compare translations | Done | `512461e` | D-139 | `c3-compare-{1440,390}.png` | Added "Compare translations" to `VerseMenu` and `{ kind: 'compare' }` to `ReaderSheet` (mobile sheet + desktop docked study panel), backed by `app/api/translations/[key]/route.ts`. Uses `[20, 85, 84]` (Saheeh International, Abdel Haleem, T. Usmani) since QF omits `131` (The Clear Quran) for this API key. |
+| **C4** Footnotes inline | Done | `be106db` | D-140 | `c4-footnote-{1440,390}.png` | Preserved `<sup foot_note=ID>n</sup>` markers as structured `Verse.translationSegments`, rendered by `TranslationText` as focusable superscript buttons opening a viewport-clamped glass popover fetching `/api/footnote/[id]` on demand. |
+| **C5** Stumbles in the margin | Done | `4cb17df` | D-141 | — | Migration-safe `slips` history in `lib/recite/practice-log.ts` + `frequentSlips()` / `slipsBySurah()`. Records confirmed slips on device (no audio stored, D-093); amber `--slip-dot` margin dots in `MushafPageSheet`, "Show my slips" toggle in `MushafClient`, and "Revise your slips" card on `/recite`. |
+| **C6** Looper | Done | `a4f2ab5` | D-142 | — | Pure `lib/reader/loop.ts` + unit tests wired into `useRecitation` and `Player` with start/end ayah range, `1× / 3× / 5× / ∞` repeats, `"Loop 2 of 5 · 18:1–18:4"` status line, word highlighting preserved, clears on stop or surah change. |
+| **C7** Short links | Done | `5e1e979` | D-143 | — | Pure `resolveShortLink()` (`lib/routes/short-links.ts` + unit tests with real-route negative cases) wired into `proxy.ts` as 308 redirects for `/2:255`, `/2/255`, surah aliases (`/kahf`, `/al-kahf`, `/mulk`, `/yaseen`…), `/juz/30`, and `/page/602`. |
+
+---
+
 ## Decision Numbers Used
 
-- **Used in this session:** `D-127` through `D-136` (all in `docs/DECISIONS.md` and `CHANGELOG.md`).
-- **Next decision number to use:** **`D-137`** (for C1).
+- **Used in this session:** `D-127` through `D-143` (all in `docs/DECISIONS.md` and `CHANGELOG.md`).
+- **Next decision number to use:** **`D-144`** (for D1).
 
 ---
 
