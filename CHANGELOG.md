@@ -4,6 +4,14 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Added
+
+- **Recite** (`/recite`, D-110 to D-112). On-device Quran recitation powered by Tilawa (`@tilawa/core` + `onnxruntime-web`, `telemetry: false`); audio never leaves the device.
+  - **Find a verse:** tap the mic and recite anything; shows the QF verse with word highlight, its revelation story strip (place, era, revelation order, story excerpt), crossfades to that surah's scene, and lets you keep reciting, read its story, open it in the reader or bookmark it.
+  - **Practise (hifz):** pick any surah and verse range, choose Hide everything, First word or Show everything, get gentle amber underlines on confirmed slips (cleared on self-correction), a 4 s stuck hint, a skipped-verse pill, and a session summary with Practise the slips and Save to Quran ID (when signed in).
+  - **Entry points:** mic button in the nav bar, "Recite instead" in the ⌘K search palette, a 5th Recite card on `/explore`, and "Practise from here" in the reader's verse `⋯` menu.
+  - **Privacy & Sources:** Privacy explains on-device audio processing and one-time model download from tilawa.dev; Sources credits Tilawa (MIT; models CC BY 4.0; Tanzil reference).
+
 ### Changed
 
 - **Ambient mode, redesigned (D-107).** The painting now softens and darkens gently behind the words instead of sitting under a dark box; Plain mode is true black; the player is one calm capsule, and a new Display button lets you choose the background, how the painting sits behind the words (soft focus, blurred or clear), whether the translation shows, and the text size.
