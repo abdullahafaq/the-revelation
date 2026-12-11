@@ -42,6 +42,8 @@ export function buildSitemapEntries({
     ...feelings,
     entry(HIDDEN_PAGES.duas, 0.8),
     entry(HIDDEN_PAGES['they-ask'], 0.8),
+    entry('/recite', 0.8),
+    entry('/recite/mushaf', 0.7),
     entry('/sources', 0.5),
     entry('/privacy', 0.4),
   ];
