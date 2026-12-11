@@ -728,3 +728,7 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 ### D-130 · 2026-12-11 · Tab title shows the playing ayah
 
 **Decision:** `usePlayingTitle` (`lib/reader/use-playing-title.ts`), mounted in `Reader.tsx` for both reader and ambient playback, sets `document.title` to `▶ {surah} {key} · The Revelation` (from `surah.playingTabTitle` in `content/copy/en.json`) while playing and restores the original title on pause, stop, or unmount. **Why:** makes it easy to find the reciting tab in a crowded browser window. **Revisit when:** other pages play continuous recitation.
+
+### D-131 · 2026-12-11 · Keep the screen awake while the mushaf is open and release wake lock on hide
+
+**Decision:** `MushafClient` holds `useWakeLock(true)` while open (in addition to `ReciteClient` holding it while listening), and `useWakeLock` (`lib/reader/use-wake-lock.ts`) explicitly releases the sentinel when `document.visibilityState === 'hidden'` and re-acquires when visible again. **Why:** reading or reciting from the mushaf without touching the screen shouldn't let the phone dim and lock. **Revisit when:** users ask for a toggle to disable wake lock.

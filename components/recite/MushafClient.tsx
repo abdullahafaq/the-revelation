@@ -150,7 +150,8 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   const twoPageRef = useRef(twoPage);
   twoPageRef.current = twoPage;
 
-  useWakeLock(micStatus === 'listening');
+  // Keep the screen awake while the mushaf is open (and listening); releases on hide or exit (D-131).
+  useWakeLock(true);
 
   // Restore last visited page when no `?page=N` query param was given.
   useEffect(() => {

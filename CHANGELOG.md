@@ -6,6 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **Screen wake lock in mushaf (D-131).** The screen stays awake while the mushaf is open and while Recite is listening, releasing automatically when stopped or hidden.
 - **Playing ayah in tab title (D-130).** While recitation plays in the reader or ambient mode, the browser tab title shows `▶ {surah} {key} · The Revelation` and restores on pause, stop, or exit.
 - **Recite** (`/recite` and `/recite/mushaf`, D-110 to D-119). On-device Quran recitation powered by Tilawa (`@tilawa/core` with `tier: 'auto'` + self-hosted `onnxruntime-web` WASM-only runtime under `/ort/1.30.0/`, `telemetry: false`); audio never leaves the device and no third-party scripts run from tilawa.dev.
   - **Find a verse:** bright daylight painting with ambient soft-focus veil, 120 px gold mic orb with circular download progress ring, Explore-style painted cards, and veiled Moment-style Found screen with the QF verse, gold word highlight, revelation story strip, and crossfaded surah scene.

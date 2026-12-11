@@ -42,7 +42,10 @@ export function useWakeLock(active: boolean) {
     };
 
     const onVisibility = () => {
-      if (document.visibilityState === 'visible' && (!sentinel || sentinel.released)) {
+      if (document.visibilityState === 'hidden') {
+        void sentinel?.release().catch(() => undefined);
+        sentinel = null;
+      } else if (document.visibilityState === 'visible' && (!sentinel || sentinel.released)) {
         void acquire();
       }
     };
