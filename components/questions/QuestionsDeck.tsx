@@ -202,7 +202,6 @@ export function QuestionsDeck({ items, t, playAria, playerError, defaultReciterI
                 key={item.key}
                 type="button"
                 className={styles.gridCard}
-                aria-label={fill(t.openInDeckAria ?? '', { surah: item.surahName, key: item.key })}
                 onClick={() => {
                   setIndex(i);
                   setMode('deck');

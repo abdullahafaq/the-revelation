@@ -326,7 +326,6 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
                   key={theme.id}
                   type="button"
                   className={styles.themeCard}
-                  aria-label={fill(t.themeOpenAria ?? '', { name })}
                   onClick={() => openTheme(theme.id, theme.featured)}
                 >
                   <div className={styles.themeTop}>

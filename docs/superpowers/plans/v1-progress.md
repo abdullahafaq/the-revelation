@@ -1,7 +1,8 @@
 # v1 Features Build Progress (`feat/v1-features`)
 
 **Branch:** `feat/v1-features` (worktree `/Users/abd/dev/abdullahafaq/TheRevelation/qr-features`)
-**Last full `pnpm check`:** GREEN (189/189 test files, 1,472/1,472 tests, 0 TypeScript/Biome/Knip errors, `content:check` 114/114 surahs, 0 warnings)
+**Last full `pnpm check`:** GREEN (191/191 test files, 1,475/1,475 tests, 0 TypeScript/Biome/Knip errors, `content:check` 114/114 surahs, 0 warnings)
+**Playwright e2e + axe (`across.spec.ts`, `questions.spec.ts`):** GREEN (4/4 passed across desktop 1440 and mobile 390, 0 axe violations)
 **Pushed:** No (per rules; local commits only)
 
 ---
@@ -37,10 +38,22 @@
 
 ---
 
+## Completed Items (Part D)
+
+| Item | Status | Commit | Decision | Screenshots (`docs/screenshots/v1/`) | Notes |
+| --- | --- | --- | --- | --- | --- |
+| **D1** Per-surah OG link previews | Done | `b96d175` | D-144 | `public/og/surah-{1..114}.jpg` | Dev-only `scripts/build-og.ts` generated 114 static 1200×630 JPGs (max 64.9 KB ≤ 200 KB) pairing each surah's painting with the gold logo mark on a soft halo and surah title. Wired into `pageMetadata` with `?v=` param. |
+| **D2** Share a verse as an image | Done | `ae25634` | D-145 | `d2-share-card-{1440,390}.png` | Added "Share as image" to `VerseMenu` opening `ShareVerseImageDialog` (`<canvas>` 1080×1350 card with softened painting, QF Arabic waiting for `document.fonts.ready`, translation, reference, logo + domain). Web Share API with file when supported, else PNG download. |
+| **D3** "Revise today" on Today | Done | `a3977a6` | D-146 | — | Renders one small `ReviseTodayCard` on `/today` when `slipsBySurah(readPracticeLog())` finds slips, linking to "Practise these". Hidden when no slips; zero streak language. |
+| **D4** "Somewhere new" on Today | Done | `9921a76` | D-147 | `d4-today-{1440,390}.png` | Quiet button on `/today` backed by pure `pickSomewhereNew()` favouring unopened surahs in the reader's current Journey era; hidden once all 114 are opened. |
+| **D5** "Revealed around the same time" | Done | `641a5e8` | D-148 | `d5-around-{1440,390}.png` | 4-card row in `SurahEnd` (2 before + 2 after in revelation order) showing each surah's painting thumbnail, name, Makkah/Madinah era, and one-line story. |
+
+---
+
 ## Decision Numbers Used
 
-- **Used in this session:** `D-127` through `D-143` (all in `docs/DECISIONS.md` and `CHANGELOG.md`).
-- **Next decision number to use:** **`D-144`** (for D1).
+- **Used in this session:** `D-127` through `D-148` (all in `docs/DECISIONS.md` and `CHANGELOG.md`).
+- **Status:** All v1 features (Parts A, B, C, D) complete!
 
 ---
 
