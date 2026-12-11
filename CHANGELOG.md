@@ -13,6 +13,10 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
   - **Entry points:** Recite nav link on desktop (top-bar mic button on phones, keeping the 5-tab bar), "Recite instead" in the ⌘K search palette, a 5th Recite card on `/explore`, and "Practise from here" in the reader's verse `⋯` menu.
   - **Privacy & Sources:** Privacy explains on-device audio processing and one-time model download from tilawa.dev; Sources credits Tilawa (MIT; models CC BY 4.0; Tanzil reference).
 
+### Changed
+
+- **Privacy Policy and Terms of Use (D-127).** A full, sectioned privacy policy (device storage, Recite and the microphone, Quran ID, analytics, cookies, your rights) and terms of use replace the short summary.
+
 ### Fixed
 
 - **Search and sharing (D-126).** Recite and the Recite mushaf are now in the sitemap and llms.txt with clearer titles, descriptions and structured data, and links to the site share a new sunrise image with the logo on a soft halo instead of the night sky.
