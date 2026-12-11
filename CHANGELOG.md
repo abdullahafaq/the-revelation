@@ -15,6 +15,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Changed
 
+- **Analytics consent (D-128).** Visitors in Europe are asked before Google Analytics loads, and anyone can change their choice with Cookie settings on the Privacy page.
 - **Privacy Policy and Terms of Use (D-127).** A full, sectioned privacy policy (device storage, Recite and the microphone, Quran ID, analytics, cookies, your rights) and terms of use replace the short summary.
 
 ### Fixed
