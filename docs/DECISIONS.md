@@ -724,3 +724,7 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 ### D-129 · 2026-12-11 · One recitation player at a time across tabs
 
 **Decision:** `useRecitation` (`lib/reader/use-recitation.ts`) opens a feature-detected `BroadcastChannel('rv-audio')` via `lib/audio/audio-channel.ts`. Starting or resuming playback broadcasts a `playing` event with the hook's unique id; every other reader or ambient player instance (in other tabs or the same tab) pauses on receipt. Environments without `BroadcastChannel` silently no-op. **Why:** two tabs reciting different surahs at once is jarring and easy to trigger by accident. **Revisit when:** an app-wide persistent player is introduced.
+
+### D-130 · 2026-12-11 · Tab title shows the playing ayah
+
+**Decision:** `usePlayingTitle` (`lib/reader/use-playing-title.ts`), mounted in `Reader.tsx` for both reader and ambient playback, sets `document.title` to `▶ {surah} {key} · The Revelation` (from `surah.playingTabTitle` in `content/copy/en.json`) while playing and restores the original title on pause, stop, or unmount. **Why:** makes it easy to find the reciting tab in a crowded browser window. **Revisit when:** other pages play continuous recitation.

@@ -6,6 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **Playing ayah in tab title (D-130).** While recitation plays in the reader or ambient mode, the browser tab title shows `▶ {surah} {key} · The Revelation` and restores on pause, stop, or exit.
 - **Recite** (`/recite` and `/recite/mushaf`, D-110 to D-119). On-device Quran recitation powered by Tilawa (`@tilawa/core` with `tier: 'auto'` + self-hosted `onnxruntime-web` WASM-only runtime under `/ort/1.30.0/`, `telemetry: false`); audio never leaves the device and no third-party scripts run from tilawa.dev.
   - **Find a verse:** bright daylight painting with ambient soft-focus veil, 120 px gold mic orb with circular download progress ring, Explore-style painted cards, and veiled Moment-style Found screen with the QF verse, gold word highlight, revelation story strip, and crossfaded surah scene.
   - **Practise (hifz):** centred Search-style palette (bottom sheet on phones) with keyboard navigation, Arabic surahs, practice log, from–to steppers, and visibility segmented control. Follow and Practise reuse the reader's own `VerseRow` and `ArabicLine` with word-by-word meanings, a gliding gold word pill, smooth rAF auto-scroll (pausing 4 s on manual scroll), gentle amber underlines on confirmed slips, 4 s stuck hint, skipped-verse pill, and a Moment-style session summary with three stat blocks, tappable Arabic review list, Practise the slips, and Save to Quran ID (when signed in).

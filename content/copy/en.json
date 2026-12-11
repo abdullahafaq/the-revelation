@@ -432,6 +432,7 @@
     "playerMiniPausedAria": "Paused at {key}. Show the player",
     "playerError": "The recitation couldn't load from Quran Foundation. Try again in a moment.",
     "playerNow": "{surah} · {key}",
+    "playingTabTitle": "▶ {surah} {key} · The Revelation",
     "aaTitle": "Reading settings",
     "aaMode": "Mode",
     "aaArabicSize": "Arabic size",

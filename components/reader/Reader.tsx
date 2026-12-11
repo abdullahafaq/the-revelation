@@ -45,6 +45,7 @@ import { chosenTranslationId } from '@/lib/reader/translation';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { useChosenTranslation } from '@/lib/reader/use-chosen-translation';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
+import { usePlayingTitle } from '@/lib/reader/use-playing-title';
 import { useRecitation } from '@/lib/reader/use-recitation';
 import { useVersePages } from '@/lib/reader/use-verse-pages';
 import { reportHref } from '@/lib/report/report-href';
@@ -271,6 +272,18 @@ export function Reader({ data, t }: ReaderProps) {
     },
   });
   const playingKey = recitation.state === 'off' ? null : (recitation.current?.verseKey ?? null);
+  const activeTitleKey =
+    recitation.state === 'playing'
+      ? (recitation.current?.verseKey ?? null)
+      : ambientRecitation.state === 'playing'
+        ? (ambientRecitation.current?.verseKey ?? null)
+        : null;
+  usePlayingTitle({
+    active: activeTitleKey !== null,
+    surah: surah.name,
+    verseKey: activeTitleKey,
+    template: t.surah.playingTabTitle,
+  });
   // The verse the page may mark as playing: none when the timings don't fit the file (D-033).
   const litKey = recitation.synced ? playingKey : null;
   const firstKey = `${surah.number}:1`;
