@@ -270,3 +270,174 @@
   font-weight: var(--weight-semibold);
   line-height: 1.2;
 }
+
+/* Desktop Explore hover/focus glass dropdown (B1, D-135). */
+.exploreWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.explorePanel {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(204px, 1fr));
+  gap: var(--space-5);
+  width: min(720px, calc(100vw - 2 * var(--space-6)));
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--glass-nav-hi);
+  -webkit-backdrop-filter: var(--blur-glass);
+  backdrop-filter: var(--blur-glass);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    var(--shadow-float);
+  border: 1px solid var(--hairline);
+  animation: explore-in var(--dur-base) var(--ease-out) both;
+}
+
+/* Invisible hover bridge between the pill and the panel so leaving the pill never flickers. */
+.explorePanel::before {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--space-4));
+  height: var(--space-4);
+  content: "";
+}
+
+@keyframes explore-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.exploreCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.exploreKicker {
+  margin: 0;
+  padding: 0 var(--space-2-5);
+  color: var(--gold-700);
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.exploreList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exploreItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2-5);
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-2-5);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.exploreItem:hover,
+.exploreItem:focus-visible {
+  background: var(--chip);
+}
+
+.exploreItem:active {
+  transform: scale(var(--press-scale));
+}
+
+.exploreItem[aria-current="page"] {
+  background: var(--gold-soft);
+}
+
+.exploreIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 1px;
+  border-radius: var(--radius-xs);
+  background: var(--gold-soft);
+  color: var(--gold-700);
+}
+
+.exploreText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.exploreTitle {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.25;
+}
+
+.exploreMeta {
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+}
+
+@media (max-width: 743px) {
+  .explorePanel {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explorePanel {
+    animation-name: explore-fade;
+  }
+
+  .exploreItem:active {
+    transform: none;
+  }
+}
+
+@keyframes explore-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .explorePanel {
+    background: var(--ivory-50);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

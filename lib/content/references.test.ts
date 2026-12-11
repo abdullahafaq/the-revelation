@@ -190,12 +190,14 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         {
           id: 'feelings',
           href: '/feelings',
+          icon: 'feelings',
           image: 'scene.a',
           title: 'Feelings',
           meta: 'Meta',
           description: 'Desc.',
         },
       ],
+      categories: [{ id: 'heart', title: 'Heart', items: ['feelings'] }],
     },
     theyAsk: {
       questions: [

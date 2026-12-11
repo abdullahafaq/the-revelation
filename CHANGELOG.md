@@ -6,6 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **Explore dropdown menu on desktop (D-135).** Hovering or focusing Explore on desktop opens a categorized glass navigation menu (Quran, Heart, Practise) with full keyboard support, and adds Across the 23 years and Questions Allah asks to Explore.
 - **Keyboard shortcuts and `?` help dialog (D-133).** Added `J`/`K` (next/previous ayah), `T` (tafsir), `R` (Recite), and `?` (frosted-glass keyboard shortcuts sheet) to the reader, plus `?` in the mushaf.
 - **Per-surah resume chip (D-132).** Each surah remembers the last ayah you read on this device; reopening it without a hash shows a quiet "Continue at {surah}:{ayah}" chip under the hero that hides after use or 8 seconds.
 - **Screen wake lock in mushaf (D-131).** The screen stays awake while the mushaf is open and while Recite is listening, releasing automatically when stopped or hidden.

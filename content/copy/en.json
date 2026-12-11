@@ -2,6 +2,7 @@
   "shell": {
     "skipToContent": "Skip to content",
     "mainNavLabel": "Main",
+    "exploreMenuLabel": "Explore navigation",
     "tabNavLabel": "Sections",
     "footerNavLabel": "Footer"
   },

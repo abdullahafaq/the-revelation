@@ -24,7 +24,7 @@
       "id": "explore",
       "href": "/explore",
       "icon": "explore",
-      "children": ["/feelings", "/duas", "/story", "/they-ask"]
+      "children": ["/feelings", "/duas", "/story", "/they-ask", "/across", "/questions"]
     },
     {
       "id": "profile",
