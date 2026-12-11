@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type AudioChannelHandle, openAudioChannel } from '../audio/audio-channel.ts';
 import { fetchChapterAudio } from '../audio/chapter-audio.ts';
 import { adjacentVerse, type Located, locate, seekMs } from '../audio/timing.ts';
 import type { ChapterAudio } from '../qf/types.ts';
@@ -53,6 +54,8 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
   endedRef.current = onEnded;
   // Bumped by every play, pause and stop: an async play that finds it changed has been overtaken.
   const generation = useRef(0);
+  const channelId = useId();
+  const channelRef = useRef<AudioChannelHandle | null>(null);
 
   const audioElement = useCallback((): HTMLAudioElement => {
     if (!element.current) {
@@ -134,6 +137,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
           return;
         }
         setState('playing');
+        channelRef.current?.notifyPlaying();
         startLoop();
       } catch {
         if (run !== generation.current) return;
@@ -162,6 +166,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
         return;
       }
       setState('playing');
+      channelRef.current?.notifyPlaying();
       startLoop();
     } catch {
       setState('error');
@@ -246,6 +251,15 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
       cancelAnimationFrame(frame.current);
     };
   }, [audioElement]);
+
+  useEffect(() => {
+    const channel = openAudioChannel(channelId, pause);
+    channelRef.current = channel;
+    return () => {
+      channel.close();
+      channelRef.current = null;
+    };
+  }, [channelId, pause]);
 
   const toggleRepeat = useCallback(() => setRepeat((r) => (r === 'off' ? 'verse' : 'off')), []);
 

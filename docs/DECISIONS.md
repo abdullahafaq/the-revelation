@@ -720,3 +720,7 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 ### D-128 · 2026-12-11 · Prevent browser auto-translate on Quran Arabic and translations
 
 **Decision:** every element that renders Quran Foundation Arabic or a Quran Foundation translation (`ArabicLine`, `VerseRow`, `ReadingView`, `Moment`, `AmbientPlayer`, `Bismillah`, `ReaderSheet`, `MushafPageSheet`, `AyahText` used by Duas/Feelings/They Ask You/Story, `BookmarkItem`, `FoundCard`, `WaitReel`, landing `ReaderCard` and `FeelingsCard`) now carries `translate="no"` and `className="notranslate"`. **Why:** browser auto-translation mangles Uthmani Arabic and re-translates scholarly Quran translations unpredictably. **Revisit when:** never.
+
+### D-129 · 2026-12-11 · One recitation player at a time across tabs
+
+**Decision:** `useRecitation` (`lib/reader/use-recitation.ts`) opens a feature-detected `BroadcastChannel('rv-audio')` via `lib/audio/audio-channel.ts`. Starting or resuming playback broadcasts a `playing` event with the hook's unique id; every other reader or ambient player instance (in other tabs or the same tab) pauses on receipt. Environments without `BroadcastChannel` silently no-op. **Why:** two tabs reciting different surahs at once is jarring and easy to trigger by accident. **Revisit when:** an app-wide persistent player is introduced.
