@@ -2,30 +2,49 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { isFeelingPath } from './lib/feelings/feeling-paths.ts';
 import { isReaderPath } from './lib/quran/reader-paths.ts';
 import { isHiddenPath } from './lib/routes/hidden-pages.ts';
+import { resolveShortLink } from './lib/routes/short-links.ts';
 
-// Made-up surah, feeling, verse-page, translation-page, audio, tafsir and reflection URLs get the 404 page here, before rendering, so they are never
-// cached: every distinct cached 404 would cost a KV write against the daily cap (D-031).
+const GUARDED_PREFIXES = [
+  '/quran/',
+  '/feelings/',
+  '/api/verses/',
+  '/api/mushaf/',
+  '/api/translation/',
+  '/api/audio/',
+  '/api/tafsir/',
+  '/api/reflect/',
+];
+
+function isGuardedPath(pathname: string): boolean {
+  return isHiddenPath(pathname) || GUARDED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+// Made-up surah, feeling, verse-page, translation-page, audio, tafsir and reflection URLs get the
+// 404 page here before rendering (D-031); short links get permanent 308 redirects (D-143).
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
-  if (!isHiddenPath(pathname) && (isReaderPath(pathname) || isFeelingPath(pathname)))
-    return NextResponse.next();
-  return NextResponse.rewrite(new URL('/_not-found', request.url), {
-    status: 404,
-    headers: { 'Cache-Control': 'no-store' },
-  });
+
+  if (isGuardedPath(pathname)) {
+    if (!isHiddenPath(pathname) && (isReaderPath(pathname) || isFeelingPath(pathname))) {
+      return NextResponse.next();
+    }
+    return NextResponse.rewrite(new URL('/_not-found', request.url), {
+      status: 404,
+      headers: { 'Cache-Control': 'no-store' },
+    });
+  }
+
+  const target = resolveShortLink(pathname);
+  if (target) {
+    return NextResponse.redirect(new URL(target, request.url), 308);
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {
   matcher: [
-    '/quran/:path+',
-    '/feelings/:path+',
-    // Must stay a literal: Next reads `config` statically. Same root as HIDDEN_ROOT (D-037).
-    '/cached/:path*',
-    '/api/verses/:path*',
-    '/api/mushaf/:path*',
-    '/api/translation/:path*',
-    '/api/audio/:path*',
-    '/api/tafsir/:path*',
-    '/api/reflect/:path*',
+    // Run on non-static routes so short links (/2:255, /kahf, /juz/30, /page/602) and D-031/D-037 guards both work.
+    '/((?!_next/|images/|ort/|og/|icons/|fonts/|.*\\..*).*)',
   ],
 };
