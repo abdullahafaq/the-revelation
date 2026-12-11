@@ -1,6 +1,7 @@
 'use client';
 
 import type { LoadProgress, Tilawa } from '@tilawa/core';
+import type { PreparedMicrophone } from '@tilawa/core/web';
 import type { ReciteErrorKind } from './types.ts';
 
 type TilawaWebModule = typeof import('@tilawa/core/web');
@@ -71,4 +72,39 @@ export async function initTilawa(options: {
     ...(options.onProgress ? { onProgress: options.onProgress } : {}),
     ...(options.signal ? { signal: options.signal } : {}),
   });
+}
+
+/**
+ * iOS shows the microphone prompt, and lets audio start, only while the user's tap is fresh; the first
+ * model download takes far longer than that, so asking at `listen()` was refused without a prompt and
+ * read as "blocked". Call this synchronously at the top of the tap handler and pass the result to
+ * `listen(session, { prepared })`, which takes ownership; release it if `listen()` is never reached
+ * (D-125). Mirrors Tilawa's own `prepareMicrophone()`, whose module isn't loaded yet at the first tap.
+ */
+export function prepareMicrophone(): PreparedMicrophone | null {
+  if (typeof window === 'undefined' || typeof AudioContext === 'undefined') return null;
+  const devices = navigator.mediaDevices;
+  if (!devices?.getUserMedia) return null;
+  const context = new AudioContext();
+  void context.resume().catch(() => {});
+  const stream = devices.getUserMedia({
+    audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+  });
+  stream.catch(() => {});
+  let released = false;
+  return {
+    context,
+    stream,
+    release() {
+      if (released) return;
+      released = true;
+      void stream.then(
+        (s) => {
+          for (const track of s.getTracks()) track.stop();
+        },
+        () => {},
+      );
+      void context.close().catch(() => {});
+    },
+  };
 }

@@ -1296,7 +1296,7 @@
     "summaryDone": "Done",
     "summaryAnnounce": "Session finished. {line}",
     "errorMicDeniedTitle": "Microphone access is blocked",
-    "errorMicDeniedBody": "Allow the microphone in your browser's site settings, then try again.",
+    "errorMicDeniedBody": "Allow the microphone for this site in your browser's settings, then try again. On an iPhone, also check Settings, then your browser, then Microphone.",
     "errorMicUnavailableTitle": "No microphone found",
     "errorMicUnavailableBody": "Connect a microphone or check your system audio settings, then try again.",
     "errorInsecureTitle": "A secure connection is required",

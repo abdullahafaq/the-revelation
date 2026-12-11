@@ -118,7 +118,6 @@
   left: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 18px;
   box-sizing: border-box;
   width: min(100%, calc(var(--moment-copy-w) + 144px));
@@ -127,6 +126,16 @@
   text-shadow: var(--on-art-shadow);
   animation: rise 640ms var(--ease-spring) both;
   scrollbar-width: none;
+}
+
+/* Auto margins centre a short slide but fall to 0 when a long one overflows, so it opens at its top
+   and scrolls down; justify-content would push the overflow above the top, out of reach. */
+.copy > :first-child {
+  margin-top: auto;
+}
+
+.copy > :last-child {
+  margin-bottom: auto;
 }
 
 .kicker {
@@ -324,9 +333,13 @@
   .copy {
     top: 76px;
     bottom: 84px;
-    justify-content: flex-end;
     width: 100%;
     padding: 0 24px;
+  }
+
+  /* Phones sit short slides low, over the painting's darker foot, as before. */
+  .copy > :last-child {
+    margin-bottom: 0;
   }
 
   .title {

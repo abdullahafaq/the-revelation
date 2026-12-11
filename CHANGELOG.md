@@ -13,9 +13,13 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
   - **Entry points:** Recite nav link on desktop (top-bar mic button on phones, keeping the 5-tab bar), "Recite instead" in the ⌘K search palette, a 5th Recite card on `/explore`, and "Practise from here" in the reader's verse `⋯` menu.
   - **Privacy & Sources:** Privacy explains on-device audio processing and one-time model download from tilawa.dev; Sources credits Tilawa (MIT; models CC BY 4.0; Tanzil reference).
 
+### Fixed
+
+- **Phones (D-125).** Recite asks for the microphone the moment you tap, so iPhones show the permission prompt instead of "access blocked"; an old saved page whose scripts a deploy removed now reloads itself instead of showing unstyled; the surah page's buttons wrap instead of running off the screen; a long story slide opens at its top; and "Read its story" in the mushaf plays the story in place.
+
 ### Changed
 
-- **A story for every surah (D-121).** All 114 surahs now have a sourced story of when, where and why they were revealed, drawn from Ibn Ashur's tafsir via Quran.com's Surah Info, with well-known hadith cited where they apply; Story mode adds Abyssinia, the Night Journey, the Aqabah pledges, Badr, Uhud and the Trench, Hudaybiyyah and the farewell pilgrimage. A surah's story now opens from "Watch its story" rather than by itself.
+- **A story for every surah (D-121). All 114 surahs now have a sourced story of when, where and why they were revealed, drawn from Ibn Ashur's tafsir via Quran.com's Surah Info, with well-known hadith cited where they apply; Story mode adds Abyssinia, the Night Journey, the Aqabah pledges, Badr, Uhud and the Trench, Hudaybiyyah and the farewell pilgrimage. A surah's story now opens from "Watch its story" rather than by itself.
 - **Story screens, redesigned (D-120).** A surah's opening story is now three clear steps (when and where, why it came down, what to listen for) instead of five; a timeline of the 23 years shows where the surah falls, replacing the map; and Story mode's text sits on a soft focus over the painting instead of in boxes.
 - **Ambient mode, redesigned (D-107).** The painting now softens and darkens gently behind the words instead of sitting under a dark box; Plain mode is true black; the player is one calm capsule, and a new Display button lets you choose the background, how the painting sits behind the words (soft focus, blurred or clear), whether the translation shows, and the text size.
 
