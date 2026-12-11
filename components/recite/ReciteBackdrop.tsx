@@ -8,15 +8,13 @@ interface ReciteBackdropProps {
   image: ReaderImage | null;
   /** 'center' for orb/start/listening/mushaf, 'left' for Moment-style Found/Summary. */
   variant?: 'center' | 'left';
-  /** Holds the painting still: behind the mushaf a slow breathing motion pulls the eye off the text. */
-  still?: boolean;
 }
 
 /**
  * Full-bleed daylight or surah painting behind `/recite` and `/recite/mushaf`, using AmbientPlayer's
  * soft-focus oval veil so the warm painting stays visible and sharp around the edges.
  */
-export function ReciteBackdrop({ image, variant = 'center', still = false }: ReciteBackdropProps) {
+export function ReciteBackdrop({ image, variant = 'center' }: ReciteBackdropProps) {
   if (!image) return <div className={styles.scene} aria-hidden="true" data-plain="true" data-recite-scene />;
   return (
     <div
@@ -27,7 +25,7 @@ export function ReciteBackdrop({ image, variant = 'center', still = false }: Rec
       style={image.base ? { backgroundColor: image.base } : undefined}
     >
       <div key={image.src} className={styles.layer}>
-        <div className={styles.breathe} data-still={still || undefined}>
+        <div className={styles.frame}>
           <picture>
             {image.portrait ? <source media="(max-width: 743px)" srcSet={image.portrait} /> : null}
             <img

@@ -23,14 +23,13 @@
   }
 }
 
-.breathe {
+.frame {
   position: absolute;
   inset: 0;
   transform-origin: center center;
-  animation: recite-breathe var(--dur-ambient-breathe) ease-in-out infinite;
 }
 
-.breathe picture {
+.frame picture {
   display: block;
   width: 100%;
   height: 100%;
@@ -46,24 +45,9 @@
   object-position: 50% 42%;
 }
 
-.breathe[data-still] {
-  animation: none;
-}
-
 /* The mushaf's Plain choice: a calm warm ground, no painting, no veil. */
 .scene[data-plain] {
   background: var(--mushaf-plain-bg);
-}
-
-@keyframes recite-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(var(--ambient-breathe-scale));
-  }
 }
 
 .veil {
@@ -91,8 +75,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .layer,
-  .breathe {
+  .layer {
     animation: none;
   }
 }

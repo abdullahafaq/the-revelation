@@ -258,10 +258,6 @@
     transform: translateY(var(--lift));
   }
 
-  .optionCard:hover .cardImage {
-    transform: scale(1.05);
-  }
-
   .optionCard:hover .cardArrow {
     color: var(--gold-300);
     transform: translateX(3px);
