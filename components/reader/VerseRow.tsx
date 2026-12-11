@@ -139,10 +139,8 @@ export const VerseRow = memo(function VerseRow({
               },
             ]
           : []),
-        ...(textIssueReportHref
-          ? [{ label: t.menuReportTextIssue, icon: 'flag' as const, href: textIssueReportHref }]
-          : []),
-        { label: t.menuReportError, icon: 'flag', href: reportHref },
+        // One report item: the text-issue mail carries the verse and translation, so it wins when present.
+        { label: t.menuReportError, icon: 'flag', href: textIssueReportHref || reportHref },
       ]
     : [];
 

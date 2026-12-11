@@ -403,6 +403,10 @@
     max-height: 72vh;
     overflow-y: auto;
     padding: var(--space-3);
+    /* Soft gold on the dark glass, inset from the rounded edge. */
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+    --scrollbar-thumb-hover: var(--scrollbar-thumb-dark-hover);
+    scrollbar-gutter: stable;
     border: 1px solid var(--mushaf-pane-edge);
     border-radius: var(--radius-lg);
     background: var(--mushaf-pane-bg);
@@ -504,10 +508,14 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-1-5);
-  min-height: 40px;
+  min-height: 44px;
   margin-top: var(--space-1-5);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-5);
+  border: 0;
   border-radius: var(--radius-pill);
+  box-shadow: 0 6px 18px -8px rgb(217 164 65 / 0.7);
+  font-family: inherit;
+  cursor: pointer;
   background: var(--gold-500);
   color: var(--on-gold);
   font-size: var(--text-sm);
