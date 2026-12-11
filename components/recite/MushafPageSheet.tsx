@@ -85,14 +85,12 @@ export function MushafPageSheet({
       const lineEls = [...container.querySelectorAll<HTMLElement>('[data-word-line]')];
       // The words' own widths plus the gaps: scrollWidth misses the half of a centred line that spills
       // to the other side, and offsetWidth ignores transforms, so this holds for every alignment.
-      // Fractional widths (offsetWidth rounds each word down), with whatever scale is on screen (the
-      // line's own squeeze, the zoom camera, page-flip's fitting) divided back out.
+      // Layout widths only: screen rects are skewed while page-flip tilts a page mid-turn, which once
+      // shrank whole pages. offsetWidth rounds each word, so allow half a pixel a word for that.
       const wordsWidth = (lineEl: HTMLElement) => {
-        const onScreen = lineEl.getBoundingClientRect().width;
-        const scale = lineEl.offsetWidth > 0 && onScreen > 0 ? onScreen / lineEl.offsetWidth : 1;
         let width = 0;
-        for (const child of lineEl.children) width += child.getBoundingClientRect().width;
-        return width / scale;
+        for (const child of lineEl.children) width += (child as HTMLElement).offsetWidth + 0.5;
+        return width;
       };
       const naturalWidth = (lineEl: HTMLElement) => {
         const gap = Number.parseFloat(getComputedStyle(lineEl).columnGap) || 0;
