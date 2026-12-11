@@ -12,11 +12,13 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { Moment } from '@/components/reader/Moment';
 import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/components/ui/Toast';
 import { fetchWithRetry } from '@/lib/async/fetch-retry';
 import { useProgress } from '@/lib/progress/ProgressProvider';
-import type { VersePage } from '@/lib/qf/types';
+import type { Verse, VersePage } from '@/lib/qf/types';
+import type { MomentData } from '@/lib/reader/types';
 import { useWakeLock } from '@/lib/reader/use-wake-lock';
 import type { MushafShellData } from '@/lib/recite/load-mushaf-data';
 import { PLAIN_BACKDROP, readMushafBackdrop, saveMushafBackdrop } from '@/lib/recite/mushaf-backdrop';
@@ -55,8 +57,6 @@ const PAGE_RATIO = 3 / 4.6;
 const FLIP_MS = 620;
 /** How long the camera waits after a page turn before framing the new line. */
 const PAGE_TURN_SETTLE_MS = FLIP_MS + 80;
-/** Most pages turned one by one on the way to a recognised ayah before the book jumps the rest. */
-const MAX_TRAVEL_FLIPS = 3;
 /** The story pane shows from this width (matches the CSS breakpoint) at --mushaf-pane-w. */
 const PANE_MIN_WIDTH = 1280;
 const PANE_WIDTH = 248;
@@ -500,52 +500,12 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   }, [disposeAll]);
 
   // Look up the QF page_number for a locked ayah and turn to its spread automatically.
-  // Recognition found an ayah on another spread. The first find of a session turns the pages towards
-  // it, a few at a time, so the reader sees the book travel; after that, reading along, the book just
-  // turns (or jumps) at once so it keeps up. Position events arrive per word, so the same target while
-  // a journey is under way is ignored rather than restarting it; a new target cancels it.
-  const travelRef = useRef(0);
-  const travelTargetRef = useRef<number | null>(null);
-  const foundOnceRef = useRef(false);
-  const travelTo = useCallback(
-    async (target: number) => {
-      if (travelTargetRef.current === target) return;
-      if (foundOnceRef.current) {
-        travelRef.current += 1;
-        travelTargetRef.current = null;
-        goToPage(target);
-        return;
-      }
-      foundOnceRef.current = true;
-      travelTargetRef.current = target;
-      const token = ++travelRef.current;
-      const twoUp = twoPageRef.current;
-      const step = (page: number, forward: boolean) =>
-        forward ? nextSpreadPage(page, twoUp) : prevSpreadPage(page, twoUp);
-      const forward = target > currentPageRef.current;
-      let flips = 0;
-      while (!reducedMotion && flips < MAX_TRAVEL_FLIPS) {
-        const here = currentPageRef.current;
-        const next = step(here, forward);
-        // Stop one turn short: goToPage below makes the last move (a turn, or a jump if still far).
-        if (next === null || turnDecision(here, target, twoUp) !== 'fade') break;
-        goToPage(next);
-        flips += 1;
-        await new Promise((resolve) => window.setTimeout(resolve, FLIP_MS + 60));
-        if (token !== travelRef.current) return;
-      }
-      travelTargetRef.current = null;
-      goToPage(target);
-    },
-    [goToPage, reducedMotion],
-  );
-
   const followAyahPage = useCallback(
     async (surah: number, ayah: number) => {
       const key = `${surah}:${ayah}`;
       const known = ayahPageCacheRef.current.get(key);
       if (known !== undefined) {
-        void travelTo(known);
+        goToPage(known);
         return;
       }
       try {
@@ -557,14 +517,14 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         const targetPage = verse?.page ?? surahStartPages[surah];
         if (targetPage) {
           ayahPageCacheRef.current.set(key, targetPage);
-          void travelTo(targetPage);
+          goToPage(targetPage);
         }
       } catch {
         const fallback = surahStartPages[surah];
-        if (fallback) void travelTo(fallback);
+        if (fallback) goToPage(fallback);
       }
     },
-    [travelTo, surahStartPages],
+    [goToPage, surahStartPages],
   );
 
   const toggleMic = useCallback(async () => {
@@ -602,9 +562,6 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         abortRef.current = null;
       }
 
-      // A new session gets one travelling first find again.
-      foundOnceRef.current = false;
-      travelTargetRef.current = null;
       const session = tilawa.startFreeRecitation();
       sessionRef.current = session;
 
@@ -677,6 +634,24 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       return meta ? [meta] : [];
     });
   }, [leftPayload, rightPayload, surahByNumber]);
+  // "Read the story" plays the surah's Moment over the book (D-124), loaded on demand; if it can't
+  // load, the story opens on the surah's page instead.
+  const [story, setStory] = useState<{ data: MomentData; highlight: Verse | null } | null>(null);
+  const [storyLoading, setStoryLoading] = useState<number | null>(null);
+  const openStory = async (n: number) => {
+    if (storyLoading !== null) return;
+    setStoryLoading(n);
+    try {
+      const res = await fetchWithRetry(`/api/recite/story/${n}`);
+      if (!res.ok) throw new Error(`story ${res.status}`);
+      setStory((await res.json()) as { data: MomentData; highlight: Verse | null });
+    } catch {
+      window.location.assign(`/quran/${n}#story`);
+    } finally {
+      setStoryLoading(null);
+    }
+  };
+
   // The pane opens one surah: the one picked, else the one being recited, else the spread's first.
   const [panePick, setPanePick] = useState<number | null>(null);
   const paneSurah =
@@ -929,10 +904,15 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
                   })}
                 </p>
                 {paneSurah.line ? <p className={styles.paneLine}>{paneSurah.line}</p> : null}
-                <Link href={`/quran/${paneSurah.number}#story`} className={styles.paneStory}>
+                <button
+                  type="button"
+                  className={styles.paneStory}
+                  aria-busy={storyLoading === paneSurah.number || undefined}
+                  onClick={() => void openStory(paneSurah.number)}
+                >
                   {copy.mushafPaneStory}
                   <Icon name="arrow" size={14} />
-                </Link>
+                </button>
               </div>
             </article>
             {spreadSurahs.length > 1 ? (
@@ -1232,6 +1212,15 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
           </div>
         </div>
       </div>
+
+      {story ? (
+        <Moment
+          data={story.data}
+          t={{ surah: data.storyCopy }}
+          highlight={story.highlight}
+          onClose={() => setStory(null)}
+        />
+      ) : null}
 
       {/* Background picker: the offered paintings and Plain. */}
       {backdropOpen ? (

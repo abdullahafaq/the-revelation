@@ -3,14 +3,14 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { Verse } from '@/lib/qf/types';
-import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
+import type { MomentData, ReaderCopy } from '@/lib/reader/types';
 import { fill } from '@/lib/text/template';
 import styles from './Moment.module.css';
 import { RevelationTimeline } from './RevelationTimeline';
 
 interface MomentProps {
-  data: ReaderData;
-  t: ReaderCopy;
+  data: MomentData;
+  t: Pick<ReaderCopy, 'surah'>;
   /** The ayah the Moment asks the reader to listen for, when it is on screen. */
   highlight: Verse | null;
   onClose(): void;

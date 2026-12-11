@@ -7,6 +7,8 @@
 }
 
 .eras {
+  /* Room under the era names for the marker's year, so the two never collide near 610 or 632. */
+  margin-bottom: 14px;
   display: grid;
   grid-template-columns: var(--hijrah) 1fr;
   color: var(--on-dark-muted);
@@ -66,7 +68,7 @@
 
 .markerLabel {
   position: absolute;
-  bottom: 22px;
+  bottom: 16px;
   left: 50%;
   color: var(--gold-300);
   font-size: var(--text-sm);

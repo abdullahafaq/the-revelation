@@ -56,6 +56,14 @@ interface Moment {
   listen: string[];
 }
 
+/** What the Moment (a surah's story presentation) needs: the reader passes its whole data, Recite's
+ * mushaf just this, loaded on demand (D-124). */
+export interface MomentData {
+  surah: Pick<ReaderData['surah'], 'name' | 'meaning' | 'place' | 'versesCount' | 'revealed'>;
+  story: Pick<ReaderData['story'], 'moment' | 'behind'>;
+  image: ReaderImage;
+}
+
 export interface ReaderData {
   surah: {
     number: number;
