@@ -296,22 +296,10 @@ export function Reader({ data, t }: ReaderProps) {
       store.getBookmarks().catch((): string[] => []),
       store.getLastSession().catch(() => null),
       store.getReadSurahs(),
-      store.getSeenMoments(),
       store.getGoal(),
-    ]).then(([savedPrefs, savedBookmarks, session, readSurahs, seenMoments, savedGoal]) => {
+    ]).then(([savedPrefs, savedBookmarks, session, readSurahs, savedGoal]) => {
       if (!live) return;
-      // Arriving for the story sheet (#story, from Today), a note (#note-N, from Feelings), or tafsir (#tafsir-N, from They Ask You) is not the moment to show the Moment.
-      const askedForStory = isStoryHash(window.location.hash) && data.story.behind.length > 0;
-      const askedForNote = noteFromHash(window.location.hash, surah.versesCount) !== null;
-      const askedForTafsir = tafsirFromHash(window.location.hash, surah.versesCount) !== null;
-      if (
-        hasMoment &&
-        !askedForStory &&
-        !askedForNote &&
-        !askedForTafsir &&
-        !seenMoments.includes(surah.number)
-      )
-        setMomentOpen(true);
+      // The Moment never opens by itself (D-120): every surah has one, and opening it on each first visit got in the way of reading.
       setPrefs(savedPrefs);
       setPrefsLoaded(true);
       setBookmarks(mergeLoaded(savedBookmarks, touched.current));
@@ -322,7 +310,7 @@ export function Reader({ data, t }: ReaderProps) {
     return () => {
       live = false;
     };
-  }, [store, home, surah.number, surah.versesCount, hasMoment, data.story.behind.length]);
+  }, [store, home]);
 
   // The Moment's "listen for" ayah may sit past the first 50; fetch its page while the Moment opens.
   const highlightAyah = data.story.moment ? (parseVerseKey(data.story.moment.highlight)?.from ?? null) : null;
@@ -793,14 +781,16 @@ export function Reader({ data, t }: ReaderProps) {
         playing={recitation.state === 'playing'}
         onListen={() => recitation.toggle(firstKey)}
         story={
-          data.story.behind.length > 0
-            ? { label: t.surah.storyBehindButton, onOpen: () => openSheet({ kind: 'story' }) }
-            : null
+          hasMoment
+            ? { label: t.surah.watchStoryButton, onOpen: () => setMomentOpen(true) }
+            : data.story.behind.length > 0
+              ? { label: t.surah.storyBehindButton, onOpen: () => openSheet({ kind: 'story' }) }
+              : null
         }
         info={{ label: t.surah.surahInfoButton, onOpen: () => openSheet({ kind: 'info' }) }}
         ambient={{ label: t.surah.ambientHeroButton, onOpen: openAmbient }}
         tip={
-          // After the first visit's Moment, if it opens, so the tip is seen in front of the reader, not under it.
+          // Never under the Moment, so the tip is seen in front of the reader.
           coachTip && prefsLoaded && !momentOpen ? (
             <CoachTip
               label={t.coachTip.label}

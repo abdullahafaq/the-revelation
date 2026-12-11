@@ -1,8 +1,32 @@
 {
   "number": 76,
   "status": "draft",
-  "line": "The righteous who feed others for Allah's sake.",
+  "line": "Two paths, grateful or ungrateful, and the rewards waiting for the righteous.",
+  "short": "the human being",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Ibn Ashur holds it Makkan by the soundest opinion; it is traditionally counted among the Madinan surahs. It reminds people that they came from nothing, sets out the paths of gratitude and ingratitude, and tells the Prophet ﷺ to stay patient.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The Prophet ﷺ used to recite this surah, with al-Sajdah, in the dawn prayer on Fridays.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~624",
+    "stage": "Building Madinah",
+    "happening": "The message was meeting rejection from those who denied the Resurrection, and the Prophet ﷺ was told to stay patient.",
+    "known": false,
+    "highlight": "76:3",
+    "listen": [
+      "Brought from nothing into being",
+      "Two paths: thanks or denial",
+      "The reward of the righteous"
+    ],
+    "prompt": "What blessing today could you thank Allah for that you usually overlook?"
+  }
 }

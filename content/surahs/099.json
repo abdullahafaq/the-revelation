@@ -1,8 +1,33 @@
 {
   "number": 99,
   "status": "draft",
-  "line": "The day the earth tells its news.",
+  "line": "Revealed to answer those who mocked the idea that scattered bodies could rise for judgment.",
+  "short": "the earth's news",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah answers polytheists who denied the Resurrection and mocked the thought that scattered bodies could be gathered for judgment. Ibn Ashur holds it Makkan on the soundest view; it is traditionally counted among the Madinan surahs.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Its close sets out a rule of exact justice: every deed, however tiny, will be seen.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "99:7-8"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~625",
+    "stage": "Building Madinah",
+    "happening": "Many still denied the Resurrection and mocked the idea that bodies turned to dust could be raised and judged.",
+    "known": false,
+    "highlight": "99:7",
+    "listen": [
+      "The earth telling its news",
+      "People coming out in scattered groups",
+      "Every atom's weight of deeds seen"
+    ],
+    "prompt": "Which small good deed could you do today, knowing nothing is too small?"
+  }
 }

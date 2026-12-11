@@ -1,33 +1,29 @@
 {
   "number": 18,
   "status": "draft",
-  "line": "Makkah; answers questions Quraysh asked to test the Prophet ﷺ.",
-  "short": "three questions",
+  "line": "Answers questions Quraysh posed to test the Prophet ﷺ, after a delay in revelation.",
+  "short": "the three questions",
   "chapter": 6,
   "image": "scene.taif-dusk",
   "behind": [
     {
-      "text": "Quraysh sent two men to the rabbis of Yathrib, who suggested three questions: young men who disappeared, a great traveller, and the spirit. Al-Kahf answers the first two.",
-      "source": "Ibn Ishaq, Sirah; cited in Ibn Kathir, Tafsir"
+      "text": "Quraysh, after consulting Jewish rabbis, tested the Prophet ﷺ with three questions: the youths who vanished, a great traveller, and the soul. The surah came all at once, answering the first two; the soul is answered in 17:85.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
     },
     {
-      "text": "Asked the three questions, the Prophet ﷺ said he would answer tomorrow without saying 'if Allah wills', and revelation was delayed.",
-      "source": "Ibn Ishaq, Sirah",
+      "text": "The Prophet ﷺ promised an answer without saying 'if Allah wills', and revelation was delayed, three days by some reports, fifteen by others.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
       "verses": "18:23-24"
     }
   ],
   "moment": {
     "place": "Makkah",
-    "year": "~617",
-    "stage": "Middle Makkah",
-    "happening": "Quraysh were looking for ways to show the Prophet ﷺ was not a true messenger.",
+    "year": "~619",
+    "stage": "Late Makkah",
+    "happening": "Quraysh were testing the Prophet ﷺ with questions. When revelation was delayed, he was distressed.",
     "known": true,
-    "highlight": "18:10",
-    "listen": [
-      "Young people holding to faith in a hostile town",
-      "Wealth that does not last",
-      "Knowledge beyond what we can see"
-    ],
-    "prompt": "The young men left everything for their faith. What would be hard for you to let go of?"
+    "highlight": "18:23",
+    "listen": ["Faith against the world", "Wealth that does not last", "Knowledge beyond our sight"],
+    "prompt": "When you plan tomorrow, how often do you leave room for Allah's will?"
   }
 }

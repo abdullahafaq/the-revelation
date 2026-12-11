@@ -1,33 +1,33 @@
 {
   "number": 96,
   "status": "draft",
-  "line": "The first revelation, in Cave Hira, ~610.",
+  "line": "The first words of the Quran, given in the Cave of Hira, and a later warning to one who blocked prayer.",
   "short": "the first word",
   "chapter": 1,
   "image": "scene.hira-night",
   "behind": [
     {
-      "text": "The first five verses came in the cave with the command: Read. He returned home shaken, and his wife Khadijah comforted him. Verses 6–19 are reported to concern Abu Jahl, who tried to stop him praying at the Kaaba.",
-      "source": "Sahih al-Bukhari, Book of Revelation (Aisha); Sahih Muslim (Abu Hurayrah, on Abu Jahl)"
+      "text": "The first five ayahs were the very first revelation of the Quran, given to the Prophet ﷺ in the Cave of Hira during Ramadan. They opened his mission with a command to read, and honoured the pen, knowledge, and the human being's creation from a clot.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com); Sahih al-Bukhari 3 (Aishah)"
     },
     {
-      "text": "Abu Jahl threatened to stop the Prophet ﷺ from praying at the Kaaba.",
-      "source": "Sahih Muslim (Abu Hurayrah)",
+      "text": "These ayahs came later. They answer the arrogance of one disbeliever, most likely Abu Jahl, who tried to stop the Prophet ﷺ from praying, and they tell the Prophet ﷺ to keep worshipping and draw near to Allah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
       "verses": "96:6-19"
     }
   ],
   "moment": {
-    "place": "Makkah",
-    "year": "~610",
+    "place": "Cave of Hira",
+    "year": "610",
     "stage": "The very first revelation",
-    "happening": "Muhammad ﷺ, about forty, often withdrew to a cave on Mount Hira to reflect. Makkah was a busy trading town that worshipped many idols.",
+    "happening": "In the month of Ramadan, the first words of the Quran came to the Prophet ﷺ in the Cave of Hira, beginning his mission.",
     "known": true,
     "highlight": "96:1",
     "listen": [
-      "Reading and learning as a gift",
-      "People created from something tiny",
-      "Do not obey arrogance: bow down and draw near"
+      "The command to read",
+      "The gift of the pen and knowledge",
+      "Staying close to Allah despite threats"
     ],
-    "prompt": "The first word was Read. What would you like to learn more about this Ramadan?"
+    "prompt": "The first command was to read. What will you set yourself to learn?"
   }
 }

@@ -1,8 +1,38 @@
 {
   "number": 44,
   "status": "draft",
-  "line": "Makkah; the smoke, and a blessed night of revelation.",
+  "line": "Came after long mockery led the Prophet ﷺ to pray for hardship on Makkah, warning of a smoke.",
+  "short": "the smoke",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "Most scholars hold it Makkan. After the polytheists mocked the Prophet ﷺ for a long time, he prayed for a severe affliction on them. The surah confirms that prayer, warning of a smoke and famine, and points to Pharaoh's people as an example.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Ibn Ashur links the warned smoke to the famine that struck Makkah after the Muslims had emigrated to Madinah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "44:10-16"
+    },
+    {
+      "text": "It also honours the blessed night on which the Quran was first sent down.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "44:3"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~618",
+    "stage": "The boycott years",
+    "happening": "The polytheists' mockery had gone on for a long time, and the Prophet ﷺ prayed that a severe hardship would come upon them.",
+    "known": true,
+    "highlight": "44:10",
+    "listen": [
+      "A warning before it is too late",
+      "The blessed night of revelation",
+      "Waiting patiently for the outcome"
+    ],
+    "prompt": "What warning in your life have you kept putting off?"
+  }
 }

@@ -1,8 +1,34 @@
 {
   "number": 23,
   "status": "draft",
-  "line": "Makkah; the qualities of those who truly succeed.",
+  "line": "A late Makkan portrait of the believers who succeed, and a warning to the proud.",
+  "short": "the believers succeed",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Makkan by agreement, it opens by declaring that the believers succeed and lists the qualities that bring that success. It then argues for Allah's oneness and the Resurrection from human creation and the stories of earlier prophets.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The polytheists are told they are repeating the path of earlier nations: they admit Allah's lordship yet keep partners with Him and reject a messenger they know to be truthful.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "23:62-95"
+    },
+    {
+      "text": "The Prophet ﷺ is consoled and told to overlook his people's ill-treatment.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "23:96-98"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah",
+    "happening": "The Prophet ﷺ faced the arrogance of the polytheists, who admitted Allah as Lord yet held to their idols and rejected him.",
+    "known": false,
+    "highlight": "23:1",
+    "listen": ["What true success looks like", "Life was not made in vain", "Overlook what hurts you"],
+    "prompt": "Which one quality from this surah's opening would you most like to grow in?"
+  }
 }

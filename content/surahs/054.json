@@ -1,8 +1,29 @@
 {
   "number": 54,
   "status": "draft",
-  "line": "Makkah; the moon split, and nations that were warned.",
+  "line": "Came after Makkah demanded a miracle and saw the moon split, yet still denied it.",
+  "short": "the moon split",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "The Makkan polytheists challenged the Prophet ﷺ to show a miracle, and the moon was split. The surah records that they denied it even after seeing it. Ibn Ashur places the opening passage around the eighth year of Prophethood.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It recalls Noah's people, 'Ad and Thamud, and warns that the Makkans would be routed in battle, a prophecy fulfilled at Badr.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "54:45"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~617",
+    "stage": "Middle Makkah",
+    "happening": "The polytheists demanded a miracle from the Prophet ﷺ. The moon was split before them, and still they turned away.",
+    "known": true,
+    "highlight": "54:1",
+    "listen": ["The Hour has drawn near", "A Quran made easy to remember", "Lessons from nations before"],
+    "prompt": "What clear sign have you seen and still explained away?"
+  }
 }

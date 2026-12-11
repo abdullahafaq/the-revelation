@@ -1,8 +1,33 @@
 {
   "number": 104,
   "status": "draft",
-  "line": "Makkah; the slanderer who counts his wealth.",
+  "line": "Revealed about wealthy Quraysh chiefs who mocked and slandered the early Muslims.",
+  "short": "the slanderer",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "The surah addresses a group of wealthy Quraysh chiefs, among them al-Walid ibn al-Mughirah and Umayyah ibn Khalaf, who set out to ridicule and slander the early Muslims, trusting their wealth to shield them.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It singles out hoarding: counting wealth again and again, as if it could keep a person alive or safe.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "104:2-3"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "Wealthy chiefs of Quraysh were mocking and slandering the early Muslims, confident their riches would protect them.",
+    "known": true,
+    "highlight": "104:1",
+    "listen": [
+      "The harm of mockery and slander",
+      "Wealth cannot make anyone last",
+      "A fire that reaches the heart"
+    ],
+    "prompt": "When did your words hurt someone, and how could you repair it?"
+  }
 }

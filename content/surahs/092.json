@@ -1,8 +1,29 @@
 {
   "number": 92,
   "status": "draft",
-  "line": "Early Makkah; giving and holding back.",
+  "line": "Came amid early Makkah's divide between generous believers and miserly deniers.",
+  "short": "two kinds of striving",
   "chapter": 2,
   "image": "scene.makkah-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah speaks to the early conflict between generous believers and miserly polytheists. It says human effort runs two opposite ways: an easy path for the giving and God-fearing, and a hard path for the stingy.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Its close says the pious give not to repay any favour, but seeking the face of their Lord, the Most High.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "92:19-21"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~611",
+    "stage": "Early Makkah",
+    "happening": "In the early years, believers who gave generously stood against polytheists who held tightly to their wealth.",
+    "known": false,
+    "highlight": "92:4",
+    "listen": ["Two ways of striving", "Wealth cannot save the miser", "Giving only for your Lord"],
+    "prompt": "When you give, whose approval are you hoping for?"
+  }
 }

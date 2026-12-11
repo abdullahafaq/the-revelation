@@ -4,9 +4,9 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { Verse } from '@/lib/qf/types';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
-import { ordinal } from '@/lib/text/ordinal';
 import { fill } from '@/lib/text/template';
 import styles from './Moment.module.css';
+import { RevelationTimeline } from './RevelationTimeline';
 
 interface MomentProps {
   data: ReaderData;
@@ -16,19 +16,26 @@ interface MomentProps {
   onClose(): void;
 }
 
+interface Paragraph {
+  text: string;
+  source: string;
+  verses: string | null;
+}
+
 interface Step {
   kicker: string;
   title: string;
   text?: string;
+  paragraphs?: Paragraph[];
   list?: string[];
-  source?: string;
-  map?: boolean;
+  timeline?: boolean;
   ayah?: boolean;
 }
 
 /**
- * D-Moment: on the first visit to a surah that has one, its scene of revelation in five steps,
- * full screen over the painting. Skipping or finishing marks it seen; the story sheet replays it.
+ * D-Moment: on the first visit to a surah that has one, its scene of revelation, full screen over
+ * the painting. Three steps, each one idea (D-120): when (with the timeline), why, and what to
+ * listen for. Skipping or finishing marks it seen; the story sheet replays it.
  */
 export function Moment({ data, t, highlight, onClose }: MomentProps) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -44,40 +51,32 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
   }, []);
 
   if (!moment) return null;
-  const place = surah.place === 'madinah' ? s.placeMadinah : s.placeMakkah;
-  const why = data.story.behind.find((p) => p.verses === null) ?? data.story.behind[0];
+  // The surah-wide paragraph first, then one about particular ayahs: two at most, so the step stays one idea.
+  const why = [...data.story.behind]
+    .sort((a, b) => Number(a.verses !== null) - Number(b.verses !== null))
+    .slice(0, 2)
+    .map((p) => ({ ...p, source: fill(s.momentSource, { source: p.source }) }));
   const steps: Step[] = [
     {
       kicker: fill(s.momentWhenWhereKicker, { surah: surah.name }),
       title: fill(s.momentWhenWhereTitle, { place: moment.place, year: moment.year }),
-      text: fill(s.momentStage, { stage: moment.stage }),
-      map: true,
-    },
-    {
-      kicker: fill(s.momentHappeningKicker, { surah: surah.name }),
-      title: s.momentHappeningTitle,
       text: moment.happening,
+      timeline: true,
     },
     {
       kicker: fill(s.momentWhyKicker, { surah: surah.name }),
       title: moment.known ? s.momentWhyTitleKnown : s.momentWhyTitleUnknown,
-      ...(why ? { text: why.text, source: fill(s.momentSource, { source: why.source }) } : {}),
+      paragraphs: why,
     },
     {
-      kicker: fill(s.momentListenKicker, { surah: surah.name }),
-      title: s.momentListenTitle,
-      list: moment.listen,
-      ayah: true,
-    },
-    {
-      kicker: fill(s.momentAboutKicker, { surah: surah.name }),
+      kicker: s.momentListenKicker,
       title: fill(s.nameMeaning, { name: surah.name, meaning: surah.meaning }),
-      text: fill(s.momentAboutText, {
-        hook: data.story.line ?? '',
+      text: fill(s.momentAbout, {
         era: surah.place === 'madinah' ? s.eraMadani : s.eraMakkan,
         n: surah.versesCount,
-        ordinal: ordinal(surah.revealed),
-      }).trim(),
+      }),
+      list: moment.listen,
+      ayah: true,
     },
   ];
   const current = steps[step] ?? steps[0];
@@ -109,6 +108,7 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
           <img src={data.image.src} alt="" className={styles.image} />
         </picture>
         <div className={styles.shade} />
+        <div className={styles.veil} />
       </div>
       <div className={styles.top}>
         <div className={styles.segments} aria-hidden="true">
@@ -127,6 +127,22 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
         <p className={styles.kicker}>{current.kicker}</p>
         <h2 className={styles.title}>{current.title}</h2>
         {current.text ? <p className={styles.text}>{current.text}</p> : null}
+        {current.timeline ? (
+          <RevelationTimeline
+            t={s}
+            year={moment.year}
+            stage={moment.stage}
+            place={surah.place}
+            revealed={surah.revealed}
+          />
+        ) : null}
+        {current.paragraphs?.map((p) => (
+          <div key={p.text} className={styles.paragraph}>
+            {p.verses ? <span className={styles.verses}>{p.verses}</span> : null}
+            <p className={styles.text}>{p.text}</p>
+            <p className={styles.source}>{p.source}</p>
+          </div>
+        ))}
         {current.list ? (
           <ul className={styles.list}>
             {current.list.map((item) => (
@@ -134,19 +150,17 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
             ))}
           </ul>
         ) : null}
-        {current.source ? <p className={styles.source}>{current.source}</p> : null}
+        {current.ayah && highlight ? (
+          <figure className={styles.ayah}>
+            <p lang="ar" dir="rtl" className={styles.ayahArabic}>
+              {highlight.text}
+            </p>
+            <figcaption className={styles.ayahTranslation}>
+              {highlight.translation} <span className={styles.ayahKey}>({highlight.key})</span>
+            </figcaption>
+          </figure>
+        ) : null}
       </div>
-      {current.ayah && highlight ? (
-        <div className={styles.ayah}>
-          <p lang="ar" dir="rtl" className={styles.ayahArabic}>
-            {highlight.text}
-          </p>
-          <p className={styles.ayahTranslation}>
-            {highlight.translation} <span className={styles.ayahKey}>({highlight.key})</span>
-          </p>
-        </div>
-      ) : null}
-      {current.map ? <MomentMap t={s} place={place} /> : null}
       <div className={styles.bottom}>
         <button
           type="button"
@@ -164,45 +178,5 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
         </button>
       </div>
     </dialog>
-  );
-}
-
-/** Board step 1: western Arabia with the surah's city lit; the sea is navy, never blue (DESIGN §1). */
-function MomentMap({ t, place }: { t: ReaderCopy['surah']; place: string }) {
-  const madinah = place === t.placeMadinah;
-  return (
-    <svg
-      role="img"
-      aria-label={fill(t.momentMapLabel, { place })}
-      viewBox="0 0 300 360"
-      className={styles.map}
-    >
-      <defs>
-        <radialGradient id="moment-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="var(--gold-400)" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="var(--gold-400)" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <path
-        d="M0 0 L120 0 C126 60 132 110 140 160 C150 220 158 280 168 360 L0 360 Z"
-        className={styles.sea}
-      />
-      <path d="M120 0 C126 60 132 110 140 160 C150 220 158 280 168 360" className={styles.coast} />
-      <text x="40" y="200" className={styles.mapNote}>
-        {t.momentMapSea}
-      </text>
-      <circle cx={madinah ? 200 : 212} cy={madinah ? 70 : 290} r="46" fill="url(#moment-glow)" />
-      <circle cx="212" cy="290" r="6" className={styles.city} />
-      <circle cx="200" cy="70" r="6" className={styles.city} />
-      <text x="224" y="295" className={styles.cityName}>
-        {t.placeMakkah}
-      </text>
-      <text x="212" y="75" className={styles.cityName}>
-        {t.placeMadinah}
-      </text>
-      <text x="150" y="340" className={styles.mapNote}>
-        {t.momentMapRegion}
-      </text>
-    </svg>
   );
 }

@@ -1,8 +1,34 @@
 {
   "number": 59,
   "status": "draft",
-  "line": "Madinah; after the exile of Banu Nadir, ~625.",
+  "line": "Came after Banu al-Nadir were made to leave their stronghold near Madinah.",
+  "short": "the exile",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "Madinan by consensus. It came straight after the Jewish tribe of Banu al-Nadir were expelled from their fortified homes near Madinah in the fourth year after the Hijrah. It sets out how property gained without fighting is shared, and exposes the hypocrites who made them false promises.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These ayahs set out how property taken without fighting is divided, naming the Emigrants, the Helpers and the poor among those who receive it.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "59:6-10"
+    },
+    {
+      "text": "The Prophet ﷺ encouraged reading these closing ayahs, a list of Allah's names, on waking and before sleep, describing them as a protection.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "59:22-24"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~625",
+    "stage": "Building Madinah",
+    "happening": "Banu al-Nadir had just been expelled from their stronghold near Madinah, and the hypocrites' promises of help to them had proved empty.",
+    "known": true,
+    "highlight": "59:2",
+    "listen": ["Everything glorifies Allah", "Sharing with those in need", "The beautiful names of Allah"],
+    "prompt": "Who in your life could use a share of what you have been given?"
+  }
 }

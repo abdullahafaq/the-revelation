@@ -1,8 +1,29 @@
 {
   "number": 51,
   "status": "draft",
-  "line": "Makkah; winds, provision and the guests of Ibrahim.",
+  "line": "Answered Makkah's mockery of the Resurrection with oaths, signs in creation and past nations.",
+  "short": "the scattering winds",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It came to counter the Makkan polytheists, who denied and mocked the Day of Resurrection and the Prophet's ﷺ mission. It swears by forces of nature, points to creation, and recalls nations that were destroyed.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It praises the God-conscious who slept little at night, sought forgiveness before dawn and gave of their wealth.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "51:16-19"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~618",
+    "stage": "The boycott years",
+    "happening": "The Makkan polytheists were denying and openly mocking the idea of a Day of Resurrection, and rejecting the Prophet's ﷺ mission.",
+    "known": false,
+    "highlight": "51:5",
+    "listen": ["The promise is true", "Seeking forgiveness before dawn", "Created to worship"],
+    "prompt": "What is one small habit of the night or dawn you could begin?"
+  }
 }

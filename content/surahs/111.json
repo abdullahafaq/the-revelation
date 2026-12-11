@@ -1,27 +1,32 @@
 {
   "number": 111,
   "status": "draft",
-  "line": "Early Makkah; about Abu Lahab, an uncle who opposed the Prophet ﷺ.",
-  "short": "the call from as-Safa",
+  "line": "Revealed after Abu Lahab cursed the Prophet ﷺ for warning Quraysh from Mount Safa.",
+  "short": "the call from Safa",
   "chapter": 2,
   "image": "scene.makkah-night",
   "behind": [
     {
-      "text": "He climbed the hill of as-Safa and called the clans of Quraysh by name. When he warned them, his uncle Abu Lahab cursed him and asked if that was why they had been gathered. This surah was then revealed.",
-      "source": "Sahih al-Bukhari 4770 (Ibn Abbas)"
+      "text": "The Prophet ﷺ climbed Mount Safa to deliver his warning to Quraysh. His uncle Abu Lahab cursed him in front of them, and the surah came straight after. It is the only surah that condemns a living opponent of the Prophet ﷺ by name.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com); Sahih al-Bukhari 4971 (Ibn Abbas)"
+    },
+    {
+      "text": "His wife, Umm Jamil, shares his fate for helping in his hostility, carrying tales and thorns to harm the Prophet ﷺ.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "111:4-5"
     }
   ],
   "moment": {
-    "place": "Makkah",
+    "place": "Mount Safa",
     "year": "~613",
-    "stage": "The first public call",
-    "happening": "After about three years of quiet invitation, the Prophet ﷺ was told to warn his nearest kin (26:214).",
+    "stage": "Early Makkah",
+    "happening": "The Prophet ﷺ had begun warning Quraysh openly, and his own uncle answered with a public curse.",
     "known": true,
     "highlight": "111:1",
     "listen": [
-      "Wealth and status cannot save a person",
-      "Abu Lahab and his wife, named plainly",
-      "What open hostility to the truth leads to"
+      "Wealth and children cannot save",
+      "Hostility to the truth backfires",
+      "Abu Lahab and his wife, named plainly"
     ],
     "prompt": "What gives you courage to say what is true, even to family?"
   }

@@ -1,8 +1,28 @@
 {
   "number": 114,
   "status": "draft",
-  "line": "Seeking refuge in the Lord of mankind.",
+  "line": "Words for seeking refuge from the quiet whispers that corrupt the heart.",
+  "short": "mankind",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Most count it Makkan, revealed right after al-Falaq. It taught the Prophet ﷺ to seek protection from subtle, inward evils that corrupt the hearts of the people he was calling to faith.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~613",
+    "stage": "The public call",
+    "happening": "As the Prophet ﷺ called people to faith, subtle whispers worked to corrupt the hearts he was trying to reach.",
+    "known": false,
+    "highlight": "114:4",
+    "listen": [
+      "The Lord, King and God of people",
+      "The whisperer who slinks away",
+      "Whispers from jinn and from people"
+    ],
+    "prompt": "Which recurring whisper in your mind needs answering with this surah?"
+  }
 }

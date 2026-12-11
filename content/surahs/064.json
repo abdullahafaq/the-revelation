@@ -1,8 +1,29 @@
 {
   "number": 64,
   "status": "draft",
-  "line": "Madinah; the day of mutual loss and gain.",
+  "line": "For believers whose own families held them back from migrating to Madinah.",
+  "short": "loss and gain",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "Madinan by consensus. It addressed believers who wanted to migrate but were held back by their own spouses and children in Makkah, and made clear that this opposition was a trial. Around that, it affirms Allah's rule over all things and the certainty of the Resurrection.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These ayahs warn that a spouse or child can stand in the way of faith, call wealth and children a trial, and console believers for wealth the disbelievers had taken from them.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "64:14-15"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~628",
+    "stage": "Building Madinah",
+    "happening": "Some believers in Makkah wanted to migrate, but their own spouses and children stood in their way.",
+    "known": true,
+    "highlight": "64:14",
+    "listen": ["The day of loss and gain", "Family and wealth as a test", "Giving from what you have"],
+    "prompt": "Does anyone you love hold you back from something good?"
+  }
 }

@@ -1,8 +1,29 @@
 {
   "number": 91,
   "status": "draft",
-  "line": "Makkah; the soul and the one who purifies it.",
+  "line": "Came to teach Makkah that success lies in a purified soul, not in lineage or wealth.",
+  "short": "the purified soul",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Opening with oaths by the sun, moon, day, night, sky and earth, the surah teaches that salvation rests on the purity of the soul, not on the lineage or wealth that Makkans prized.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It warns the polytheists with Thamud, who denied their messenger and killed the she-camel, and were destroyed.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "91:11-15"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "Makkah measured people by lineage and wealth, and the polytheists were rejecting the Messenger sent to them.",
+    "known": false,
+    "highlight": "91:9",
+    "listen": ["Oaths by sun and moon", "Purify the soul and succeed", "Thamud and the she-camel"],
+    "prompt": "What is one habit that is quietly cleaning, or clouding, your heart?"
+  }
 }

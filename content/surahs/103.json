@@ -1,8 +1,28 @@
 {
   "number": 103,
   "status": "draft",
-  "line": "Three verses on time, faith and patience.",
+  "line": "Three ayahs summing up the whole message: the way out of loss.",
+  "short": "by time",
   "chapter": 2,
   "image": "scene.makkah-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It came early in the mission, about thirteenth in order, as a short summary of the whole message: all people are in loss except those with faith and good deeds, who urge each other to truth and patience.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~612",
+    "stage": "Early Makkah",
+    "happening": "Early in the mission, before much of the Quran had come, this surah set out the whole message in one brief formula.",
+    "known": false,
+    "highlight": "103:3",
+    "listen": [
+      "Time passing and human loss",
+      "Faith joined with good deeds",
+      "Urging each other to truth and patience"
+    ],
+    "prompt": "Who reminds you of truth and patience, and whom do you remind?"
+  }
 }

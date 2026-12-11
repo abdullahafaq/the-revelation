@@ -1,8 +1,29 @@
 {
   "number": 2,
   "status": "draft",
-  "line": "The first long surah of Madinah, revealed in parts over many years.",
+  "line": "The first surah of Madinah, shaping a new community over nearly a decade of revelation.",
+  "short": "building a community",
   "chapter": 7,
   "image": "scene.hijrah-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "Revelation began in the first year after the Hijrah, making it the first surah of Madinah, and continued for most of the Madinan years. Its laws on worship, family, money and justice gave the new community its shape.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These verses concern the change of the qiblah, which Ibn Ashur reads as a sign that the faith of Abraham, builder of the Kaʿbah, was being restored.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "2:142-150"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~622",
+    "stage": "Early Madinah",
+    "happening": "The Muslims had just settled in Madinah. A new community was forming, and it needed guidance for prayer, fasting, family life and fair dealing.",
+    "known": true,
+    "highlight": "2:143",
+    "listen": ["Who truly believes", "The faith of Abraham", "Laws for a just community"],
+    "prompt": "Which part of your daily life most needs a clearer rule to live by?"
+  }
 }

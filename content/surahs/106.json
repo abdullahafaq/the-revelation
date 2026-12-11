@@ -1,8 +1,28 @@
 {
   "number": 106,
   "status": "draft",
-  "line": "Makkah; the trade journeys of winter and summer.",
+  "line": "A call to Quraysh to worship the Lord of the Kaaba, who kept their journeys safe and fed them.",
+  "short": "for Quraysh",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Early in the mission, it addressed Quraysh, whose winter and summer trade journeys were safe because of the Kaaba's sanctity, yet who did not worship its Lord. Ubayy ibn Ka'b and Umar reportedly treated it and al-Fil as one unit.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~613",
+    "stage": "The public call",
+    "happening": "Quraysh lived well from trade protected by the Kaaba's sanctity, safe from fear and hunger, yet did not worship the Lord of that House.",
+    "known": false,
+    "highlight": "106:3",
+    "listen": [
+      "Safe journeys in winter and summer",
+      "Fed in hunger, safe from fear",
+      "Gratitude shown through worship"
+    ],
+    "prompt": "Which daily comfort could become a reason to thank Allah today?"
+  }
 }

@@ -1,8 +1,24 @@
 {
   "number": 101,
   "status": "draft",
-  "line": "Makkah; the striking hour and the scales.",
+  "line": "Revealed early in Makkah to make the Day of Judgment vivid to those who mocked it.",
+  "short": "the striking hour",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It came early in the mission, about thirtieth in order, to answer polytheists who denied and mocked the Resurrection. Its strong images make that Day feel close and real.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "Early in the mission, many in Makkah denied the Resurrection and laughed at the idea of being raised and judged.",
+    "known": false,
+    "highlight": "101:6",
+    "listen": ["People like scattered moths", "Mountains like carded wool", "Deeds weighed on the scales"],
+    "prompt": "If your deeds were weighed tonight, what would you want on the scale?"
+  }
 }

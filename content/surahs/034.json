@@ -1,8 +1,33 @@
 {
   "number": 34,
   "status": "draft",
-  "line": "Makkah; the kingdom of Sheba and the gifts it forgot.",
+  "line": "Revealed, Muqatil reports, after Abu Sufyan mocked the idea of life after death.",
+  "short": "Saba and gratitude",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "Makkan by near-consensus. It answers the polytheists who denied the Resurrection, contrasting Dawud and Sulayman, who were given much and stayed grateful, with the people of Saba, whose kingdom was scattered when they grew arrogant toward Allah's blessings.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Muqatil reports that Abu Sufyan mocked the idea of a life after death, and that this surah was revealed in response.",
+      "source": "Report of Muqatil, cited by Ibn Ashur"
+    },
+    {
+      "text": "Worldly comfort, the surah says, should bring people closer to Allah rather than lull them into pride.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "34:31-39"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~618",
+    "stage": "The boycott years",
+    "happening": "Leading Makkans, Abu Sufyan among them, mocked the idea that people would live again after death.",
+    "known": true,
+    "highlight": "34:3",
+    "listen": ["The Hour will surely come", "Gratitude keeps blessings", "Wealth should bring us nearer"],
+    "prompt": "Which of your blessings would you hate to lose, and how do you thank Allah for it?"
+  }
 }

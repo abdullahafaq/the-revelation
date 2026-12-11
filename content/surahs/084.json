@@ -1,8 +1,29 @@
 {
   "number": 84,
   "status": "draft",
-  "line": "Makkah; the sky torn apart, and each soul's toil.",
+  "line": "Came to affirm the Hereafter, which the polytheists of Makkah kept denying.",
+  "short": "the sky torn apart",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah affirms the Hereafter the polytheists denied. It describes the sky splitting before the Hour, the hard journey of every person toward their Lord, and the record of deeds given in the right hand or behind the back.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Its recitation includes a prostration, which the Prophet ﷺ practised, and the early believers prostrated on hearing it.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "84:21"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah",
+    "happening": "The polytheists of Makkah kept denying the Hereafter and the meeting with their Lord that the Prophet ﷺ warned them of.",
+    "known": false,
+    "highlight": "84:6",
+    "listen": ["Toiling every day toward your Lord", "A record in the right hand", "Allah sees every deed"],
+    "prompt": "What are you toiling toward, and would you be glad to arrive?"
+  }
 }

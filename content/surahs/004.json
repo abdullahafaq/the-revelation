@@ -1,8 +1,29 @@
 {
   "number": 4,
   "status": "draft",
-  "line": "Madinah; family, orphans and justice, after Uhud.",
+  "line": "Laws for a settled community in Madinah, protecting women, orphans and the oppressed.",
+  "short": "rights of the vulnerable",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It came gradually once the community in Madinah was firmly established, expanding the laws on orphans, women and inheritance first outlined in al-Baqarah, and setting rules for justice and authority.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "This verse refers to believers still oppressed in Makkah, showing that part of the surah came before the Conquest.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "4:75"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~628",
+    "stage": "Building Madinah",
+    "happening": "The Muslim community in Madinah was now firmly established, while some believers were still oppressed in Makkah.",
+    "known": false,
+    "highlight": "4:135",
+    "listen": ["Care for orphans and women", "Justice without favour", "Keeping family ties"],
+    "prompt": "Who around you is easy to overlook, and how could you stand up for them?"
+  }
 }

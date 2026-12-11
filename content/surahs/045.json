@@ -1,8 +1,34 @@
 {
   "number": 45,
   "status": "draft",
-  "line": "Makkah; every community kneeling on the Last Day.",
+  "line": "Came in a time of severe confrontation, against following desire and denying the Resurrection.",
+  "short": "the kneeling",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It came during a period of severe confrontation. It draws on signs in creation to show Allah alone is God and that the Resurrection is certain, and it rebukes those who make their own desires their god.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It answers those who said that time alone destroys us, and pictures every community kneeling on the Day of Judgment.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "45:24-28"
+    },
+    {
+      "text": "The believers are told to overlook the offences of the deniers and leave their reckoning to Allah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "45:14"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~618",
+    "stage": "The boycott years",
+    "happening": "The confrontation in Makkah was severe. Some denied any life after death and followed their own desires instead of guidance.",
+    "known": false,
+    "highlight": "45:14",
+    "listen": ["Signs in the heavens and earth", "Forgive and leave it to Allah", "Desire is a poor god"],
+    "prompt": "Which of your choices come from desire rather than conviction?"
+  }
 }

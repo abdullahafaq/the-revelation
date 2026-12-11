@@ -1,8 +1,28 @@
 {
   "number": 102,
   "status": "draft",
-  "line": "Makkah; competing for more distracts you.",
+  "line": "Revealed to rebuke tribes competing over wealth and numbers, even counting their dead.",
+  "short": "piling up more",
   "chapter": 2,
   "image": "scene.makkah-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah addresses tribes of Quraysh boasting about wealth and family numbers, even counting their ancestors' graves. Some held it Madinan and linked it to the Ansar. It warns that every blessing will be asked about.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~612",
+    "stage": "Early Makkah",
+    "happening": "Tribes of Quraysh were competing over wealth and headcounts, extending the contest even to the number of their dead.",
+    "known": false,
+    "highlight": "102:8",
+    "listen": [
+      "Distracted by wanting more",
+      "The certainty of what comes after",
+      "Questioned about every blessing"
+    ],
+    "prompt": "What are you competing for that may not matter on that Day?"
+  }
 }

@@ -1,8 +1,28 @@
 {
   "number": 113,
   "status": "draft",
-  "line": "Seeking refuge in the Lord of daybreak.",
+  "line": "Words given to the Prophet ﷺ for seeking refuge from every kind of harm.",
+  "short": "the daybreak",
   "chapter": 2,
   "image": "scene.makkah-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded on the stronger view, which holds it Makkan. The surah gave the Prophet ﷺ words to seek Allah's protection from the world's evils, seen and hidden. A report about sorcery by Labid ibn al-A'sam led some to call it Madinan.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~613",
+    "stage": "Early Makkah",
+    "happening": "Around the twentieth surah to be revealed, it came as the Prophet ﷺ and his small community faced dangers both open and hidden.",
+    "known": false,
+    "highlight": "113:1",
+    "listen": [
+      "Refuge with the Lord of daybreak",
+      "Protection from the dark of night",
+      "Safety from envy and harm"
+    ],
+    "prompt": "What fear would you like to hand to the Lord of the daybreak?"
+  }
 }

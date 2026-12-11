@@ -1,8 +1,33 @@
 {
   "number": 81,
   "status": "draft",
-  "line": "Early Makkah; the end of the world in vivid images.",
+  "line": "Came early to shake the deniers, and to answer the charge that the Prophet ﷺ was mad.",
+  "short": "the sun rolled up",
   "chapter": 2,
   "image": "scene.makkah-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Counted seventh in order of revelation, the surah describes the collapse of the cosmos before the Hour to shake those who denied the Resurrection, and comforts the Prophet ﷺ.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These ayahs answer the claim that the Prophet ﷺ was possessed, or that the Quran was a devil's speech, affirming that a noble angel brought it.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "81:22-25"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~611",
+    "stage": "Early Makkah",
+    "happening": "Early in the mission, the polytheists of Makkah denied the Resurrection and said the Prophet ﷺ was mad, or that a devil spoke through him.",
+    "known": false,
+    "highlight": "81:22",
+    "listen": [
+      "The world undone before the Hour",
+      "Every deed brought to account",
+      "A noble messenger, not a madman"
+    ],
+    "prompt": "When others misjudge you, what helps you stay steady in what you know is true?"
+  }
 }
