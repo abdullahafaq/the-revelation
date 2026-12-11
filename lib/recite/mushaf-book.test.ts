@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  computeLineScaleX,
   computeLineZoomTransform,
   computeMushafWindow,
   computePageStackThickness,
   formatMushafSessionSummary,
+  isSurahLastLine,
   needsMushafRewindow,
 } from './mushaf-book.ts';
 
@@ -85,5 +87,49 @@ describe('formatMushafSessionSummary', () => {
     expect(formatMushafSessionSummary(5, ['113:2', '113:4'], copy)).toBe(
       '5 verses recited · review 113:2, 113:4',
     );
+  });
+});
+
+describe('computeLineScaleX', () => {
+  it('returns 1 when the line fits inside the available width', () => {
+    expect(computeLineScaleX(320, 360)).toBe(1);
+    expect(computeLineScaleX(360, 360)).toBe(1);
+  });
+
+  it('scales down overflowing lines and clamps at 0.86', () => {
+    expect(computeLineScaleX(400, 360)).toBe(0.9);
+    expect(computeLineScaleX(500, 360)).toBe(0.86);
+  });
+});
+
+describe('isSurahLastLine', () => {
+  const counts = new Map([
+    [98, 8],
+    [99, 8],
+    [100, 11],
+  ]);
+
+  it('returns true only when the last token closes the final ayah of its surah', () => {
+    expect(
+      isSurahLastLine(
+        [
+          { surah: 99, ayah: 8, charType: 'word' },
+          { surah: 99, ayah: 8, charType: 'end' },
+        ],
+        (s) => counts.get(s),
+      ),
+    ).toBe(true);
+
+    expect(
+      isSurahLastLine(
+        [
+          { surah: 99, ayah: 7, charType: 'word' },
+          { surah: 99, ayah: 7, charType: 'end' },
+        ],
+        (s) => counts.get(s),
+      ),
+    ).toBe(false);
+
+    expect(isSurahLastLine([{ surah: 99, ayah: 8, charType: 'word' }], (s) => counts.get(s))).toBe(false);
   });
 });

@@ -1439,21 +1439,30 @@
   --dur-recite-glide: 160ms;
   --dur-recite-scene: 700ms;
 
-  /* Mushaf book (/recite/mushaf): physical hardcover, warm ivory paper, navy ink, fine gold ornament. */
-  --mushaf-cover: var(--navy-800);
-  --mushaf-cover-edge: rgb(217 164 65 / 0.38);
+  /* Mushaf book (/recite/mushaf): warm ivory paper, deep navy ink & linework, gold ornament. */
+  --mushaf-cover: linear-gradient(135deg, #f3ebda 0%, #d8c6a3 100%);
+  --mushaf-cover-edge: rgb(27 26 46 / 0.18);
   --mushaf-stack-bg: repeating-linear-gradient(90deg, #f3e9d4 0 1px, #e3d5b7 1px 2px);
   --mushaf-ribbon: linear-gradient(180deg, var(--gold-300), var(--gold-600));
   --mushaf-paper: #fbf6eb;
   --mushaf-paper-edge: #efe4cc;
-  --mushaf-ink: var(--reader-ar);
-  --mushaf-rule: rgb(184 134 46 / 0.52);
-  --mushaf-rule-inner: rgb(184 134 46 / 0.28);
-  --mushaf-header-bg: rgb(217 164 65 / 0.1);
-  --mushaf-header-ink: var(--gold-700);
-  --mushaf-ayah-wash: rgb(217 164 65 / 0.11);
+  --mushaf-ink: var(--navy-800);
+  --mushaf-line: var(--navy-700);
+  --mushaf-line-soft: rgb(18 20 43 / 0.28);
+  --mushaf-marker: var(--navy-700);
+  --mushaf-ornament-gold: var(--gold-500);
+  --mushaf-ornament-gold-deep: var(--gold-600);
+  --mushaf-gold-tint: rgb(217 164 65 / 0.14);
+  --mushaf-band-bg: rgb(217 164 65 / 0.09);
+  --mushaf-band-w: 9px;
+  --mushaf-corner-size: 22px;
+  --mushaf-rule: rgb(18 20 43 / 0.65);
+  --mushaf-rule-inner: rgb(18 20 43 / 0.35);
+  --mushaf-header-bg: rgb(217 164 65 / 0.12);
+  --mushaf-header-ink: var(--navy-800);
+  --mushaf-ayah-wash: rgb(217 164 65 / 0.14);
   --mushaf-word-glow: rgb(217 164 65 / 0.28);
-  --mushaf-book-shadow: 0 36px 80px -20px rgb(0 0 0 / 0.62), 0 12px 28px -10px rgb(0 0 0 / 0.36);
+  --mushaf-book-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
   --mushaf-spine-right: linear-gradient(
     90deg,
     rgb(27 26 46 / 0.14) 0%,
@@ -1637,6 +1646,8 @@
     --ambient-tr-boost: 0px;
     --ambient-ar-boost-long: 0px;
     --ambient-tr-boost-long: 0px;
+    --mushaf-band-w: 6px;
+    --mushaf-corner-size: 16px;
   }
 }
 

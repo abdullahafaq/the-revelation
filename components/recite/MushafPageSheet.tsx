@@ -1,7 +1,8 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { computeLineScaleX, isSurahLastLine } from '@/lib/recite/mushaf-book';
 import type { MushafPagePayload } from '@/lib/recite/mushaf-lines';
 import { type WordKey, wordKey } from '@/lib/recite/state';
 import { computePillGeometry, type PillGeometry } from '@/lib/recite/tracking';
@@ -10,30 +11,7 @@ import { fill } from '@/lib/text/template';
 import styles from './MushafPageSheet.module.css';
 
 const ARABIC_DIGITS = new Intl.NumberFormat('ar-EG', { useGrouping: false });
-
-/** Small eight-pointed star medallion in our gold & navy palette (no external assets). */
-function CornerStar({ className }: { className?: string | undefined }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      width="16"
-      height="16"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M12 1.5 14.9 6.6 20.5 5.5 17.4 10.6 22.5 12 17.4 13.4 20.5 18.5 14.9 17.4 12 22.5 9.1 17.4 3.5 18.5 6.6 13.4 1.5 12 6.6 10.6 3.5 5.5 9.1 6.6Z"
-        fill="currentColor"
-        fillOpacity="0.22"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-    </svg>
-  );
-}
+const SKELETON_LINE_COUNT = 15;
 
 interface MushafPageSheetProps {
   pageNumber: number;
@@ -55,16 +33,13 @@ interface MushafPageSheetProps {
 }
 
 /**
- * One physical page of the 604-page Madani mushaf in warm ivory paper, navy ink,
- * double gold rule with four eight-pointed corner star medallions, dotted inner border,
- * ornate lozenge surah cartouche, scalloped page-number medallion, and a gliding gold pill
- * behind the active recited word.
+ * One physical page of the 604-page Madani mushaf in warm ivory paper, deep navy ink and
+ * linework, and gold accents. Ornaments reference the single shared `<svg><defs>` in MushafClient.
  */
 export function MushafPageSheet({
   pageNumber,
   side,
   data,
-  loading,
   error,
   surahByNumber,
   bismillahText,
@@ -82,11 +57,58 @@ export function MushafPageSheet({
   const [pill, setPill] = useState<(PillGeometry & { visible: boolean }) | null>(null);
 
   const primarySurah = data?.surahs[0] ? surahByNumber.get(data.surahs[0]) : undefined;
+  const surahHeadLabel = primarySurah
+    ? fill(copy.mushafSurahArabic ?? 'سورة {name}', { name: primarySurah.nameArabic })
+    : '';
   const juzLabel = data
     ? fill(copy.mushafJuzArabic ?? 'الجزء {n}', { n: ARABIC_DIGITS.format(data.juz) })
     : '';
 
   const activeWordKey = activeWord ? `${activeWord.surah}:${activeWord.ayah}:${activeWord.word}` : null;
+
+  // Measure every word line after fonts load and on resize; scale overflowing lines down horizontally
+  // with `transform: scaleX(ratio)` (clamped >= 0.86, origin on the right for RTL) so lines never wrap.
+  useEffect(() => {
+    const container = linesRef.current;
+    if (!container || !data) return;
+
+    const fitLines = () => {
+      const lineEls = container.querySelectorAll<HTMLElement>('[data-word-line]');
+      for (const lineEl of lineEls) {
+        const available = lineEl.clientWidth;
+        if (available <= 0) continue;
+        const children = lineEl.children;
+        if (children.length === 0) continue;
+        const gap = Number.parseFloat(getComputedStyle(lineEl).columnGap) || 0;
+        let natural = gap * Math.max(0, children.length - 1);
+        for (let i = 0; i < children.length; i++) {
+          natural += (children[i] as HTMLElement).offsetWidth;
+        }
+        const scale = computeLineScaleX(natural, available, 0.86);
+        lineEl.style.transform = scale < 1 ? `scaleX(${scale})` : '';
+      }
+    };
+
+    fitLines();
+
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) fitLines();
+      });
+    }
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => fitLines());
+      ro.observe(container);
+    }
+
+    return () => {
+      cancelled = true;
+      ro?.disconnect();
+    };
+  }, [data]);
 
   // Measure the active word within this page to glide the solid gold highlight pill behind it.
   useLayoutEffect(() => {
@@ -107,6 +129,8 @@ export function MushafPageSheet({
     setPill({ ...geom, visible: true });
   }, [activeWordKey, data]);
 
+  const versesCountFor = (surah: number) => surahByNumber.get(surah)?.versesCount;
+
   return (
     <section
       className={styles.page}
@@ -115,28 +139,62 @@ export function MushafPageSheet({
       data-centered={data?.centered || undefined}
       aria-label={fill(copy.mushafPageAria ?? 'Page {n}', { n: pageNumber })}
     >
+      {/* Page head above the frame, outside the ornamental border. */}
+      <header className={styles.pageHead} dir="rtl">
+        <span lang="ar" className={styles.surahTitle}>
+          {surahHeadLabel}
+        </span>
+        <span lang="ar" className={styles.juzLabel}>
+          {juzLabel}
+        </span>
+      </header>
+
+      {/* Two-rule ornamental frame: 1.5px navy outer, patterned star+dot band, 1px navy inner, 4 corner medallions. */}
       <div className={styles.frame}>
-        <CornerStar className={`${styles.cornerStar} ${styles.cornerTL}`} />
-        <CornerStar className={`${styles.cornerStar} ${styles.cornerTR}`} />
-        <CornerStar className={`${styles.cornerStar} ${styles.cornerBL}`} />
-        <CornerStar className={`${styles.cornerStar} ${styles.cornerBR}`} />
+        <svg className={styles.frameBand} aria-hidden="true" focusable="false">
+          <rect width="100%" height="100%" fill="url(#mushaf-band-pattern)" />
+        </svg>
+
+        <svg
+          className={`${styles.cornerMedallion} ${styles.cornerTL}`}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <use href="#mushaf-corner-medallion" />
+        </svg>
+        <svg
+          className={`${styles.cornerMedallion} ${styles.cornerTR}`}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <use href="#mushaf-corner-medallion" />
+        </svg>
+        <svg
+          className={`${styles.cornerMedallion} ${styles.cornerBL}`}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <use href="#mushaf-corner-medallion" />
+        </svg>
+        <svg
+          className={`${styles.cornerMedallion} ${styles.cornerBR}`}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <use href="#mushaf-corner-medallion" />
+        </svg>
 
         <div className={styles.innerBorder}>
-          <header className={styles.pageHead} dir="rtl">
-            <span lang="ar" className={styles.surahTitle}>
-              {primarySurah?.nameArabic ?? ''}
-            </span>
-            <span lang="ar" className={styles.juzLabel}>
-              {juzLabel}
-            </span>
-          </header>
-
           <div className={styles.body} lang="ar" dir="rtl">
-            {loading && !data ? (
+            {!data && !error ? (
               <div className={styles.skeleton} role="status" aria-label={copy.versesLoading}>
-                {Array.from({ length: 12 }, (_, i) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton rows.
-                  <Skeleton key={i} width={i % 3 === 0 ? '96%' : '88%'} height={18} shape="text" />
+                {Array.from({ length: SKELETON_LINE_COUNT }, (_, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: static 15-line skeleton bars.
+                  <Skeleton key={i} width={i % 4 === 3 ? '86%' : '96%'} height={14} shape="text" />
                 ))}
               </div>
             ) : error && !data ? (
@@ -147,118 +205,166 @@ export function MushafPageSheet({
                 </button>
               </div>
             ) : data ? (
-              <div ref={linesRef} className={styles.lines} data-centered={data.centered || undefined}>
-                {pill ? (
-                  <div
-                    className={styles.glidePill}
+              <>
+                {data.centered ? (
+                  <svg
+                    className={styles.mihrabArch}
+                    viewBox="0 0 300 420"
+                    preserveAspectRatio="none"
                     aria-hidden="true"
-                    data-visible={pill.visible || undefined}
-                    style={{
-                      transform: `translate3d(${pill.x}px, ${pill.y}px, 0)`,
-                      width: `${pill.width}px`,
-                      height: `${pill.height}px`,
-                    }}
-                  />
+                    focusable="false"
+                  >
+                    <use href="#mushaf-mihrab-arch" />
+                  </svg>
                 ) : null}
 
-                {data.lines.map((line) => {
-                  if (line.kind === 'header') {
-                    const s = surahByNumber.get(line.surah);
-                    return (
-                      <div key={`h-${line.lineNumber}`} className={styles.surahHeader}>
-                        <CornerStar className={styles.headerStar} />
-                        <span className={styles.headerLozenge}>
-                          <span className={styles.surahHeaderText}>{s?.nameArabic ?? ''}</span>
-                        </span>
-                        <CornerStar className={styles.headerStar} />
-                      </div>
-                    );
-                  }
-                  if (line.kind === 'bismillah') {
-                    return (
-                      <div key={`b-${line.lineNumber}`} className={styles.bismillah}>
-                        {bismillahText}
-                      </div>
-                    );
-                  }
-                  const isActiveLine =
-                    activeWord !== null &&
-                    line.words.some(
-                      (w) =>
-                        w.charType !== 'end' &&
-                        w.surah === activeWord.surah &&
-                        w.ayah === activeWord.ayah &&
-                        w.position === activeWord.word,
-                    );
+                <div ref={linesRef} className={styles.lines} data-centered={data.centered || undefined}>
+                  {pill ? (
+                    <div
+                      className={styles.glidePill}
+                      aria-hidden="true"
+                      data-visible={pill.visible || undefined}
+                      style={{
+                        transform: `translate3d(${pill.x}px, ${pill.y}px, 0)`,
+                        width: `${pill.width}px`,
+                        height: `${pill.height}px`,
+                      }}
+                    />
+                  ) : null}
 
-                  return (
-                    <p
-                      key={`w-${line.lineNumber}`}
-                      className={styles.wordLine}
-                      data-active-line={isActiveLine || undefined}
-                    >
-                      {line.words.map((w) => {
-                        if (w.charType === 'end') {
+                  {data.lines.map((line) => {
+                    if (line.kind === 'header') {
+                      const s = surahByNumber.get(line.surah);
+                      const label = s
+                        ? fill(copy.mushafSurahArabic ?? 'سورة {name}', { name: s.nameArabic })
+                        : '';
+                      return (
+                        <div key={`h-${line.lineNumber}`} className={styles.surahHeader}>
+                          <svg className={styles.headerLattice} aria-hidden="true" focusable="false">
+                            <rect width="100%" height="100%" fill="url(#mushaf-cartouche-lattice)" />
+                          </svg>
+                          <svg
+                            className={styles.headerMedallion}
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <use href="#mushaf-corner-medallion" />
+                          </svg>
+                          <span className={styles.headerLozenge}>
+                            <span className={styles.surahHeaderText}>{label}</span>
+                          </span>
+                          <svg
+                            className={styles.headerMedallion}
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <use href="#mushaf-corner-medallion" />
+                          </svg>
+                        </div>
+                      );
+                    }
+                    if (line.kind === 'bismillah') {
+                      return (
+                        <div key={`b-${line.lineNumber}`} className={styles.bismillah}>
+                          {bismillahText}
+                        </div>
+                      );
+                    }
+                    const isActiveLine =
+                      activeWord !== null &&
+                      line.words.some(
+                        (w) =>
+                          w.charType !== 'end' &&
+                          w.surah === activeWord.surah &&
+                          w.ayah === activeWord.ayah &&
+                          w.position === activeWord.word,
+                      );
+                    const isShortLine = !data.centered && isSurahLastLine(line.words, versesCountFor);
+
+                    return (
+                      <p
+                        key={`w-${line.lineNumber}`}
+                        className={styles.wordLine}
+                        data-word-line="true"
+                        data-short={isShortLine || undefined}
+                        data-active-line={isActiveLine || undefined}
+                      >
+                        {line.words.map((w) => {
+                          if (w.charType === 'end') {
+                            const isAyahActive =
+                              activeWord !== null &&
+                              activeWord.surah === w.surah &&
+                              activeWord.ayah === w.ayah;
+                            return (
+                              <button
+                                key={`${w.key}-${w.position}-end`}
+                                type="button"
+                                className={styles.endMarker}
+                                data-ayah-active={isAyahActive || undefined}
+                                aria-label={`${w.text} — ${fill(copy.mushafAyahActionsAria ?? '', { key: w.key })}`}
+                                onClick={() => onSelectAyah(w.key, w.surah, w.ayah)}
+                              >
+                                {w.text}
+                              </button>
+                            );
+                          }
+                          const k = wordKey({ surah: w.surah, ayah: w.ayah, word: w.position });
+                          const isAyahActive =
+                            activeWord !== null && activeWord.surah === w.surah && activeWord.ayah === w.ayah;
+                          const isWordActive = isAyahActive && activeWord?.word === w.position;
+                          const hasSlip = slipsByWord.has(k);
+                          const isCleared = clearedWords.has(k);
+                          const isHidden = hideWords && !isCleared && !hasSlip && !isWordActive;
+                          const isRecitedOnLine = isActiveLine && isCleared && !isWordActive;
+
                           return (
-                            <button
-                              key={`${w.key}-${w.position}-end`}
-                              type="button"
-                              className={styles.endMarker}
-                              aria-label={`${w.text} — ${fill(copy.mushafAyahActionsAria ?? '', { key: w.key })}`}
-                              onClick={() => onSelectAyah(w.key, w.surah, w.ayah)}
+                            <span
+                              key={`${w.key}-${w.position}`}
+                              data-mushaf-word={`${w.surah}:${w.ayah}:${w.position}`}
+                              className={styles.word}
+                              aria-hidden={isHidden || undefined}
+                              data-ayah-active={isAyahActive || undefined}
+                              data-active={isWordActive || undefined}
+                              data-recited={isRecitedOnLine || undefined}
+                              data-hidden={isHidden || undefined}
+                              data-slip={hasSlip || undefined}
                             >
                               {w.text}
-                            </button>
+                            </span>
                           );
-                        }
-                        const k = wordKey({ surah: w.surah, ayah: w.ayah, word: w.position });
-                        const isAyahActive =
-                          activeWord !== null && activeWord.surah === w.surah && activeWord.ayah === w.ayah;
-                        const isWordActive = isAyahActive && activeWord?.word === w.position;
-                        const hasSlip = slipsByWord.has(k);
-                        const isCleared = clearedWords.has(k);
-                        const isHidden = hideWords && !isCleared && !hasSlip && !isWordActive;
-                        const isRecitedOnLine = isActiveLine && isCleared && !isWordActive;
+                        })}
+                      </p>
+                    );
+                  })}
+                </div>
 
-                        return (
-                          <span
-                            key={`${w.key}-${w.position}`}
-                            data-mushaf-word={`${w.surah}:${w.ayah}:${w.position}`}
-                            className={styles.word}
-                            aria-hidden={isHidden || undefined}
-                            data-ayah-active={isAyahActive || undefined}
-                            data-active={isWordActive || undefined}
-                            data-recited={isRecitedOnLine || undefined}
-                            data-hidden={isHidden || undefined}
-                            data-slip={hasSlip || undefined}
-                          >
-                            {w.text}
-                          </span>
-                        );
-                      })}
-                    </p>
-                  );
-                })}
-              </div>
+                {data.centered ? (
+                  <svg
+                    className={styles.openingDots}
+                    viewBox="0 0 140 14"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <use href="#mushaf-opening-dots" />
+                  </svg>
+                ) : null}
+              </>
             ) : null}
           </div>
-
-          <footer className={styles.pageFoot}>
-            <span className={styles.medallion} lang="ar">
-              <svg className={styles.medallionRing} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-                <path
-                  d="M20 2.5 23.4 6.2 28.5 5.4 29.8 10.3 34.6 12.2 33.4 17.2 37.2 20 33.4 22.8 34.6 27.8 29.8 29.7 28.5 34.6 23.4 33.8 20 37.5 16.6 33.8 11.5 34.6 10.2 29.7 5.4 27.8 6.6 22.8 2.8 20 6.6 17.2 5.4 12.2 10.2 10.3 11.5 5.4 16.6 6.2Z"
-                  fill="rgb(217 164 65 / 0.1)"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span className={styles.medallionNum}>{ARABIC_DIGITS.format(pageNumber)}</span>
-            </span>
-          </footer>
         </div>
       </div>
+
+      {/* Page foot below the frame: scalloped navy-ringed medallion with gold fill tint. */}
+      <footer className={styles.pageFoot}>
+        <span className={styles.medallion} lang="ar">
+          <svg className={styles.medallionRing} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <use href="#mushaf-page-medallion" />
+          </svg>
+          <span className={styles.medallionNum}>{ARABIC_DIGITS.format(pageNumber)}</span>
+        </span>
+      </footer>
 
       {onEdgeTurn && edgeTurnLabel ? (
         <button

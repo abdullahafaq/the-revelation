@@ -141,3 +141,26 @@ export function formatMushafSessionSummary(
   }
   return fill(copy.mushafEndSummary ?? '{count} verses recited', { count: recitedCount });
 }
+
+/**
+ * Horizontal scale factor for a full-width justified mushaf line when its natural word width
+ * overflows the line box. Clamped to `minScale` (default 0.86) so characters never crush.
+ */
+export function computeLineScaleX(naturalWidth: number, availableWidth: number, minScale = 0.86): number {
+  if (availableWidth <= 0 || naturalWidth <= availableWidth + 0.5) return 1;
+  return Math.max(minScale, Math.round((availableWidth / naturalWidth) * 1000) / 1000);
+}
+
+/**
+ * Returns true when a word line ends a surah (its last token is the end-of-ayah marker of the
+ * surah's final verse). Such lines are centred in printed Madinah mushafs rather than stretched.
+ */
+export function isSurahLastLine(
+  words: readonly { surah: number; ayah: number; charType: 'word' | 'end' }[],
+  versesCountFor: (surah: number) => number | undefined,
+): boolean {
+  const last = words.at(-1);
+  if (last?.charType !== 'end') return false;
+  const total = versesCountFor(last.surah);
+  return total !== undefined && last.ayah === total;
+}

@@ -5,11 +5,12 @@
   width: 100%;
   height: 100%;
   box-sizing: border-box;
-  padding: clamp(8px, 1.5vh, 14px);
+  padding: clamp(6px, 1.1vh, 11px) clamp(10px, 2.4%, 18px) clamp(5px, 0.9vh, 9px);
   background: var(--mushaf-paper);
   color: var(--mushaf-ink);
   overflow: hidden;
   user-select: text;
+  container-type: inline-size;
 }
 
 .page[data-side="right"] {
@@ -20,80 +21,86 @@
   background-image: var(--mushaf-spine-left);
 }
 
-/* Outer gold double rule with four corner eight-pointed star medallions. */
+/* Head above the frame: surah name on the right, juz on the left, in navy Arabic type. */
+.pageHead {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 20px;
+  padding: 0 2px clamp(3px, 0.5vh, 5px);
+  color: var(--mushaf-ink);
+  font-family: var(--font-quran);
+  font-size: clamp(12px, 3.3cqi, 15px);
+  line-height: 1.25;
+}
+
+.surahTitle,
+.juzLabel {
+  white-space: nowrap;
+}
+
+/* Two-rule ornamental frame: 1.5px navy outer rule, patterned star+dot band, 4 corner medallions. */
 .frame {
   position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  padding: 5px;
-  border: 1.5px solid var(--mushaf-rule);
-  border-radius: 4px;
-  container-type: inline-size;
+  padding: var(--mushaf-band-w);
+  border: 1.5px solid var(--mushaf-line);
+  background: var(--mushaf-band-bg);
 }
 
-.cornerStar {
+.frameBand {
   position: absolute;
-  z-index: 2;
-  width: 15px;
-  height: 15px;
-  color: var(--gold-600);
-  background: var(--mushaf-paper);
-  border-radius: 50%;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cornerMedallion {
+  position: absolute;
+  z-index: 3;
+  width: var(--mushaf-corner-size);
+  height: var(--mushaf-corner-size);
   pointer-events: none;
 }
 
 .cornerTL {
-  top: -7px;
-  left: -7px;
+  top: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+  left: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
 }
 
 .cornerTR {
-  top: -7px;
-  right: -7px;
+  top: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+  right: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
 }
 
 .cornerBL {
-  bottom: -7px;
-  left: -7px;
+  bottom: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+  left: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
 }
 
 .cornerBR {
-  right: -7px;
-  bottom: -7px;
+  right: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+  bottom: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
 }
 
-/* Fine dotted inner border. */
+/* Inner 1px navy rule with ivory fill covering the band interior and comfortable padding. */
 .innerBorder {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  padding: clamp(6px, 1.1vh, 11px) clamp(10px, 2.2cqi, 18px) clamp(5px, 0.9vh, 9px);
-  border: 1px dotted var(--mushaf-rule-inner);
-  border-radius: 2px;
-  box-shadow: inset 0 0 0 1px rgb(184 134 46 / 0.14);
-}
-
-.pageHead {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-bottom: clamp(4px, 0.7vh, 7px);
-  margin-bottom: clamp(4px, 0.7vh, 7px);
-  border-bottom: 1px solid var(--mushaf-rule-inner);
-  color: var(--mushaf-header-ink);
-  font-family: var(--font-quran);
-  font-size: clamp(12px, 3.2cqi, 16px);
-  line-height: 1.3;
-}
-
-.surahTitle,
-.juzLabel {
-  white-space: nowrap;
+  padding: clamp(5px, 1vh, 10px) clamp(10px, 2.8cqi, 16px);
+  border: 1px solid var(--mushaf-line);
+  background: var(--mushaf-paper);
 }
 
 .body {
@@ -102,25 +109,54 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  container-type: size;
 }
 
+/* Text block sized in container-height units so 15 lines fill the page cleanly. */
 .lines {
   position: relative;
+  z-index: 1;
   display: flex;
   flex: 1;
   flex-direction: column;
   justify-content: space-between;
   min-height: 0;
+  overflow: hidden;
+  --mushaf-line-h: calc(100cqh / 15);
+  --mushaf-font-size: calc(var(--mushaf-line-h) * 0.64);
   font-family: var(--font-quran);
-  font-size: clamp(11.5px, 4.15cqi, 21px);
-  line-height: 1.55;
+  font-size: var(--mushaf-font-size);
+  line-height: var(--mushaf-line-h);
   color: var(--mushaf-ink);
 }
 
+/* Pages 1 & 2: centred inside the mihrab arch with larger Arabic type. */
 .lines[data-centered] {
   justify-content: center;
-  gap: clamp(8px, 1.6vh, 16px);
-  font-size: clamp(14px, 4.7cqi, 24px);
+  gap: calc(var(--mushaf-line-h) * 0.12);
+  padding: 20% 10.5% 11%;
+  font-size: calc(var(--mushaf-font-size) * 1.07);
+  line-height: calc(var(--mushaf-line-h) * 1.1);
+}
+
+.mihrabArch {
+  position: absolute;
+  inset: 2% 2% 6%;
+  z-index: 0;
+  width: 96%;
+  height: 92%;
+  pointer-events: none;
+}
+
+.openingDots {
+  position: absolute;
+  bottom: 1%;
+  left: 50%;
+  z-index: 1;
+  width: min(140px, 46%);
+  height: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 /* Solid gold gliding pill behind the currently recited word. */
@@ -146,44 +182,54 @@
   opacity: 1;
 }
 
-/* Ornate surah header cartouche with inner lozenge and star medallions at both ends. */
+/* Classic rectangular surah header band: exact 1 line slot, lattice fill, lozenge, end medallions. */
 .surahHeader {
   position: relative;
   z-index: 1;
   display: flex;
+  flex: none;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 2px 0;
-  padding: 2px 10px;
-  border: 1px solid var(--mushaf-rule);
-  border-radius: 4px;
-  background: linear-gradient(
-    90deg,
-    rgb(217 164 65 / 0.16) 0%,
-    rgb(217 164 65 / 0.06) 24%,
-    rgb(217 164 65 / 0.06) 76%,
-    rgb(217 164 65 / 0.16) 100%
-  );
-  box-shadow:
-    inset 0 0 0 2px var(--mushaf-paper),
-    inset 0 0 0 3px var(--mushaf-rule-inner);
+  justify-content: space-between;
+  height: var(--mushaf-line-h);
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 1px solid var(--mushaf-line);
+  background: var(--mushaf-gold-tint);
+  overflow: hidden;
 }
 
-.headerStar {
+.lines[data-centered] .surahHeader {
+  height: calc(var(--mushaf-line-h) * 1.12);
+  margin-bottom: calc(var(--mushaf-line-h) * 0.14);
+}
+
+.headerLattice {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.headerMedallion {
+  position: relative;
+  z-index: 1;
   flex: none;
-  width: 14px;
-  height: 14px;
-  color: var(--gold-600);
+  width: calc(var(--mushaf-line-h) * 0.62);
+  height: calc(var(--mushaf-line-h) * 0.62);
+  pointer-events: none;
 }
 
 .headerLozenge {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1px 14px;
-  border-right: 1px solid var(--mushaf-rule);
-  border-left: 1px solid var(--mushaf-rule);
+  height: 82%;
+  padding: 0 clamp(14px, 5cqi, 26px);
+  border: 1px solid var(--mushaf-line);
   border-radius: 999px;
   background: var(--mushaf-paper);
 }
@@ -191,42 +237,60 @@
 .surahHeaderText {
   color: var(--mushaf-ink);
   font-family: var(--font-quran);
-  font-size: 0.92em;
-  line-height: 1.35;
+  font-size: 0.84em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .bismillah {
   position: relative;
   z-index: 1;
-  text-align: center;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--mushaf-line-h);
   color: var(--mushaf-ink);
-  font-size: 0.96em;
-  line-height: 1.5;
+  font-size: 0.94em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .wordLine {
   position: relative;
   z-index: 1;
   display: flex;
+  flex: none;
   flex-wrap: nowrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.08em;
+  gap: 0.06em;
+  height: var(--mushaf-line-h);
   margin: 0;
   padding: 0;
+  transform-origin: right center;
+}
+
+.wordLine[data-short] {
+  justify-content: center;
+  gap: 0.14em;
+  transform-origin: center center;
 }
 
 .lines[data-centered] .wordLine {
+  height: calc(var(--mushaf-line-h) * 1.1);
   justify-content: center;
-  gap: 0.28em;
+  gap: 0.12em;
+  transform-origin: center center;
 }
 
 .word {
   position: relative;
   z-index: 1;
   display: inline-block;
-  padding: 0 0.06em;
+  padding: 0 0.03em;
   border-radius: 4px;
+  line-height: 1.15;
   white-space: nowrap;
   transition:
     filter var(--dur-recite-reveal) var(--ease-out),
@@ -264,38 +328,36 @@
   text-underline-offset: 4px;
 }
 
+/* Ayah end glyph: navy at 1em, no gold; hover and active ayah use the existing wash. */
 .endMarker {
   position: relative;
   z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 0.08em;
+  padding: 0 0.04em;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--gold-700);
+  color: var(--mushaf-marker);
   font-family: var(--font-quran);
-  font-size: 0.94em;
+  font-size: 1em;
   line-height: 1;
   cursor: pointer;
-  transition:
-    color var(--dur-fast) ease,
-    background-color var(--dur-fast) ease;
+  transition: background-color var(--dur-fast) ease;
 }
 
+.endMarker[data-ayah-active],
 .endMarker:hover {
   background: var(--mushaf-ayah-wash);
-  color: var(--gold-600);
 }
 
-/* Scalloped gold medallion for the page number. */
+/* Foot below the frame: scalloped navy-ringed medallion with gold tint fill. */
 .pageFoot {
   display: flex;
   flex: none;
   justify-content: center;
-  padding-top: clamp(3px, 0.5vh, 6px);
-  margin-top: clamp(3px, 0.5vh, 5px);
+  padding-top: clamp(3px, 0.5vh, 5px);
 }
 
 .medallion {
@@ -305,7 +367,6 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  color: var(--gold-600);
 }
 
 .medallionRing {
@@ -318,9 +379,9 @@
 .medallionNum {
   position: relative;
   z-index: 1;
-  color: var(--mushaf-header-ink);
+  color: var(--mushaf-ink);
   font-family: var(--font-quran);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1;
 }
 
@@ -330,7 +391,7 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: var(--space-3) 0;
+  padding: var(--space-2) 0;
 }
 
 .errorBox {
