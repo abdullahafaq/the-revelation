@@ -29,3 +29,12 @@
   line-height: 1;
   color: var(--reader-mark-ink);
 }
+
+.mark[data-digits="2"] .number {
+  font-size: 0.46em;
+}
+
+.mark[data-digits="3"] .number {
+  font-size: 0.34em;
+  letter-spacing: -0.04em;
+}

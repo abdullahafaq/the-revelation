@@ -44,6 +44,7 @@ The first full release for the BuildGood × LaunchGood buildathon. The Quran wit
 ### Changed
 
 - **Quieter scrollbars (D-152).** Thin and rounded everywhere, soft gold on dark panels like the mushaf's stories pane; the pane's "Read the story" button lost its stray grey ring.
+- **Ayah numbers fit their star.** Two- and three-digit numbers set smaller, so ١٠٧ or ٢٨٦ no longer spill out of the end-of-ayah ornament.
 - **One report item in the verse menu.** "Report an issue" replaces the two report entries and still sends the verse and translation.
 - **Analytics consent (D-128).** Visitors in Europe are asked before Google Analytics loads, and anyone can change their choice with Cookie settings on the Privacy page.
 - **Privacy Policy and Terms of Use (D-127).** A full, sectioned privacy policy (device storage, Recite and the microphone, Quran ID, analytics, cookies, your rights) and terms of use replace the short summary.
