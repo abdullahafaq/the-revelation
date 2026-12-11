@@ -278,6 +278,12 @@
   transform-origin: center center;
 }
 
+.wordLine[data-short][data-full] {
+  justify-content: space-between;
+  gap: 0.06em;
+  transform-origin: right center;
+}
+
 .lines[data-centered] .wordLine {
   height: calc(var(--mushaf-line-h) * 1.1);
   justify-content: center;

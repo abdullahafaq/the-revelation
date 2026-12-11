@@ -38,6 +38,9 @@ interface MushafPageSheetProps {
  * One physical page of the 604-page Madani mushaf in warm ivory paper, deep navy ink and
  * linework, and gold accents. Ornaments reference the single shared `<svg><defs>` in MushafClient.
  */
+/** A surah's last line this full (of the line width) is justified rather than centred. */
+const FULL_LINE_RATIO = 0.86;
+
 export function MushafPageSheet({
   pageNumber,
   side,
@@ -79,19 +82,38 @@ export function MushafPageSheet({
 
     const fitLines = () => {
       const lineEls = [...container.querySelectorAll<HTMLElement>('[data-word-line]')];
+      // The words' own widths plus the gaps: scrollWidth misses the half of a centred line that spills
+      // to the other side, and offsetWidth ignores transforms, so this holds for every alignment.
+      // Fractional widths (offsetWidth rounds each word down), with whatever scale is on screen (the
+      // line's own squeeze, the zoom camera, page-flip's fitting) divided back out.
+      const wordsWidth = (lineEl: HTMLElement) => {
+        const onScreen = lineEl.getBoundingClientRect().width;
+        const scale = lineEl.offsetWidth > 0 && onScreen > 0 ? onScreen / lineEl.offsetWidth : 1;
+        let width = 0;
+        for (const child of lineEl.children) width += child.getBoundingClientRect().width;
+        return width / scale;
+      };
+      const naturalWidth = (lineEl: HTMLElement) => {
+        const gap = Number.parseFloat(getComputedStyle(lineEl).columnGap) || 0;
+        return wordsWidth(lineEl) + gap * Math.max(0, lineEl.children.length - 1) + 1;
+      };
       // A page set from its height alone can hold a line too long to squeeze (a narrow page, a long
       // line): shrink the whole page's text just enough that its longest line fits at the squeeze limit.
       container.style.setProperty('--mushaf-text-fit', '1');
       const fit = pageTextFit(
-        lineEls.map((lineEl) => [lineEl.scrollWidth, lineEl.clientWidth]),
+        lineEls.map((lineEl) => [naturalWidth(lineEl), lineEl.clientWidth]),
         MIN_LINE_SCALE,
       );
       if (fit < 1) container.style.setProperty('--mushaf-text-fit', String(fit));
       for (const lineEl of lineEls) {
         const available = lineEl.clientWidth;
         if (available <= 0 || lineEl.children.length === 0) continue;
-        // scrollWidth is layout width, unaffected by the transform, and counts every word, gap and pad.
-        const scale = computeLineScaleX(lineEl.scrollWidth, available, MIN_LINE_SCALE);
+        // A surah's last line is centred only when it is short; one that nearly fills the line is
+        // justified edge to edge, as print does. Judged on the words alone, so the gap can't flip it.
+        const full = lineEl.hasAttribute('data-short') && wordsWidth(lineEl) > available * FULL_LINE_RATIO;
+        lineEl.toggleAttribute('data-full', full);
+        const natural = naturalWidth(lineEl);
+        const scale = computeLineScaleX(natural, available, MIN_LINE_SCALE);
         lineEl.style.transform = scale < 1 ? `scaleX(${scale})` : '';
       }
     };
