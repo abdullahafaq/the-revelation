@@ -20,6 +20,7 @@ export interface NavItem {
 interface NavBarProps {
   items: NavItem[];
   search: { href: string; label: string };
+  recite: { href: string; label: string };
   mainLabel: string;
   tabsLabel: string;
   logoFull: ReactNode;
@@ -30,7 +31,16 @@ interface NavBarProps {
 
 const PROFILE_ID = 'profile';
 
-export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark, siteName }: NavBarProps) {
+export function NavBar({
+  items,
+  search,
+  recite,
+  mainLabel,
+  tabsLabel,
+  logoFull,
+  logoMark,
+  siteName,
+}: NavBarProps) {
   const pathname = usePathname();
   const searchControl = useSearch();
   const [scrolled, setScrolled] = useState(false);
@@ -50,7 +60,9 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
   }, []);
 
   const tabs = items.filter((item) => item.id !== PROFILE_ID);
+  const tabbarItems = items;
   const profile = items.find((item) => item.id === PROFILE_ID);
+  const reciteActive = pathname === recite.href || pathname.startsWith(`${recite.href}/`);
 
   return (
     <>
@@ -90,6 +102,14 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
         >
           <Icon name="search" size={19} />
         </Link>
+        <Link
+          href={recite.href}
+          className={styles.recite}
+          aria-label={recite.label}
+          aria-current={reciteActive ? 'page' : undefined}
+        >
+          <Icon name="mic" size={19} />
+        </Link>
         {profile ? (
           <Link
             href={profile.href}
@@ -102,7 +122,7 @@ export function NavBar({ items, search, mainLabel, tabsLabel, logoFull, logoMark
         ) : null}
       </header>
       <nav aria-label={tabsLabel} className={styles.tabbar}>
-        {items.map((item) => {
+        {tabbarItems.map((item) => {
           const current = isNavItemActive(pathname, item);
           return (
             <Link

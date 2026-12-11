@@ -97,6 +97,12 @@ describe('matchSurahs', () => {
     }
   });
 
+  it('ignores a spaced article the surah name does not have', () => {
+    expect(matchSurahs(SAMPLE, 'Al yaseen', 8, ALIASES).map((c) => c.number)).toEqual([36]);
+    expect(matchSurahs(SAMPLE, 'al yasin').map((c) => c.number)).toEqual([36]);
+    expect(matchSurahs(SAMPLE, 'an nahl').map((c) => c.number)).toEqual([16]);
+  });
+
   it('does not fuzzy-match common words to unrelated surahs', () => {
     for (const word of ['allah', 'faith', 'name', 'sabr', 'path']) {
       expect(matchSurahs(SAMPLE, word), word).toEqual([]);

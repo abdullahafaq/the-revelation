@@ -68,6 +68,8 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       signIn: false,
       quran: {
         translationId: 1,
+        reciteWaitAyahs: ['1:1'],
+        mushafBackdrops: [{ id: 'day', image: 'scene.a' }],
         translations: [{ id: 1, name: 'T' }],
         tafsirId: 1,
         defaultReciterId: 1,

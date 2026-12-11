@@ -4,6 +4,15 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Added
+
+- **Recite** (`/recite` and `/recite/mushaf`, D-110 to D-119). On-device Quran recitation powered by Tilawa (`@tilawa/core` with `tier: 'auto'` + self-hosted `onnxruntime-web` WASM-only runtime under `/ort/1.30.0/`, `telemetry: false`); audio never leaves the device and no third-party scripts run from tilawa.dev.
+  - **Find a verse:** bright daylight painting with ambient soft-focus veil, 120 px gold mic orb with circular download progress ring, Explore-style painted cards, and veiled Moment-style Found screen with the QF verse, gold word highlight, revelation story strip, and crossfaded surah scene.
+  - **Practise (hifz):** centred Search-style palette (bottom sheet on phones) with keyboard navigation, Arabic surahs, practice log, from–to steppers, and visibility segmented control. Follow and Practise reuse the reader's own `VerseRow` and `ArabicLine` with word-by-word meanings, a gliding gold word pill, smooth rAF auto-scroll (pausing 4 s on manual scroll), gentle amber underlines on confirmed slips, 4 s stuck hint, skipped-verse pill, and a Moment-style session summary with three stat blocks, tappable Arabic review list, Practise the slips, and Save to Quran ID (when signed in).
+  - **Mushaf (`/recite/mushaf`):** 604-page 15-line Madani mushaf book with `page-flip` page curls (±4-page RTL windowing), soft warm paper edge, proportional page stacks, gold silk bookmark ribbon, container-sized 15-line justified Arabic typesetting with RTL `scaleX` overflow fitting, shared-SVG ornamental navy-and-gold double-rule frame with corner star medallions, lattice surah header bands, opening-spread mihrab arch on pages 1–2, navy ayah markers, scalloped page medallions, live recitation auto-turn with 1.7× active-line zoom camera and gliding gold word pill, top-left live status pill, verse-end marker popover, veiled surah-context pill, Hide words mode, end summary strip, and last-page memory.
+  - **Entry points:** Recite nav link on desktop (top-bar mic button on phones, keeping the 5-tab bar), "Recite instead" in the ⌘K search palette, a 5th Recite card on `/explore`, and "Practise from here" in the reader's verse `⋯` menu.
+  - **Privacy & Sources:** Privacy explains on-device audio processing and one-time model download from tilawa.dev; Sources credits Tilawa (MIT; models CC BY 4.0; Tanzil reference).
+
 ### Changed
 
 - **A story for every surah (D-121).** All 114 surahs now have a sourced story of when, where and why they were revealed, drawn from Ibn Ashur's tafsir via Quran.com's Surah Info, with well-known hadith cited where they apply; Story mode adds Abyssinia, the Night Journey, the Aqabah pledges, Badr, Uhud and the Trench, Hudaybiyyah and the farewell pilgrimage. A surah's story now opens from "Watch its story" rather than by itself.

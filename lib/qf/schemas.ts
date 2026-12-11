@@ -35,6 +35,8 @@ const word = z.object({
   position: z.int().positive(),
   char_type_name: z.string(),
   text_qpc_hafs: z.string(),
+  line_number: z.int().nullish(),
+  page_number: z.int().nullish(),
   audio_url: z.string().nullish(),
   translation: z.object({ text: z.string().nullish() }).nullish(),
   transliteration: z.object({ text: z.string().nullish() }).nullish(),

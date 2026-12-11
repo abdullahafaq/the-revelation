@@ -62,6 +62,12 @@ export const siteSchema = z.strictObject({
     .strictObject({
       /** An id from QF /resources/translations (docs/ARCHITECTURE.md lists the ones we use). */
       translationId: z.int().positive(),
+      /** Ayahs about the Quran itself, shown (text from QF) while Recite's listener downloads. */
+      reciteWaitAyahs: z.array(verseKey).min(1),
+      /** The paintings a reader can put behind the Recite mushaf (plus Plain); the first is the default. */
+      mushafBackdrops: z
+        .array(z.strictObject({ id: z.string().regex(/^[a-z]+$/), image: z.string() }))
+        .min(1),
       /** The translations the surah reader offers, the default included (D-086). */
       translations: z
         .array(z.strictObject({ id: z.int().positive(), name: z.string().min(1) }))

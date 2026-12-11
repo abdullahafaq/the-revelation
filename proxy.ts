@@ -22,6 +22,7 @@ export const config = {
     // Must stay a literal: Next reads `config` statically. Same root as HIDDEN_ROOT (D-037).
     '/cached/:path*',
     '/api/verses/:path*',
+    '/api/mushaf/:path*',
     '/api/translation/:path*',
     '/api/audio/:path*',
     '/api/tafsir/:path*',

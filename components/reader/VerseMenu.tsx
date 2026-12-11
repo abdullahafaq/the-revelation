@@ -107,8 +107,8 @@ export function VerseMenu({ label, items, triggerClassName }: VerseMenuProps) {
               role="menuitem"
               className={styles.item}
               href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={item.href.startsWith('/') ? undefined : '_blank'}
+              rel={item.href.startsWith('/') ? undefined : 'noopener noreferrer'}
               onClick={close}
             >
               <Icon name={item.icon} size={15} />

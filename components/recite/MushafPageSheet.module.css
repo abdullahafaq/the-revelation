@@ -1,0 +1,459 @@
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: clamp(8px, 1.6vh, 16px) clamp(14px, 4.2%, 28px) clamp(6px, 1.2vh, 12px);
+  background: var(--mushaf-paper);
+  color: var(--mushaf-ink);
+  overflow: hidden;
+  user-select: text;
+  container-type: inline-size;
+}
+
+.page[data-side="right"] {
+  background-image: var(--mushaf-spine-right);
+}
+
+.page[data-side="left"] {
+  background-image: var(--mushaf-spine-left);
+}
+
+/* Head above the frame: surah name on the right, juz on the left, in navy Arabic type. */
+.pageHead {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 20px;
+  padding: 0 2px clamp(3px, 0.5vh, 5px);
+  color: var(--mushaf-ink);
+  font-family: var(--font-quran);
+  font-size: clamp(12px, 3.3cqi, 15px);
+  line-height: 1.25;
+}
+
+.surahTitle,
+.juzLabel {
+  white-space: nowrap;
+}
+
+/* Two-rule ornamental frame: 1px gold outer rule, patterned star+dot band, 4 corner medallions. */
+.frame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--mushaf-band-w);
+  border: 1px solid var(--mushaf-line);
+  background: var(--mushaf-band-bg);
+}
+
+.frameBand {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cornerMedallion {
+  position: absolute;
+  z-index: 3;
+  width: var(--mushaf-corner-size);
+  height: var(--mushaf-corner-size);
+  pointer-events: none;
+}
+
+.cornerTL {
+  top: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+  left: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+}
+
+.cornerTR {
+  top: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+  right: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+}
+
+.cornerBL {
+  bottom: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+  left: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+}
+
+.cornerBR {
+  right: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+  bottom: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
+}
+
+/* Inner 1px gold rule with ivory fill covering the band interior and comfortable padding. */
+.innerBorder {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: clamp(8px, 1.6vh, 16px) clamp(14px, 4.4cqi, 26px);
+  border: 1px solid var(--mushaf-line);
+  background: var(--mushaf-paper);
+}
+
+.body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  container-type: size;
+}
+
+/* Text block sized in container-height units so 15 lines fill the page cleanly. */
+.lines {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  overflow: hidden;
+  --mushaf-line-h: calc(100cqh / 15);
+  --mushaf-font-size: calc(var(--mushaf-line-h) * 0.6);
+  font-family: var(--font-quran);
+  /* --mushaf-text-fit (set by MushafPageSheet) shrinks a page whose longest line can't fit even squeezed. */
+  font-size: calc(var(--mushaf-font-size) * var(--mushaf-text-fit, 1));
+  line-height: var(--mushaf-line-h);
+  color: var(--mushaf-ink);
+}
+
+/* Pages 1 & 2: centred inside the mihrab arch with larger Arabic type. */
+.lines[data-centered] {
+  justify-content: center;
+  gap: calc(var(--mushaf-line-h) * 0.12);
+  padding: 20% 10.5% 11%;
+  font-size: calc(var(--mushaf-font-size) * var(--mushaf-text-fit, 1) * 1.07);
+  line-height: calc(var(--mushaf-line-h) * 1.1);
+}
+
+.mihrabArch {
+  position: absolute;
+  inset: 2% 2% 6%;
+  z-index: 0;
+  width: 96%;
+  height: 92%;
+  pointer-events: none;
+}
+
+.openingDots {
+  position: absolute;
+  bottom: 1%;
+  left: 50%;
+  z-index: 1;
+  width: min(140px, 46%);
+  height: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Solid gold gliding pill behind the currently recited word. */
+.glidePill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 6px;
+  background: var(--recite-pill-solid);
+  box-shadow: var(--recite-pill-shadow);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width, height;
+  transition:
+    transform var(--dur-recite-glide) var(--ease-out),
+    width var(--dur-recite-glide) var(--ease-out),
+    height var(--dur-recite-glide) var(--ease-out),
+    opacity var(--dur-fast) ease;
+}
+
+.glidePill[data-visible] {
+  opacity: 1;
+}
+
+/* Classic rectangular surah header band: exact 1 line slot, lattice fill, lozenge, end medallions. */
+.surahHeader {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--mushaf-line-h);
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 1px solid var(--mushaf-line);
+  background: var(--mushaf-gold-tint);
+  overflow: hidden;
+}
+
+.lines[data-centered] .surahHeader {
+  height: calc(var(--mushaf-line-h) * 1.12);
+  margin-bottom: calc(var(--mushaf-line-h) * 0.14);
+}
+
+.headerLattice {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.headerMedallion {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: calc(var(--mushaf-line-h) * 0.62);
+  height: calc(var(--mushaf-line-h) * 0.62);
+  pointer-events: none;
+}
+
+.headerLozenge {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 82%;
+  padding: 0 clamp(14px, 5cqi, 26px);
+  border: 1px solid var(--mushaf-line);
+  border-radius: 999px;
+  background: var(--mushaf-paper);
+}
+
+.surahHeaderText {
+  color: var(--mushaf-ink);
+  font-family: var(--font-quran);
+  font-size: 0.84em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.bismillah {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--mushaf-line-h);
+  color: var(--mushaf-ink);
+  font-size: 0.94em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.wordLine {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.06em;
+  height: var(--mushaf-line-h);
+  margin: 0;
+  padding: 0;
+  transform-origin: right center;
+}
+
+.wordLine[data-short] {
+  justify-content: center;
+  gap: 0.14em;
+  transform-origin: center center;
+}
+
+.wordLine[data-short][data-full] {
+  justify-content: space-between;
+  gap: 0.06em;
+  transform-origin: right center;
+}
+
+.lines[data-centered] .wordLine {
+  height: calc(var(--mushaf-line-h) * 1.1);
+  justify-content: center;
+  gap: 0.12em;
+  transform-origin: center center;
+}
+
+.word {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 0 0.03em;
+  border-radius: 4px;
+  line-height: 1.15;
+  white-space: nowrap;
+  transition:
+    filter var(--dur-recite-reveal) var(--ease-out),
+    opacity var(--dur-recite-reveal) var(--ease-out),
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.word[data-ayah-active] {
+  background: var(--mushaf-ayah-wash);
+}
+
+.word[data-recited] {
+  color: var(--gold-700);
+}
+
+.word[data-active] {
+  background: transparent;
+  color: var(--recite-pill-solid-ink);
+}
+
+.word[data-hidden] {
+  filter: blur(7px);
+  opacity: 0.24;
+  user-select: none;
+}
+
+.word[data-slip] {
+  filter: none;
+  opacity: 1;
+  background: var(--recite-slip-bg);
+  text-decoration: underline;
+  text-decoration-color: var(--recite-slip-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Ayah end glyph: navy at 1em, no gold; hover and active ayah use the existing wash. */
+.endMarker {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.04em;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mushaf-marker);
+  font-family: var(--font-quran);
+  font-size: 1em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease;
+}
+
+.endMarker[data-ayah-active],
+.endMarker:hover {
+  background: var(--mushaf-ayah-wash);
+}
+
+/* Foot below the frame: scalloped navy-ringed medallion with gold tint fill. */
+.pageFoot {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding-top: clamp(3px, 0.5vh, 5px);
+}
+
+.medallion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+}
+
+.medallionRing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.medallionNum {
+  position: relative;
+  z-index: 1;
+  color: var(--mushaf-ink);
+  font-family: var(--font-quran);
+  font-size: 12.5px;
+  line-height: 1;
+}
+
+.skeleton {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) 0;
+}
+
+.errorBox {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.errorText {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.retryBtn {
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--gold-500);
+  color: var(--on-gold);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.edgeZone {
+  position: absolute;
+  z-index: 2;
+  top: 44px;
+  bottom: 44px;
+  width: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.edgeZone[data-side="right"] {
+  right: 0;
+}
+
+.edgeZone[data-side="left"] {
+  left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glidePill,
+  .word {
+    transition: none;
+  }
+}

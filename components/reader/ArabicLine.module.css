@@ -64,6 +64,48 @@
   text-align: center;
   white-space: nowrap;
   direction: ltr;
+  transition:
+    opacity var(--dur-recite-reveal) var(--ease-out),
+    filter var(--dur-recite-reveal) var(--ease-out);
+}
+
+.meaning[data-hidden] {
+  opacity: 0;
+  filter: var(--recite-blur-word);
+}
+
+.word[data-revealed] {
+  transition:
+    filter var(--dur-recite-reveal) var(--ease-out),
+    opacity var(--dur-recite-reveal) var(--ease-out),
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.word[data-hidden] {
+  filter: var(--recite-blur-word);
+  opacity: 0.28;
+  user-select: none;
+  pointer-events: none;
+}
+
+.word[data-hint] {
+  filter: none;
+  opacity: var(--recite-hint-opacity);
+}
+
+.word[data-recited] {
+  color: var(--reader-gold-ink);
+}
+
+.word[data-slip] {
+  filter: none;
+  opacity: 1;
+  background: var(--recite-slip-bg);
+  text-decoration: underline;
+  text-decoration-color: var(--recite-slip-underline);
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 6px;
 }
 
 .word[data-active] {

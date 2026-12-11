@@ -108,14 +108,14 @@
   font-weight: var(--weight-semibold);
 }
 
-.search {
+.search,
+.recite {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
   width: var(--tap);
   height: var(--tap);
-  margin-left: auto;
   border-radius: var(--radius-pill);
   color: var(--ink);
   transition:
@@ -123,13 +123,25 @@
     transform var(--dur-fast) ease;
 }
 
+.search {
+  margin-left: auto;
+}
+
+/* Recite has no nav link: this mic button beside Search is its door on every screen size. */
+.recite[aria-current="page"] {
+  background: var(--chip);
+  color: var(--gold-700);
+}
+
 @media (hover: hover) {
-  .search:hover {
+  .search:hover,
+  .recite:hover {
     background: var(--chip);
   }
 }
 
-.search:active {
+.search:active,
+.recite:active {
   transform: scale(var(--press-scale));
 }
 

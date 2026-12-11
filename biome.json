@@ -12,6 +12,7 @@
       "!.open-next",
       "!next-env.d.ts",
       "!public/**/*.svg",
+      "!public/ort",
       "!app/icon.svg"
     ]
   },

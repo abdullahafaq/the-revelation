@@ -25,6 +25,7 @@ export function isReaderPath(pathname: string): boolean {
   const [first = '', second = '', a = '', b = '', c = ''] = parts;
   if (first === 'quran' && parts.length === 2) return parseRouteInt(second, 1, SURAH_COUNT) !== null;
   if (first !== 'api') return false;
+  if (second === 'mushaf') return parts.length === 3 && parseRouteInt(a, 1, 604) !== null;
   if (second === 'reflect') return parts.length === 5 && isAyah(a, b) && KINDS.has(c);
   if (parts.length !== 4) return false;
   if (second === 'tafsir') return isAyah(a, b);

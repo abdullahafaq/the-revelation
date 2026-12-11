@@ -6,6 +6,13 @@
   },
   "defaults": [
     {
+      "id": "recite",
+      "badge": "🎙",
+      "href": "/recite",
+      "titleKey": "reciteTitle",
+      "subKey": "reciteSub"
+    },
+    {
       "id": "story",
       "badge": "✦",
       "storyPart": 1,
@@ -42,9 +49,28 @@
     { "id": "feelings", "href": "/feelings", "subKey": "pageSubFeelings" },
     { "id": "duas", "href": "/duas", "subKey": "pageSubDuas" },
     { "id": "they-ask", "href": "/they-ask", "subKey": "pageSubTheyAsk" },
+    { "id": "recite", "href": "/recite", "subKey": "pageSubRecite" },
     { "id": "profile", "href": "/profile", "subKey": "pageSubProfile" }
   ],
   "shortcuts": [
+    {
+      "id": "recite",
+      "badge": "🎙",
+      "href": "/recite",
+      "titleKey": "reciteTitle",
+      "subKey": "reciteSub",
+      "keywords": [
+        "recite",
+        "hifz",
+        "memorise",
+        "memorize",
+        "practise",
+        "practice",
+        "microphone",
+        "mic",
+        "voice"
+      ]
+    },
     {
       "id": "journal",
       "badge": "✎",

@@ -5,6 +5,14 @@ import type { Verse } from '@/lib/qf/types';
 import styles from './ArabicLine.module.css';
 import { AyahMark } from './AyahMark';
 
+export interface ArabicWordState {
+  hidden?: boolean;
+  revealed?: boolean;
+  recited?: boolean;
+  slip?: boolean;
+  hint?: boolean;
+}
+
 interface ArabicLineProps {
   verse: Verse;
   /** The word position the recitation is on in this verse, if any. */
@@ -12,6 +20,10 @@ interface ArabicLineProps {
   wordByWord: boolean;
   /** Clicking a word plays it; positions are QF's 1-based word positions. */
   onWord(verse: Verse, position: number): void;
+  /** Optional per-word state for Recite/Practise hiding, slips, and recited ink. */
+  wordState?: ((position: number) => ArabicWordState | undefined) | undefined;
+  /** When true, suppresses per-word active glow so an external gliding pill draws the highlight. */
+  suppressActiveGlow?: boolean | undefined;
 }
 
 /**
@@ -24,6 +36,8 @@ export const ArabicLine = memo(function ArabicLine({
   activeWord,
   wordByWord,
   onWord,
+  wordState,
+  suppressActiveGlow,
 }: ArabicLineProps) {
   const click = (event: MouseEvent<HTMLElement>) => {
     const word = (event.target as HTMLElement).closest<HTMLElement>('[data-word]');
@@ -33,27 +47,37 @@ export const ArabicLine = memo(function ArabicLine({
     // biome-ignore lint/a11y/noStaticElementInteractions: a pointer shortcut; the verse's play button is the accessible control.
     // biome-ignore lint/a11y/useKeyWithClickEvents: as above, words deliberately aren't focusable.
     <span className={styles.line} onClick={click} data-wbw={wordByWord || undefined}>
-      {verse.words.map((word) => (
-        <Fragment key={word.position}>
-          <span
-            data-word={word.position}
-            className={styles.word}
-            data-active={word.position === activeWord || undefined}
-          >
-            {word.text}
-            {word.translation ? (
-              <span className={styles.tip} aria-hidden="true">
-                {word.translation}
-              </span>
-            ) : null}
-            {wordByWord ? (
-              <span className={styles.meaning} aria-hidden="true">
-                {word.translation ?? ' '}
-              </span>
-            ) : null}
-          </span>{' '}
-        </Fragment>
-      ))}
+      {verse.words.map((word) => {
+        const st = wordState?.(word.position);
+        const isActive = !suppressActiveGlow && word.position === activeWord;
+        return (
+          <Fragment key={word.position}>
+            <span
+              data-word={word.position}
+              className={styles.word}
+              aria-hidden={st?.hidden || undefined}
+              data-active={isActive || undefined}
+              data-hidden={st?.hidden || undefined}
+              data-revealed={st?.revealed || undefined}
+              data-recited={st?.recited || undefined}
+              data-slip={st?.slip || undefined}
+              data-hint={st?.hint || undefined}
+            >
+              {word.text}
+              {word.translation && !st?.hidden ? (
+                <span className={styles.tip} aria-hidden="true">
+                  {word.translation}
+                </span>
+              ) : null}
+              {wordByWord ? (
+                <span className={styles.meaning} data-hidden={st?.hidden || undefined} aria-hidden="true">
+                  {word.translation ?? '\u00A0'}
+                </span>
+              ) : null}
+            </span>{' '}
+          </Fragment>
+        );
+      })}
       <AyahMark number={verse.number} />
     </span>
   );

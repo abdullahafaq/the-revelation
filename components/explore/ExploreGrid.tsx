@@ -28,7 +28,12 @@ export function ExploreGrid({ cards, gridAria }: ExploreGridProps) {
             ...(imageEntry.base ? { '--card-base': imageEntry.base } : {}),
           } as CSSProperties;
           return (
-            <li key={card.id} className={styles.item} style={style}>
+            <li
+              key={card.id}
+              className={styles.item}
+              data-wide={card.id === 'recite' || undefined}
+              style={style}
+            >
               <Link href={card.href} className={styles.card}>
                 <picture className={styles.picture}>
                   {imageEntry.portrait ? (

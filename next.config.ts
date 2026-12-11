@@ -4,10 +4,15 @@ import { HIDDEN_PAGES, type HiddenPage, hiddenPath } from './lib/routes/hidden-p
 import { GOOGLE_TAG_HOSTS } from './lib/security/google-tag.ts';
 import { securityHeaders } from './lib/security/headers.ts';
 import { QF_AUDIO_HOSTS } from './lib/security/qf-hosts.ts';
+import { TILAWA_HOSTS } from './lib/security/tilawa-hosts.ts';
 
 const dev = process.env.NODE_ENV === 'development';
 
 const nextConfig: NextConfig = {
+  // Tilawa imports onnxruntime-web's "all" build, whose WebGPU runtime (28 MB .wasm) is over the Workers
+  // 25 MiB asset limit and that Tilawa never uses: it runs on the WASM backend only. The WASM-only
+  // build loads exactly the two files self-hosted in public/ort (D-116).
+  turbopack: { resolveAlias: { 'onnxruntime-web/all': 'onnxruntime-web/wasm' } },
   // Images are pre-sized WebP; Workers has no Next.js image optimiser (ARCHITECTURE.md).
   images: { unoptimized: true },
   poweredByHeader: false,
@@ -27,7 +32,13 @@ const nextConfig: NextConfig = {
           dev,
           // Recitations stream straight from QF's audio hosts; every other QF call is server-side.
           // Google Tag Manager and GA4 need their script, beacon and pixel hosts (D-080).
-          allow: { 'media-src': [...QF_AUDIO_HOSTS], ...GOOGLE_TAG_HOSTS },
+          // Tilawa loads its on-device model and WASM from tilawa.dev (D-110).
+          allow: {
+            'media-src': [...QF_AUDIO_HOSTS],
+            'script-src': [...GOOGLE_TAG_HOSTS['script-src'], ...TILAWA_HOSTS['script-src']],
+            'img-src': [...GOOGLE_TAG_HOSTS['img-src']],
+            'connect-src': [...GOOGLE_TAG_HOSTS['connect-src'], ...TILAWA_HOSTS['connect-src']],
+          },
         }),
       },
       // The styleguide and OAuth callback are not for search engines.

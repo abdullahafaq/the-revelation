@@ -1428,6 +1428,115 @@
   --dur-ambient-breathe: 14s;
   --dur-ambient-fade: 380ms;
   --dur-ambient-controls: 280ms;
+
+  /* Recite (/recite) & Mushaf (/recite/mushaf): daylight paintings with ambient soft-focus veil, 120px gold orb, physical ivory book. */
+  --recite-orb-size: 120px;
+  --recite-mic-size: 120px;
+  --recite-mic-ring: rgb(217 164 65 / 0.42);
+  --recite-mic-ring-live: rgb(240 196 106 / 0.78);
+  --recite-mic-bg: radial-gradient(circle at 32% 28%, var(--gold-300), var(--gold-550));
+  --recite-mic-ink: var(--on-gold);
+  --recite-mic-shadow: 0 20px 52px -12px rgb(217 164 65 / 0.58), inset 0 1px 0 rgb(255 250 235 / 0.6);
+  /* Recite's centre veil: lighter than ambient's, so the painting still shows through behind the title. */
+  --recite-veil-blur: blur(9px) saturate(108%);
+  --recite-veil-tint: radial-gradient(
+    ellipse 58% 52% at 50% 44%,
+    rgb(8 8 12 / 0.42) 0%,
+    rgb(8 8 12 / 0.24) 55%,
+    rgb(8 8 12 / 0) 100%
+  );
+  --recite-veil-mask: radial-gradient(ellipse 56% 52% at 50% 44%, rgb(0 0 0) 30%, rgb(0 0 0 / 0) 100%);
+  --recite-veil-left: radial-gradient(
+    ellipse 66% 74% at 30% 48%,
+    rgb(8 8 12 / 0.62) 0%,
+    rgb(8 8 12 / 0.42) 55%,
+    rgb(8 8 12 / 0) 100%
+  );
+  --recite-veil-left-mask: radial-gradient(ellipse 64% 72% at 30% 48%, rgb(0 0 0) 42%, rgb(0 0 0 / 0) 100%);
+  --recite-card-bg: rgb(14 16 34 / 0.78);
+  --recite-card-edge: rgb(245 239 228 / 0.14);
+  --recite-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 28px 64px -24px rgb(0 0 0 / 0.65);
+  --recite-blur-word: blur(9px);
+  --recite-slip-underline: rgb(217 164 65 / 0.85);
+  --recite-slip-bg: rgb(217 164 65 / 0.14);
+  --recite-hint-opacity: 0.4;
+  --recite-pill-bg: rgb(217 164 65 / 0.24);
+  --recite-pill-ring: rgb(217 164 65 / 0.48);
+  --recite-pill-solid: var(--gold-400);
+  --recite-pill-solid-ink: var(--navy-900);
+  /* Practise toolbar: over the page, under the Aa panel's scrim (24) and level with the nav. */
+  --z-recite-capsule: 20;
+  /* Room the Aa panel leaves above the Practise toolbar on desktop. */
+  --recite-aa-gap: 84px;
+  --recite-pill-shadow: 0 2px 14px rgb(217 164 65 / 0.34);
+  --recite-progress-track: rgb(245 239 228 / 0.22);
+  --recite-progress-fill: var(--gold-400);
+  /* Found screen sits on a dark painting: the ayah-end star reads light, like the story page's. */
+  --recite-ayah-mark-fill: var(--story-ayah-mark-fill);
+  --recite-ayah-mark-stroke: var(--story-ayah-mark-stroke);
+  --recite-ayah-mark-ink: var(--on-art);
+  --dur-recite-breathe: 3.4s;
+  --dur-recite-reveal: 180ms;
+  --dur-recite-glide: 160ms;
+  --dur-recite-scene: 700ms;
+
+  /* Mushaf book (/recite/mushaf): warm ivory paper, deep navy ink & linework, gold ornament. */
+  --mushaf-cover: linear-gradient(135deg, #f3ebda 0%, #d8c6a3 100%);
+  --mushaf-cover-edge: rgb(27 26 46 / 0.18);
+  --mushaf-stack-bg: repeating-linear-gradient(90deg, #f3e9d4 0 1px, #e3d5b7 1px 2px);
+  --mushaf-ribbon: linear-gradient(180deg, var(--gold-300), var(--gold-600));
+  --mushaf-paper: #fbf6eb;
+  --mushaf-paper-edge: #efe4cc;
+  /* Gold linework from our palette, light enough that the page reads calm rather than heavy. */
+  /* The reader's ivory-theme Arabic ink, fixed: the mushaf paper stays light in night mode too. */
+  --mushaf-ink: #14183a;
+  --mushaf-line: var(--gold-600);
+  --mushaf-line-soft: rgb(184 134 46 / 0.24);
+  --mushaf-marker: var(--gold-ink);
+  --mushaf-ornament-gold: var(--gold-500);
+  --mushaf-ornament-gold-deep: var(--gold-600);
+  --mushaf-gold-tint: rgb(217 164 65 / 0.14);
+  /* The Plain background behind the mushaf: warm sand, lighter at the centre where the book sits. */
+  /* Recite's footer, on dark glass over its painting. */
+  --recite-footer-bg: rgb(11 13 30 / 0.72);
+  --recite-footer-blur: blur(18px) saturate(110%);
+  --mushaf-pane-w: 248px;
+  /* The story pane: warm, see-through glass that takes the painting's colour, not a black slab. */
+  --mushaf-pane-bg: rgb(40 30 20 / 0.34);
+  --mushaf-pane-card: rgb(255 248 235 / 0.08);
+  --mushaf-pane-edge: rgb(240 201 122 / 0.24);
+  --mushaf-pane-blur: blur(22px) saturate(135%);
+  --mushaf-pane-shadow: 0 24px 56px -24px rgb(0 0 0 / 0.55);
+  --mushaf-pane-hover: rgb(255 248 235 / 0.1);
+  --mushaf-pane-art-shade: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.55) 100%);
+  --mushaf-mic-size: 62px;
+  --mushaf-mic-lift: 28px;
+  --mushaf-mic-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.5);
+  --mushaf-loading-blur: blur(5px);
+  --mushaf-plain-bg: radial-gradient(ellipse 70% 70% at 50% 45%, #efe7d7 0%, #e2d6bf 100%);
+  --mushaf-band-bg: rgb(217 164 65 / 0.04);
+  --mushaf-band-w: 7px;
+  --mushaf-corner-size: 18px;
+  --mushaf-rule: rgb(18 20 43 / 0.65);
+  --mushaf-rule-inner: rgb(18 20 43 / 0.35);
+  --mushaf-header-bg: rgb(217 164 65 / 0.12);
+  --mushaf-header-ink: var(--gold-ink);
+  --mushaf-ayah-wash: rgb(217 164 65 / 0.14);
+  --mushaf-word-glow: rgb(217 164 65 / 0.28);
+  --mushaf-book-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+  --mushaf-spine-right: linear-gradient(
+    90deg,
+    rgb(27 26 46 / 0.14) 0%,
+    rgb(27 26 46 / 0.04) 10%,
+    transparent 24%
+  );
+  --mushaf-spine-left: linear-gradient(
+    270deg,
+    rgb(27 26 46 / 0.14) 0%,
+    rgb(27 26 46 / 0.04) 10%,
+    transparent 24%
+  );
+  --dur-mushaf-turn: 550ms;
 }
 
 /* The reader's Night theme (SU_THEME.night). Set on <html> by the reader's pre-paint script, so
@@ -1599,6 +1708,8 @@
     --ambient-tr-boost: 0px;
     --ambient-ar-boost-long: 0px;
     --ambient-tr-boost-long: 0px;
+    --mushaf-band-w: 5px;
+    --mushaf-corner-size: 14px;
   }
 }
 
@@ -1644,6 +1755,10 @@
     --ambient-panel-blur: none;
     --ambient-bar-bg: rgb(18 18 22);
     --ambient-veil-blur: none;
+    --recite-veil-blur: none;
+    --recite-footer-blur: none;
+    --mushaf-loading-blur: none;
+    --mushaf-pane-blur: none;
     --moment-veil-blur: none;
     --ambient-full-blur: none;
   }
@@ -1655,6 +1770,10 @@
     --ambient-panel-blur: none;
     --ambient-bar-bg: rgb(18 18 22);
     --ambient-veil-blur: none;
+    --recite-veil-blur: none;
+    --recite-footer-blur: none;
+    --mushaf-loading-blur: none;
+    --mushaf-pane-blur: none;
     --ambient-full-blur: none;
   }
 }
