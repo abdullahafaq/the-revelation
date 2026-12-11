@@ -2,8 +2,45 @@
   "hero": "scene.taif-dusk",
   "cards": [
     {
+      "id": "story",
+      "href": "/story",
+      "icon": "story",
+      "image": "scene.safa-sunrise",
+      "title": "Story mode",
+      "meta": "6 parts · 610 to 632",
+      "description": "Twenty-three years of revelation in six narrative parts, from Hira to Arafat."
+    },
+    {
+      "id": "across",
+      "href": "/across",
+      "icon": "journey",
+      "image": "scene.arafat-morning",
+      "title": "Across the 23 years",
+      "meta": "Calls · Themes · Openings",
+      "description": "Direct addresses, recurring themes, and how all 114 surahs open across Makkah and Madinah."
+    },
+    {
+      "id": "questions",
+      "href": "/questions",
+      "icon": "lessons",
+      "image": "scene.hero-dawn",
+      "title": "Questions Allah asks you",
+      "meta": "Direct questions from the Quran",
+      "description": "Pause on the questions Allah puts directly to the reader, one ayah at a time."
+    },
+    {
+      "id": "they-ask",
+      "href": "/they-ask",
+      "icon": "reflections",
+      "image": "scene.madinah-golden",
+      "title": "They Ask You…",
+      "meta": "16 questions",
+      "description": "The questions people put to the Prophet ﷺ, who asked, and how revelation answered."
+    },
+    {
       "id": "feelings",
       "href": "/feelings",
+      "icon": "feelings",
       "image": "scene.quba-morning",
       "title": "Feelings",
       "meta": "10 feelings",
@@ -12,34 +49,47 @@
     {
       "id": "duas",
       "href": "/duas",
+      "icon": "duas",
       "image": "scene.today-day",
       "title": "Duas",
       "meta": "36 duas from 16 people",
       "description": "The words the prophets called out with, on their timeline and by need."
     },
     {
-      "id": "story",
-      "href": "/story",
-      "image": "scene.safa-sunrise",
-      "title": "Story mode",
-      "meta": "6 parts · 610 to 632",
-      "description": "Twenty-three years of revelation in six narrative parts, from Hira to Arafat."
-    },
-    {
-      "id": "they-ask",
-      "href": "/they-ask",
-      "image": "scene.madinah-golden",
-      "title": "They Ask You…",
-      "meta": "16 questions",
-      "description": "The questions people put to the Prophet ﷺ, who asked, and how revelation answered."
-    },
-    {
       "id": "recite",
       "href": "/recite",
+      "icon": "mic",
       "image": "scene.hira-night",
       "title": "Recite",
       "meta": "On-device · Find & Practise",
       "description": "Recite any verse to find it with its story, or practise a passage from memory on your device."
+    },
+    {
+      "id": "mushaf",
+      "href": "/recite/mushaf",
+      "icon": "quran",
+      "image": "scene.madinah-golden",
+      "title": "Recite in the mushaf",
+      "meta": "604-page Madani mushaf",
+      "description": "Read and recite on the 15-line mushaf with live page following and story notes.",
+      "grid": false
+    }
+  ],
+  "categories": [
+    {
+      "id": "quran",
+      "title": "Quran",
+      "items": ["story", "across", "questions", "they-ask"]
+    },
+    {
+      "id": "heart",
+      "title": "Heart",
+      "items": ["feelings", "duas"]
+    },
+    {
+      "id": "practise",
+      "title": "Practise",
+      "items": ["recite", "mushaf"]
     }
   ]
 }

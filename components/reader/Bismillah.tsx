@@ -25,7 +25,9 @@ export function Bismillah({ src, width, height, alt, translation }: BismillahPro
           aspectRatio: `${width} / ${height}`,
         }}
       />
-      <p className={styles.translation}>{translation}</p>
+      <p translate="no" className={`${styles.translation} notranslate`}>
+        {translation}
+      </p>
     </div>
   );
 }

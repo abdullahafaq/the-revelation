@@ -27,6 +27,7 @@ interface MushafPageSheetProps {
   /** Stretches heard from where each take began, so words said before recognition locked show too. */
   recitedRuns: readonly RecitedRun[];
   slipsByWord: ReadonlyMap<WordKey, ConfirmedSlip>;
+  marginSlipKeys?: ReadonlySet<string> | undefined;
   copy: Record<string, string>;
   onSelectAyah(key: string, surah: number, ayah: number): void;
   onRetry(page: number): void;
@@ -53,6 +54,7 @@ export function MushafPageSheet({
   clearedWords,
   recitedRuns,
   slipsByWord,
+  marginSlipKeys,
   copy,
   onSelectAyah,
   onRetry,
@@ -246,7 +248,7 @@ export function MushafPageSheet({
         </svg>
 
         <div className={styles.innerBorder}>
-          <div className={styles.body} lang="ar" dir="rtl">
+          <div className={`${styles.body} notranslate`} lang="ar" dir="rtl" translate="no">
             {!data && !error ? (
               <div className={styles.skeleton} role="status" aria-label={copy.versesLoading}>
                 {Array.from({ length: SKELETON_LINE_COUNT }, (_, i) => (
@@ -339,6 +341,9 @@ export function MushafPageSheet({
                           w.position === activeWord.word,
                       );
                     const isShortLine = !data.centered && isSurahLastLine(line.words, versesCountFor);
+                    const slipWord = marginSlipKeys
+                      ? line.words.find((w) => marginSlipKeys.has(w.key))
+                      : undefined;
 
                     return (
                       <p
@@ -348,6 +353,14 @@ export function MushafPageSheet({
                         data-short={isShortLine || undefined}
                         data-active-line={isActiveLine || undefined}
                       >
+                        {slipWord ? (
+                          <button
+                            type="button"
+                            className={styles.marginSlipDot}
+                            aria-label={fill(copy.mushafSlipDotAria ?? '', { key: slipWord.key })}
+                            onClick={() => onSelectAyah(slipWord.key, slipWord.surah, slipWord.ayah)}
+                          />
+                        ) : null}
                         {line.words.map((w) => {
                           if (w.charType === 'end') {
                             const isAyahActive =

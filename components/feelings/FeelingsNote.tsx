@@ -11,7 +11,7 @@ export function FeelingsNote({ text, reportLabel, reportHref }: FeelingsNoteProp
   return (
     <p className={styles.note}>
       {text}{' '}
-      <a href={reportHref} target="_blank" rel="noopener noreferrer" className={styles.report}>
+      <a href={reportHref} className={styles.report}>
         {reportLabel}
       </a>
     </p>

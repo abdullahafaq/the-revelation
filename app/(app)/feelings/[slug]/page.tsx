@@ -7,7 +7,7 @@ import { FeelingsNote } from '@/components/feelings/FeelingsNote';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { copy, copyGroup } from '@/lib/content/copy';
-import { getReportHref, getSite } from '@/lib/content/site';
+import { buildReportHref, getSite } from '@/lib/content/site';
 import { loadFeeling } from '@/lib/feelings/load-feeling';
 import type { FeelingsCopy } from '@/lib/feelings/types';
 import { HIDDEN_PAGES } from '@/lib/routes/hidden-pages';
@@ -72,7 +72,7 @@ export default async function FeelingPage({ params }: Props) {
           <FeelingsNote
             text={copy('feelings.safetyNote')}
             reportLabel={copy('feelings.reportErrorLink')}
-            reportHref={getReportHref()}
+            reportHref={buildReportHref({ context: view.label, path: `/feelings/${view.slug}` })}
           />
         </FeelingReading>
       </div>

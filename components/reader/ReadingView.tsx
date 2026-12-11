@@ -47,7 +47,7 @@ export function ReadingView({ t, verses, tab, onTab, playing, selected, onWord, 
           {pages.map((page, i) => (
             <Fragment key={page.page}>
               {i > 0 ? <PageRule label={pages[i - 1]?.page ?? page.page} t={t} /> : null}
-              <p lang="ar" dir="rtl" className={styles.page}>
+              <p lang="ar" dir="rtl" translate="no" className={`${styles.page} notranslate`}>
                 {page.verses.map((verse) => (
                   <span
                     key={verse.key}
@@ -79,7 +79,9 @@ export function ReadingView({ t, verses, tab, onTab, playing, selected, onWord, 
               data-audio={wash(verse.number)}
             >
               <span className={styles.number}>{verse.number}</span>
-              <span>{verse.translation}</span>
+              <span translate="no" className="notranslate">
+                {verse.translation}
+              </span>
             </li>
           ))}
         </ol>

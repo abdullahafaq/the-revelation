@@ -46,7 +46,12 @@ export const ArabicLine = memo(function ArabicLine({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: a pointer shortcut; the verse's play button is the accessible control.
     // biome-ignore lint/a11y/useKeyWithClickEvents: as above, words deliberately aren't focusable.
-    <span className={styles.line} onClick={click} data-wbw={wordByWord || undefined}>
+    <span
+      className={`${styles.line} notranslate`}
+      translate="no"
+      onClick={click}
+      data-wbw={wordByWord || undefined}
+    >
       {verse.words.map((word) => {
         const st = wordState?.(word.position);
         const isActive = !suppressActiveGlow && word.position === activeWord;

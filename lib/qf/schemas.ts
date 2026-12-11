@@ -74,6 +74,13 @@ export const tafsirResponse = z.object({
   }),
 });
 
+export const footnoteResponse = z.object({
+  foot_note: z.object({
+    id: z.int(),
+    text: z.string(),
+  }),
+});
+
 export const translationsResponse = z.object({
   translations: z.array(
     z.object({ id: z.int(), name: z.string(), author_name: z.string().nullish(), language_name: z.string() }),

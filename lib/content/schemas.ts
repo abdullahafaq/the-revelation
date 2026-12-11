@@ -38,7 +38,10 @@ export const siteSchema = z.strictObject({
   /** Each id needs a label at footer.<id> in copy/en.json. */
   footerLinks: z
     .array(
-      z.strictObject({ id, href: z.string().regex(/^(\/|https:\/\/)/, 'use a /path or an https:// URL') }),
+      z.strictObject({
+        id,
+        href: z.string().regex(/^(\/|https:\/\/|mailto:)/, 'use a /path, https:// URL, or mailto:'),
+      }),
     )
     .min(1),
   /** Each app page's painted hero: a scene key in images.json (its 9:16 version is used on phones). */
@@ -75,6 +78,8 @@ export const siteSchema = z.strictObject({
         .refine((list) => new Set(list.map((t) => t.id)).size === list.length, {
           message: 'translation ids must be unique',
         }),
+      /** Ordered translation ids shown in "Compare translations" (D-141). */
+      compareTranslations: z.array(z.int().positive()).min(1).default([20, 85, 84]),
       /** An id from QF /resources/tafsirs. */
       tafsirId: z.int().positive(),
       /** A chapter-reciter id (QF /resources/chapter_reciters, not /resources/recitations). */
@@ -324,6 +329,16 @@ export const imagesSchema = z.record(imageKey, imageSchema);
 
 export const copySchema = z.record(z.string(), z.record(z.string(), text));
 
+const shortcutItemSchema = z.strictObject({
+  keys: z.array(text).min(1),
+  labelKey: z.string().regex(/^[a-z][a-zA-Z0-9]*$/, 'a key under "shortcuts" in copy/en.json'),
+});
+
+export const shortcutsSchema = z.strictObject({
+  reader: z.array(shortcutItemSchema).min(1),
+  mushaf: z.array(shortcutItemSchema).min(1),
+});
+
 export const revelationOrderSchema = z.array(surahNumber).length(114);
 
 /** Points at the words of QF's text that make a juz's traditional name; the text itself is never ours. */
@@ -429,6 +444,7 @@ export const landingSchema = z.strictObject({
   stats: z.array(z.strictObject({ value: z.int().nonnegative(), label: copyKey })).length(4),
   everyDay: z.strictObject({ surah: surahNumber, minutes: z.int().positive() }),
   ramadan: z.strictObject({ nights: z.int().positive(), tonight: z.int().positive() }),
+  iphone: z.strictObject({ screens: z.array(imageKey).min(2).max(4) }),
   footer: z.strictObject({ painting: imageKey, word: imageKey }),
 });
 
@@ -480,20 +496,30 @@ export const searchContentSchema = z.strictObject({
 
 export type SearchContent = z.infer<typeof searchContentSchema>;
 
-/** content/explore.json: the /explore hub hero and its painted section cards. */
+/** content/explore.json: the /explore hub hero, painted section cards, and navbar dropdown categories. */
 const exploreCardSchema = z.strictObject({
   id,
   href: z.string().startsWith('/'),
+  icon: id,
   image: imageKey,
   title: text,
   /** A short gold line at the card's foot, e.g. "16 questions". */
   meta: text,
   description: text,
+  /** When false, shown in the desktop Explore dropdown only, not as a separate grid card. */
+  grid: z.boolean().optional(),
+});
+
+const exploreCategorySchema = z.strictObject({
+  id,
+  title: text,
+  items: z.array(id).min(1),
 });
 
 export const exploreSchema = z.strictObject({
   hero: imageKey,
   cards: z.array(exploreCardSchema).min(1),
+  categories: z.array(exploreCategorySchema).min(1),
 });
 
 export type ExploreCard = z.infer<typeof exploreCardSchema>;
@@ -523,6 +549,52 @@ export const theyAskSchema = z.strictObject({
 export type TheyAskQuestion = z.infer<typeof theyAskQuestionSchema>;
 export type TheyAskFile = z.infer<typeof theyAskSchema>;
 
+/** content/across.json: verse keys for Calls and Themes plus surah groupings for Openings (D-139). */
+export const acrossSchema = z.strictObject({
+  hero: imageKey,
+  calls: z
+    .array(
+      z.strictObject({
+        id,
+        keys: z.array(verseKey).min(1),
+      }),
+    )
+    .min(1),
+  themes: z
+    .array(
+      z.strictObject({
+        id,
+        keys: z.array(verseKey).min(1),
+        featured: z.array(verseKey).min(1),
+      }),
+    )
+    .min(1),
+  openings: z
+    .array(
+      z.strictObject({
+        id,
+        surahs: z.array(surahNumber).min(1),
+      }),
+    )
+    .min(1),
+});
+
+export type AcrossContent = z.infer<typeof acrossSchema>;
+
+/** content/questions.json: direct questions Allah asks in the Quran, stored as verse keys only (D-140). */
+export const questionsSchema = z.strictObject({
+  hero: imageKey,
+  items: z
+    .array(
+      z.strictObject({
+        key: verseKey,
+        theme: id.optional(),
+      }),
+    )
+    .min(1),
+});
+
+export type QuestionsContent = z.infer<typeof questionsSchema>;
 const legalSectionSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
   heading: z.string().min(1),

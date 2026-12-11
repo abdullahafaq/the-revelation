@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { AllYear } from '@/components/landing/AllYear';
 import { BuiltWithCare } from '@/components/landing/BuiltWithCare';
+import { ComingSoonIphone } from '@/components/landing/ComingSoonIphone';
 import { Hero } from '@/components/landing/Hero';
 import { Inside } from '@/components/landing/Inside';
 import { LandingFooter } from '@/components/landing/LandingFooter';
@@ -13,7 +14,7 @@ import { getFeelings } from '@/lib/content/feelings';
 import { getImage } from '@/lib/content/images';
 import { getLanding } from '@/lib/content/landing';
 import { getRevelationOrder } from '@/lib/content/revelation-order';
-import { getSite } from '@/lib/content/site';
+import { buildReportHref, getSite } from '@/lib/content/site';
 import { getSurahStory } from '@/lib/content/surahs';
 import { getChapter, getVerse } from '@/lib/qf/content';
 import { QfError } from '@/lib/qf/errors';
@@ -40,6 +41,7 @@ const IDS = {
   years: 'years',
   allYear: 'all-year',
   trust: 'trust',
+  iphone: 'iphone',
   final: 'final',
 } as const;
 const FOOTER_STAR_SEED = 23;
@@ -88,7 +90,7 @@ export default async function LandingPage() {
   const revelationOrder = getRevelationOrder();
   const moment = story?.moment;
   const why = story?.behind[0];
-  const reportHref = site.footerLinks.find((link) => link.id === 'report')?.href ?? site.url;
+  const reportHref = buildReportHref({ context: site.name, path: '/' });
   const everyDayAyahs = chapters[landing.everyDay.surah - 1]?.versesCount ?? 0;
   const signInHref = site.signIn ? landing.links.signIn : null;
   const profileHref = site.nav.find((item) => item.id === 'profile')?.href ?? landing.links.openApp;
@@ -287,6 +289,19 @@ export default async function LandingPage() {
             label: copy('landing.reportLink'),
             href: reportHref,
           }}
+        />
+        <ComingSoonIphone
+          id={IDS.iphone}
+          eyebrow={copy('landing.iphoneEyebrow')}
+          heading={copy('landing.iphoneHeading')}
+          emphasis={copy('landing.iphoneHeadingEmphasis')}
+          lead={copy('landing.iphoneLead')}
+          pill={copy('landing.iphonePill')}
+          time={copy('landing.iphoneTime')}
+          screens={landing.iphone.screens.map((key) => {
+            const img = getImage(key);
+            return { src: img.src, width: img.width, height: img.height, alt: img.alt };
+          })}
         />
       </main>
       <LandingFooter

@@ -5,7 +5,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { TheyAskList } from '@/components/they-ask/TheyAskList';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { copy, copyGroup } from '@/lib/content/copy';
-import { getReportHref, getSite } from '@/lib/content/site';
+import { buildReportHref, getSite } from '@/lib/content/site';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
 import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -65,7 +65,7 @@ export default async function TheyAskPage({ params }: Props) {
         defaultReciterId={site.quran.defaultReciterId}
         defaultTranslationId={site.quran.translationId}
         translations={site.quran.translations}
-        reportHref={getReportHref()}
+        reportHref={buildReportHref({ context: copy('theyAsk.metaTitle'), path: HIDDEN_PAGES['they-ask'] })}
       />
     </div>
   );

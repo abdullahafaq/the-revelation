@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { StaticDoc } from '@/components/static/StaticDoc';
 import styles from '@/components/static/StaticDoc.module.css';
 import { copy } from '@/lib/content/copy';
-import { getReportHref, getSite } from '@/lib/content/site';
+import { buildReportHref, getSite } from '@/lib/content/site';
 import { pageMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = pageMetadata({
@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function SourcesPage() {
   const site = getSite();
-  const reportHref = getReportHref();
+  const reportHref = buildReportHref({ context: copy('sources.title'), path: '/sources' });
 
   return (
     <StaticDoc eyebrow={copy('sources.eyebrow')} title={copy('sources.title')} lead={copy('sources.lead')}>
@@ -38,9 +38,7 @@ export default function SourcesPage() {
         <p>{copy('sources.theyAskBody')}</p>
         <p>{copy('sources.storiesReviewBody')}</p>
         <div className={styles.links}>
-          <a href={reportHref} rel="noopener noreferrer">
-            {copy('sources.reportLinkLabel')}
-          </a>
+          <a href={reportHref}>{copy('sources.reportLinkLabel')}</a>
         </div>
       </section>
 

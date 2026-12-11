@@ -1,0 +1,33 @@
+{
+  "hero": "scene.hero-dawn",
+  "items": [
+    { "key": "81:26", "theme": "purpose" },
+    { "key": "39:36", "theme": "faith" },
+    { "key": "57:16", "theme": "reflection" },
+    { "key": "55:13", "theme": "gratitude" },
+    { "key": "75:36", "theme": "purpose" },
+    { "key": "82:6", "theme": "mercy" },
+    { "key": "95:7", "theme": "hereafter" },
+    { "key": "67:3", "theme": "creation" },
+    { "key": "2:28", "theme": "creation" },
+    { "key": "4:78", "theme": "reflection" },
+    { "key": "23:115", "theme": "purpose" },
+    { "key": "36:78", "theme": "hereafter" },
+    { "key": "50:15", "theme": "hereafter" },
+    { "key": "67:21", "theme": "mercy" },
+    { "key": "76:1", "theme": "creation" },
+    { "key": "88:17", "theme": "creation" },
+    { "key": "6:46", "theme": "gratitude" },
+    { "key": "21:30", "theme": "creation" },
+    { "key": "29:2", "theme": "faith" },
+    { "key": "39:9", "theme": "reflection" },
+    { "key": "56:58", "theme": "creation" },
+    { "key": "56:63", "theme": "gratitude" },
+    { "key": "56:68", "theme": "gratitude" },
+    { "key": "56:71", "theme": "gratitude" },
+    { "key": "75:3", "theme": "hereafter" },
+    { "key": "89:5", "theme": "reflection" },
+    { "key": "90:8", "theme": "gratitude" },
+    { "key": "47:24", "theme": "reflection" }
+  ]
+}

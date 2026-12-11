@@ -45,8 +45,12 @@ export function FooterLinks({ links, phoneRowBreak }: FooterLinksProps) {
           {index === phoneRowBreak ? <li aria-hidden="true" className={styles.rowBreak} /> : null}
           {/* Before hydration only the first link is known to start a line. */}
           <li className={styles.item} data-link="" data-line-start={index === 0 ? '' : undefined}>
-            {link.external ? (
-              <a href={link.href} className={styles.link} rel="noopener noreferrer">
+            {link.external || link.href.startsWith('mailto:') ? (
+              <a
+                href={link.href}
+                className={styles.link}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+              >
                 {link.label}
               </a>
             ) : (

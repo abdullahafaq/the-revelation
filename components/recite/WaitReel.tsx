@@ -41,10 +41,12 @@ export function WaitReel({ items, copy }: WaitReelProps) {
         {item.kind === 'ayah' ? (
           <>
             <p className={styles.kicker}>{fill(copy.ayahKicker, { key: item.key })}</p>
-            <p lang="ar" dir="rtl" className={styles.arabic}>
+            <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
               {item.arabic}
             </p>
-            <p className={styles.text}>{item.translation}</p>
+            <p translate="no" className={`${styles.text} notranslate`}>
+              {item.translation}
+            </p>
           </>
         ) : (
           <>

@@ -14,6 +14,7 @@ import {
   surahFileName,
 } from '../lib/content/references.ts';
 import {
+  acrossSchema,
   chaptersSchema,
   copySchema,
   duasSchema,
@@ -25,8 +26,10 @@ import {
   landingSchema,
   legalSchema,
   mediaSchema,
+  questionsSchema,
   revelationOrderSchema,
   searchContentSchema,
+  shortcutsSchema,
   siteSchema,
   stageSchema,
   storyPartsSchema,
@@ -91,6 +94,9 @@ const today = load('today.json', todaySchema);
 const search = load('search.json', searchContentSchema);
 const explore = load('explore.json', exploreSchema);
 const theyAsk = load('they-ask.json', theyAskSchema);
+load('shortcuts.json', shortcutsSchema);
+load('across.json', acrossSchema);
+load('questions.json', questionsSchema);
 load('legal.json', legalSchema);
 
 const surahs: ContentBundle['surahs'] = new Map();

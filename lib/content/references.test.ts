@@ -33,6 +33,7 @@ const landing = (): Landing => ({
   stats: Array.from({ length: 4 }, () => ({ value: 1, label: 'stat' })),
   everyDay: { surah: 93, minutes: 3 },
   ramadan: { nights: 30, tonight: 12 },
+  iphone: { screens: ['scene.a', 'scene.a'] },
   footer: { painting: 'scene.a', word: 'scene.a' },
 });
 
@@ -71,6 +72,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         reciteWaitAyahs: ['1:1'],
         mushafBackdrops: [{ id: 'day', image: 'scene.a' }],
         translations: [{ id: 1, name: 'T' }],
+        compareTranslations: [1],
         tafsirId: 1,
         defaultReciterId: 1,
         hiddenReciters: [],
@@ -190,12 +192,14 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         {
           id: 'feelings',
           href: '/feelings',
+          icon: 'feelings',
           image: 'scene.a',
           title: 'Feelings',
           meta: 'Meta',
           description: 'Desc.',
         },
       ],
+      categories: [{ id: 'heart', title: 'Heart', items: ['feelings'] }],
     },
     theyAsk: {
       questions: [

@@ -27,6 +27,8 @@ Each surah story, Journey chapter, Story part, feeling note, and dua note is our
 - [Feelings](https://quranrevelation.org/feelings): Ten feelings answered from the Quran with the occasion of each ayah and a prophet's dua.
 - [Duas](https://quranrevelation.org/duas): Duas from the Quran on a timeline of the prophets and by need.
 - [They Ask You…](https://quranrevelation.org/they-ask): Questions people put to the Prophet ﷺ, each answered by an ayah beginning "They ask you…", with who asked and context summarised from Ibn Kathir.
+- [Across the 23 years](https://quranrevelation.org/across): How direct calls, ten Quranic themes, and all 114 surah openings unfold from Makkah to Madinah.
+- [Questions Allah asks you](https://quranrevelation.org/questions): A quiet deck of direct questions asked by Allah in the Quran, with recitation and a link to read each in its surah.
 - [Recite](https://quranrevelation.org/recite): Recite any part of the Quran aloud to find the surah and ayah with its story, or practise memorisation (hifz) with slip checks. Speech recognition runs on the device (Tilawa); audio is never uploaded.
 - [Recite in the Mushaf](https://quranrevelation.org/recite/mushaf): The 604-page, 15-line Madani mushaf that turns its pages and follows the word being recited, with each surah's story one tap away.
 - [How we source stories](https://quranrevelation.org/sources): Data sources, revelation order, and editorial process.

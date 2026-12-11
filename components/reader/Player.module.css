@@ -239,6 +239,104 @@
   }
 }
 
+.loopPanel {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: var(--space-4);
+  width: min(300px, calc(100vw - 24px));
+  padding: var(--space-4);
+  border: 1px solid var(--reader-hair);
+  border-radius: var(--radius-lg);
+  background: var(--reader-player);
+  backdrop-filter: var(--blur-glass);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.loopRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.loopField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--reader-muted);
+}
+
+.loopField input {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--reader-hair);
+  border-radius: var(--radius-md);
+  background: var(--reader-card);
+  color: var(--reader-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.loopRepeats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.loopChip {
+  min-height: 40px;
+  border: 1px solid var(--reader-hair);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--reader-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.loopChip[aria-pressed="true"] {
+  background: var(--gold-soft);
+  border-color: var(--gold-500);
+  color: var(--reader-gold-ink);
+  font-weight: var(--weight-semibold);
+}
+
+.loopActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.loopClearBtn,
+.loopStartBtn {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.loopClearBtn {
+  border: 1px solid var(--reader-hair);
+  background: transparent;
+  color: var(--reader-muted);
+}
+
+.loopStartBtn {
+  border: 0;
+  background: var(--reader-disc);
+  color: var(--reader-disc-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .player,
   .mini {

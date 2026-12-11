@@ -171,6 +171,36 @@ export function SurahEnd({
         </div>
       </div>
 
+      {data.aroundSameTime.length > 0 ? (
+        <div className={styles.group}>
+          <h3 className={styles.eyebrow}>{s.aroundSameTimeEyebrow}</h3>
+          <div className={styles.aroundGrid}>
+            {data.aroundSameTime.map((item) => (
+              <Link key={item.number} href={`/quran/${item.number}`} className={styles.aroundCard}>
+                <div className={styles.aroundThumbWrap}>
+                  {/* biome-ignore lint/performance/noImgElement: static painted scenes from public/images/scenes/. */}
+                  <img
+                    src={item.imageSrc}
+                    alt=""
+                    className={styles.aroundThumb}
+                    style={item.imageFocal ? { objectPosition: item.imageFocal } : undefined}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div className={styles.aroundBody}>
+                  <span className={styles.aroundEra}>
+                    {item.place === 'makkah' ? s.placeMakkah : s.placeMadinah}
+                  </span>
+                  <span className={styles.aroundName}>{item.name}</span>
+                  {item.line ? <span className={styles.aroundLine}>{item.line}</span> : null}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <div className={styles.group}>
         <h3 className={styles.eyebrow}>{s.exploreEyebrow}</h3>
         <div className={styles.explore}>
@@ -203,7 +233,7 @@ export function SurahEnd({
       <footer className={styles.credits}>
         <span>{fill(s.credits, { translation: data.translationName, reciter: reciterName })}</span>
         <span className={styles.draftRow}>
-          <a href={data.reportHref} target="_blank" rel="noopener noreferrer" className={styles.report}>
+          <a href={data.reportHref} className={styles.report}>
             {s.reportErrorLink}
           </a>
         </span>

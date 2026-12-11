@@ -1,8 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { type MouseEvent, type ReactNode, useEffect, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  type CSSProperties,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import { AccountBadge } from '@/components/account/AccountBadge';
 import { useSearch } from '@/components/search/SearchProvider';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -17,8 +28,24 @@ export interface NavItem {
   children?: readonly string[];
 }
 
+interface ExploreMenuItem {
+  id: string;
+  href: string;
+  title: string;
+  meta: string;
+  icon: IconName;
+}
+
+export interface ExploreMenuCategory {
+  id: string;
+  title: string;
+  items: ExploreMenuItem[];
+}
+
 interface NavBarProps {
   items: NavItem[];
+  exploreCategories: ExploreMenuCategory[];
+  exploreMenuLabel: string;
   search: { href: string; label: string };
   recite: { href: string; label: string };
   mainLabel: string;
@@ -30,9 +57,14 @@ interface NavBarProps {
 }
 
 const PROFILE_ID = 'profile';
+const EXPLORE_ID = 'explore';
+const OPEN_INTENT_MS = 120;
+const CLOSE_DELAY_MS = 200;
 
 export function NavBar({
   items,
+  exploreCategories,
+  exploreMenuLabel,
   search,
   recite,
   mainLabel,
@@ -42,8 +74,104 @@ export function NavBar({
   siteName,
 }: NavBarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const searchControl = useSearch();
   const [scrolled, setScrolled] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
+  const exploreMenuId = useId();
+  const exploreWrapRef = useRef<HTMLDivElement>(null);
+  const exploreTriggerRef = useRef<HTMLAnchorElement>(null);
+  const explorePanelRef = useRef<HTMLElement>(null);
+  const openTimer = useRef(0);
+  const closeTimer = useRef(0);
+
+  const clearTimers = useCallback(() => {
+    window.clearTimeout(openTimer.current);
+    window.clearTimeout(closeTimer.current);
+  }, []);
+
+  const scheduleOpen = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    if (exploreOpen) return;
+    window.clearTimeout(openTimer.current);
+    openTimer.current = window.setTimeout(() => setExploreOpen(true), OPEN_INTENT_MS);
+  }, [exploreOpen]);
+
+  const scheduleClose = useCallback(() => {
+    window.clearTimeout(openTimer.current);
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setExploreOpen(false), CLOSE_DELAY_MS);
+  }, []);
+
+  const closeExplore = useCallback(
+    (returnFocus = false) => {
+      clearTimers();
+      setExploreOpen(false);
+      if (returnFocus) exploreTriggerRef.current?.focus();
+    },
+    [clearTimers],
+  );
+
+  // Close the dropdown on route change.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname intentionally triggers closing the menu.
+  useEffect(() => {
+    closeExplore(false);
+  }, [pathname, closeExplore]);
+
+  useEffect(() => clearTimers, [clearTimers]);
+
+  function handleExploreBlur(event: FocusEvent<HTMLDivElement>) {
+    const next = event.relatedTarget as Node | null;
+    if (next && exploreWrapRef.current?.contains(next)) return;
+    closeExplore(false);
+  }
+
+  function focusMenuLink(index: number) {
+    const links = explorePanelRef.current?.querySelectorAll<HTMLAnchorElement>('a[href]');
+    if (!links || links.length === 0) return;
+    const bounded = (index + links.length) % links.length;
+    links[bounded]?.focus();
+  }
+
+  function handleTriggerKeyDown(event: KeyboardEvent<HTMLAnchorElement>, href: string) {
+    if (event.key === ' ') {
+      event.preventDefault();
+      closeExplore(false);
+      router.push(href);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      clearTimers();
+      setExploreOpen(true);
+      requestAnimationFrame(() => focusMenuLink(0));
+    } else if (event.key === 'Escape' && exploreOpen) {
+      event.preventDefault();
+      closeExplore(true);
+    }
+  }
+
+  function handleMenuKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeExplore(true);
+      return;
+    }
+    const links = [...(explorePanelRef.current?.querySelectorAll<HTMLAnchorElement>('a[href]') ?? [])];
+    if (links.length === 0) return;
+    const activeIndex = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      focusMenuLink(activeIndex + 1);
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      focusMenuLink(activeIndex <= 0 ? links.length - 1 : activeIndex - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      focusMenuLink(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      focusMenuLink(links.length - 1);
+    }
+  }
 
   function handleSearchClick(event: MouseEvent<HTMLAnchorElement>) {
     if (!searchControl) return;
@@ -79,6 +207,72 @@ export function NavBar({
         <nav aria-label={mainLabel} className={styles.tabs}>
           {tabs.map((item) => {
             const current = isNavItemActive(pathname, item);
+            if (item.id === EXPLORE_ID && exploreCategories.length > 0) {
+              return (
+                // biome-ignore lint/a11y/noStaticElementInteractions: hover/blur container around the interactive Explore link and dropdown nav.
+                <div
+                  key={item.id}
+                  ref={exploreWrapRef}
+                  className={styles.exploreWrap}
+                  onMouseEnter={scheduleOpen}
+                  onMouseLeave={scheduleClose}
+                  onBlur={handleExploreBlur}
+                >
+                  <Link
+                    ref={exploreTriggerRef}
+                    href={item.href}
+                    className={styles.tab}
+                    aria-current={current ? 'page' : undefined}
+                    aria-haspopup="true"
+                    aria-expanded={exploreOpen}
+                    aria-controls={exploreMenuId}
+                    onFocus={() => {
+                      clearTimers();
+                      setExploreOpen(true);
+                    }}
+                    onKeyDown={(e) => handleTriggerKeyDown(e, item.href)}
+                  >
+                    {item.label}
+                  </Link>
+                  {exploreOpen ? (
+                    <nav
+                      ref={explorePanelRef}
+                      id={exploreMenuId}
+                      aria-label={exploreMenuLabel}
+                      className={styles.explorePanel}
+                      style={{ '--cols': exploreCategories.length } as CSSProperties}
+                      onKeyDown={handleMenuKeyDown}
+                    >
+                      {exploreCategories.map((category) => (
+                        <div key={category.id} className={styles.exploreCol}>
+                          <p className={styles.exploreKicker}>{category.title}</p>
+                          <ul className={styles.exploreList}>
+                            {category.items.map((entry) => (
+                              <li key={entry.id}>
+                                <Link
+                                  href={entry.href}
+                                  className={styles.exploreItem}
+                                  aria-current={pathname === entry.href ? 'page' : undefined}
+                                  onClick={() => closeExplore(false)}
+                                >
+                                  <span className={styles.exploreIcon} aria-hidden="true">
+                                    <Icon name={entry.icon} size={17} />
+                                  </span>
+                                  <span className={styles.exploreText}>
+                                    <span className={styles.exploreTitle}>{entry.title}</span>
+                                    <span className={styles.exploreMeta}>{entry.meta}</span>
+                                  </span>
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </nav>
+                  ) : null}
+                </div>
+              );
+            }
             return (
               <Link
                 key={item.id}

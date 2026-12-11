@@ -14,8 +14,10 @@ import {
 import { createPortal } from 'react-dom';
 import { Moment } from '@/components/reader/Moment';
 import { Icon } from '@/components/ui/Icon';
+import { ShortcutsDialog } from '@/components/ui/ShortcutsDialog';
 import { useToast } from '@/components/ui/Toast';
 import { fetchWithRetry } from '@/lib/async/fetch-retry';
+import type { ShortcutsDialogData } from '@/lib/content/shortcuts';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { Verse, VersePage } from '@/lib/qf/types';
 import type { MomentData } from '@/lib/reader/types';
@@ -39,6 +41,7 @@ import {
   spreadForPage,
   turnDecision,
 } from '@/lib/recite/mushaf-spread';
+import { frequentSlips, readPracticeLog, recordPracticeRun } from '@/lib/recite/practice-log';
 import { initialReciteState, type ReciteSessionState, reduceReciteEvent } from '@/lib/recite/state';
 import {
   classifyReciteError,
@@ -49,6 +52,7 @@ import {
 } from '@/lib/recite/tilawa-client';
 import type { ReciteErrorKind } from '@/lib/recite/types';
 import { fill } from '@/lib/text/template';
+import { MODAL_OPEN } from '@/lib/ui/modal';
 import styles from './MushafClient.module.css';
 import { MushafPageSheet } from './MushafPageSheet';
 import { ReciteBackdrop } from './ReciteBackdrop';
@@ -75,13 +79,15 @@ interface PageFlipInstance {
 interface MushafClientProps {
   data: MushafShellData;
   initialPage: number | null;
+  shortcuts: ShortcutsDialogData;
 }
 
-export function MushafClient({ data, initialPage }: MushafClientProps) {
+export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps) {
   const { surahs, backdrops, surahStartPages, bismillahText, juzStartPages, copy } = data;
   // What sits behind the book: one of the offered paintings or Plain, remembered on this device.
   const [backdropId, setBackdropId] = useState<string | null>(null);
   const [backdropOpen, setBackdropOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   useEffect(() => {
     setBackdropId(readMushafBackdrop(backdrops.map((b) => b.id)));
   }, [backdrops]);
@@ -108,6 +114,12 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   const [loadingPages, setLoadingPages] = useState<ReadonlySet<number>>(new Set());
   const [errorPages, setErrorPages] = useState<ReadonlySet<number>>(new Set());
   const [hideWords, setHideWords] = useState(false);
+  const [showSlips, setShowSlips] = useState(true);
+  const [frequentSlipKeys, setFrequentSlipKeys] = useState<ReadonlySet<string>>(() => new Set());
+
+  useEffect(() => {
+    setFrequentSlipKeys(new Set(frequentSlips(readPracticeLog()).keys()));
+  }, []);
   const [zoomEnabled, setZoomEnabled] = useState(true);
   const [zoomTransform, setZoomTransform] = useState<BookZoomTransform>({
     scale: 1,
@@ -150,7 +162,8 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   const twoPageRef = useRef(twoPage);
   twoPageRef.current = twoPage;
 
-  useWakeLock(micStatus === 'listening');
+  // Keep the screen awake while the mushaf is open (and listening); releases on hide or exit (D-133).
+  useWakeLock(true);
 
   // Restore last visited page when no `?page=N` query param was given.
   useEffect(() => {
@@ -476,6 +489,21 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       const reviewKeys = [
         ...new Set([...snap.slipsByWord.values()].map((s) => `${s.location.surah}:${s.location.ayah}`)),
       ];
+      if (reviewKeys.length > 0) {
+        const bySurah = new Map<number, string[]>();
+        for (const k of reviewKeys) {
+          const s = Number(k.split(':')[0]);
+          if (!s) continue;
+          const list = bySurah.get(s) ?? [];
+          list.push(k);
+          bySurah.set(s, list);
+        }
+        let nextLog = readPracticeLog();
+        for (const [surah, keys] of bySurah) {
+          nextLog = recordPracticeRun(surah, false, undefined, undefined, keys);
+        }
+        setFrequentSlipKeys(new Set(frequentSlips(nextLog).keys()));
+      }
       setEndSummaryText(formatMushafSessionSummary(snap.recitedAyahs.size, reviewKeys, copy));
     }
     setVoiceLevel(0);
@@ -596,14 +624,21 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
     }
   }, [followAyahPage, micStatus, stopMic]);
 
-  // Keyboard navigation: ArrowLeft advances forward (RTL), ArrowRight goes back, Escape closes popovers or stops mic.
+  // Keyboard navigation: ArrowLeft advances forward (RTL), ArrowRight goes back, ? opens shortcuts, Escape closes popovers or stops mic.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target instanceof HTMLElement ? e.target : null;
       const tag = target?.tagName ?? '';
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || target?.isContentEditable) return;
+      if (document.querySelector(MODAL_OPEN) || shortcutsOpen) return;
 
-      if (e.key === 'ArrowLeft') {
+      if (e.key === '?') {
+        if (!selectedAyah && !jumpOpen && !backdropOpen) {
+          e.preventDefault();
+          setShortcutsOpen(true);
+        }
+      } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         goNext();
       } else if (e.key === 'ArrowRight') {
@@ -621,7 +656,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goNext, goPrev, jumpOpen, micStatus, selectedAyah, stopMic]);
+  }, [backdropOpen, goNext, goPrev, jumpOpen, micStatus, selectedAyah, shortcutsOpen, stopMic]);
 
   const rightPayload = pages.get(spread.rightPage) ?? null;
   const leftPayload = spread.leftPage !== null ? (pages.get(spread.leftPage) ?? null) : null;
@@ -1013,6 +1048,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
                         clearedWords={sessionState.clearedWords}
                         recitedRuns={sessionState.recitedRuns}
                         slipsByWord={sessionState.slipsByWord}
+                        marginSlipKeys={showSlips ? frequentSlipKeys : undefined}
                         copy={copy}
                         onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
                         onRetry={(p) => void fetchPage(p, true)}
@@ -1034,6 +1070,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
                       clearedWords={sessionState.clearedWords}
                       recitedRuns={sessionState.recitedRuns}
                       slipsByWord={sessionState.slipsByWord}
+                      marginSlipKeys={showSlips ? frequentSlipKeys : undefined}
                       copy={copy}
                       onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
                       onRetry={(p) => void fetchPage(p, true)}
@@ -1062,6 +1099,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
                           clearedWords={sessionState.clearedWords}
                           recitedRuns={sessionState.recitedRuns}
                           slipsByWord={sessionState.slipsByWord}
+                          marginSlipKeys={showSlips ? frequentSlipKeys : undefined}
                           copy={copy}
                           onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
                           onRetry={(pageNum) => void fetchPage(pageNum, true)}
@@ -1266,6 +1304,20 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
               );
             })}
           </div>
+          <div className={styles.slipToggleRow}>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showSlips}
+              className={styles.slipToggleBtn}
+              onClick={() => setShowSlips((v) => !v)}
+            >
+              <span>{copy.mushafShowSlips}</span>
+              <span className={styles.slipSwitchTrack} data-on={showSlips || undefined} aria-hidden="true">
+                <span className={styles.slipSwitchThumb} />
+              </span>
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -1413,6 +1465,8 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
           </div>
         </div>
       ) : null}
+
+      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} data={shortcuts} />
 
       <span className={styles.srOnly} aria-live="polite" aria-atomic="true">
         {announcement}

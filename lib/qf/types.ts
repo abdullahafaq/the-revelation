@@ -1,6 +1,8 @@
 // Our own shapes for Quran Foundation data. The rest of the app sees only these, never raw QF
 // responses. Text fields are plain text: any HTML QF sends is stripped in lib/qf.
 
+import type { TranslationSegment } from '../text/html-to-text.ts';
+
 export interface Chapter {
   number: number;
   nameSimple: string;
@@ -40,6 +42,8 @@ export interface Verse {
   words: Word[];
   /** Plain text, footnote markers removed. Empty when no translation was asked for. */
   translation: string;
+  /** Structured translation segments when QF sent inline footnote markers (D-142). */
+  translationSegments?: TranslationSegment[] | undefined;
   page: number;
   juz: number;
   hizb: number;

@@ -6,6 +6,24 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **"Revealed around the same time" in `SurahEnd` (D-150).** Every surah now ends with a 4-card row of the 2 surahs revealed just before and 2 just after in revelation order, showing each surah's painting thumbnail, name, era, and one-line story.
+- **"Somewhere new" on `/today` (D-149).** Added a quiet button that opens an unopened surah favouring your current Journey era, automatically hidden once all 114 surahs have been opened.
+- **"Revise today" card on `/today` (D-148).** When on-device Practise slips exist, Today surfaces one quiet card ("{n} ayahs to revise from {surah}") linking directly to Practise; hidden when there are no slips.
+- **Share a verse as an image (D-147).** Added "Share as image" to the verse `⋯` menu, previewing a 1080×1350 `<canvas>` card with the surah's painting, QF Arabic, translation, reference, and logo mark, shared via Web Share API or downloaded as PNG.
+- **Per-surah link preview images (D-146).** Generated 114 static 1200×630 OpenGraph JPGs (`public/og/surah-<n>.jpg`) pairing each surah's painting with the gold logo mark and surah title, wired through `pageMetadata`.
+- **Short links (D-145).** Added 308 redirects for `/2:255`, `/2/255`, surah slugs (`/kahf`, `/al-kahf`, `/mulk`, `/yaseen`…), `/juz/30`, and `/page/602` in `proxy.ts` without shadowing any real route.
+- **Ayah-range Looper in the reader player (D-144).** Loop any start–end ayah range 1×, 3×, 5×, or ∞ with live pass status (`Loop 2 of 5 · 18:1–18:4`), full word highlighting, and automatic clear on stop or surah change.
+- **Stumbles in the margin (D-143).** Confirmed Practise and mushaf slips are recorded on-device; ayahs slipped 2+ times in 30 days show a faint amber margin dot in the mushaf (with a "Show my slips" toggle) and a "Revise your slips" card on `/recite`.
+- **Inline translation footnotes (D-142).** Translation footnote markers now render as focusable superscript buttons that open a glass popover fetching the QF footnote on demand.
+- **Compare translations (D-141).** Added "Compare translations" to the verse `⋯` menu, opening the Arabic alongside three stacked English translations (Saheeh International, Abdel Haleem, T. Usmani) in the sheet and desktop study panel.
+- **"Questions Allah asks you" (`/questions`, D-140).** A quiet deck of 28 direct questions Allah asks in the Quran, with single-ayah recitation, keyboard/swipe navigation, and a grid view toggle.
+- **"Across the 23 years" (`/across`, D-139).** Explore how direct calls ("O mankind", "O you who believe", "O Prophet", "O Children of Israel", "O People of the Book"), ten Quranic themes (sparklines by revelation era), and all 114 surah openings shift from Makkah to Madinah.
+- **"Coming soon on iPhone" landing section (D-138).** Added a section after Built with Care featuring pure-CSS iPhone mockups in a −6° / 0° / +6° fan displaying real app screenshots (Today, Al-Kahf, Recite in the mushaf, Journey), with a neutral "Coming soon to the App Store" pill.
+- **Explore dropdown menu on desktop (D-137).** Hovering or focusing Explore on desktop opens a categorized glass navigation menu (Quran, Heart, Practise) with full keyboard support, and adds Across the 23 years and Questions Allah asks to Explore.
+- **Keyboard shortcuts and `?` help dialog (D-135).** Added `J`/`K` (next/previous ayah), `T` (tafsir), `R` (Recite), and `?` (frosted-glass keyboard shortcuts sheet) to the reader, plus `?` in the mushaf.
+- **Per-surah resume chip (D-134).** Each surah remembers the last ayah you read on this device; reopening it without a hash shows a quiet "Continue at {surah}:{ayah}" chip under the hero that hides after use or 8 seconds.
+- **Screen wake lock in mushaf (D-133).** The screen stays awake while the mushaf is open and while Recite is listening, releasing automatically when stopped or hidden.
+- **Playing ayah in tab title (D-132).** While recitation plays in the reader or ambient mode, the browser tab title shows `▶ {surah} {key} · The Revelation` and restores on pause, stop, or exit.
 - **Recite** (`/recite` and `/recite/mushaf`, D-110 to D-119). On-device Quran recitation powered by Tilawa (`@tilawa/core` with `tier: 'auto'` + self-hosted `onnxruntime-web` WASM-only runtime under `/ort/1.30.0/`, `telemetry: false`); audio never leaves the device and no third-party scripts run from tilawa.dev.
   - **Find a verse:** bright daylight painting with ambient soft-focus veil, 120 px gold mic orb with circular download progress ring, Explore-style painted cards, and veiled Moment-style Found screen with the QF verse, gold word highlight, revelation story strip, and crossfaded surah scene.
   - **Practise (hifz):** centred Search-style palette (bottom sheet on phones) with keyboard navigation, Arabic surahs, practice log, from–to steppers, and visibility segmented control. Follow and Practise reuse the reader's own `VerseRow` and `ArabicLine` with word-by-word meanings, a gliding gold word pill, smooth rAF auto-scroll (pausing 4 s on manual scroll), gentle amber underlines on confirmed slips, 4 s stuck hint, skipped-verse pill, and a Moment-style session summary with three stat blocks, tappable Arabic review list, Practise the slips, and Save to Quran ID (when signed in).
@@ -20,11 +38,15 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Fixed
 
+- **One recitation player at a time (D-131).** Starting recitation in one tab automatically pauses any other playing tab (including ambient mode) via `BroadcastChannel`.
+- **Keep auto-translate off Quran text (D-130).** Added `translate="no"` and `notranslate` to every Quran Arabic and translation surface so browser translation extensions never alter scripture or scholarly translations.
 - **Search and sharing (D-126).** Recite and the Recite mushaf are now in the sitemap and llms.txt with clearer titles, descriptions and structured data, and links to the site share a new sunrise image with the logo on a soft halo instead of the night sky.
 - **Phones (D-125).** Recite asks for the microphone the moment you tap, so iPhones show the permission prompt instead of "access blocked"; an old saved page whose scripts a deploy removed now reloads itself instead of showing unstyled; the surah page's buttons wrap instead of running off the screen; a long story slide opens at its top; and "Read its story" in the mushaf plays the story in place.
 
 ### Changed
 
+- **Calm polish motion (D-136).** Popovers and menus now open with a subtle 6 px fade-rise, Explore card images remain still on hover, and interactive cards respect `prefers-reduced-motion`.
+- **Report by email (D-129).** "Report an error" links now open an email to `report@quranrevelation.org` pre-filled with the page or verse context, and the verse `⋯` menu adds "Report a text or translation issue" with the active translation name.
 - **A story for every surah (D-121). All 114 surahs now have a sourced story of when, where and why they were revealed, drawn from Ibn Ashur's tafsir via Quran.com's Surah Info, with well-known hadith cited where they apply; Story mode adds Abyssinia, the Night Journey, the Aqabah pledges, Badr, Uhud and the Trench, Hudaybiyyah and the farewell pilgrimage. A surah's story now opens from "Watch its story" rather than by itself.
 - **Story screens, redesigned (D-120).** A surah's opening story is now three clear steps (when and where, why it came down, what to listen for) instead of five; a timeline of the 23 years shows where the surah falls, replacing the map; and Story mode's text sits on a soft focus over the painting instead of in boxes.
 - **Ambient mode, redesigned (D-107).** The painting now softens and darkens gently behind the words instead of sitting under a dark box; Plain mode is true black; the player is one calm capsule, and a new Display button lets you choose the background, how the painting sits behind the words (soft focus, blurred or clear), whether the translation shows, and the text size.

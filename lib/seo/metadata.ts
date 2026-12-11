@@ -14,6 +14,8 @@ export interface PageMetadataInput {
   ogTitle?: string;
   description: string;
   path: string;
+  /** Optional route-specific OG/Twitter image path (e.g. `/og/surah-18.jpg`, D-146). */
+  image?: string | undefined;
   robots?: Metadata['robots'];
 }
 
@@ -21,9 +23,18 @@ export interface PageMetadataInput {
  * Builds per-page metadata with matching canonical URL, OpenGraph and Twitter fields.
  * Next.js shallow-merges `openGraph` per route, so `siteName`, `type`, `locale` and `images` are set here too.
  */
-export function pageMetadata({ title, ogTitle, description, path, robots }: PageMetadataInput): Metadata {
+export function pageMetadata({
+  title,
+  ogTitle,
+  description,
+  path,
+  image,
+  robots,
+}: PageMetadataInput): Metadata {
   const openGraphTitle = title ?? ogTitle;
   const shareAlt = copy('seo.shareImageAlt');
+  const ogUrl = `${image ?? '/opengraph-image.jpg'}?${SHARE_IMAGE_VERSION}`;
+  const twitterUrl = `${image ?? '/twitter-image.jpg'}?${SHARE_IMAGE_VERSION}`;
   return {
     ...(title === undefined ? {} : { title }),
     description,
@@ -35,15 +46,13 @@ export function pageMetadata({ title, ogTitle, description, path, robots }: Page
       ...(openGraphTitle === undefined ? {} : { title: openGraphTitle }),
       description,
       url: path,
-      images: [
-        { url: `/opengraph-image.jpg?${SHARE_IMAGE_VERSION}`, width: 1200, height: 630, alt: shareAlt },
-      ],
+      images: [{ url: ogUrl, width: 1200, height: 630, alt: shareAlt }],
     },
     twitter: {
       card: 'summary_large_image',
       ...(openGraphTitle === undefined ? {} : { title: openGraphTitle }),
       description,
-      images: [{ url: `/twitter-image.jpg?${SHARE_IMAGE_VERSION}`, alt: shareAlt }],
+      images: [{ url: twitterUrl, alt: shareAlt }],
     },
     ...(robots === undefined ? {} : { robots }),
   };

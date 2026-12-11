@@ -1,7 +1,9 @@
 // What the surah page hands the reader's client island: plain JSON, built on the server from
 // lib/qf and lib/content, so the client never imports either (ARCHITECTURE.md, "Our content").
 import type en from '@/content/copy/en.json';
+import type { ShortcutsDialogData } from '../content/shortcuts.ts';
 import type { ChapterInfo, Reciter, VersePage } from '../qf/types.ts';
+import type { ReportTemplate } from '../report/report-href.ts';
 
 type Copy = typeof en;
 
@@ -15,6 +17,7 @@ export interface ReaderCopy {
   folders: Copy['folders'];
   /** The one-time tip after a /welcome start (D-101): only these few lines, not the whole welcome copy. */
   coachTip: { label: string; text: string; study: string; close: string };
+  shortcuts: ShortcutsDialogData;
 }
 
 export interface ReaderImage {
@@ -25,6 +28,16 @@ export interface ReaderImage {
   alt: string;
   focal: string | null;
   base: string | null;
+}
+
+/** A neighbouring surah revealed around the same time, for SurahEnd's 4-card row (D-150). */
+export interface AroundSurah {
+  number: number;
+  name: string;
+  place: 'makkah' | 'madinah';
+  line: string | null;
+  imageSrc: string;
+  imageFocal: string | null;
 }
 
 /** A neighbouring surah, for the end-of-surah cards and the road. */
@@ -101,6 +114,7 @@ export interface ReaderData {
     nextMushaf: SurahLink | null;
     previousRevealed: SurahLink | null;
   };
+  aroundSameTime: AroundSurah[];
   /** The Journey chapter the surah belongs to: its surahs in revelation order, and the next one. */
   era: {
     id: number;
@@ -110,6 +124,9 @@ export interface ReaderData {
     next: { title: string; year: string } | null;
   };
   reportHref: string;
+  siteUrl: string;
+  reportTemplate: ReportTemplate;
+  textIssueReportTemplate: ReportTemplate;
   /** The verse URL on quran.com, with `{surah}` and `{ayah}` to fill in. */
   quranComVerseUrl: string;
 }

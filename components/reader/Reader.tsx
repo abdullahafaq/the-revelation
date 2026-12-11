@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { FolderPicker } from '@/components/folders/FolderPicker';
+import { ShortcutsDialog } from '@/components/ui/ShortcutsDialog';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useToast } from '@/components/ui/Toast';
 import { consumeCoachTip } from '@/lib/onboarding/coach-tip';
@@ -45,8 +46,10 @@ import { chosenTranslationId } from '@/lib/reader/translation';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { useChosenTranslation } from '@/lib/reader/use-chosen-translation';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
+import { usePlayingTitle } from '@/lib/reader/use-playing-title';
 import { useRecitation } from '@/lib/reader/use-recitation';
 import { useVersePages } from '@/lib/reader/use-verse-pages';
+import { reportHref } from '@/lib/report/report-href';
 import { ordinal } from '@/lib/text/ordinal';
 import { fill } from '@/lib/text/template';
 import { MODAL_OPEN } from '@/lib/ui/modal';
@@ -62,6 +65,7 @@ import { ReaderBar } from './ReaderBar';
 import { ReaderHero } from './ReaderHero';
 import { ReaderSheet } from './ReaderSheet';
 import { ReadingView } from './ReadingView';
+import { ShareVerseImageDialog } from './ShareVerseImageDialog';
 import { SurahEnd } from './SurahEnd';
 import { TranslationStatus } from './TranslationStatus';
 import { type VerseActions, VerseRow } from './VerseRow';
@@ -109,6 +113,9 @@ function prefersReducedMotion(): boolean {
 }
 
 /** The surah reader: everything below the site nav that reacts to the reader. */
+/** How long the per-surah resume chip stays visible before hiding itself (D-134). */
+const RESUME_CHIP_MS = 8000;
+
 export function Reader({ data, t }: ReaderProps) {
   const { surah } = data;
   const router = useRouter();
@@ -178,6 +185,11 @@ export function Reader({ data, t }: ReaderProps) {
   // Where the list last loaded from, so taps made on this device while the account loaded follow it.
   const loadedFrom = useRef<BookmarkHome | null>(null);
   const [lastSession, setLastSession] = useState<ReadingSession | null>(null);
+  const [savedSurahAyah, setSavedSurahAyah] = useState<number | null>(null);
+  const [resumeDismissed, setResumeDismissed] = useState(false);
+  const [hasInitialHash] = useState(() =>
+    typeof window !== 'undefined' ? window.location.hash.length > 1 : false,
+  );
   const [readMap, setReadMap] = useState<Record<number, string>>({});
   const [goal, setGoal] = useState<Goal | null>(null);
   const read = readMap[surah.number] !== undefined;
@@ -195,6 +207,8 @@ export function Reader({ data, t }: ReaderProps) {
   ambientOpenRef.current = ambientOpen;
   const [sheet, setSheet] = useState<StudyPanelState>({ view: null, open: false });
   const [momentOpen, setMomentOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [shareImageVerse, setShareImageVerse] = useState<Verse | null>(null);
   const wide = useSyncExternalStore(subscribeWide, readWide, serverWide);
   const [coachTip, setCoachTip] = useState(false);
   const closeCoachTip = useCallback(() => setCoachTip(false), []);
@@ -270,6 +284,18 @@ export function Reader({ data, t }: ReaderProps) {
     },
   });
   const playingKey = recitation.state === 'off' ? null : (recitation.current?.verseKey ?? null);
+  const activeTitleKey =
+    recitation.state === 'playing'
+      ? (recitation.current?.verseKey ?? null)
+      : ambientRecitation.state === 'playing'
+        ? (ambientRecitation.current?.verseKey ?? null)
+        : null;
+  usePlayingTitle({
+    active: activeTitleKey !== null,
+    surah: surah.name,
+    verseKey: activeTitleKey,
+    template: t.surah.playingTabTitle,
+  });
   // The verse the page may mark as playing: none when the timings don't fit the file (D-033).
   const litKey = recitation.synced ? playingKey : null;
   const firstKey = `${surah.number}:1`;
@@ -297,20 +323,22 @@ export function Reader({ data, t }: ReaderProps) {
       store.getLastSession().catch(() => null),
       store.getReadSurahs(),
       store.getGoal(),
-    ]).then(([savedPrefs, savedBookmarks, session, readSurahs, savedGoal]) => {
+      store.getSurahPositions().catch((): Record<number, number> => ({})),
+    ]).then(([savedPrefs, savedBookmarks, session, readSurahs, savedGoal, positions]) => {
       if (!live) return;
       // The Moment never opens by itself (D-120): every surah has one, and opening it on each first visit got in the way of reading.
       setPrefs(savedPrefs);
       setPrefsLoaded(true);
       setBookmarks(mergeLoaded(savedBookmarks, touched.current));
       setLastSession(session);
+      setSavedSurahAyah(positions[surah.number] ?? null);
       setReadMap(readSurahs);
       setGoal(savedGoal);
     });
     return () => {
       live = false;
     };
-  }, [store, home]);
+  }, [store, home, surah.number]);
 
   // The Moment's "listen for" ayah may sit past the first 50; fetch its page while the Moment opens.
   const highlightAyah = data.story.moment ? (parseVerseKey(data.story.moment.highlight)?.from ?? null) : null;
@@ -326,6 +354,7 @@ export function Reader({ data, t }: ReaderProps) {
       store
         .saveSession({ surah: surah.number, ayah: current, at: new Date().toISOString() })
         .catch(() => undefined);
+      store.saveSurahPosition(surah.number, current).catch(() => undefined);
     }, SESSION_DWELL_MS);
     return () => window.clearTimeout(timer);
   }, [current, store, surah.number]);
@@ -490,6 +519,12 @@ export function Reader({ data, t }: ReaderProps) {
       setAaOpen(false);
       setSheet(openVerseTab(Number(key.split(':')[1]), tab));
     },
+    compare: (key) => {
+      recordManualPick();
+      setAaOpen(false);
+      setSheet({ view: { kind: 'compare', ayah: Number(key.split(':')[1]) }, open: true });
+    },
+    shareImage: (verse) => setShareImageVerse(verse),
     story: (index) => openSheet({ kind: 'verse-story', index }),
     word: (verse, position) => {
       playWord(verse, position);
@@ -509,6 +544,8 @@ export function Reader({ data, t }: ReaderProps) {
       copy: (verse, translation) => latest.current.copy(verse, translation),
       share: (verse) => latest.current.share(verse),
       sheet: (key, tab) => latest.current.sheet(key, tab),
+      compare: (key) => latest.current.compare?.(key),
+      shareImage: (verse) => latest.current.shareImage?.(verse),
       story: (index) => latest.current.story(index),
       word: (verse, position) => latest.current.word(verse, position),
     }),
@@ -526,7 +563,15 @@ export function Reader({ data, t }: ReaderProps) {
         ctrlKey: event.ctrlKey,
         altKey: event.altKey,
       });
-      if (!action || action === 'escape' || aaOpen || ambientOpen || (sheet.open && !docked) || momentOpen)
+      if (
+        !action ||
+        action === 'escape' ||
+        aaOpen ||
+        ambientOpen ||
+        (sheet.open && !docked) ||
+        momentOpen ||
+        shortcutsOpen
+      )
         return;
       // A control that already used the key (a radiogroup, the ⋯ menu) or any open modal keeps it.
       if (
@@ -536,12 +581,21 @@ export function Reader({ data, t }: ReaderProps) {
       )
         return;
       event.preventDefault();
+      if (action === 'help') {
+        setShortcutsOpen(true);
+        return;
+      }
+      if (action === 'recite') {
+        router.push('/recite');
+        return;
+      }
       const playingAyah = playingKey ? Number(playingKey.split(':')[1]) : null;
       // While playing, the recitation is "here"; once paused, the verse picked with ←/→ is.
       const here =
         (recitation.state === 'playing' ? playingAyah : null) ?? selected ?? playingAyah ?? current ?? 1;
       if (action === 'toggle') recitation.toggle(`${surah.number}:${here}`);
       else if (action === 'bookmark') actions.bookmark(`${surah.number}:${here}`);
+      else if (action === 'tafsir') openSheet({ kind: 'verse', ayah: here, tab: 'tafsir' });
       else if (recitation.state === 'playing') recitation.step(action === 'next' ? 1 : -1);
       else {
         const to = Math.min(surah.versesCount, Math.max(1, here + (action === 'next' ? 1 : -1)));
@@ -557,6 +611,8 @@ export function Reader({ data, t }: ReaderProps) {
     current,
     recitation,
     actions,
+    openSheet,
+    router,
     scrollToAyah,
     surah.number,
     surah.versesCount,
@@ -565,6 +621,7 @@ export function Reader({ data, t }: ReaderProps) {
     sheet.open,
     docked,
     momentOpen,
+    shortcutsOpen,
   ]);
 
   // Each "behind" paragraph about some ayahs gets an "Its story" chip on its first ayah.
@@ -657,14 +714,22 @@ export function Reader({ data, t }: ReaderProps) {
     return () => window.clearTimeout(followTimer.current);
   }, [followAyah, followImmediate]);
 
+  const candidateResumeAyah =
+    savedSurahAyah && savedSurahAyah > 1
+      ? savedSurahAyah
+      : lastSession && lastSession.surah === surah.number && lastSession.ayah > 1
+        ? lastSession.ayah
+        : null;
   const resumeAyah =
-    lastSession &&
-    lastSession.surah === surah.number &&
-    lastSession.ayah > 1 &&
-    !read &&
-    prefs.mode === 'verse'
-      ? lastSession.ayah
+    !hasInitialHash && !resumeDismissed && candidateResumeAyah !== null && !read && prefs.mode === 'verse'
+      ? candidateResumeAyah
       : null;
+
+  useEffect(() => {
+    if (resumeAyah === null) return;
+    const timer = window.setTimeout(() => setResumeDismissed(true), RESUME_CHIP_MS);
+    return () => window.clearTimeout(timer);
+  }, [resumeAyah]);
 
   // Ambient mode: continuation handoff on mount, sync with playing ayah, open/exit/step handlers.
   const ambientHandoffChecked = useRef(false);
@@ -805,8 +870,11 @@ export function Reader({ data, t }: ReaderProps) {
           resumeAyah === null
             ? null
             : {
-                label: fill(t.surah.continueFrom, { key: `${surah.number}:${resumeAyah}` }),
-                onResume: () => void scrollToAyah(resumeAyah),
+                label: fill(t.surah.continueAt, { key: `${surah.number}:${resumeAyah}` }),
+                onResume: () => {
+                  setResumeDismissed(true);
+                  void scrollToAyah(resumeAyah);
+                },
               }
         }
       />
@@ -886,7 +954,17 @@ export function Reader({ data, t }: ReaderProps) {
                 verse={verse}
                 surahName={surah.name}
                 t={t.surah}
-                reportHref={data.reportHref}
+                reportHref={reportHref({
+                  context: `${surah.name} ${verse.key}`,
+                  url: `${data.siteUrl}/quran/${surah.number}#ayah-${verse.number}`,
+                  template: data.reportTemplate,
+                })}
+                textIssueReportHref={reportHref({
+                  context: `${surah.name} ${verse.key}`,
+                  url: `${data.siteUrl}/quran/${surah.number}#ayah-${verse.number}`,
+                  translation: shownTranslationName,
+                  template: data.textIssueReportTemplate,
+                })}
                 quranComVerseUrl={data.quranComVerseUrl}
                 bookmarked={bookmarks.has(verse.key)}
                 canFile={quranId !== null}
@@ -1036,22 +1114,35 @@ export function Reader({ data, t }: ReaderProps) {
       {ambientOpen ? null : (
         <Player
           t={t.surah}
+          surahNumber={surah.number}
           surahName={surah.name}
+          versesCount={surah.versesCount}
           state={recitation.state}
           verseKey={playingKey}
           progress={recitation.progress}
           speed={recitation.speed}
           repeat={recitation.repeat}
+          loop={recitation.loop}
           reciters={data.reciters}
           reciterId={reciterId}
           onToggle={() => recitation.toggle(firstKey)}
           onStep={recitation.step}
           onSpeed={recitation.cycleSpeed}
           onRepeat={recitation.toggleRepeat}
+          onStartLoop={(from, to, rep) => recitation.startRangeLoop(from, to, rep, surah.versesCount)}
+          onClearLoop={recitation.clearLoop}
           onStop={recitation.stop}
           onReciter={(id) => updatePrefs({ reciterId: id })}
         />
       )}
+      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} data={t.shortcuts} />
+      <ShareVerseImageDialog
+        verse={shareImageVerse}
+        surahName={surah.name}
+        sceneSrc={data.image.src}
+        t={t.surah}
+        onClose={() => setShareImageVerse(null)}
+      />
     </div>
   );
 }

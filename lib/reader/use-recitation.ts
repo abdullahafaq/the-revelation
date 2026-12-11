@@ -1,9 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type AudioChannelHandle, openAudioChannel } from '../audio/audio-channel.ts';
 import { fetchChapterAudio } from '../audio/chapter-audio.ts';
 import { adjacentVerse, type Located, locate, seekMs } from '../audio/timing.ts';
 import type { ChapterAudio } from '../qf/types.ts';
+import { createLoop, evaluateLoopBoundary, type LoopConfig, type LoopRepeat } from './loop.ts';
 
 export type RecitationState = 'off' | 'loading' | 'playing' | 'paused' | 'error';
 export type Repeat = 'off' | 'verse';
@@ -35,6 +37,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
   const [progress, setProgress] = useState(0);
   const [speed, setSpeedState] = useState<(typeof SPEEDS)[number]>(1);
   const [repeat, setRepeat] = useState<Repeat>('off');
+  const [loop, setLoopState] = useState<LoopConfig | null>(null);
   // False when QF's timings belong to another cut of the recording (D-033): the audio still plays,
   // but nothing on the page claims to follow it.
   const [synced, setSynced] = useState(true);
@@ -45,6 +48,10 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
   const currentRef = useRef<Located | null>(null);
   const repeatRef = useRef<Repeat>('off');
   repeatRef.current = repeat;
+  const loopRef = useRef<LoopConfig | null>(null);
+  loopRef.current = loop;
+  const surahRef = useRef(surah);
+  surahRef.current = surah;
   const ensureRef = useRef(ensureLoaded);
   ensureRef.current = ensureLoaded;
   const errorRef = useRef(onError);
@@ -53,6 +60,8 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
   endedRef.current = onEnded;
   // Bumped by every play, pause and stop: an async play that finds it changed has been overtaken.
   const generation = useRef(0);
+  const channelId = useId();
+  const channelRef = useRef<AudioChannelHandle | null>(null);
 
   const audioElement = useCallback((): HTMLAudioElement => {
     if (!element.current) {
@@ -71,7 +80,35 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
     const verse = currentRef.current
       ? audio.verses.find((v) => v.key === currentRef.current?.verseKey)
       : undefined;
-    if (repeatRef.current === 'verse' && verse && ms >= verse.toMs) {
+    const activeLoop = loopRef.current;
+    if (activeLoop) {
+      const endVerse = audio.verses.find((v) => v.key === `${surahRef.current}:${activeLoop.endAyah}`);
+      const startVerse = audio.verses.find((v) => v.key === `${surahRef.current}:${activeLoop.startAyah}`);
+      if (endVerse && startVerse) {
+        const decision = evaluateLoopBoundary(activeLoop, ms, endVerse.toMs);
+        if (decision.action === 'seek-start') {
+          loopRef.current = decision.nextLoop;
+          setLoopState(decision.nextLoop);
+          el.currentTime = startVerse.fromMs / 1000;
+          const located = locate(audio, startVerse.fromMs);
+          if (located) {
+            currentRef.current = located;
+            setCurrent(located);
+          }
+          frame.current = requestAnimationFrame(tick);
+          return;
+        }
+        if (decision.action === 'finish') {
+          loopRef.current = null;
+          setLoopState(null);
+          el.pause();
+          cancelAnimationFrame(frame.current);
+          setState('paused');
+          return;
+        }
+      }
+    }
+    if (!activeLoop && repeatRef.current === 'verse' && verse && ms >= verse.toMs) {
       el.currentTime = verse.fromMs / 1000;
     } else {
       const found = locate(audio, ms);
@@ -134,6 +171,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
           return;
         }
         setState('playing');
+        channelRef.current?.notifyPlaying();
         startLoop();
       } catch {
         if (run !== generation.current) return;
@@ -162,6 +200,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
         return;
       }
       setState('playing');
+      channelRef.current?.notifyPlaying();
       startLoop();
     } catch {
       setState('error');
@@ -206,6 +245,8 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
     }
     cancelAnimationFrame(frame.current);
     currentRef.current = null;
+    loopRef.current = null;
+    setLoopState(null);
     setCurrent(null);
     setProgress(0);
     setState('off');
@@ -247,7 +288,38 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
     };
   }, [audioElement]);
 
+  useEffect(() => {
+    const channel = openAudioChannel(channelId, pause);
+    channelRef.current = channel;
+    return () => {
+      channel.close();
+      channelRef.current = null;
+    };
+  }, [channelId, pause]);
+
   const toggleRepeat = useCallback(() => setRepeat((r) => (r === 'off' ? 'verse' : 'off')), []);
+
+  const startRangeLoop = useCallback(
+    (startAyah: number, endAyah: number, repeatCount: LoopRepeat, maxAyah: number) => {
+      const next = createLoop(startAyah, endAyah, repeatCount, maxAyah);
+      loopRef.current = next;
+      setLoopState(next);
+      void playFrom(`${surahRef.current}:${next.startAyah}`);
+    },
+    [playFrom],
+  );
+
+  const clearLoop = useCallback(() => {
+    loopRef.current = null;
+    setLoopState(null);
+  }, []);
+
+  // Changing surah always clears any active loop.
+  useEffect(() => {
+    void surah;
+    loopRef.current = null;
+    setLoopState(null);
+  }, [surah]);
 
   return useMemo(
     () => ({
@@ -256,6 +328,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
       progress,
       speed,
       repeat,
+      loop,
       synced,
       playFrom,
       toggle,
@@ -265,6 +338,8 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
       setVolume,
       cycleSpeed,
       toggleRepeat,
+      startRangeLoop,
+      clearLoop,
     }),
     [
       state,
@@ -272,6 +347,7 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
       progress,
       speed,
       repeat,
+      loop,
       synced,
       playFrom,
       toggle,
@@ -281,6 +357,8 @@ export function useRecitation({ surah, reciterId, ensureLoaded, onError, onEnded
       setVolume,
       cycleSpeed,
       toggleRepeat,
+      startRangeLoop,
+      clearLoop,
     ],
   );
 }

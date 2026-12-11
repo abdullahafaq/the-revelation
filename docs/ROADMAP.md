@@ -64,6 +64,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] Explore hub (`/explore`, 5-tab phone nav, D-096) and They Ask You… (`/they-ask`, `#tafsir-N` deep link, D-097)
 - [x] Onboarding (✂ down to one screen): `/welcome`, three starts, the reader's one-time tip (D-101 to D-104)
 - [x] Recite (`/recite` and `/recite/mushaf`, D-110 to D-115): on-device Find a verse with its story, Practise (hifz) with hidden words and gentle slip marking, and 604-page Madani mushaf book that turns pages as you recite
+- [x] v1 features (D-129 to D-150): report by email, `notranslate` on Quran text, cross-tab single audio player, playing tab title, mushaf wake lock, per-surah resume, keyboard shortcuts `?` dialog, calm motion polish, Explore desktop dropdown, "Coming soon on iPhone" landing section, Across the 23 years (`/across`), Questions Allah asks you (`/questions`), Compare translations, inline footnotes, on-device slip history & mushaf margin dots, ayah-range Looper, 308 short links, 114 per-surah OG images, Share verse as image, Revise today, Somewhere new, and Revealed around the same time
 - [ ] ✂ Wrapped
 - [ ] Full pass: axe, keyboard, mobile 390, reduced motion, Lighthouse
 - [ ] README screenshots + GIF, the demo video (≤ 4 min), release notes
@@ -95,7 +96,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] Reader: a translation picker (QF English translations), Tier 3: six offered in Aa and Profile → Settings, surah reader only (D-086)
 - [ ] Reader: Tajweed colours, deferred: QF's tajweed text breaks in our QPC Hafs font; likely route is a tajweed colour font (D-087)
 - [ ] Reader: a tafsir picker in the sheet (the board offers Ibn Kathir, Ma'arif al-Qur'an and Tazkirul Quran; M3 ships Ibn Kathir only, D-035), Tier 3
-- [ ] Reader: Saheeh International footnotes (QF `foot_notes`), left out in M3
+- [x] Reader: Saheeh International footnotes (QF `foot_notes`), shipped inline in D-142
 - [x] Today: "Change goal" opens Profile's goal picker at `/profile#goal` (D-056)
 - [ ] Today: "Remind me before Ramadan" is hidden; build it as a client-built `.ics` (night before 1 Ramadan, from Intl `islamic-umalqura`) with a remembered on/off state, or keep it hidden
 - [x] Today and Journey: "Mark as read" on a juz, kept as its own record on the device (D-057)

@@ -1,4 +1,4 @@
-export type ReaderKey = 'toggle' | 'next' | 'prev' | 'bookmark' | 'escape';
+export type ReaderKey = 'toggle' | 'next' | 'prev' | 'bookmark' | 'tafsir' | 'recite' | 'help' | 'escape';
 
 interface KeyEventLike {
   key: string;
@@ -16,12 +16,21 @@ const KEYS: Record<string, ReaderKey> = {
   ' ': 'toggle',
   ArrowRight: 'next',
   ArrowLeft: 'prev',
+  j: 'next',
+  J: 'next',
+  k: 'prev',
+  K: 'prev',
   b: 'bookmark',
   B: 'bookmark',
+  t: 'tafsir',
+  T: 'tafsir',
+  r: 'recite',
+  R: 'recite',
+  '?': 'help',
   Escape: 'escape',
 };
 
-/** The reader's shortcuts (space, ←/→, B, Esc), or null when the key belongs to something else. */
+/** The reader's shortcuts (space, J/K, ←/→, B, T, R, ?, Esc), or null when the key belongs to something else. */
 export function readerKeyAction(event: KeyEventLike): ReaderKey | null {
   if (event.metaKey || event.ctrlKey || event.altKey) return null;
   const { target } = event;

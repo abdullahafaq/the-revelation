@@ -461,6 +461,90 @@
   }
 }
 
+.slipsCard {
+  width: min(100%, 720px);
+  margin: var(--space-5) auto 0;
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--hairline-on-dark);
+  border-radius: var(--radius-lg);
+  background: var(--glass-navy-hi);
+  backdrop-filter: var(--blur-glass);
+  color: var(--on-dark);
+  text-align: left;
+}
+
+.slipsKicker {
+  margin: 0;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+.slipsTitle {
+  margin: var(--space-1) 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
+  color: var(--on-dark);
+}
+
+.slipsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.slipsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--hairline-on-dark);
+}
+
+.slipsRow:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.slipsMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slipsSurah {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--on-dark);
+}
+
+.slipsKeys {
+  font-size: var(--text-xs);
+  color: var(--on-dark-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.slipsBtn {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--glass-pill-edge-on-art);
+  border-radius: var(--radius-pill);
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .orbRing {
     animation: none;

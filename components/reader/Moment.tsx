@@ -152,10 +152,10 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
         ) : null}
         {current.ayah && highlight ? (
           <figure className={styles.ayah}>
-            <p lang="ar" dir="rtl" className={styles.ayahArabic}>
+            <p lang="ar" dir="rtl" translate="no" className={`${styles.ayahArabic} notranslate`}>
               {highlight.text}
             </p>
-            <figcaption className={styles.ayahTranslation}>
+            <figcaption translate="no" className={`${styles.ayahTranslation} notranslate`}>
               {highlight.translation} <span className={styles.ayahKey}>({highlight.key})</span>
             </figcaption>
           </figure>

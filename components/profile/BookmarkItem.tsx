@@ -45,8 +45,10 @@ function VerseLines({ text }: { text: Extract<VerseTextState, { status: 'ready' 
       <p
         lang="ar"
         dir="rtl"
+        translate="no"
         className={classes(
           styles.arabic,
+          'notranslate',
           clamp.arabicWide && styles.clampWide,
           clamp.arabicNarrow && styles.clampNarrow,
         )}
@@ -54,8 +56,10 @@ function VerseLines({ text }: { text: Extract<VerseTextState, { status: 'ready' 
         {text.arabic}
       </p>
       <p
+        translate="no"
         className={classes(
           styles.translation,
+          'notranslate',
           clamp.translationWide && styles.clampWide,
           clamp.translationNarrow && styles.clampNarrow,
         )}

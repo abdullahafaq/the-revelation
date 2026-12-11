@@ -18,6 +18,8 @@ export const HIDDEN_PAGES = {
   duas: '/duas',
   explore: '/explore',
   'they-ask': '/they-ask',
+  across: '/across',
+  questions: '/questions',
   profile: '/profile',
 } as const;
 

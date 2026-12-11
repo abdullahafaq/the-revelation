@@ -29,6 +29,13 @@
   transition-duration: var(--dur-tap);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .card:hover,
+  .card:active {
+    transform: none;
+  }
+}
+
 .top {
   color: var(--gold-ink);
   font-size: var(--text-2xs);

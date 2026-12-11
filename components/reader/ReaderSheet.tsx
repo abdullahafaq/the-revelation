@@ -15,6 +15,7 @@ import { coveredRange, isReflectFeed, isTafsir, type SheetTab, sheetUrl } from '
 import { isHighlightedWord, type StudyPanelView, stepVerse } from '@/lib/reader/study-panel';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { type SheetData, useSheetData } from '@/lib/reader/use-sheet-data';
+import { reportHref } from '@/lib/report/report-href';
 import { ordinal } from '@/lib/text/ordinal';
 import { isMostlyArabic } from '@/lib/text/script';
 import { fill } from '@/lib/text/template';
@@ -88,6 +89,11 @@ export function ReaderSheet({
   } else if (view?.kind === 'verse') {
     const { ayah, tab, toNote = false, focusWord } = view;
     const key = `${surah.number}:${ayah}`;
+    const verseReportHref = reportHref({
+      context: `${surah.name} ${key}`,
+      url: `${data.siteUrl}/quran/${surah.number}#ayah-${ayah}`,
+      template: data.reportTemplate,
+    });
     const tabs: { value: SheetTab; label: string }[] = [
       { value: 'tafsir', label: s.sheetTabTafsir },
       { value: 'lessons', label: s.sheetTabLessons },
@@ -153,10 +159,12 @@ export function ReaderSheet({
       <>
         {verse ? (
           <div className={styles.verse}>
-            <p lang="ar" dir="rtl" className={styles.arabic}>
+            <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
               {verse.text}
             </p>
-            <p className={styles.translation}>{verse.translation}</p>
+            <p translate="no" className={`${styles.translation} notranslate`}>
+              {verse.translation}
+            </p>
           </div>
         ) : null}
         <div id={PANEL_ID} role="tabpanel" aria-labelledby={`${PANEL_ID}-${tab}`} className={styles.panel}>
@@ -167,7 +175,7 @@ export function ReaderSheet({
               ayah={ayah}
               verseKey={key}
               t={t}
-              href={data.reportHref}
+              href={verseReportHref}
             />
           ) : tab === 'lessons' ? (
             <ReflectPanel key={key} surah={surah.number} ayah={ayah} kind="lessons" verseKey={key} t={t} />
@@ -204,11 +212,46 @@ export function ReaderSheet({
                     : s.sourceWords
               }
               t={s}
-              href={data.reportHref}
+              href={verseReportHref}
             />
           )}
         </div>
       </>
+    );
+  } else if (view?.kind === 'compare') {
+    const { ayah } = view;
+    const key = `${surah.number}:${ayah}`;
+    const verse = verses.find((v) => v.number === ayah) ?? null;
+    title = fill(s.sheetTitleCompare, { key });
+    const step = (dir: 1 | -1) => {
+      const next = ayah + dir;
+      if (next < 1 || next > surah.versesCount) return;
+      void ensureLoaded(next);
+      onView({ kind: 'compare', ayah: next });
+    };
+    footer = (
+      <div className={styles.steps}>
+        <button type="button" className={styles.step} onClick={() => step(-1)} aria-disabled={ayah === 1}>
+          {s.sheetPreviousVerse}
+        </button>
+        <button
+          type="button"
+          className={styles.step}
+          onClick={() => step(1)}
+          aria-disabled={ayah === surah.versesCount}
+        >
+          {s.sheetNextVerse}
+        </button>
+      </div>
+    );
+    body = (
+      <ComparePanel
+        key={key}
+        verseKey={key}
+        fallbackArabic={verse?.text ?? null}
+        t={s}
+        loadingLabel={t.common.loading}
+      />
     );
   }
 
@@ -225,9 +268,11 @@ export function ReaderSheet({
       scrollKey={
         view?.kind === 'verse'
           ? `${view.ayah}:${view.tab}`
-          : view?.kind === 'verse-story'
-            ? `story:${view.index}`
-            : (view?.kind ?? '')
+          : view?.kind === 'compare'
+            ? `compare:${view.ayah}`
+            : view?.kind === 'verse-story'
+              ? `story:${view.index}`
+              : (view?.kind ?? '')
       }
     >
       <div className={styles.body}>{body}</div>
@@ -239,7 +284,7 @@ function SourceLine({ text, t, href }: { text: string | null; t: ReaderCopy['sur
   return (
     <p className={styles.source}>
       {text ? `${text} · ` : null}
-      <a href={href} target="_blank" rel="noopener noreferrer" className={styles.report}>
+      <a href={href} className={styles.report}>
         {t.reportErrorLink}
       </a>
     </p>
@@ -670,7 +715,7 @@ function WordsPanel({
               data-highlighted={on ? '' : undefined}
               className={styles.wordCard}
             >
-              <span lang="ar" dir="rtl" className={styles.wordArabic}>
+              <span lang="ar" dir="rtl" translate="no" className={`${styles.wordArabic} notranslate`}>
                 {word.text}
               </span>
               {word.transliteration ? (
@@ -697,6 +742,85 @@ function WordsPanel({
           );
         })}
       </ol>
+    </>
+  );
+}
+
+interface CompareResponse {
+  key: string;
+  arabic: string;
+  translations: { id: number; name: string; text: string }[];
+}
+
+function ComparePanel({
+  verseKey,
+  fallbackArabic,
+  t,
+  loadingLabel,
+}: {
+  verseKey: string;
+  fallbackArabic: string | null;
+  t: ReaderCopy['surah'];
+  loadingLabel: string;
+}) {
+  const [state, setState] = useState<
+    { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: CompareResponse }
+  >({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    void attempt;
+    const controller = new AbortController();
+    setState({ status: 'loading' });
+    fetch(`/api/translations/${encodeURIComponent(verseKey)}`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error('bad status');
+        return res.json() as Promise<CompareResponse>;
+      })
+      .then((data) => setState({ status: 'ready', data }))
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        setState({ status: 'error' });
+      });
+    return () => controller.abort();
+  }, [verseKey, attempt]);
+
+  const arabic = state.status === 'ready' ? state.data.arabic : fallbackArabic;
+
+  return (
+    <>
+      {arabic ? (
+        <div className={styles.verse}>
+          <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
+            {arabic}
+          </p>
+        </div>
+      ) : null}
+      {state.status === 'loading' ? (
+        <div className={styles.compareList} role="status" aria-label={loadingLabel}>
+          <Skeleton width="100%" height={76} />
+          <Skeleton width="100%" height={76} />
+          <Skeleton width="100%" height={76} />
+        </div>
+      ) : state.status === 'error' ? (
+        <div className={styles.empty}>
+          <p>{t.compareError}</p>
+          <Button variant="glass" onClick={() => setAttempt((n) => n + 1)}>
+            {t.compareRetry}
+          </Button>
+        </div>
+      ) : (
+        <div className={styles.compareList}>
+          {state.data.translations.map((item) => (
+            <article key={item.id} className={styles.compareCard}>
+              <p className={styles.compareLabel}>{item.name}</p>
+              <p translate="no" className={`${styles.compareText} notranslate`}>
+                {item.text}
+              </p>
+            </article>
+          ))}
+        </div>
+      )}
     </>
   );
 }

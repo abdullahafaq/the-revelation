@@ -1,11 +1,16 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Icon } from '@/components/ui/Icon';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useProgress } from '@/lib/progress/ProgressProvider';
+import { readPracticeLog, type SurahSlipGroup, slipsBySurah } from '@/lib/recite/practice-log';
+import { fill } from '@/lib/text/template';
 import { todayClock } from '@/lib/today/period';
 import { parsePreview, type TodayPreview } from '@/lib/today/preview';
 import { todaySeason } from '@/lib/today/season';
+import { pickSomewhereNew } from '@/lib/today/somewhere-new';
 import type { TodayCopy, TodayData } from '@/lib/today/types';
 import { useContinueSnippet } from '@/lib/today/use-continue-snippet';
 import { dayView, type Progress, progressView } from '@/lib/today/view';
@@ -14,6 +19,7 @@ import { FeelingsCard } from './FeelingsCard';
 import { JournalCard } from './JournalCard';
 import { JourneyCard } from './JourneyCard';
 import { ReadingCard } from './ReadingCard';
+import { ReviseTodayCard } from './ReviseTodayCard';
 import { SeasonCard } from './SeasonCard';
 import { StoryOfDay } from './StoryOfDay';
 import styles from './TodayPage.module.css';
@@ -37,10 +43,17 @@ interface TodayPageProps {
  * tests pin. The server's HTML is the neutral state: skeleton cards and no date.
  */
 export function TodayPage({ data, t }: TodayPageProps) {
+  const router = useRouter();
   const store = useProgress();
   const [now, setNow] = useState<Date | null>(null);
   const [preview, setPreview] = useState<TodayPreview>({});
   const [progress, setProgress] = useState<Progress | null>(null);
+  const [openedPositions, setOpenedPositions] = useState<Record<number, number>>({});
+  const [topSlip, setTopSlip] = useState<SurahSlipGroup | null>(null);
+
+  useEffect(() => {
+    setTopSlip(slipsBySurah(readPracticeLog())[0] ?? null);
+  }, []);
 
   // Before paint, on a full load (after the pre-paint script) and on client navigation alike, so
   // the hero never shows another time of day first. Only then is the cross-fade switched on.
@@ -77,8 +90,12 @@ export function TodayPage({ data, t }: TodayPageProps) {
       store.getLastSession().catch(() => null),
       store.getGoal(),
       store.getLatestNote().catch(() => null),
-    ]).then(([read, last, goal, note]) => {
-      if (live) setProgress({ read, last, goal, note });
+      store.getSurahPositions().catch(() => ({})),
+    ]).then(([read, last, goal, note, positions]) => {
+      if (live) {
+        setProgress({ read, last, goal, note });
+        setOpenedPositions(positions);
+      }
     });
     return () => {
       live = false;
@@ -105,6 +122,32 @@ export function TodayPage({ data, t }: TodayPageProps) {
   const loading = mine === null;
   const hasContinue = loading || continueView !== null;
 
+  const openedSet = useMemo(() => {
+    const set = new Set<number>();
+    if (progress) {
+      for (const k of Object.keys(progress.read)) set.add(Number(k));
+    }
+    for (const k of Object.keys(openedPositions)) set.add(Number(k));
+    return set;
+  }, [progress, openedPositions]);
+
+  const chaptersWithSurahs = useMemo(() => {
+    const byId = new Map<number, number[]>();
+    for (const n of data.revelationOrder) {
+      const ch = data.surahs[n]?.chapter;
+      if (ch === undefined) continue;
+      const list = byId.get(ch) ?? [];
+      list.push(n);
+      byId.set(ch, list);
+    }
+    return data.chapters.map((c) => ({ surahs: byId.get(c.id) ?? [] }));
+  }, [data.chapters, data.revelationOrder, data.surahs]);
+
+  const hasSomewhereNew = useMemo(
+    () => progress !== null && pickSomewhereNew(chaptersWithSurahs, openedSet, () => 0) !== null,
+    [progress, chaptersWithSurahs, openedSet],
+  );
+
   return (
     <div className={`${styles.body} ${surahNameFont.variable}`}>
       <div className={styles.bento}>
@@ -130,6 +173,17 @@ export function TodayPage({ data, t }: TodayPageProps) {
       </div>
 
       {/* Space is held for the season card until the date is known; it closes only on a day with none. */}
+      {topSlip ? (
+        <ReviseTodayCard
+          kicker={t.today.reviseTodayKicker}
+          line={fill(topSlip.keys.length === 1 ? t.today.reviseTodayOne : t.today.reviseTodayMany, {
+            n: topSlip.keys.length,
+            surah: data.surahs[topSlip.surah]?.name ?? `Surah ${topSlip.surah}`,
+          })}
+          actionLabel={t.today.reviseTodayAction}
+          href={`/recite?mode=practise&surah=${topSlip.surah}&from=${topSlip.minAyah}&to=${topSlip.maxAyah}`}
+        />
+      ) : null}
       {day === null ? (
         <div className={styles.seasonSpace} aria-hidden="true" />
       ) : day.season ? (
@@ -155,6 +209,22 @@ export function TodayPage({ data, t }: TodayPageProps) {
           feelings={data.feelings}
         />
       </div>
+
+      {hasSomewhereNew ? (
+        <div className={styles.somewhereRow}>
+          <button
+            type="button"
+            className={styles.somewhereBtn}
+            onClick={() => {
+              const target = pickSomewhereNew(chaptersWithSurahs, openedSet);
+              if (target !== null) router.push(`/quran/${target}`);
+            }}
+          >
+            <Icon name="explore" size={16} />
+            <span>{t.today.somewhereNew}</span>
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -36,7 +36,7 @@ export function BuiltWithCare({ id, eyebrow, heading, emphasis, promises, report
         </div>
         <p className={[styles.report, reveal.reveal].join(' ')}>
           {report.prompt}{' '}
-          <a href={report.href} className={styles.reportLink} rel="noopener noreferrer">
+          <a href={report.href} className={styles.reportLink}>
             {report.label} <span aria-hidden="true">→</span>
           </a>
         </p>

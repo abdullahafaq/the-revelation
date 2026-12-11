@@ -33,10 +33,12 @@ export default async function ExplorePage({ params }: Props) {
   if ((await params).view !== HIDDEN_PARAM) notFound();
   const explore = getExplore();
   const site = getSite();
-  const cards: ResolvedExploreCard[] = explore.cards.map((card) => ({
-    ...card,
-    imageEntry: getImage(card.image),
-  }));
+  const cards: ResolvedExploreCard[] = explore.cards
+    .filter((card) => card.grid !== false)
+    .map((card) => ({
+      ...card,
+      imageEntry: getImage(card.image),
+    }));
   const breadcrumb = breadcrumbJsonLd(site.url, [
     { name: copy('seo.breadcrumbHome'), path: '/' },
     { name: copy('nav.explore'), path: HIDDEN_PAGES.explore },

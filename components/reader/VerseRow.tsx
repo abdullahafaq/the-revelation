@@ -7,6 +7,7 @@ import type { SheetTab } from '@/lib/reader/sheet-data';
 import type { ReaderCopy } from '@/lib/reader/types';
 import { fill } from '@/lib/text/template';
 import { ArabicLine, type ArabicWordState } from './ArabicLine';
+import { TranslationText } from './TranslationText';
 import { VerseMenu, type VerseMenuItem } from './VerseMenu';
 import styles from './VerseRow.module.css';
 
@@ -19,6 +20,10 @@ export interface VerseActions {
   share(verse: Verse): void;
   /** Opens the side sheet on this verse at one tab. */
   sheet(key: string, tab: SheetTab): void;
+  /** Opens Compare translations in the side sheet / study panel. */
+  compare?(key: string): void;
+  /** Opens Share as image preview dialog for this verse. */
+  shareImage?(verse: Verse): void;
   story(index: number): void;
   word(verse: Verse, position: number): void;
 }
@@ -30,6 +35,7 @@ interface VerseRowProps {
   surahName: string;
   t?: ReaderCopy['surah'] | undefined;
   reportHref?: string | undefined;
+  textIssueReportHref?: string | undefined;
   quranComVerseUrl?: string | undefined;
   bookmarked?: boolean | undefined;
   /** Whether Save to a folder is offered: folders are quran.com collections, so Quran ID only. */
@@ -60,6 +66,7 @@ export const VerseRow = memo(function VerseRow({
   surahName,
   t,
   reportHref = '',
+  textIssueReportHref = '',
   quranComVerseUrl = '',
   bookmarked = false,
   canFile = false,
@@ -100,6 +107,24 @@ export const VerseRow = memo(function VerseRow({
           : []),
         { label: t.menuCopyWithTranslation, icon: 'copy', onSelect: () => actions.copy(verse, true) },
         { label: t.menuGoToTafsir, icon: 'tafsir', onSelect: () => actions.sheet(key, 'tafsir') },
+        ...(actions.compare
+          ? [
+              {
+                label: t.menuCompareTranslations,
+                icon: 'words' as const,
+                onSelect: () => actions.compare?.(key),
+              },
+            ]
+          : []),
+        ...(actions.shareImage
+          ? [
+              {
+                label: t.menuShareAsImage,
+                icon: 'share' as const,
+                onSelect: () => actions.shareImage?.(verse),
+              },
+            ]
+          : []),
         {
           label: t.menuPractiseFromHere,
           icon: 'mic',
@@ -113,6 +138,9 @@ export const VerseRow = memo(function VerseRow({
                 href: fill(quranComVerseUrl, { surah: surahNumber, ayah: verse.number }),
               },
             ]
+          : []),
+        ...(textIssueReportHref
+          ? [{ label: t.menuReportTextIssue, icon: 'flag' as const, href: textIssueReportHref }]
           : []),
         { label: t.menuReportError, icon: 'flag', href: reportHref },
       ]
@@ -187,7 +215,7 @@ export const VerseRow = memo(function VerseRow({
           </div>
         ) : null}
       </div>
-      <p lang="ar" dir="rtl" className={styles.arabic}>
+      <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
         <ArabicLine
           verse={verse}
           activeWord={activeWord}
@@ -197,7 +225,26 @@ export const VerseRow = memo(function VerseRow({
           suppressActiveGlow={suppressActiveGlow}
         />
       </p>
-      {showTranslation ? <p className={styles.translation}>{verse.translation}</p> : null}
+      {showTranslation ? (
+        <p translate="no" className={`${styles.translation} notranslate`}>
+          <TranslationText
+            text={verse.translation}
+            segments={verse.translationSegments}
+            labels={
+              t
+                ? {
+                    footnoteAria: t.footnoteButtonAria,
+                    footnoteTitle: t.footnoteTitle,
+                    footnoteLoading: t.footnoteLoading,
+                    footnoteError: t.footnoteError,
+                    footnoteRetry: t.footnoteRetry,
+                    footnoteCloseAria: t.footnoteCloseAria,
+                  }
+                : undefined
+            }
+          />
+        </p>
+      ) : null}
       {showMenus ? (
         <div className={styles.chips}>
           <button
