@@ -56,10 +56,10 @@ const FLIP_MS = 620;
 /** How long the camera waits after a page turn before framing the new line. */
 const PAGE_TURN_SETTLE_MS = FLIP_MS + 80;
 /** Most pages turned one by one on the way to a recognised ayah before the book jumps the rest. */
-const MAX_TRAVEL_FLIPS = 4;
+const MAX_TRAVEL_FLIPS = 3;
 /** The story pane shows from this width (matches the CSS breakpoint) at --mushaf-pane-w. */
 const PANE_MIN_WIDTH = 1280;
-const PANE_WIDTH = 220;
+const PANE_WIDTH = 248;
 
 interface PageFlipInstance {
   loadFromHTML(items: NodeListOf<HTMLElement> | HTMLElement[]): void;
@@ -500,11 +500,24 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   }, [disposeAll]);
 
   // Look up the QF page_number for a locked ayah and turn to its spread automatically.
-  // Recognition found an ayah on another spread: turn the pages towards it so the reader sees the
-  // book travel, a few at a time, then settle on it. A newer target cancels a journey under way.
+  // Recognition found an ayah on another spread. The first find of a session turns the pages towards
+  // it, a few at a time, so the reader sees the book travel; after that, reading along, the book just
+  // turns (or jumps) at once so it keeps up. Position events arrive per word, so the same target while
+  // a journey is under way is ignored rather than restarting it; a new target cancels it.
   const travelRef = useRef(0);
+  const travelTargetRef = useRef<number | null>(null);
+  const foundOnceRef = useRef(false);
   const travelTo = useCallback(
     async (target: number) => {
+      if (travelTargetRef.current === target) return;
+      if (foundOnceRef.current) {
+        travelRef.current += 1;
+        travelTargetRef.current = null;
+        goToPage(target);
+        return;
+      }
+      foundOnceRef.current = true;
+      travelTargetRef.current = target;
       const token = ++travelRef.current;
       const twoUp = twoPageRef.current;
       const step = (page: number, forward: boolean) =>
@@ -521,6 +534,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         await new Promise((resolve) => window.setTimeout(resolve, FLIP_MS + 60));
         if (token !== travelRef.current) return;
       }
+      travelTargetRef.current = null;
       goToPage(target);
     },
     [goToPage, reducedMotion],
@@ -588,6 +602,9 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         abortRef.current = null;
       }
 
+      // A new session gets one travelling first find again.
+      foundOnceRef.current = false;
+      travelTargetRef.current = null;
       const session = tilawa.startFreeRecitation();
       sessionRef.current = session;
 
@@ -660,6 +677,13 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       return meta ? [meta] : [];
     });
   }, [leftPayload, rightPayload, surahByNumber]);
+  // The pane opens one surah: the one picked, else the one being recited, else the spread's first.
+  const [panePick, setPanePick] = useState<number | null>(null);
+  const paneSurah =
+    spreadSurahs.find((m) => m.number === panePick) ??
+    spreadSurahs.find((m) => m.number === sessionState.activeWord?.surah) ??
+    spreadSurahs[0] ??
+    null;
   const whereOf = (meta: { place: string; year: string | null }) => {
     const place =
       meta.place === 'madinah' ? (copy.placeMadinah ?? 'Madinah') : (copy.placeMakkah ?? 'Makkah');
@@ -830,14 +854,6 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       <div className={styles.stage}>
         {/* Slim veiled pill above the book: surah context from content/surahs. */}
         <div className={styles.topRow}>
-          <Link
-            href="/recite"
-            className={`${styles.contextPill} ${styles.backLink}`}
-            aria-label={copy.mushafBackToReciteAria}
-          >
-            <Icon name="left" size={14} />
-            <span className={styles.backLabel}>{copy.mushafBackToRecite}</span>
-          </Link>
           {micStatus === 'listening' ? (
             <div className={styles.liveStatus} role="status" aria-live="polite">
               <span className={styles.voiceBars} aria-hidden="true">
@@ -879,28 +895,63 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         </div>
 
         {/* Wide screens: the surahs on these pages, each with its era and story, beside the book. */}
-        {spreadSurahs.length > 0 ? (
+        {spreadSurahs.length > 0 && paneSurah ? (
           <aside className={styles.storyPane} aria-label={copy.mushafPaneAria}>
             <p className={styles.paneKicker}>{copy.mushafPaneTitle}</p>
-            <ul className={styles.paneList}>
-              {spreadSurahs.map((meta) => (
-                <li key={meta.number}>
-                  <Link
-                    href={`/quran/${meta.number}#story`}
-                    className={styles.paneItem}
-                    aria-label={`${meta.name} · ${whereOf(meta)} · ${copy.mushafPaneStory}`}
-                  >
-                    <span className={styles.paneText}>
-                      <span className={styles.paneName}>{meta.name}</span>
-                      <span className={styles.paneMeta}>{whereOf(meta)}</span>
-                    </span>
-                    <span lang="ar" dir="rtl" className={styles.paneArabic}>
-                      {meta.nameArabic}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <article className={styles.paneCard}>
+              <div className={styles.paneArt}>
+                {/* biome-ignore lint/performance/noImgElement: images are served unoptimised by design (next.config). */}
+                <img
+                  src={paneSurah.image.src}
+                  alt=""
+                  width={paneSurah.image.width}
+                  height={paneSurah.image.height}
+                  className={styles.paneImage}
+                  style={paneSurah.image.focal ? { objectPosition: paneSurah.image.focal } : undefined}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span lang="ar" dir="rtl" className={styles.paneArtName}>
+                  {paneSurah.nameArabic}
+                </span>
+              </div>
+              <div className={styles.paneBody}>
+                <h2 className={styles.paneTitle}>{paneSurah.name}</h2>
+                <p className={styles.paneMeta}>
+                  {fill(copy.mushafPaneMeta ?? '{where} · revealed {ordinal}', {
+                    where: whereOf(paneSurah),
+                    ordinal: paneSurah.ordinal,
+                  })}
+                </p>
+                {paneSurah.line ? <p className={styles.paneLine}>{paneSurah.line}</p> : null}
+                <Link href={`/quran/${paneSurah.number}#story`} className={styles.paneStory}>
+                  {copy.mushafPaneStory}
+                  <Icon name="arrow" size={14} />
+                </Link>
+              </div>
+            </article>
+            {spreadSurahs.length > 1 ? (
+              <ul className={styles.paneList}>
+                {spreadSurahs.map((meta) => (
+                  <li key={meta.number}>
+                    <button
+                      type="button"
+                      className={styles.paneItem}
+                      aria-current={meta.number === paneSurah.number || undefined}
+                      onClick={() => setPanePick(meta.number)}
+                    >
+                      <span className={styles.paneText}>
+                        <span className={styles.paneName}>{meta.name}</span>
+                        <span className={styles.paneItemMeta}>{whereOf(meta)}</span>
+                      </span>
+                      <span lang="ar" dir="rtl" className={styles.paneArabic}>
+                        {meta.nameArabic}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </aside>
         ) : null}
 
@@ -1079,53 +1130,50 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
             ) : null}
           </div>
           <div className={styles.capsule} role="toolbar" aria-label={copy.mushafMetaTitle}>
-            <button
-              type="button"
-              className={styles.iconBtn}
-              aria-label={copy.mushafNextPageAria}
-              disabled={nextSpreadPage(currentPage, twoPage) === null}
-              onClick={goNext}
-            >
-              <Icon name="left" size={18} />
-            </button>
+            {/* Two equal sides around the mic, so the mic sits under the book's spine. */}
+            <div className={styles.capSide} data-side="start">
+              <Link href="/recite" className={styles.capBtn} aria-label={copy.mushafBackToReciteAria}>
+                <Icon name="left" size={15} />
+                <span className={styles.capLabel}>{copy.mushafBackToRecite}</span>
+              </Link>
+              <span className={styles.capDivider} aria-hidden="true" />
+              <button
+                type="button"
+                className={styles.iconBtn}
+                aria-label={copy.mushafNextPageAria}
+                disabled={nextSpreadPage(currentPage, twoPage) === null}
+                onClick={goNext}
+              >
+                <Icon name="left" size={18} />
+              </button>
 
-            <button
-              type="button"
-              className={styles.metaBtn}
-              aria-label={spreadLabel}
-              aria-expanded={jumpOpen}
-              onClick={() => {
-                setSelectedAyah(null);
-                setJumpOpen((v) => !v);
-              }}
-            >
-              <span className={styles.metaFull}>{spreadLabel}</span>
-              {/* Phones: just the page, so the bar fits; the full label is the button's name. */}
-              <span className={styles.metaShort} aria-hidden="true">
-                {spread.rightPage}
-              </span>
-            </button>
+              <button
+                type="button"
+                className={styles.metaBtn}
+                aria-label={spreadLabel}
+                aria-expanded={jumpOpen}
+                onClick={() => {
+                  setSelectedAyah(null);
+                  setJumpOpen((v) => !v);
+                }}
+              >
+                <span className={styles.metaFull}>{spreadLabel}</span>
+                {/* Phones: just the page, so the bar fits; the full label is the button's name. */}
+                <span className={styles.metaShort} aria-hidden="true">
+                  {spread.rightPage}
+                </span>
+              </button>
 
-            <button
-              type="button"
-              className={styles.iconBtn}
-              aria-label={copy.mushafPrevPageAria}
-              disabled={prevSpreadPage(currentPage, twoPage) === null}
-              onClick={goPrev}
-            >
-              <Icon name="right" size={18} />
-            </button>
-
-            <button
-              type="button"
-              className={styles.capBtn}
-              aria-pressed={zoomEnabled}
-              aria-label={copy.mushafZoomAria ?? 'Toggle zoom on active line'}
-              onClick={() => setZoomEnabled((v) => !v)}
-            >
-              <Icon name="search" size={15} />
-              <span className={styles.capLabel}>{zoomEnabled ? copy.mushafZoomOn : copy.mushafZoomOff}</span>
-            </button>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                aria-label={copy.mushafPrevPageAria}
+                disabled={prevSpreadPage(currentPage, twoPage) === null}
+                onClick={goPrev}
+              >
+                <Icon name="right" size={18} />
+              </button>
+            </div>
 
             <button
               type="button"
@@ -1138,29 +1186,44 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
               <Icon name="mic" size={24} />
             </button>
 
-            <button
-              type="button"
-              className={styles.capBtn}
-              aria-expanded={backdropOpen}
-              aria-label={copy.mushafBackdropAria}
-              onClick={() => setBackdropOpen((v) => !v)}
-            >
-              <Icon name="sliders" size={15} />
-              <span className={styles.capLabel}>{copy.mushafBackdrop}</span>
-            </button>
+            <div className={styles.capSide} data-side="end">
+              <button
+                type="button"
+                className={styles.capBtn}
+                aria-pressed={zoomEnabled}
+                aria-label={copy.mushafZoomAria ?? 'Toggle zoom on active line'}
+                onClick={() => setZoomEnabled((v) => !v)}
+              >
+                <Icon name="search" size={15} />
+                <span className={styles.capLabel}>
+                  {zoomEnabled ? copy.mushafZoomOn : copy.mushafZoomOff}
+                </span>
+              </button>
 
-            <button
-              type="button"
-              className={styles.capBtn}
-              aria-pressed={hideWords}
-              aria-label={hideWords ? copy.mushafShowWords : copy.mushafHideWords}
-              onClick={() => setHideWords((v) => !v)}
-            >
-              <Icon name={hideWords ? 'eye' : 'eyeOff'} size={16} />
-              <span className={styles.capLabel}>
-                {hideWords ? copy.mushafShowWords : copy.mushafHideWords}
-              </span>
-            </button>
+              <button
+                type="button"
+                className={styles.capBtn}
+                aria-expanded={backdropOpen}
+                aria-label={copy.mushafBackdropAria}
+                onClick={() => setBackdropOpen((v) => !v)}
+              >
+                <Icon name="sliders" size={15} />
+                <span className={styles.capLabel}>{copy.mushafBackdrop}</span>
+              </button>
+
+              <button
+                type="button"
+                className={styles.capBtn}
+                aria-pressed={hideWords}
+                aria-label={hideWords ? copy.mushafShowWords : copy.mushafHideWords}
+                onClick={() => setHideWords((v) => !v)}
+              >
+                <Icon name={hideWords ? 'eye' : 'eyeOff'} size={16} />
+                <span className={styles.capLabel}>
+                  {hideWords ? copy.mushafShowWords : copy.mushafHideWords}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

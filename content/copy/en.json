@@ -1178,9 +1178,10 @@
     "reportErrorLink": "Report an error"
   },
   "recite": {
-    "mushafPaneTitle": "On these pages",
+    "mushafPaneTitle": "Stories on these pages",
+    "mushafPaneMeta": "{where} · revealed {ordinal}",
     "mushafPaneAria": "Surahs on these pages",
-    "mushafPaneStory": "Read its story",
+    "mushafPaneStory": "Read the story",
     "mushafBackdrop": "Background",
     "mushafBackdropAria": "Choose the background behind the mushaf",
     "backdropDay": "Golden day",

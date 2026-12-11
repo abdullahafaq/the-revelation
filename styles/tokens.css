@@ -1476,7 +1476,15 @@
   /* Recite's footer, on dark glass over its painting. */
   --recite-footer-bg: rgb(11 13 30 / 0.72);
   --recite-footer-blur: blur(18px) saturate(110%);
-  --mushaf-pane-w: 220px;
+  --mushaf-pane-w: 248px;
+  /* The story pane: warm, see-through glass that takes the painting's colour, not a black slab. */
+  --mushaf-pane-bg: rgb(40 30 20 / 0.34);
+  --mushaf-pane-card: rgb(255 248 235 / 0.08);
+  --mushaf-pane-edge: rgb(240 201 122 / 0.24);
+  --mushaf-pane-blur: blur(22px) saturate(135%);
+  --mushaf-pane-shadow: 0 24px 56px -24px rgb(0 0 0 / 0.55);
+  --mushaf-pane-hover: rgb(255 248 235 / 0.1);
+  --mushaf-pane-art-shade: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.55) 100%);
   --mushaf-mic-size: 62px;
   --mushaf-mic-lift: 28px;
   --mushaf-mic-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.5);
@@ -1725,6 +1733,7 @@
     --recite-veil-blur: none;
     --recite-footer-blur: none;
     --mushaf-loading-blur: none;
+    --mushaf-pane-blur: none;
     --ambient-full-blur: none;
   }
 }
@@ -1738,6 +1747,7 @@
     --recite-veil-blur: none;
     --recite-footer-blur: none;
     --mushaf-loading-blur: none;
+    --mushaf-pane-blur: none;
     --ambient-full-blur: none;
   }
 }
