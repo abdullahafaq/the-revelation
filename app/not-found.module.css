@@ -27,18 +27,6 @@
   object-fit: cover;
 }
 
-/* The lamp in the cave, carried out a little into the night. */
-.glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at var(--nf-glow-x) var(--nf-glow-y),
-    var(--nf-glow) 0,
-    transparent var(--nf-glow-r)
-  );
-  mix-blend-mode: screen;
-}
-
 /* Darkens the sky behind the words, so they read on any screen. */
 .shade {
   position: absolute;
@@ -214,11 +202,6 @@
 
   .shade {
     background: var(--nf-shade-phone);
-  }
-
-  .glow {
-    --nf-glow-x: 62%;
-    --nf-glow-y: 30%;
   }
 
   .actions > * {
