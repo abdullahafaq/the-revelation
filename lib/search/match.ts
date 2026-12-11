@@ -35,6 +35,8 @@ function editDistance(a: string, b: string, max: number): number {
 }
 
 const ARABIC_CHAR = /[\u0600-\u06FF]/;
+// People type the article with a space or no hyphen ("Al yaseen", "an nas"), unlike QF's "An-Nas".
+const QUERY_ARTICLE = /^(?:al|an|ar|as|ash|at|ad|az|adh)[\s\-'’]+(?=\S)/i;
 
 function aliasScore(
   surahNumber: number,
@@ -108,7 +110,7 @@ export function matchSurahs(
   if (trimmed === '' || chapters.length === 0) return [];
   const rawLower = trimmed.toLowerCase();
   const latin = normaliseLatin(trimmed);
-  const bareQuery = normaliseLatin(stripArabicArticle(trimmed));
+  const bareQuery = normaliseLatin(stripArabicArticle(trimmed).replace(QUERY_ARTICLE, ''));
   const arabic = stripArabicMarks(trimmed);
 
   const scored: { chapter: SearchChapter; score: number }[] = [];

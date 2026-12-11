@@ -2,7 +2,15 @@
 
 import type { LoadProgress, Microphone, Tilawa, TilawaSession } from '@tilawa/core';
 import Link from 'next/link';
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/components/ui/Toast';
 import { useProgress } from '@/lib/progress/ProgressProvider';
@@ -49,9 +57,17 @@ interface ReciteClientProps {
   displayCopy: { surah: ReaderCopy['surah']; close: string };
   initialMode: ReciteMode;
   initialPassage: PracticePassage | null;
+  /** The site search's surah spelling aliases, for the Practise picker. */
+  surahAliases: Readonly<Record<string, number>>;
 }
 
-export function ReciteClient({ data, displayCopy, initialMode, initialPassage }: ReciteClientProps) {
+export function ReciteClient({
+  data,
+  displayCopy,
+  initialMode,
+  initialPassage,
+  surahAliases,
+}: ReciteClientProps) {
   const { surahs, defaultScene, practiseScene, mushafScene, copy } = data;
   const progress = useProgress();
   const toast = useToast();
@@ -87,6 +103,14 @@ export function ReciteClient({ data, displayCopy, initialMode, initialPassage }:
   stageRef.current = stage;
   const sessionStateRef = useRef<ReciteSessionState>(sessionState);
   sessionStateRef.current = sessionState;
+
+  // Each stage is its own screen: start it from the top, not wherever the last one was scrolled to.
+  const prevStageRef = useRef<ViewStage>(stage);
+  useLayoutEffect(() => {
+    if (prevStageRef.current === stage) return;
+    prevStageRef.current = stage;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [stage]);
 
   const isListening = stage === 'listening' || stage === 'found' || stage === 'follow';
   useWakeLock(isListening);
@@ -125,6 +149,16 @@ export function ReciteClient({ data, displayCopy, initialMode, initialPassage }:
       sess.dispose();
     }
     setVoiceScale(1);
+  }, []);
+
+  // Back to the home screen with nothing left over from the last run (its painting included).
+  const goHome = useCallback(() => {
+    setSelectedFound(null);
+    setSummary(null);
+    setErrorKind(null);
+    setSessionState(initialReciteState());
+    setMode('find');
+    setStage('start');
   }, []);
 
   const disposeAll = useCallback(async () => {
@@ -330,12 +364,13 @@ export function ReciteClient({ data, displayCopy, initialMode, initialPassage }:
         setAnnouncement(fill(copy.summaryAnnounce ?? '', { line }));
       }
     } else {
-      setStage('start');
+      goHome();
     }
   }, [
     copy.summaryAnnounce,
     copy.summaryCleanAll,
     elapsedSeconds,
+    goHome,
     mode,
     passage,
     stopAudioOnly,
@@ -685,6 +720,10 @@ export function ReciteClient({ data, displayCopy, initialMode, initialPassage }:
               onBookmark={() => void handleBookmarkFound()}
               onRetryVerses={retryVerses}
               onReset={() => void startFind()}
+              onBack={() => {
+                void stopAudioOnly();
+                goHome();
+              }}
             />
           ) : null}
 
@@ -695,10 +734,7 @@ export function ReciteClient({ data, displayCopy, initialMode, initialPassage }:
               verses={verses}
               copy={copy}
               onPractiseSlips={(slipRange) => void startPractise(slipRange, 'hide')}
-              onDone={() => {
-                setSummary(null);
-                setStage('start');
-              }}
+              onDone={goHome}
             />
           ) : null}
 
@@ -722,14 +758,7 @@ export function ReciteClient({ data, displayCopy, initialMode, initialPassage }:
                     {copy.errorRetry}
                   </button>
                 ) : null}
-                <button
-                  type="button"
-                  className={styles.textCancelBtn}
-                  onClick={() => {
-                    setErrorKind(null);
-                    setStage('start');
-                  }}
-                >
+                <button type="button" className={styles.textCancelBtn} onClick={goHome}>
                   {copy.errorDismiss}
                 </button>
               </div>
@@ -741,6 +770,7 @@ export function ReciteClient({ data, displayCopy, initialMode, initialPassage }:
       <PractisePicker
         open={pickerOpen}
         surahs={surahs}
+        surahAliases={surahAliases}
         practiceLog={practiceLog}
         initialPassage={passage}
         visibility={visibility}

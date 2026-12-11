@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ReciteClient } from '@/components/recite/ReciteClient';
 import { copy, copyGroup } from '@/lib/content/copy';
+import { getSearchContent } from '@/lib/content/search';
 import { loadReciteData } from '@/lib/recite/load-recite-data';
 import { parseReciteParams } from '@/lib/recite/range';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -26,6 +27,7 @@ export default async function RecitePage({
       displayCopy={{ surah: copyGroup('surah'), close: copy('common.close') }}
       initialMode={parsed.mode}
       initialPassage={parsed.passage}
+      surahAliases={getSearchContent().aliases}
     />
   );
 }

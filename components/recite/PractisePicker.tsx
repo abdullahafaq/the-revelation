@@ -12,6 +12,7 @@ import {
   useState,
 } from 'react';
 import { Icon } from '@/components/ui/Icon';
+import { searchPickerSurahs } from '@/lib/recite/picker-search';
 import { formatShortDate, isSameDay, type PracticeLog } from '@/lib/recite/practice-log';
 import type { PracticePassage, ReciteSurahMeta, VisibilityMode } from '@/lib/recite/types';
 import { fill } from '@/lib/text/template';
@@ -20,6 +21,8 @@ import styles from './PractisePicker.module.css';
 interface PractisePickerProps {
   open: boolean;
   surahs: ReciteSurahMeta[];
+  /** The site search's spelling aliases ("yaseen" → 36), so both searches match alike. */
+  surahAliases: Readonly<Record<string, number>>;
   practiceLog: PracticeLog;
   initialPassage: PracticePassage | null;
   visibility: VisibilityMode;
@@ -37,6 +40,7 @@ interface PractisePickerProps {
 export function PractisePicker({
   open,
   surahs,
+  surahAliases,
   practiceLog,
   initialPassage,
   visibility,
@@ -92,27 +96,21 @@ export function PractisePicker({
     }
   }, [open]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return surahs;
-    return surahs.filter(
-      (s) =>
-        String(s.number) === q ||
-        s.name.toLowerCase().includes(q) ||
-        s.meaning.toLowerCase().includes(q) ||
-        s.nameArabic.includes(q),
-    );
-  }, [surahs, query]);
+  const filtered = useMemo(
+    () => searchPickerSurahs(surahs, query, surahAliases),
+    [surahs, query, surahAliases],
+  );
+  const searching = query.trim() !== '';
 
-  // Keep highlighted index in bounds when filter changes.
+  // While searching, the best match leads (as in the site search); otherwise the chosen surah does.
   useEffect(() => {
-    if (filtered.length === 0) {
+    if (searching || filtered.length === 0) {
       setHighlightedIdx(0);
       return;
     }
     const selIdx = filtered.findIndex((s) => s.number === selectedSurah);
     setHighlightedIdx(Math.max(selIdx, 0));
-  }, [filtered, selectedSurah]);
+  }, [filtered, searching, selectedSurah]);
 
   // On opening, bring the chosen surah into sight (Al-Mulk sits far down the list). A frame later,
   // so rows that grew a practice line are already laid out.
@@ -233,7 +231,11 @@ export function PractisePicker({
               aria-label={copy.pickerSearchLabel}
               placeholder={copy.pickerSearchPlaceholder}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                // A new query reads its results from the top of the list.
+                if (listRef.current) listRef.current.scrollTop = 0;
+              }}
               onKeyDown={handleSearchKeyDown}
             />
             <button
@@ -246,12 +248,20 @@ export function PractisePicker({
             </button>
           </div>
 
+          {filtered.length === 0 ? (
+            <div className={styles.list}>
+              <p className={styles.empty} role="status">
+                {fill(copy.pickerNoMatches ?? '', { query: query.trim() })}
+              </p>
+            </div>
+          ) : null}
           <div
             ref={listRef}
             id={listId}
             className={styles.list}
             role="listbox"
             aria-label={copy.pickerSearchLabel}
+            hidden={filtered.length === 0}
           >
             {filtered.map((s, idx) => {
               const selected = s.number === activeSurah?.number;

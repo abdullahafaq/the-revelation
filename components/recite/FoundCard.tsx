@@ -25,6 +25,7 @@ interface FoundCardProps {
   onBookmark(): void;
   onRetryVerses(): void;
   onReset(): void;
+  onBack(): void;
 }
 
 /**
@@ -44,6 +45,7 @@ export function FoundCard({
   onBookmark,
   onRetryVerses,
   onReset,
+  onBack,
 }: FoundCardProps) {
   const reducedMotion = useReducedMotion();
   const placeLabel =
@@ -65,6 +67,15 @@ export function FoundCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reducedMotion ? 0.12 : 0.48, ease: [0.22, 1, 0.36, 1] }}
     >
+      <button
+        type="button"
+        className={styles.backBtn}
+        onClick={onBack}
+        aria-label={copy.actionBackToReciteAria}
+      >
+        <Icon name="left" size={16} />
+        <span>{copy.actionBackToRecite}</span>
+      </button>
       <p className={styles.kicker}>{fill(copy.foundKicker ?? '', { surah: surah.name, key })}</p>
       <div className={styles.titleRow}>
         <h2 className={styles.title}>{surah.name}</h2>

@@ -9,6 +9,32 @@
   text-shadow: var(--on-art-shadow);
 }
 
+.backBtn {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: var(--tap);
+  margin: calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--on-art-2);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.backBtn:hover {
+  background: var(--glass-pill-bg-on-art);
+  color: var(--on-art);
+}
+
 .kicker {
   margin: 0;
   color: var(--gold-300);
@@ -56,6 +82,9 @@
 }
 
 .arabic {
+  --reader-mark-fill: var(--recite-ayah-mark-fill);
+  --reader-mark-stroke: var(--recite-ayah-mark-stroke);
+  --reader-mark-ink: var(--recite-ayah-mark-ink);
   margin: 0;
   color: var(--on-art);
   font-family: var(--font-quran);
@@ -184,7 +213,8 @@
 
 .primaryBtn:focus-visible,
 .ghostBtn:focus-visible,
-.textBtn:focus-visible {
+.textBtn:focus-visible,
+.backBtn:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
