@@ -29,3 +29,10 @@
 .interactive:active {
   transform: scale(var(--press-scale-card));
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive:hover,
+  .interactive:active {
+    transform: none;
+  }
+}

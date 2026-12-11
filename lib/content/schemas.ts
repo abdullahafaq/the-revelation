@@ -336,7 +336,6 @@ export const shortcutsSchema = z.strictObject({
   reader: z.array(shortcutItemSchema).min(1),
   mushaf: z.array(shortcutItemSchema).min(1),
 });
-export type ShortcutsContent = z.infer<typeof shortcutsSchema>;
 
 export const revelationOrderSchema = z.array(surahNumber).length(114);
 

@@ -4,7 +4,7 @@ import { shortcutsSchema } from './schemas.ts';
 
 const parsed = shortcutsSchema.parse(data);
 
-export interface ShortcutEntry {
+interface ShortcutEntry {
   keys: string[];
   label: string;
 }

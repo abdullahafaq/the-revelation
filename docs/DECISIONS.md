@@ -740,3 +740,7 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 ### D-133 · 2026-12-11 · Reader & mushaf keyboard shortcuts and glass help dialog
 
 **Decision:** extended `readerKeyAction` (`lib/reader/keys.ts`) with `J`/`K` (next/previous ayah alongside `→`/`←`), `T` (open tafsir for current ayah), `R` (navigate to `/recite`), and `?` (open keyboard shortcuts dialog). Added `ShortcutsDialog` (`components/ui/ShortcutsDialog.tsx`, native `<dialog>` via `showModal()` in frosted navy glass) to both `Reader` and `MushafClient`, driven by `content/shortcuts.json` + `content/copy/en.json` (`shortcuts.*`) through `lib/content/shortcuts.ts`. Shortcuts never fire inside form fields, `contentEditable`, or when any modal dialog (`MODAL_OPEN`) is open. **Why:** power readers and desktop users expect J/K navigation, single-key tafsir, and `?` discoverability. **Revisit when:** more pages add keyboard shortcuts.
+
+### D-134 · 2026-12-11 · Consistent calm motion across popovers, menus, and cards
+
+**Decision:** unified `Popover` and `VerseMenu` entry motion to fade + 6 px rise using `--dur-base` and `--ease-out` (fade-only under `prefers-reduced-motion`), removed hover image scaling on `ExploreGrid` cards so paintings remain still, and added explicit `prefers-reduced-motion: reduce` guards to interactive `Card` and `DuaCard` hover/press transforms. **Why:** keeps motion calm, consistent with DESIGN.md §4, and respectful of reduced motion without animating artwork. **Revisit when:** new popover/menu primitives are added.

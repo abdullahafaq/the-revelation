@@ -1,5 +1,5 @@
 /** Pure builder for `mailto:` report links (A1). */
-export const DEFAULT_REPORT_EMAIL = 'report@quranrevelation.org';
+const DEFAULT_REPORT_EMAIL = 'report@quranrevelation.org';
 
 export interface ReportTemplate {
   /** Destination address, with or without a `mailto:` prefix. */

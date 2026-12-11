@@ -26,6 +26,7 @@ import {
   mediaSchema,
   revelationOrderSchema,
   searchContentSchema,
+  shortcutsSchema,
   siteSchema,
   stageSchema,
   storyPartsSchema,
@@ -90,6 +91,7 @@ const today = load('today.json', todaySchema);
 const search = load('search.json', searchContentSchema);
 const explore = load('explore.json', exploreSchema);
 const theyAsk = load('they-ask.json', theyAskSchema);
+load('shortcuts.json', shortcutsSchema);
 
 const surahs: ContentBundle['surahs'] = new Map();
 for (let n = 1; n <= SURAH_COUNT; n++) {
