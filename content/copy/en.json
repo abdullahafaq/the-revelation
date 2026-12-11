@@ -1158,6 +1158,22 @@
     "reciteBody": "Recite runs on-device using Tilawa (MIT licence). Its speech models (CC BY 4.0) are trained on Tarteel's tlog and other open Quran recitation datasets, and its alignment reference derives from Tanzil. The Quran text shown on screen still comes exclusively from the Quran Foundation.",
     "reciteLinkLabel": "Visit tilawa.dev"
   },
+  "notFound": {
+    "metaTitle": "Page not found",
+    "numeral": "٤٠٤",
+    "kicker": "Page not found",
+    "title": "This page was never revealed.",
+    "lead": "Over 23 years, 114 surahs came down, and none of them led here. Any one of them can lead you back.",
+    "home": "Back to Today",
+    "quran": "Open the Quran",
+    "search": "Search",
+    "wander": "Or begin with",
+    "fatihah": "Al-Fatihah",
+    "kursi": "Ayat al-Kursi",
+    "kahf": "Al-Kahf",
+    "mulk": "Al-Mulk",
+    "homeAria": "The Revelation, home"
+  },
   "privacy": {
     "metaTitle": "Privacy Policy and Terms of Use",
     "metaDescription": "How The Revelation handles your information: on-device storage, on-device Recite, optional Quran ID sign-in, analytics, cookies and your rights, plus the terms of use.",
