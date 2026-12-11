@@ -6,6 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **A new 404 page (D-151).** "This page was never revealed": the cave of Hira at night, with the ways back and four famous places to begin.
 - **"Revealed around the same time" in `SurahEnd` (D-150).** Every surah now ends with a 4-card row of the 2 surahs revealed just before and 2 just after in revelation order, showing each surah's painting thumbnail, name, era, and one-line story.
 - **"Somewhere new" on `/today` (D-149).** Added a quiet button that opens an unopened surah favouring your current Journey era, automatically hidden once all 114 surahs have been opened.
 - **"Revise today" card on `/today` (D-148).** When on-device Practise slips exist, Today surfaces one quiet card ("{n} ayahs to revise from {surah}") linking directly to Practise; hidden when there are no slips.

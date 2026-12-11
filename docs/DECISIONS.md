@@ -808,3 +808,7 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 ### D-150 · 2026-12-11 · "Revealed around the same time" row in `SurahEnd`
 
 **Decision:** extended `loadSurah()` (`lib/reader/load-surah.ts`) and `ReaderData` (`lib/reader/types.ts`) with `aroundSameTime`: the 2 surahs revealed just before and 2 just after in traditional revelation order, each carrying its painting thumbnail, name, Makkah/Madinah era, and one-line story. Rendered as a responsive 4-card row (`2×2` on phones) inside `SurahEnd`. **Why:** invites readers who just finished a surah to explore its historical neighbours in revelation order. **Revisit when:** surah cards add audio duration or verse counts.
+
+### D-151 · 2026-12-11 · The 404: "This page was never revealed"
+
+**Decision:** `app/not-found.tsx` is a full-screen scene instead of an empty state: the cave of Hira at night (`scene.hira-night`, portrait on phones) with a soft static glow from the cave, a gold "٤٠٤" in Aref Ruqaa, the line "This page was never revealed.", three ways back (Today, the Quran, Search) and four famous openings through the short links (`/1:1`, `/2:255`, `/kahf`, `/mulk`, D-145). Copy is in `notFound` in `content/copy/en.json`; colours, glow and shade are `--nf-*` tokens; the page is `noindex, follow`. Text rises in once and settles (fade only under reduced motion); the painting never moves. **Why:** the owner wanted a 404 worth landing on, and the place revelation began answers "where did this page go" in the site's own voice. **Revisit when:** the site gets a second language.
