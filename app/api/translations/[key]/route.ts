@@ -5,7 +5,7 @@ import { QfError } from '@/lib/qf/errors';
 import { getChapterMeta } from '@/lib/quran/chapters';
 import { parseVerseKey } from '@/lib/quran/verse-key';
 
-// Browser-cached for one day, never stored in KV (D-039, D-139).
+// Browser-cached for one day, never stored in KV (D-039, D-141).
 export const dynamic = 'force-dynamic';
 
 const BROWSER_CACHE = 'public, max-age=86400';

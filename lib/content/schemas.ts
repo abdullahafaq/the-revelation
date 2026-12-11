@@ -78,7 +78,7 @@ export const siteSchema = z.strictObject({
         .refine((list) => new Set(list.map((t) => t.id)).size === list.length, {
           message: 'translation ids must be unique',
         }),
-      /** Ordered translation ids shown in "Compare translations" (D-139). */
+      /** Ordered translation ids shown in "Compare translations" (D-141). */
       compareTranslations: z.array(z.int().positive()).min(1).default([20, 85, 84]),
       /** An id from QF /resources/tafsirs. */
       tafsirId: z.int().positive(),
@@ -549,7 +549,7 @@ export const theyAskSchema = z.strictObject({
 export type TheyAskQuestion = z.infer<typeof theyAskQuestionSchema>;
 export type TheyAskFile = z.infer<typeof theyAskSchema>;
 
-/** content/across.json: verse keys for Calls and Themes plus surah groupings for Openings (D-137). */
+/** content/across.json: verse keys for Calls and Themes plus surah groupings for Openings (D-139). */
 export const acrossSchema = z.strictObject({
   hero: imageKey,
   calls: z
@@ -581,7 +581,7 @@ export const acrossSchema = z.strictObject({
 
 export type AcrossContent = z.infer<typeof acrossSchema>;
 
-/** content/questions.json: direct questions Allah asks in the Quran, stored as verse keys only (D-138). */
+/** content/questions.json: direct questions Allah asks in the Quran, stored as verse keys only (D-140). */
 export const questionsSchema = z.strictObject({
   hero: imageKey,
   items: z
@@ -595,3 +595,21 @@ export const questionsSchema = z.strictObject({
 });
 
 export type QuestionsContent = z.infer<typeof questionsSchema>;
+const legalSectionSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  heading: z.string().min(1),
+  paragraphs: z.array(z.string().min(1)).optional(),
+  items: z.array(z.string().min(1)).optional(),
+  after: z.array(z.string().min(1)).optional(),
+});
+
+/** content/legal.json: the Privacy Policy and Terms of Use, section by section. */
+export const legalSchema = z.strictObject({
+  updated: z.string().min(1),
+  contactEmail: z.email(),
+  privacy: z.array(legalSectionSchema).min(1),
+  terms: z.array(legalSectionSchema).min(1),
+});
+
+export type LegalSection = z.infer<typeof legalSectionSchema>;
+export type LegalContent = z.infer<typeof legalSchema>;

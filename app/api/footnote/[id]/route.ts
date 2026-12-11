@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 const BROWSER_CACHE = 'public, max-age=86400';
 
-/** One QF translation footnote by numeric id, sanitised to plain text (D-140). */
+/** One QF translation footnote by numeric id, sanitised to plain text (D-142). */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },

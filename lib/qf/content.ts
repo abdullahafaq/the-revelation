@@ -256,7 +256,7 @@ export async function getVerse(
   return toVerse(data.verse);
 }
 
-/** One ayah with multiple translations from QF, for "Compare translations" (D-139). */
+/** One ayah with multiple translations from QF, for "Compare translations" (D-141). */
 export async function getVerseTranslations(
   verseKey: string,
   translationIds: readonly number[],
@@ -293,7 +293,7 @@ export async function getVerseTranslations(
   return { key: data.verse.verse_key, arabic, translations };
 }
 
-/** One translation footnote from QF, sanitised to plain text (D-013, D-140). */
+/** One translation footnote from QF, sanitised to plain text (D-013, D-142). */
 export async function getFootnote(id: number): Promise<{ id: number; text: string }> {
   const data = await qfGet(
     `${QF_CONTENT_PATH}/foot_notes/${positiveInt(id, 'footnote id')}`,

@@ -10,17 +10,15 @@
 }
 
 .dialog::backdrop {
-  background: var(--scrim-backdrop, rgb(12 20 35 / 0.56));
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: var(--scrim-dialog);
+  backdrop-filter: var(--scrim-dialog-blur);
+  -webkit-backdrop-filter: var(--scrim-dialog-blur);
 }
 
 .panel {
-  background: var(--glass-navy);
-  backdrop-filter: var(--blur-glass);
-  -webkit-backdrop-filter: var(--blur-glass);
+  /* Solid, so the page behind never reads through the list. */
+  background: var(--navy-800);
   border: 1px solid var(--on-dark-line);
-  border-top-color: var(--on-dark-line-strong, rgb(255 255 255 / 0.22));
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-float);
   padding: var(--space-5) var(--space-6) var(--space-6);

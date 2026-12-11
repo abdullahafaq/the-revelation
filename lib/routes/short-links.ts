@@ -2,7 +2,7 @@ import searchData from '../../content/search.json';
 import { getChapterMeta, getJuzMeta } from '../quran/chapters.ts';
 import { HIDDEN_PAGES, isHiddenPath } from './hidden-pages.ts';
 
-/** Real top-level route segments that short links must never shadow (D-143). */
+/** Real top-level route segments that short links must never shadow (D-145). */
 const RESERVED_ROOTS = new Set<string>([
   ...Object.values(HIDDEN_PAGES).map((p) => p.slice(1)),
   'recite',

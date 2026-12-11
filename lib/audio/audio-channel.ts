@@ -1,7 +1,7 @@
 /**
  * Coordinates recitation playback across tabs (and multiple player instances in the same tab)
  * using BroadcastChannel('rv-audio'). Feature-detected so environments without BroadcastChannel
- * silently no-op (D-129).
+ * silently no-op (D-131).
  */
 export const AUDIO_CHANNEL_NAME = 'rv-audio';
 

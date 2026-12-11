@@ -14,7 +14,7 @@ export interface PageMetadataInput {
   ogTitle?: string;
   description: string;
   path: string;
-  /** Optional route-specific OG/Twitter image path (e.g. `/og/surah-18.jpg`, D-144). */
+  /** Optional route-specific OG/Twitter image path (e.g. `/og/surah-18.jpg`, D-146). */
   image?: string | undefined;
   robots?: Metadata['robots'];
 }

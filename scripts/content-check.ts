@@ -24,6 +24,7 @@ import {
   imagesSchema,
   juzNamesSchema,
   landingSchema,
+  legalSchema,
   mediaSchema,
   questionsSchema,
   revelationOrderSchema,
@@ -96,6 +97,7 @@ const theyAsk = load('they-ask.json', theyAskSchema);
 load('shortcuts.json', shortcutsSchema);
 load('across.json', acrossSchema);
 load('questions.json', questionsSchema);
+load('legal.json', legalSchema);
 
 const surahs: ContentBundle['surahs'] = new Map();
 for (let n = 1; n <= SURAH_COUNT; n++) {

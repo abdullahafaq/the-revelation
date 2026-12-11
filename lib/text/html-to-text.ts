@@ -35,7 +35,7 @@ const FOOTNOTE_SUP_RE =
 
 /**
  * Splits QF translation HTML into plain text and inline footnote markers (`<sup foot_note=ID>n</sup>`),
- * keeping all text sanitised (D-013, D-140).
+ * keeping all text sanitised (D-013, D-142).
  */
 export function htmlToTranslationSegments(html: string): TranslationSegment[] {
   const segments: TranslationSegment[] = [];

@@ -12,7 +12,7 @@ const surahPracticeSchema = z.object({
   runs: z.number().int().min(1),
   lastRunAt: z.string().min(1),
   lastCleanAt: z.string().min(1).nullable(),
-  /** Confirmed slip verse keys + ISO dates recorded at session end (D-141, migration-safe default). */
+  /** Confirmed slip verse keys + ISO dates recorded at session end (D-143, migration-safe default). */
   slips: z.array(slipEntrySchema).default([]),
 });
 

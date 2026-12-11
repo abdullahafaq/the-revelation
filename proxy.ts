@@ -20,7 +20,7 @@ function isGuardedPath(pathname: string): boolean {
 }
 
 // Made-up surah, feeling, verse-page, translation-page, audio, tafsir and reflection URLs get the
-// 404 page here before rendering (D-031); short links get permanent 308 redirects (D-143).
+// 404 page here before rendering (D-031); short links get permanent 308 redirects (D-145).
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
 

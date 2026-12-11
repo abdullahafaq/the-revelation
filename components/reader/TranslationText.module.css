@@ -46,9 +46,9 @@
   padding: var(--space-4);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
-  background: var(--glass-ivory-hi);
-  backdrop-filter: var(--blur-glass);
-  color: var(--ink);
+  /* Solid reader card (Ivory or Night), so the verse text behind never shows through. */
+  background: var(--reader-card);
+  color: var(--reader-ink);
   box-shadow: var(--shadow-lg);
   font-family: var(--font-sans);
   font-size: var(--text-sm);

@@ -30,7 +30,7 @@ export interface ReaderImage {
   base: string | null;
 }
 
-/** A neighbouring surah revealed around the same time, for SurahEnd's 4-card row (D-148). */
+/** A neighbouring surah revealed around the same time, for SurahEnd's 4-card row (D-150). */
 export interface AroundSurah {
   number: number;
   name: string;

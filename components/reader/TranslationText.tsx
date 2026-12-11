@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '@/components/ui/Icon';
 import type { TranslationSegment } from '@/lib/text/html-to-text';
 import { fill } from '@/lib/text/template';
@@ -26,7 +27,7 @@ const MARGIN = 12;
 const GAP = 8;
 
 /**
- * Renders a verse translation with inline superscript footnote buttons (D-140).
+ * Renders a verse translation with inline superscript footnote buttons (D-142).
  * Tapping or hovering a marker opens a viewport-clamped glass popover that fetches the QF footnote on demand.
  */
 export function TranslationText({ text, segments, labels }: TranslationTextProps) {
@@ -163,52 +164,67 @@ export function TranslationText({ text, segments, labels }: TranslationTextProps
         ),
       )}
 
-      {openId ? (
-        <div
-          ref={popoverRef}
-          role="dialog"
-          aria-label={labels ? fill(labels.footnoteTitle, { n: openId.label }) : `Footnote ${openId.label}`}
-          className={styles.popover}
-          style={{ top: pos.top, left: pos.left }}
-          onMouseEnter={clearHoverTimer}
-          onMouseLeave={() => {
-            if (window.matchMedia('(hover: hover)').matches) {
-              scheduleHoverClose();
-            }
-          }}
-        >
-          <div className={styles.popHead}>
-            <span className={styles.popKicker}>
-              {labels ? fill(labels.footnoteTitle, { n: openId.label }) : `Footnote ${openId.label}`}
-            </span>
-            <button
-              type="button"
-              className={styles.closeBtn}
-              aria-label={labels?.footnoteCloseAria ?? 'Close footnote'}
-              onClick={() => {
-                close();
-                triggerRef.current?.focus();
+      {/* Portalled to <body>: the translation is a <p>, which can't hold the card's blocks, and the
+          card then stacks above every verse row (D-142). */}
+      {openId
+        ? createPortal(
+            <div
+              ref={popoverRef}
+              role="dialog"
+              aria-label={
+                labels ? fill(labels.footnoteTitle, { n: openId.label }) : `Footnote ${openId.label}`
+              }
+              className={styles.popover}
+              style={{ top: pos.top, left: pos.left }}
+              onMouseEnter={clearHoverTimer}
+              onMouseLeave={() => {
+                if (window.matchMedia('(hover: hover)').matches) {
+                  scheduleHoverClose();
+                }
               }}
             >
-              <Icon name="close" size={14} />
-            </button>
-          </div>
-          {state.status === 'loading' ? (
-            <div className={styles.skel} role="status" aria-label={labels?.footnoteLoading ?? 'Loading'} />
-          ) : state.status === 'error' ? (
-            <div>
-              <p className={styles.popText}>{labels?.footnoteError ?? "Couldn't load this footnote."}</p>
-              <button type="button" className={styles.retryBtn} onClick={() => void fetchFootnote(openId.id)}>
-                {labels?.footnoteRetry ?? 'Try again'}
-              </button>
-            </div>
-          ) : (
-            <p className={`${styles.popText} notranslate`} translate="no">
-              {state.text}
-            </p>
-          )}
-        </div>
-      ) : null}
+              <div className={styles.popHead}>
+                <span className={styles.popKicker}>
+                  {labels ? fill(labels.footnoteTitle, { n: openId.label }) : `Footnote ${openId.label}`}
+                </span>
+                <button
+                  type="button"
+                  className={styles.closeBtn}
+                  aria-label={labels?.footnoteCloseAria ?? 'Close footnote'}
+                  onClick={() => {
+                    close();
+                    triggerRef.current?.focus();
+                  }}
+                >
+                  <Icon name="close" size={14} />
+                </button>
+              </div>
+              {state.status === 'loading' ? (
+                <div
+                  className={styles.skel}
+                  role="status"
+                  aria-label={labels?.footnoteLoading ?? 'Loading'}
+                />
+              ) : state.status === 'error' ? (
+                <div>
+                  <p className={styles.popText}>{labels?.footnoteError ?? "Couldn't load this footnote."}</p>
+                  <button
+                    type="button"
+                    className={styles.retryBtn}
+                    onClick={() => void fetchFootnote(openId.id)}
+                  >
+                    {labels?.footnoteRetry ?? 'Try again'}
+                  </button>
+                </div>
+              ) : (
+                <p className={`${styles.popText} notranslate`} translate="no">
+                  {state.text}
+                </p>
+              )}
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

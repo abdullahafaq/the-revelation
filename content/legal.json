@@ -1,0 +1,266 @@
+{
+  "updated": "11 December 2026",
+  "contactEmail": "report@quranrevelation.org",
+  "privacy": [
+    {
+      "id": "who-we-are",
+      "heading": "1. Who we are",
+      "paragraphs": [
+        "The Revelation (quranrevelation.org, the “Site”) is an independent, free and non-commercial project. In this policy, “we”, “us” and “our” mean the operator of the Site, and “you” means anyone who visits or uses it.",
+        "For the purposes of data protection law, we are the controller of the limited personal information described below. Quran Foundation is a separate controller for your Quran ID account, and Google is a separate controller for the analytics data described in section 6.",
+        "You can contact us about anything in this policy at report@quranrevelation.org."
+      ]
+    },
+    {
+      "id": "summary",
+      "heading": "2. The short version",
+      "paragraphs": ["Everything on the Site works without an account. In particular:"],
+      "items": [
+        "Your reading progress, bookmarks, notes and settings are stored in your own browser, not on our servers.",
+        "Recite listens through your microphone only after you tap it, and your audio is processed on your device. It is never recorded, stored or uploaded.",
+        "If you choose to sign in with Quran ID, your account data stays with Quran Foundation. We keep only an encrypted session cookie in your browser.",
+        "We use Google Analytics to count visits and see which pages are read, with advertising features turned off.",
+        "We do not sell or rent personal information, show advertising, or build profiles about you."
+      ]
+    },
+    {
+      "id": "device",
+      "heading": "3. Information stored on your device",
+      "paragraphs": [
+        "To remember your place and preferences, the Site uses your browser's local storage. This information stays on your device and is not sent to us. It may include:"
+      ],
+      "items": [
+        "the surahs and juz you have read, your reading place and reading goal;",
+        "your bookmarks and personal notes, when you are not signed in;",
+        "your reading settings, such as text sizes, translation, reciter, word-by-word display, theme and reading order;",
+        "your Recite practice history: the passages you practised, when, and the verses where a slip was confirmed (never any audio);",
+        "your last page and background in the Recite mushaf, and whether you have seen the welcome screen and tips."
+      ]
+    },
+    {
+      "id": "recite",
+      "heading": "4. Recite and your microphone",
+      "paragraphs": [
+        "Recite uses your microphone only after you tap the microphone button and your browser grants permission. You can withdraw that permission at any time in your browser or device settings.",
+        "Speech recognition runs entirely on your device, using the open-source Tilawa engine. Your voice is processed in your browser's memory as you speak and is discarded as it goes. We do not record, store, transmit or have access to your recitation.",
+        "The first time you use Recite, your browser downloads the recognition model from tilawa.dev, and stores it in its cache so later sessions start faster. As with any download, the server that delivers the model receives your IP address and standard browser information. No information about you or your recitation is sent with this request."
+      ]
+    },
+    {
+      "id": "quran-id",
+      "heading": "5. Signing in with Quran ID",
+      "paragraphs": [
+        "Signing in is optional. Quran ID is an account service provided by Quran Foundation (quran.com). When you sign in, you authenticate with Quran Foundation directly; we never see or handle your password.",
+        "With your permission, the Site asks Quran Foundation for access to your bookmarks and collections, notes, reading sessions and activity days, reading goal and preferences, plus your basic profile (such as your name) to show that you are signed in. We use this access only to show and update that data at your request, for example when you bookmark a verse or open your Profile.",
+        "To keep you signed in, the Site sets an encrypted, httpOnly session cookie that holds the access tokens Quran Foundation issues. It lasts up to 30 days, or until you sign out. Your Quran ID data is read from and written to Quran Foundation when you use the Site; we do not keep a separate copy of it on our servers.",
+        "Signing out removes the session cookie from your browser. It does not delete your Quran ID account or its data, which are governed by Quran Foundation's own privacy policy and terms. Where Quran Foundation offers it, you can also revoke the Site's access from your Quran ID account."
+      ]
+    },
+    {
+      "id": "analytics",
+      "heading": "6. Analytics",
+      "paragraphs": [
+        "We use Google Analytics 4, loaded through Google Tag Manager, to understand how many people visit the Site and which pages they read. When it runs, it sets first-party cookies (named _ga and _ga_*), and Google receives the pages you view, how you arrived, an approximate location derived from your IP address, and your browser and device type.",
+        "If your device is set to a time zone in Europe (including the EU, the EEA, the United Kingdom and Switzerland), we ask first: Google Analytics does not load until you choose Allow, and nothing is sent if you choose Decline. Elsewhere it loads by default. Wherever you are, you can change your choice at any time with Cookie settings on this page; choosing Decline also removes the _ga cookies already set.",
+        "Advertising features, ads personalisation and Google signals are turned off. We never send Google your notes, bookmarks, reading history, recitation or Quran ID details.",
+        "Google processes this data as described in its own privacy policy. You can also block it with a content blocker, your browser's tracking protection, or the Google Analytics opt-out browser add-on. The Site works fully either way."
+      ]
+    },
+    {
+      "id": "providers",
+      "heading": "7. Service providers and third-party content",
+      "paragraphs": [
+        "The Site relies on a small number of providers, each of which receives only what it needs to do its job:"
+      ],
+      "items": [
+        "Cloudflare hosts and delivers the Site. Like any web host, it processes your IP address and request details to serve pages and protect the Site against abuse, and keeps short-lived logs for security and reliability.",
+        "Quran Foundation provides the Quran text, translations, tafsir, recitation timings and Quran ID. Most of this is fetched by our servers; recitation audio is streamed to your browser directly from Quran Foundation's audio hosts, which therefore see your IP address.",
+        "Google provides analytics, as described in section 6.",
+        "Tilawa provides the on-device recognition model, downloaded as described in section 4."
+      ],
+      "after": [
+        "Pages that are the same for everyone are cached by our host so they load quickly. These cached pages contain no personal information."
+      ]
+    },
+    {
+      "id": "cookies",
+      "heading": "8. Cookies and similar technologies",
+      "paragraphs": ["The Site uses the following cookies:"],
+      "items": [
+        "rv_session: keeps you signed in with Quran ID. Strictly necessary for that feature, encrypted and httpOnly. Up to 30 days.",
+        "rv_login: protects the sign-in flow against forgery. Strictly necessary, httpOnly. 10 minutes.",
+        "rv_flash: shows a one-time message after you sign in or out. Strictly necessary. Removed once shown.",
+        "_ga and _ga_*: Google Analytics, as described in section 6, set only when analytics is allowed. Up to the period set by Google Analytics, typically 2 years."
+      ],
+      "after": [
+        "Local storage and the browser cache are used as described in sections 3 and 4. Your analytics choice is kept in local storage (rv:v1:consent) so we don't ask again."
+      ]
+    },
+    {
+      "id": "legal-bases",
+      "heading": "9. Legal bases for processing",
+      "paragraphs": [
+        "Where the EU or UK General Data Protection Regulation applies, we rely on: our legitimate interests in operating and securing a free public website (hosting and security logs); the performance of the service you ask for (Quran ID features when you choose to sign in); and your consent for analytics, which you can withdraw at any time with Cookie settings, without affecting the Site's other features."
+      ]
+    },
+    {
+      "id": "retention",
+      "heading": "10. How long information is kept",
+      "items": [
+        "Information in your browser stays until you clear it, either in your browser or with Delete this device's data in Profile → Settings.",
+        "The Quran ID session cookie lasts up to 30 days, or until you sign out.",
+        "Analytics data is kept for the retention period configured in Google Analytics, after which Google deletes it.",
+        "Hosting logs are kept by Cloudflare for short periods for security and reliability."
+      ]
+    },
+    {
+      "id": "rights",
+      "heading": "11. Your rights and choices",
+      "paragraphs": [
+        "Depending on where you live, you may have the right to access, correct, delete or receive a copy of your personal information, to object to or restrict its processing, and to withdraw consent. Because almost everything is stored on your own device or in your Quran ID account, you can exercise most of these rights directly: clear this device's data in Profile → Settings, and manage your account data on quran.com.",
+        "For anything else, write to report@quranrevelation.org. We will respond within the time required by applicable law (for example, one month under the GDPR, or 45 days under California law), and we may need to verify your request first.",
+        "We do not sell or share personal information for cross-context behavioural advertising, as those terms are defined under California law, and we will not treat you differently for exercising your rights. If you are in the EU, UK or another region with a data protection authority, you also have the right to complain to that authority."
+      ]
+    },
+    {
+      "id": "transfers",
+      "heading": "12. International transfers",
+      "paragraphs": [
+        "Our providers operate globally, so information such as your IP address may be processed in countries other than your own, including the United States. Where required, these transfers rely on safeguards such as the European Commission's Standard Contractual Clauses or an adequacy decision, as offered by each provider."
+      ]
+    },
+    {
+      "id": "security",
+      "heading": "13. Security",
+      "paragraphs": [
+        "The Site is served only over HTTPS, uses strict security headers, keeps Quran Foundation credentials on the server, and stores your sign-in tokens only in an encrypted, httpOnly cookie that page scripts cannot read. No system is perfectly secure, but we work to protect the little information we handle and to keep collection to a minimum."
+      ]
+    },
+    {
+      "id": "children",
+      "heading": "14. Children",
+      "paragraphs": [
+        "The Site is suitable for readers of all ages, but it is not directed at children under 13 and we do not knowingly collect personal information from them. Quran ID accounts are subject to Quran Foundation's own age requirements. If you believe a child has given us personal information, contact us and we will delete it."
+      ]
+    },
+    {
+      "id": "changes",
+      "heading": "15. Changes to this policy",
+      "paragraphs": [
+        "We may update this policy as the Site changes. The date at the top shows when it was last revised. If a change materially affects how we handle personal information, we will make it clear on the Site."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "acceptance",
+      "heading": "1. Agreement to these terms",
+      "paragraphs": [
+        "These terms govern your use of the Site. By using it, you agree to them. If you do not agree, please do not use the Site."
+      ]
+    },
+    {
+      "id": "service",
+      "heading": "2. The service",
+      "paragraphs": [
+        "The Revelation is a free, non-commercial project that presents the Quran together with the historical context of its revelation. We may add, change, suspend or discontinue any part of the Site at any time, without notice and without liability to you."
+      ]
+    },
+    {
+      "id": "quran-content",
+      "heading": "3. Quran text and third-party content",
+      "paragraphs": [
+        "Quran text, translations, tafsir, recitations, recitation timings and Quran fonts are provided by Quran Foundation through its API and remain subject to Quran Foundation's own terms and to the rights of their respective translators, reciters and publishers. We display them verbatim and do not alter them.",
+        "The Recite recognition models are provided by Tilawa under their own licences, which are credited on How we source stories."
+      ]
+    },
+    {
+      "id": "editorial",
+      "heading": "4. Our stories and notes",
+      "paragraphs": [
+        "The surah stories, Journey chapters, Story mode, feeling notes, dua notes and similar text are our own summaries of the classical sources listed on How we source stories. They are offered for learning and reflection only. They are not religious rulings (fatwas), scholarly verification or a substitute for guidance from qualified scholars, and they may contain errors.",
+        "If you find a mistake, please tell us through Report an error. We review every report and correct what is wrong."
+      ]
+    },
+    {
+      "id": "recite-terms",
+      "heading": "5. Recite",
+      "paragraphs": [
+        "Recite uses automatic speech recognition, which can mishear, miss or misplace words. Its results, including any slips it marks during practice, are an aid to memorisation and review only. They are not an assessment of your recitation or tajwid, and they are not a substitute for reciting to a qualified teacher."
+      ]
+    },
+    {
+      "id": "accounts",
+      "heading": "6. Quran ID accounts",
+      "paragraphs": [
+        "Quran ID accounts are provided by Quran Foundation, not by us, and are governed by Quran Foundation's terms. You are responsible for activity on your account and for keeping your sign-in details secure. When you use Quran ID features on the Site, you authorise us to read and update your Quran ID data on your behalf, only as needed to provide those features."
+      ]
+    },
+    {
+      "id": "use",
+      "heading": "7. Acceptable use",
+      "paragraphs": ["When using the Site, you agree not to:"],
+      "items": [
+        "use it in any way that is unlawful, or that disrespects the Quran or misrepresents its text;",
+        "copy, scrape or redistribute the Site's content in bulk, or use automated means that place an unreasonable load on it;",
+        "attempt to gain unauthorised access to the Site, its servers, other users' accounts or Quran Foundation's services, or interfere with their security or operation;",
+        "present our stories, paintings or design as your own, or use them for commercial purposes, without our written permission."
+      ]
+    },
+    {
+      "id": "ip",
+      "heading": "8. Intellectual property",
+      "paragraphs": [
+        "Except for third-party content described in section 3, the Site's text, paintings, illustrations, design and branding belong to us or our licensors. You may view, share and quote them for personal, educational and non-commercial purposes, with a link to the Site. Any other use requires our written permission."
+      ]
+    },
+    {
+      "id": "feedback",
+      "heading": "9. Reports and feedback",
+      "paragraphs": [
+        "If you send us a correction, report or suggestion, you allow us to use it to improve the Site without any obligation to you. Please do not include sensitive personal information in reports."
+      ]
+    },
+    {
+      "id": "links",
+      "heading": "10. Links and third-party services",
+      "paragraphs": [
+        "The Site links to and relies on services we do not control, including quran.com, Quran Foundation, Google and Tilawa. We are not responsible for their content, availability or practices, and your use of them is governed by their own terms and policies."
+      ]
+    },
+    {
+      "id": "disclaimer",
+      "heading": "11. Disclaimer",
+      "paragraphs": [
+        "The Site is provided “as is” and “as available”. To the fullest extent permitted by law, we make no warranties of any kind, express or implied, including warranties of accuracy, fitness for a particular purpose, non-infringement, or that the Site will be uninterrupted, secure or free of errors."
+      ]
+    },
+    {
+      "id": "liability",
+      "heading": "12. Limitation of liability",
+      "paragraphs": [
+        "To the fullest extent permitted by law, we will not be liable for any indirect, incidental, special, consequential or punitive damages, or for any loss of data, profits or goodwill, arising from your use of or inability to use the Site. Because the Site is free, our total liability for any claim relating to it is limited to the greater of zero and the minimum amount permitted by applicable law.",
+        "Nothing in these terms limits any liability that cannot be limited by law, or any rights you have as a consumer under the laws of the country where you live."
+      ]
+    },
+    {
+      "id": "changes-terms",
+      "heading": "13. Changes and ending your use",
+      "paragraphs": [
+        "We may update these terms from time to time; the date at the top shows the latest version, and continuing to use the Site after a change means you accept it. You may stop using the Site at any time. We may restrict access for anyone who breaches these terms."
+      ]
+    },
+    {
+      "id": "general",
+      "heading": "14. General",
+      "paragraphs": [
+        "If any part of these terms is found unenforceable, the rest remains in effect. Our not enforcing a term is not a waiver of it. These terms are the whole agreement between you and us about the Site."
+      ]
+    },
+    {
+      "id": "contact",
+      "heading": "15. Contact",
+      "paragraphs": ["Questions about these terms or this policy can be sent to report@quranrevelation.org."]
+    }
+  ]
+}

@@ -42,7 +42,7 @@ export interface Verse {
   words: Word[];
   /** Plain text, footnote markers removed. Empty when no translation was asked for. */
   translation: string;
-  /** Structured translation segments when QF sent inline footnote markers (D-140). */
+  /** Structured translation segments when QF sent inline footnote markers (D-142). */
   translationSegments?: TranslationSegment[] | undefined;
   page: number;
   juz: number;

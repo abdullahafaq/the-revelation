@@ -297,6 +297,7 @@ export default async function LandingPage() {
           emphasis={copy('landing.iphoneHeadingEmphasis')}
           lead={copy('landing.iphoneLead')}
           pill={copy('landing.iphonePill')}
+          time={copy('landing.iphoneTime')}
           screens={landing.iphone.screens.map((key) => {
             const img = getImage(key);
             return { src: img.src, width: img.width, height: img.height, alt: img.alt };

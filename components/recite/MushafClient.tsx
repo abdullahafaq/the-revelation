@@ -162,7 +162,7 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
   const twoPageRef = useRef(twoPage);
   twoPageRef.current = twoPage;
 
-  // Keep the screen awake while the mushaf is open (and listening); releases on hide or exit (D-131).
+  // Keep the screen awake while the mushaf is open (and listening); releases on hide or exit (D-133).
   useWakeLock(true);
 
   // Restore last visited page when no `?page=N` query param was given.

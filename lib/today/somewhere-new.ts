@@ -1,5 +1,5 @@
 /**
- * Picks an unopened surah for Today's "Somewhere new" button (D-147), favouring the current
+ * Picks an unopened surah for Today's "Somewhere new" button (D-149), favouring the current
  * Journey chapter (the first chapter that still has unopened surahs). Returns `null` if all
  * surahs have been opened.
  */

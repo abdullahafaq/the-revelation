@@ -12,7 +12,7 @@ interface ShortcutsDialogProps {
 }
 
 /**
- * A small frosted-glass native `<dialog>` listing keyboard shortcuts (D-133).
+ * A small frosted-glass native `<dialog>` listing keyboard shortcuts (D-135).
  * Uses `showModal()` so the page behind is inert and Escape closes it natively.
  */
 export function ShortcutsDialog({ open, onClose, data }: ShortcutsDialogProps) {

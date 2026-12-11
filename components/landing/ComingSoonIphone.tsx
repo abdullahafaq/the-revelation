@@ -17,11 +17,13 @@ interface ComingSoonIphoneProps {
   emphasis: string;
   lead: string;
   pill: string;
+  /** The status-bar clock, e.g. 9:41. */
+  time: string;
   screens: readonly IphoneScreen[];
 }
 
 /**
- * "Coming soon on iPhone" landing section (B2, D-136): pure-CSS iPhone mockups in a gentle
+ * "Coming soon on iPhone" landing section (B2, D-138): pure-CSS iPhone mockups in a gentle
  * −6° / 0° / +6° fan displaying real app screenshots over the ivory surface.
  */
 export function ComingSoonIphone({
@@ -31,6 +33,7 @@ export function ComingSoonIphone({
   emphasis,
   lead,
   pill,
+  time,
   screens,
 }: ComingSoonIphoneProps) {
   // Show 3 phones in a fan on desktop (left, centre forward, right); centre only on phones.
@@ -62,6 +65,17 @@ export function ComingSoonIphone({
                 <div className={styles.phone}>
                   <div className={styles.bezel}>
                     <span className={styles.island} aria-hidden="true" />
+                    {/* The status bar under the island: a blurred copy of the screen's own top edge, so
+                        the island never covers the app's nav bar. */}
+                    <span
+                      className={styles.status}
+                      style={{ '--shot': `url(${screen.src})` } as CSSProperties}
+                      aria-hidden="true"
+                    >
+                      <span className={styles.time}>{time}</span>
+                      <span className={styles.signal} />
+                      <span className={styles.battery} />
+                    </span>
                     <img
                       src={screen.src}
                       alt={screen.alt}

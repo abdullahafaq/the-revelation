@@ -194,6 +194,7 @@
     "iphoneHeadingEmphasis": "iPhone.",
     "iphoneLead": "Read with the story behind every surah, listen, and recite in the mushaf — right in your pocket.",
     "iphonePill": "Coming soon to the App Store",
+    "iphoneTime": "9:41",
     "finalHeading": "Begin with the first word.",
     "finalCta": "Open the app",
     "wahyImageAlt": "Al-Wahy, the Revelation"
@@ -1158,30 +1159,29 @@
     "reciteLinkLabel": "Visit tilawa.dev"
   },
   "privacy": {
-    "metaTitle": "Privacy and Terms",
-    "metaDescription": "What this device stores, what Quran ID sign-in keeps, how to delete your data, and terms of use for The Revelation.",
+    "metaTitle": "Privacy Policy and Terms of Use",
+    "metaDescription": "How The Revelation handles your information: on-device storage, on-device Recite, optional Quran ID sign-in, analytics, cookies and your rights, plus the terms of use.",
     "eyebrow": "PRIVACY AND TERMS",
     "title": "Privacy and Terms",
-    "lead": "Everything on The Revelation works without an account. There is no advertising, and the only tracking is anonymous visit counts through Google Analytics.",
-    "privacyHeading": "Privacy",
-    "deviceHeading": "What this device stores",
-    "deviceBody": "When you read on this site, your browser's local storage keeps your read surahs, juz marked read, bookmarks, notes, reading place, reading goal and reading settings (text sizes, translation, reciter, word by word, theme and road order), and whether you have seen the welcome screen. This data stays on your device. When you use Recite, audio is processed on this device and never uploaded; the model is downloaded once from tilawa.dev.",
-    "accountHeading": "What Quran ID sign-in keeps",
-    "accountBody": "Signing in with Quran ID is optional. When you sign in, this site sets an httpOnly session cookie (lasting up to 30 days) so it can talk to Quran Foundation on your behalf. Your bookmarks, notes, reading goal and reading activity live in your Quran ID account on quran.com. Signing out here removes this site's cookie without affecting your Quran ID account.",
-    "trackingHeading": "Analytics",
-    "trackingBody": "This site uses Google Analytics, loaded through Google Tag Manager, to count visits and see which pages are read. It sets first-party cookies (named _ga) and sends Google your page views, an approximate location from your IP address, and your browser and device type. Advertising and personalisation signals are turned off, and we never send your notes, bookmarks, reading history or Quran ID details. Google handles this data under its own privacy policy, and you can block it with any content blocker or the Google Analytics opt-out add-on.",
-    "deleteHeading": "Deleting this device's data",
-    "deleteBody": "You can clear everything stored in this browser at any time from Profile → Settings using Delete this device's data. Clearing this device does not change your Quran ID account.",
+    "lead": "Everything on The Revelation works without an account. Your reading stays on your device, Recite never uploads your voice, and there is no advertising.",
+    "updated": "Last updated {date}",
+    "contentsLabel": "On this page",
+    "privacyHeading": "Privacy Policy",
+    "termsHeading": "Terms of Use",
     "settingsLinkLabel": "Open Profile Settings",
-    "termsHeading": "Terms",
-    "termsNonCommercial": "The Revelation is a free, non-commercial project built to help readers engage with the Quran and the context of its revelation.",
-    "termsQuran": "Quran text, translations, tafsir, audio and fonts are provided by the Quran Foundation and remain subject to Quran Foundation's own terms.",
-    "termsStories": "The historical summaries and story notes are our own summaries of the classical sources listed on How we source stories. They are not scholar-reviewed rulings or fatwas, and any error can be reported through Report an error.",
-    "termsAsIs": "This site is provided as is, without warranty of any kind.",
     "sourcesLinkLabel": "How we source stories",
     "quranFoundationLinkLabel": "Quran Foundation",
-    "reportLinkLabel": "Report an error"
+    "contactLinkLabel": "Email {email}",
+    "cookieSettings": "Cookie settings"
   },
+  "consent": {
+    "label": "Analytics choice",
+    "text": "We use Google Analytics to count visits and see which pages are read. No ads, and nothing you read, write or recite is ever sent.",
+    "privacy": "Privacy",
+    "allow": "Allow",
+    "decline": "Decline"
+  },
+
   "translations": {
     "loading": "Loading {name}. {fallback} is shown until it arrives.",
     "error": "{name} couldn't load from Quran Foundation, so this is {fallback}.",
@@ -1541,7 +1541,7 @@
   "questions": {
     "metaTitle": "Questions Allah asks you",
     "metaDescription": "Twenty-eight direct questions Allah asks in the Quran — read one at a time, listen, and open each in its surah.",
-    "heroArabic": "أفلا يتدبرون",
+    "heroArabic": "أسئلة للتأمل",
     "heroTitle": "Questions Allah asks you",
     "heroLead": "One question at a time. Sit with the words, listen, or open the surah where it came down.",
     "viewDeck": "Deck",

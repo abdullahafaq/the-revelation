@@ -1,4 +1,4 @@
-// Dev-only script to generate 1200x630 OG preview JPGs (<= 200 KB) for all 114 surahs (D-144).
+// Dev-only script to generate 1200x630 OG preview JPGs (<= 200 KB) for all 114 surahs (D-146).
 // Uses each surah's painting, the gold logo mark on a soft blurred halo (no frame), and the surah title.
 // Run: node --conditions=react-server scripts/build-og.ts
 import { mkdirSync, readFileSync, statSync } from 'node:fs';

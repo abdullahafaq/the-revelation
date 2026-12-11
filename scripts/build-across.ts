@@ -1,4 +1,4 @@
-// Dev-only script to build content/across.json from the live Quran Foundation Search API (D-137).
+// Dev-only script to build content/across.json from the live Quran Foundation Search API (D-139).
 // Writes verse keys and surah numbers ONLY — never Quran text (CLAUDE.md rule 2).
 // Run: node --conditions=react-server scripts/build-across.ts
 import { writeFileSync } from 'node:fs';

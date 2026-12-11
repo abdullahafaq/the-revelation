@@ -113,7 +113,7 @@ function prefersReducedMotion(): boolean {
 }
 
 /** The surah reader: everything below the site nav that reacts to the reader. */
-/** How long the per-surah resume chip stays visible before hiding itself (D-132). */
+/** How long the per-surah resume chip stays visible before hiding itself (D-134). */
 const RESUME_CHIP_MS = 8000;
 
 export function Reader({ data, t }: ReaderProps) {

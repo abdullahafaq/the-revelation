@@ -713,90 +713,98 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 
 **Decision:** `/recite` and `/recite/mushaf` are in the sitemap (0.8 and 0.7) and `llms.txt`, with search-intent titles and descriptions ("Recite to find a verse or practise hifz", "Mushaf that follows your recitation") and `WebApplication` + `BreadcrumbList` JSON-LD (`webAppJsonLd` in `lib/seo/json-ld.ts`: free, in the browser, a feature list from copy). The share image (`app/opengraph-image.jpg`, `app/twitter-image.jpg`, 1200×630) is now the Safa sunrise painting with the gold logo mark centred on a soft blurred halo, no frame; its URL carries `?v=2` so link previews fetch the new one. **Why:** the new pages had no structured data and weren't in the sitemap or llms.txt; the owner wanted a morning image without the border. **Revisit when:** the share image changes again (bump the version).
 
-### D-127 · 2026-12-11 · Error reports go to `report@quranrevelation.org` by email
+### D-127 · 2026-12-11 · A full Privacy Policy and Terms of Use, kept in content
+
+**Decision:** `/privacy` now carries a full Privacy Policy (15 sections: who we are, a short version, what the device stores, Recite and the microphone, Quran ID, analytics, providers, cookies by name, legal bases, retention, rights under GDPR/UK GDPR and California law, transfers, security, children, changes) and Terms of Use (15 sections, including that stories aren't fatwas, that Recite is an aid and not an assessment, acceptable use, IP, disclaimer and liability limits that never override consumer law). The text lives in `content/legal.json` (zod `legalSchema`, checked by `content:check`) with a "last updated" date, and the contact is report@quranrevelation.org. **Why:** the old page was four short paragraphs; the site now has sign-in, analytics and microphone use, which a real policy must describe. **Open:** analytics loads without a consent prompt, which EU/UK visitors would normally get; no governing-law clause names a jurisdiction. **Revisit when:** a consent banner is added, or the operator's jurisdiction is settled.
+
+### D-128 · 2026-12-11 · Ask before analytics in Europe
+
+**Decision:** Google Tag Manager no longer loads from the root layout's `next/script` tags. A client `GoogleTag` loads it (same bootstrap and Consent Mode defaults as D-080, `loadGoogleTag` in `lib/security/google-tag.ts`) only when `analyticsAllowed(choice, timeZone)` says so (`lib/consent/consent.ts`): a saved choice wins anywhere; with no choice, devices on a European time zone (`Europe/*` and the Atlantic islands of the EEA/UK) wait, and everyone else is counted as before. A glass `ConsentBanner` asks those visitors (Decline · Allow, with a Privacy link) above the phone tab bar; the choice is kept in `rv:v1:consent`. Decline also sets `analytics_storage` to denied and deletes the `_ga` cookies. Privacy → **Cookie settings** forgets the choice and shows the banner to anyone. The Privacy Policy describes all of this (sections 6, 8, 9). **Why:** EU and UK rules expect consent before analytics cookies; the time zone avoids a geo lookup that would split our cached pages. **Revisit when:** a visitor's country is available without breaking the page cache, or analytics moves to a cookieless tool.
+
+### D-129 · 2026-12-11 · Error reports go to `report@quranrevelation.org` by email
 
 **Decision:** "Report an error" links across the site (`content/site.json`, footer, landing `BuiltWithCare`, reader `SurahEnd`, `ReaderSheet`, `VerseRow`, `DuaReading`, `TheyAskList`, Feelings, Privacy, Sources) now use `mailto:report@quranrevelation.org` built through `reportHref()` (`lib/report/report-href.ts`) with RFC-6068 percent-encoded subjects (`Report: {context}`) and a body template from `content/copy/en.json` carrying the page URL. The verse `⋯` menu also adds **Report a text or translation issue**, pre-filling the active translation name and verse context (`Text or translation issue: {surah} {key}`). `target="_blank"` is removed on `mailto:` links. **Why:** readers should not need a GitHub account to report a mistake. **Revisit when:** an in-app report form is needed.
 
-### D-128 · 2026-12-11 · Prevent browser auto-translate on Quran Arabic and translations
+### D-130 · 2026-12-11 · Prevent browser auto-translate on Quran Arabic and translations
 
 **Decision:** every element that renders Quran Foundation Arabic or a Quran Foundation translation (`ArabicLine`, `VerseRow`, `ReadingView`, `Moment`, `AmbientPlayer`, `Bismillah`, `ReaderSheet`, `MushafPageSheet`, `AyahText` used by Duas/Feelings/They Ask You/Story, `BookmarkItem`, `FoundCard`, `WaitReel`, landing `ReaderCard` and `FeelingsCard`) now carries `translate="no"` and `className="notranslate"`. **Why:** browser auto-translation mangles Uthmani Arabic and re-translates scholarly Quran translations unpredictably. **Revisit when:** never.
 
-### D-129 · 2026-12-11 · One recitation player at a time across tabs
+### D-131 · 2026-12-11 · One recitation player at a time across tabs
 
 **Decision:** `useRecitation` (`lib/reader/use-recitation.ts`) opens a feature-detected `BroadcastChannel('rv-audio')` via `lib/audio/audio-channel.ts`. Starting or resuming playback broadcasts a `playing` event with the hook's unique id; every other reader or ambient player instance (in other tabs or the same tab) pauses on receipt. Environments without `BroadcastChannel` silently no-op. **Why:** two tabs reciting different surahs at once is jarring and easy to trigger by accident. **Revisit when:** an app-wide persistent player is introduced.
 
-### D-130 · 2026-12-11 · Tab title shows the playing ayah
+### D-132 · 2026-12-11 · Tab title shows the playing ayah
 
 **Decision:** `usePlayingTitle` (`lib/reader/use-playing-title.ts`), mounted in `Reader.tsx` for both reader and ambient playback, sets `document.title` to `▶ {surah} {key} · The Revelation` (from `surah.playingTabTitle` in `content/copy/en.json`) while playing and restores the original title on pause, stop, or unmount. **Why:** makes it easy to find the reciting tab in a crowded browser window. **Revisit when:** other pages play continuous recitation.
 
-### D-131 · 2026-12-11 · Keep the screen awake while the mushaf is open and release wake lock on hide
+### D-133 · 2026-12-11 · Keep the screen awake while the mushaf is open and release wake lock on hide
 
 **Decision:** `MushafClient` holds `useWakeLock(true)` while open (in addition to `ReciteClient` holding it while listening), and `useWakeLock` (`lib/reader/use-wake-lock.ts`) explicitly releases the sentinel when `document.visibilityState === 'hidden'` and re-acquires when visible again. **Why:** reading or reciting from the mushaf without touching the screen shouldn't let the phone dim and lock. **Revisit when:** users ask for a toggle to disable wake lock.
 
-### D-132 · 2026-12-11 · Per-surah resume position on device
+### D-134 · 2026-12-11 · Per-surah resume position on device
 
 **Decision:** extended `ProgressStore` (`lib/progress/keys.ts` → `rv:v1:positions`, `local-store.ts`, `quran-id-store.ts`) with `getSurahPositions()` and `saveSurahPosition(surah, ayah)` on-device, saved alongside `saveSession` after dwelling on an ayah. When a surah is opened without a URL hash, `Reader` shows the quiet hero chip "Continue at {surah}:{ayah}" (`surah.continueAt`), scrolling to that ayah on click and auto-hiding after use or 8 s. **Why:** readers often dip into a short surah (e.g. Al-Mulk) in between reading a long one (e.g. Al-Kahf) without wanting to lose their place in either. **Revisit when:** Quran ID supports per-surah bookmarks/positions.
 
-### D-133 · 2026-12-11 · Reader & mushaf keyboard shortcuts and glass help dialog
+### D-135 · 2026-12-11 · Reader & mushaf keyboard shortcuts and glass help dialog
 
 **Decision:** extended `readerKeyAction` (`lib/reader/keys.ts`) with `J`/`K` (next/previous ayah alongside `→`/`←`), `T` (open tafsir for current ayah), `R` (navigate to `/recite`), and `?` (open keyboard shortcuts dialog). Added `ShortcutsDialog` (`components/ui/ShortcutsDialog.tsx`, native `<dialog>` via `showModal()` in frosted navy glass) to both `Reader` and `MushafClient`, driven by `content/shortcuts.json` + `content/copy/en.json` (`shortcuts.*`) through `lib/content/shortcuts.ts`. Shortcuts never fire inside form fields, `contentEditable`, or when any modal dialog (`MODAL_OPEN`) is open. **Why:** power readers and desktop users expect J/K navigation, single-key tafsir, and `?` discoverability. **Revisit when:** more pages add keyboard shortcuts.
 
-### D-134 · 2026-12-11 · Consistent calm motion across popovers, menus, and cards
+### D-136 · 2026-12-11 · Consistent calm motion across popovers, menus, and cards
 
 **Decision:** unified `Popover` and `VerseMenu` entry motion to fade + 6 px rise using `--dur-base` and `--ease-out` (fade-only under `prefers-reduced-motion`), removed hover image scaling on `ExploreGrid` cards so paintings remain still, and added explicit `prefers-reduced-motion: reduce` guards to interactive `Card` and `DuaCard` hover/press transforms. **Why:** keeps motion calm, consistent with DESIGN.md §4, and respectful of reduced motion without animating artwork. **Revisit when:** new popover/menu primitives are added.
 
-### D-135 · 2026-12-11 · Desktop Explore glass dropdown driven by `content/explore.json`
+### D-137 · 2026-12-11 · Desktop Explore glass dropdown driven by `content/explore.json`
 
 **Decision:** added `categories` (`Quran`, `Heart`, `Practise`) and `icon` + optional `grid: false` (for `/recite/mushaf`) to `content/explore.json`, plus cards for `/across` and `/questions`. On desktop (≥744 px), hovering (120 ms intent, 200 ms leave delay with a CSS hover bridge) or focusing the Explore pill in `NavBar` opens a multi-column frosted ivory glass navigation panel anchored under the pill, with gold uppercase category kickers, icons, titles, and one-line `meta`. Enter and Space on the Explore pill navigate to `/explore`; ArrowDown opens the panel and moves focus in; Arrow keys move between links; Escape closes and returns focus. Phone tab bar is unchanged. **Why:** makes every Explore destination (including Across the 23 years, Questions Allah asks, and the Mushaf) one click away without crowding the top-level nav pills. **Revisit when:** a fourth category (e.g. Tools) is added in JSON.
 
-### D-136 · 2026-12-11 · "Coming soon on iPhone" landing section with pure-CSS frames and real WebP screenshots
+### D-138 · 2026-12-11 · "Coming soon on iPhone" landing section with pure-CSS frames and real WebP screenshots
 
 **Decision:** added `ComingSoonIphone` (`components/landing/ComingSoonIphone.tsx`) directly after `BuiltWithCare` on `/`. Three pure-CSS iPhone mockups (rounded `--navy-900` frame, thin bezel, dynamic-island pill; no Apple device artwork or official App Store badge) sit in a −6° / 0° / +6° fan on desktop with the centre device forward, collapsing to a single centred device on phones (≤743 px). A neutral "Coming soon to the App Store" pill uses site tokens. Four real 390×844 Playwright screenshots (Today, Al-Kahf, Recite in the mushaf, Journey) are saved as ≤150 KB WebPs in `public/images/app/`, registered in `content/images.json` (`app.screen-*`), and referenced via `content/landing.json` → `iphone.screens`. Entry uses `Reveal` and subtle CSS scroll-driven parallax (`animation-timeline: view()`), disabled under `prefers-reduced-motion: reduce`. **Why:** previews the upcoming native iPhone app using authentic screens of the real app without external artwork or third-party assets. **Revisit when:** the iOS app launches on the App Store (swap the neutral pill for a real link).
 
-### D-137 · 2026-12-11 · "Across the 23 years" (`/across`) with Calls, Themes, and Openings
+### D-139 · 2026-12-11 · "Across the 23 years" (`/across`) with Calls, Themes, and Openings
 
 **Decision:** added `/across` as a D-036 hidden page (`app/(app)/cached/across/[view]/page.tsx`, `HIDDEN_PAGES.across`, painted hero `scene.arafat-morning`, sitemap + `llms.txt` + breadcrumb JSON-LD) with three URL-synced tabs (`?tab=calls|themes|openings`): (1) **Calls** plots direct addresses ("O you who believe", "O mankind", "O Prophet", "O Children of Israel", "O People of the Book") along the 610–632 timeline with a computed Makkah/Madinah insight line and tap-to-read glass verse sheet fetched on demand via `/api/verse/[key]`; (2) **Themes** renders 10 Quranic themes with Makkah/Madinah-shaded SVG sparklines across the 9 journey chapter eras and a detail sheet showing a larger sparkline + 5 key verses; (3) **Openings** groups all 114 surahs by how ayah 1 opens into linked chips with Makkah/Madinah dots. Verse keys are collected and verified against QF Arabic via dev-only `scripts/build-across.ts` and stored as keys only in `content/across.json` (never Quran text). **Why:** lets readers see how the Quran's audience, recurring themes, and surah openings shift from Makkah to Madinah at a glance. **Revisit when:** QF's advanced search API fixes page-5 500s on high-frequency Arabic queries (`الآخرة`, `الجنة`) so `scripts/build-across.ts` can be re-run for complete counts.
 
-### D-138 · 2026-12-11 · "Questions Allah asks you" (`/questions`) quiet deck and grid
+### D-140 · 2026-12-11 · "Questions Allah asks you" (`/questions`) quiet deck and grid
 
 **Decision:** added `/questions` as a D-036 hidden page (`app/(app)/cached/questions/[view]/page.tsx`, `HIDDEN_PAGES.questions`, painted hero `scene.hero-dawn`, sitemap + `llms.txt` + breadcrumb JSON-LD). Curated 28 direct Quranic questions as verse keys only in `content/questions.json` (verified live against QF; optional theme labels from `content/copy/en.json`), rendered as a quiet single-card deck with large Arabic (`notranslate`), translation, surah name, era badge, single-ayah recitation (`PlayAyah` + `useAyahClip`), "Read in its surah", Next/Previous buttons, touch swipe, arrow-key navigation, and a Grid toggle listing all 28 questions. **Why:** gives readers a contemplative, one-ayah-at-a-time way to sit with the Quran's direct questions. **Revisit when:** more curated questions are added to `content/questions.json`.
 
-### D-139 · 2026-12-11 · Compare translations in the verse `⋯` menu and study panel
+### D-141 · 2026-12-11 · Compare translations in the verse `⋯` menu and study panel
 
 **Decision:** added "Compare translations" to `VerseMenu`, backed by `app/api/translations/[key]/route.ts` (`force-dynamic`, `Cache-Control: public, max-age=86400`, never KV) calling `getVerseTranslations()` via `lib/qf/content.ts`. Added `{ kind: 'compare'; ayah: number }` to `StudyPanelView` so it renders inside `ReaderSheet` both as a mobile bottom sheet and in the desktop docked study panel, with Arabic once (`notranslate`), 3 stacked translations with translator labels, skeleton, error/retry, and ayah stepping. Configured `quran.compareTranslations` in `content/site.json` as `[20, 85, 84]` (Saheeh International, Abdel Haleem, T. Usmani) after verifying live that QF omits translation `131` (The Clear Quran) for this API key. **Why:** lets readers compare nuances across translations without switching their active reader translation. **Revisit when:** QF grants access to `131` (The Clear Quran), which is then a one-line change in `content/site.json`.
 
-### D-140 · 2026-12-11 · Inline translation footnotes fetched on demand from QF
+### D-142 · 2026-12-11 · Inline translation footnotes fetched on demand from QF
 
 **Decision:** added `htmlToTranslationSegments()` (`lib/text/html-to-text.ts`) to preserve QF's `<sup foot_note=ID>n</sup>` markers as structured segments on `Verse.translationSegments` while keeping `Verse.translation` plain text for copy/share/search. Added `getFootnote(id)` (`lib/qf/content.ts`) calling `/content/api/v4/foot_notes/{id}` and sanitising through `htmlToText()`, exposed via `app/api/footnote/[id]/route.ts` (`force-dynamic`, browser-cached 1 day, never KV). `TranslationText` renders each marker as a keyboard-focusable superscript button (with a 44 px hit area) that opens a viewport-clamped glass popover on click or desktop hover, with skeleton, error/retry, and Escape dismissal. **Why:** translators' footnotes clarify pronouns, idioms, and context right where the reader pauses. **Revisit when:** switched-translation pages (`getTranslationPage`) also return structured footnote segments.
 
-### D-141 · 2026-12-11 · On-device slip history, mushaf margin dots, and "Revise your slips"
+### D-143 · 2026-12-11 · On-device slip history, mushaf margin dots, and "Revise your slips"
 
 **Decision:** extended `lib/recite/practice-log.ts` with a migration-safe `slips: { key, at }[]` default on each surah record, plus pure `frequentSlips()` (≥2 confirmed slips in the last 30 days) and `slipsBySurah()` helpers. Confirmed slip verse keys are recorded on-device at the end of Practise (`ReciteClient`) and mushaf recitation (`MushafClient`); no audio is ever stored (D-093). `MushafPageSheet` draws a faint amber margin dot (`--slip-dot`) beside lines containing a frequent slip (tapping opens the ayah sheet), controlled by a "Show my slips" switch in the mushaf background popover. `/recite` renders a "Revise your slips" card grouped by surah with "Practise these". **Why:** gives memorisers a calm, private memory of where they stumble most without gamification or server storage. **Revisit when:** a user wants to clear slips for an individual ayah.
 
-### D-142 · 2026-12-11 · Ayah-range Looper in the reader player
+### D-144 · 2026-12-11 · Ayah-range Looper in the reader player
 
 **Decision:** added pure loop logic (`lib/reader/loop.ts` + `loop.test.ts`: `createLoop`, `evaluateLoopBoundary`, `formatLoopStatus`) integrated into `useRecitation` (`lib/reader/use-recitation.ts`) and `Player` (`components/reader/Player.tsx`). Readers can pick a start ayah and end ayah (defaulting to the current ayah) and repeat 1×, 3×, 5×, or ∞; the player displays `"Loop {pass} of {total} · {range}"` (or `"Loop ∞ · {range}"`), preserves word highlighting and auto-advance inside the range, and clears the loop on stop or surah change. **Why:** looping a short passage 3–5× is the single most common workflow for Quran memorisation and listening review. **Revisit when:** ambient mode also requests range looping.
 
-### D-143 · 2026-12-11 · Short-link 308 redirects in `proxy.ts`
+### D-145 · 2026-12-11 · Short-link 308 redirects in `proxy.ts`
 
 **Decision:** added pure `resolveShortLink(pathname)` (`lib/routes/short-links.ts` + unit tests with real/hidden/API/static negative cases) and wired it into `proxy.ts` as 308 permanent redirects: `/2:255` and `/2/255` → `/quran/2#ayah-255`, surah slug aliases from `content/search.json` (`/kahf`, `/al-kahf`, `/mulk`, `/yaseen`…) → `/quran/<n>`, `/juz/30` → first ayah of that juz via `getJuzMeta()`, and `/page/602` → `/recite/mushaf?page=602`. All real routes, hidden pages, `/api/*`, and static files are explicitly excluded so nothing is ever shadowed, and all D-031/D-037 404 guards remain intact. **Why:** makes Quran links effortless to type, remember, and share (`quranrevelation.org/2:255`, `quranrevelation.org/kahf`). **Revisit when:** more surah spelling aliases are requested in `content/search.json`.
 
-### D-144 · 2026-12-11 · Per-surah 1200×630 OG link preview images
+### D-146 · 2026-12-11 · Per-surah 1200×630 OG link preview images
 
 **Decision:** added dev-only `scripts/build-og.ts` (Playwright) generating 114 static 1200×630 JPGs (≤200 KB each) under `public/og/surah-<n>.jpg`, pairing each surah's painting with the gold logo mark on a soft blurred halo (no frame) and the surah title in our display font. Extended `pageMetadata()` (`lib/seo/metadata.ts`) with an optional `image` parameter (preserving the `?v=` cache-busting query) and wired `/quran/[surah]` to pass `/og/surah-<n>.jpg`. **Why:** shared links to any surah preview its own painting and title on WhatsApp, iMessage, and X with zero runtime image-generation cost on Workers. **Revisit when:** surah paintings or the logo mark change (re-run `scripts/build-og.ts` and bump `SHARE_IMAGE_VERSION`).
 
-### D-145 · 2026-12-11 · Share a verse as a 1080×1350 image card
+### D-147 · 2026-12-11 · Share a verse as a 1080×1350 image card
 
 **Decision:** added "Share as image" to `VerseMenu`, opening `ShareVerseImageDialog` (`components/reader/ShareVerseImageDialog.tsx`) which renders a 1080×1350 card onto an in-browser `<canvas>` (`lib/reader/share-card.ts`) using the surah's softened painting, the QF Arabic already on the page (waiting for `document.fonts.ready`), the translation, `"Al-Kahf · 18:10"`, and our gold logo mark with `"quranrevelation.org"`. Uses Web Share API with file when supported (`navigator.canShare({ files })`), falling back to PNG download. **Why:** lets readers share a calm, legible verse card without screenshots or server rendering. **Revisit when:** readers want to toggle light/dark card styles.
 
-### D-146 · 2026-12-11 · "Revise today" card on `/today` when on-device slips exist
+### D-148 · 2026-12-11 · "Revise today" card on `/today` when on-device slips exist
 
 **Decision:** wired `slipsBySurah(readPracticeLog())` from C5 into `TodayPage` (`components/today/ReviseTodayCard.tsx`). When at least one ayah has been slipped 2+ times in the last 30 days, `/today` shows one small card (`"{n} ayahs to revise from {surah}"`) linking directly to `"Practise these"` (`/recite?mode=practise&surah=…&from=…&to=…`). When there are no slips, nothing renders. Zero streak or gamification copy. **Why:** brings memorisation revision gently into the daily home screen only when there is something real to revise. **Revisit when:** a reader wants to dismiss the card for the day.
 
-### D-147 · 2026-12-11 · "Somewhere new" button on `/today`
+### D-149 · 2026-12-11 · "Somewhere new" button on `/today`
 
 **Decision:** added pure `pickSomewhereNew(chapters, opened)` (`lib/today/somewhere-new.ts` + unit tests) and a quiet `"Somewhere new"` pill button on `TodayPage`. It inspects on-device opened surahs (`read` + `positions`), picks an unopened surah favouring the reader's current Journey chapter, and navigates to `/quran/<n>`. Hidden once all 114 surahs have been opened. **Why:** lowers the friction of choosing what to read next while staying anchored to the reader's current revelation era. **Revisit when:** readers want to filter by short/long surahs.
 
-### D-148 · 2026-12-11 · "Revealed around the same time" row in `SurahEnd`
+### D-150 · 2026-12-11 · "Revealed around the same time" row in `SurahEnd`
 
 **Decision:** extended `loadSurah()` (`lib/reader/load-surah.ts`) and `ReaderData` (`lib/reader/types.ts`) with `aroundSameTime`: the 2 surahs revealed just before and 2 just after in traditional revelation order, each carrying its painting thumbnail, name, Makkah/Madinah era, and one-line story. Rendered as a responsive 4-card row (`2×2` on phones) inside `SurahEnd`. **Why:** invites readers who just finished a surah to explore its historical neighbours in revelation order. **Revisit when:** surah cards add audio duration or verse counts.

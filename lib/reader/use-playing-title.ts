@@ -12,7 +12,7 @@ interface PlayingTitleOptions {
 
 /**
  * Updates `document.title` while recitation is playing (`▶ {surah} {key} · The Revelation`)
- * and restores the original title on pause, stop, or unmount (D-130).
+ * and restores the original title on pause, stop, or unmount (D-132).
  */
 export function usePlayingTitle({ active, surah, verseKey, template }: PlayingTitleOptions) {
   const originalTitle = useRef<string | null>(null);
