@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createLocalStore } from './local-store.ts';
 import { NOTE_MAX } from './note-limits.ts';
-import { createQuranIdStore, GoalConflict, QuranIdRefusal } from './quran-id-store.ts';
+import { createQuranIdStore, FoldersNeedConsent, GoalConflict, QuranIdRefusal } from './quran-id-store.ts';
 
 interface Sent {
   url: string;
@@ -542,5 +542,34 @@ describe('activity days', () => {
       method: 'GET',
     });
     expect(sent[0]?.headers.get('x-timezone')).toBe('Asia/Karachi');
+  });
+});
+
+describe('folders', () => {
+  const folder = { id: 'c1', name: 'Patience', count: 2 };
+
+  it("lists folders with the verse's own, and files a verse in and out", async () => {
+    const { fetch, sent } = fakeFetch(
+      json({ folders: [folder], member: ['c1'] }),
+      json({ member: [] }),
+      json({ member: ['c1'] }),
+    );
+    const store = createQuranIdStore({ local: local(), fetch, onExpired: vi.fn() });
+    expect(await store.getFolders('2:153')).toEqual({ folders: [folder], member: ['c1'] });
+    expect(await store.setInFolder('c1', '2:153', false)).toEqual([]);
+    expect(await store.setInFolder('c1', '2:153', true)).toEqual(['c1']);
+    expect(sent.map(({ url, method, body }) => ({ url, method, body }))).toEqual([
+      { url: '/api/user/collections?key=2%3A153', method: 'GET', body: undefined },
+      { url: '/api/user/collections/c1/verses?key=2%3A153', method: 'DELETE', body: undefined },
+      { url: '/api/user/collections/c1/verses', method: 'POST', body: { key: '2:153' } },
+    ]);
+  });
+
+  it('asks the reader to sign in again when the session predates the folders permission', async () => {
+    const onExpired = vi.fn();
+    const { fetch } = fakeFetch(json({ error: 'needs_consent' }, 403));
+    const store = createQuranIdStore({ local: local(), fetch, onExpired });
+    await expect(store.getFolders()).rejects.toBeInstanceOf(FoldersNeedConsent);
+    expect(onExpired).not.toHaveBeenCalled();
   });
 });

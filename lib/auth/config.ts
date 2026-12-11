@@ -11,7 +11,8 @@ const USER_API_PATH = '/auth/v1';
  * `offline_access` is what makes QF issue a refresh token. `profile` isn't in discovery's
  * `scopes_supported`; the first name comes from the ID token anyway.
  */
-export const USER_SCOPES = 'openid offline_access bookmark reading_session goal note activity_day preference';
+export const USER_SCOPES =
+  'openid offline_access bookmark reading_session goal note activity_day preference collection';
 
 /**
  * The mushaf our ayah bookmarks are saved against: 2 (QCFV1), the one quran.com web uses by

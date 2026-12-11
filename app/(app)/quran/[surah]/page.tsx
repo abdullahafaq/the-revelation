@@ -57,6 +57,7 @@ const readerCopy: ReaderCopy = {
   toasts: copyGroup('toasts'),
   common: copyGroup('common'),
   translations: copyGroup('translations'),
+  folders: copyGroup('folders'),
   coachTip: {
     label: copy('onboarding.tipAria'),
     text: copy('onboarding.tipStory'),

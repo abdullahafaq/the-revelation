@@ -559,3 +559,52 @@ describe('failures', () => {
     expect(error.message).not.toContain('secret-detail');
   });
 });
+
+describe('folders', () => {
+  it("lists named collections only, never quran.com's virtual Favorites", async () => {
+    const { listFolders } = await load();
+    replies.push(
+      json({
+        success: true,
+        data: [
+          { id: '__default__', name: 'Favorites', isDefault: true, bookmarksCount: 9 },
+          { id: 'c1', name: 'Patience', isDefault: false, bookmarksCount: 2 },
+          { id: 'c2', name: 'Mercy', count: 1 },
+        ],
+        pagination: { hasNextPage: false },
+      }),
+    );
+    expect(await listFolders('token')).toEqual([
+      { id: 'c1', name: 'Patience', count: 2 },
+      { id: 'c2', name: 'Mercy', count: 1 },
+    ]);
+    expect(sent[0]?.url.pathname).toMatch(/\/collections$/);
+  });
+
+  it("reads a folder's ayahs across pages and skips other bookmark types", async () => {
+    const { folderKeys } = await load();
+    const item = (key: number, verseNumber: number | null, type = 'ayah') => ({
+      id: `b${key}`,
+      type,
+      key,
+      verseNumber,
+    });
+    replies.push(
+      json({
+        data: { bookmarks: [item(2, 153), item(18, null, 'surah')] },
+        pagination: { endCursor: 'x', hasNextPage: true },
+      }),
+      json({ data: { bookmarks: [item(94, 5)] }, pagination: { hasNextPage: false } }),
+    );
+    expect(await folderKeys('token', 'c1')).toEqual(['2:153', '94:5']);
+    expect(sent[1]?.url.searchParams.get('after')).toBe('x');
+  });
+
+  it('files an ayah against our mushaf and reads its folders without Favorites', async () => {
+    const { addToFolder, foldersOfVerse } = await load();
+    replies.push(ok(), json({ success: true, data: ['__default__', 'c1'] }));
+    await addToFolder('token', 'c1', '2:153');
+    expect(sent[0]?.body).toEqual({ key: 2, type: 'ayah', verseNumber: 153, mushafId: QF_MUSHAF_ID });
+    expect(await foldersOfVerse('token', '2:153')).toEqual(['c1']);
+  });
+});

@@ -1,7 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { GOAL_MONTHS_MAX, GOAL_MONTHS_MIN } from '../goals/qf-goal.ts';
-import { NOTE_MAX, NOTE_MIN } from '../progress/note-limits.ts';
+import { FOLDER_NAME_MAX, NOTE_MAX, NOTE_MIN } from '../progress/note-limits.ts';
 import { getChapterMeta } from '../quran/chapters.ts';
 import { parseVerseKey, verseKeyProblem } from '../quran/verse-key.ts';
 
@@ -48,3 +48,8 @@ export const goalBody = z.discriminatedUnion('kind', [
 export const preferenceBody = z
   .object({ reciterId: z.int().positive().optional(), translationId: z.int().positive().optional() })
   .refine(({ reciterId, translationId }) => reciterId !== undefined || translationId !== undefined);
+
+export const folderBody = z.object({ name: z.string().trim().min(1).max(FOLDER_NAME_MAX) });
+
+/** QF's collection ids are cuids; anything else never reaches QF. */
+export const folderId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);

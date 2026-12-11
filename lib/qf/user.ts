@@ -11,12 +11,17 @@ import { backoff, retryAfter, sleep } from './http.ts';
 import {
   activityPage,
   anyResponse,
+  bookmarkCollectionIds,
   bookmarkResponse,
   bookmarksPage,
+  collectionItemsPage,
+  collectionResponse,
+  collectionsPage,
   goalResponse,
   noteResponse,
   notesPage,
   preferencesResponse,
+  type RawCollection,
   type RawNote,
   sessionsPage,
 } from './user-schemas.ts';
@@ -497,4 +502,97 @@ export async function saveFirstTranslation(token: string, translationId: number)
     },
     schema: anyResponse,
   });
+}
+
+// Folders are quran.com's collections. Its Favorites is a virtual collection (`__default__`) that
+// every plain bookmark lands in; we show it as "All bookmarks" and never list it as a folder.
+
+export const DEFAULT_COLLECTION = '__default__';
+
+export interface Folder {
+  id: string;
+  name: string;
+  count: number;
+}
+
+function toFolder(raw: RawCollection): Folder {
+  return { id: raw.id, name: raw.name, count: raw.bookmarksCount ?? raw.count ?? 0 };
+}
+
+const folderPath = (id: string) => `/collections/${encodeURIComponent(id)}`;
+
+function ayahBody(key: string, path: string) {
+  const { surah, ayah } = singleVerse(key, path);
+  return { key: surah, type: 'ayah', verseNumber: ayah, mushafId: QF_MUSHAF_ID };
+}
+
+/** Every named folder, A to Z, empty ones included. */
+export async function listFolders(token: string): Promise<Folder[]> {
+  const collections = await allPages(
+    token,
+    { path: '/collections', query: { sortBy: 'alphabetical', first: PAGE_SIZE }, schema: collectionsPage },
+    'after',
+  );
+  return collections.filter((raw) => !raw.isDefault && raw.id !== DEFAULT_COLLECTION).map(toFolder);
+}
+
+export async function createFolder(token: string, name: string): Promise<Folder> {
+  const { data } = await call(token, {
+    method: 'POST',
+    path: '/collections',
+    body: { name },
+    schema: collectionResponse,
+  });
+  return toFolder(data);
+}
+
+export async function renameFolder(token: string, id: string, name: string): Promise<void> {
+  await call(token, { method: 'POST', path: folderPath(id), body: { name }, schema: anyResponse });
+}
+
+/** A folder that is already gone counts as deleted. Its verses stay bookmarked. */
+export async function deleteFolder(token: string, id: string): Promise<void> {
+  await callOrMissing(token, { method: 'DELETE', path: folderPath(id), schema: anyResponse });
+}
+
+/** The ayahs in one folder, in mushaf order. */
+export async function folderKeys(token: string, id: string): Promise<string[]> {
+  const keys: string[] = [];
+  let cursor: string | undefined;
+  for (let pageNumber = 0; pageNumber < MAX_PAGES; pageNumber++) {
+    const page = await call(token, {
+      path: folderPath(id),
+      query: { sortBy: 'verseKey', first: PAGE_SIZE, after: cursor },
+      schema: collectionItemsPage,
+    });
+    for (const bookmark of page.data.bookmarks) {
+      if (bookmark.type === 'ayah' && bookmark.verseNumber != null) keys.push(keyOf(bookmark));
+    }
+    cursor = page.pagination?.endCursor;
+    if (!page.pagination?.hasNextPage || !cursor) break;
+  }
+  return keys;
+}
+
+/** The named folders one ayah is in. A verse that isn't bookmarked is in none. */
+export async function foldersOfVerse(token: string, key: string): Promise<string[]> {
+  const { surah, ayah } = singleVerse(key, '/bookmarks/collections');
+  const found = await callOrMissing(token, {
+    path: '/bookmarks/collections',
+    query: { key: surah, type: 'ayah', verseNumber: ayah, mushafId: QF_MUSHAF_ID },
+    schema: bookmarkCollectionIds,
+  });
+  return (found?.data ?? []).filter((id) => id !== DEFAULT_COLLECTION);
+}
+
+/** Bookmarks the ayah too if it wasn't, as quran.com does. */
+export async function addToFolder(token: string, id: string, key: string): Promise<void> {
+  const path = `${folderPath(id)}/bookmarks`;
+  await call(token, { method: 'POST', path, body: ayahBody(key, path), schema: anyResponse });
+}
+
+/** Takes the ayah out of one folder. QF drops the bookmark only if it is then in no folder at all. */
+export async function removeFromFolder(token: string, id: string, key: string): Promise<void> {
+  const path = `${folderPath(id)}/bookmarks`;
+  await callOrMissing(token, { method: 'DELETE', path, body: ayahBody(key, path), schema: anyResponse });
 }

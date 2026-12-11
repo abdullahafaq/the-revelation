@@ -25,6 +25,14 @@ const activityAnswer = z.object({
   ),
 });
 const errorAnswer = z.object({ error: z.string() });
+const folderSchema = z.object({ id: z.string(), name: z.string(), count: z.number() });
+const foldersAnswer = z.object({ folders: z.array(folderSchema), member: z.array(z.string()).optional() });
+const folderAnswer = z.object({ folder: folderSchema });
+const memberAnswer = z.object({ member: z.array(z.string()) });
+const okAnswer = z.object({ ok: z.literal(true) });
+
+/** One of the reader's quran.com collections, shown here as a folder of bookmarks. */
+export type Folder = z.infer<typeof folderSchema>;
 const accountPrefsAnswer = z.object({
   preferences: z.object({ reciterId: z.number().nullable(), translationId: z.number().nullable() }),
 });
@@ -46,6 +54,11 @@ export class QuranIdRefusal extends Error {
 /** Quran ID holds a goal the server could not find to change: the reader's choice stays on this device. */
 export class GoalConflict extends Error {
   override name = 'GoalConflict';
+}
+
+/** The session predates the folders permission: signing in again grants it. */
+export class FoldersNeedConsent extends Error {
+  override name = 'FoldersNeedConsent';
 }
 
 /** Statuses about the session, the write rule or the rate, not the item: the next request fares no better. */
@@ -70,6 +83,15 @@ export interface QuranIdStore extends ProgressStore {
   removeAccountGoal(): Promise<void>;
   /** Quran ID's reading days from `from` to `to` (`YYYY-MM-DD`, in the reader's zone), for the heatmap. */
   getActivityDays(from: string, to: string): Promise<z.output<typeof activityAnswer>['days']>;
+  /** Every folder, A to Z; with a verse key, also the folders that verse is in. */
+  getFolders(key?: string): Promise<{ folders: Folder[]; member: string[] }>;
+  createFolder(name: string): Promise<Folder>;
+  renameFolder(id: string, name: string): Promise<void>;
+  /** The folder goes; its verses stay bookmarked. */
+  deleteFolder(id: string): Promise<void>;
+  getFolderKeys(id: string): Promise<string[]>;
+  /** Puts the verse in the folder or takes it out, as asked; resolves to the folders it is in now. */
+  setInFolder(id: string, key: string, inside: boolean): Promise<string[]>;
 }
 
 interface Options {
@@ -145,6 +167,9 @@ export function createQuranIdStore({
         continue;
       }
       if (code === 'refresh_failed' || code === 'signed_out') expire();
+      if (response.status === 403 && (await errorCode(response)) === 'needs_consent') {
+        throw new FoldersNeedConsent('Sign in again to use folders');
+      }
       if (response.status === 409 && (await errorCode(response)) === 'goal_conflict') {
         throw new GoalConflict('Quran ID holds a goal that could not be updated');
       }
@@ -168,6 +193,7 @@ export function createQuranIdStore({
   }
 
   const byKey = (key: string) => `?key=${encodeURIComponent(key)}`;
+  const folderPath = (id: string) => `/api/user/collections/${encodeURIComponent(id)}`;
 
   function noteText(text: string): string {
     if (!fitsQuranId(text)) throw new QuranIdRefusal('Note outside what Quran ID accepts');
@@ -291,6 +317,28 @@ export function createQuranIdStore({
         void callEmpty('/api/user/preferences', { method: 'POST', ...body(update) }).catch(() => undefined);
       }
       return next;
+    },
+    async getFolders(key) {
+      const answer = await call(`/api/user/collections${key ? byKey(key) : ''}`, foldersAnswer);
+      return { folders: answer.folders, member: answer.member ?? [] };
+    },
+    async createFolder(name) {
+      return (await call('/api/user/collections', folderAnswer, { method: 'POST', ...body({ name }) }))
+        .folder;
+    },
+    async renameFolder(id, name) {
+      await call(folderPath(id), okAnswer, { method: 'PATCH', ...body({ name }) });
+    },
+    async deleteFolder(id) {
+      await call(folderPath(id), okAnswer, { method: 'DELETE' });
+    },
+    async getFolderKeys(id) {
+      return (await call(folderPath(id), keysAnswer)).keys;
+    },
+    async setInFolder(id, key, inside) {
+      const init = inside ? { method: 'POST', ...body({ key }) } : { method: 'DELETE' };
+      const path = `${folderPath(id)}/verses${inside ? '' : byKey(key)}`;
+      return (await call(path, memberAnswer, init)).member;
     },
     getSeenMoments: () => local.getSeenMoments(),
     markMomentSeen: (surah) => local.markMomentSeen(surah),
