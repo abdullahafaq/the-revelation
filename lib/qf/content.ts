@@ -2,7 +2,7 @@ import 'server-only';
 import type { z } from 'zod';
 import { parseVerseKey, SURAH_COUNT } from '../quran/verse-key.ts';
 import { isQfAudioUrl, QF_WORD_AUDIO_HOST } from '../security/qf-hosts.ts';
-import { htmlToParagraphs, htmlToText } from '../text/html-to-text.ts';
+import { htmlToParagraphs, htmlToText, htmlToTranslationSegments } from '../text/html-to-text.ts';
 import { QF_CONTENT_PATH, QF_SEARCH_PATH } from './config.ts';
 import { QfError } from './errors.ts';
 import { qfGet } from './http.ts';
@@ -12,6 +12,7 @@ import {
   chapterRecitersResponse,
   chapterResponse,
   chaptersResponse,
+  footnoteResponse,
   juzsResponse,
   searchResponse,
   tafsirResponse,
@@ -87,12 +88,17 @@ function toVerse(raw: z.infer<typeof versesResponse>['verses'][number]): Verse {
       transliteration: word.transliteration?.text ?? null,
       audioUrl: absoluteAudio(word.audio_url),
     }));
+  const rawTranslation = raw.translations.map((t) => t.text).join(' ');
+  const segments = rawTranslation.includes('foot_note')
+    ? htmlToTranslationSegments(rawTranslation)
+    : undefined;
   return {
     key: raw.verse_key,
     number: raw.verse_number,
     text: words.map((word) => word.text).join(' '),
     words,
     translation: raw.translations.map((t) => htmlToText(t.text)).join(' '),
+    ...(segments?.some((s) => s.kind === 'footnote') ? { translationSegments: segments } : {}),
     page: raw.page_number,
     juz: raw.juz_number,
     hizb: raw.hizb_number,
@@ -285,6 +291,19 @@ export async function getVerseTranslations(
     return text ? [{ id, text }] : [];
   });
   return { key: data.verse.verse_key, arabic, translations };
+}
+
+/** One translation footnote from QF, sanitised to plain text (D-013, D-140). */
+export async function getFootnote(id: number): Promise<{ id: number; text: string }> {
+  const data = await qfGet(
+    `${QF_CONTENT_PATH}/foot_notes/${positiveInt(id, 'footnote id')}`,
+    {},
+    footnoteResponse,
+  );
+  return {
+    id: data.foot_note.id,
+    text: htmlToText(data.foot_note.text),
+  };
 }
 
 /** A tafsir passage for one ayah, as plain paragraphs (D-013: QF HTML is never rendered). */

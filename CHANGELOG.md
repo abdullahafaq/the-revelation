@@ -6,6 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **Inline translation footnotes (D-140).** Translation footnote markers now render as focusable superscript buttons that open a glass popover fetching the QF footnote on demand.
 - **Compare translations (D-139).** Added "Compare translations" to the verse `⋯` menu, opening the Arabic alongside three stacked English translations (Saheeh International, Abdel Haleem, T. Usmani) in the sheet and desktop study panel.
 - **"Questions Allah asks you" (`/questions`, D-138).** A quiet deck of 28 direct questions Allah asks in the Quran, with single-ayah recitation, keyboard/swipe navigation, and a grid view toggle.
 - **"Across the 23 years" (`/across`, D-137).** Explore how direct calls ("O mankind", "O you who believe", "O Prophet", "O Children of Israel", "O People of the Book"), ten Quranic themes (sparklines by revelation era), and all 114 surah openings shift from Makkah to Madinah.

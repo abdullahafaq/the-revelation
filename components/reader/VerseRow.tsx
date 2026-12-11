@@ -7,6 +7,7 @@ import type { SheetTab } from '@/lib/reader/sheet-data';
 import type { ReaderCopy } from '@/lib/reader/types';
 import { fill } from '@/lib/text/template';
 import { ArabicLine, type ArabicWordState } from './ArabicLine';
+import { TranslationText } from './TranslationText';
 import { VerseMenu, type VerseMenuItem } from './VerseMenu';
 import styles from './VerseRow.module.css';
 
@@ -215,7 +216,22 @@ export const VerseRow = memo(function VerseRow({
       </p>
       {showTranslation ? (
         <p translate="no" className={`${styles.translation} notranslate`}>
-          {verse.translation}
+          <TranslationText
+            text={verse.translation}
+            segments={verse.translationSegments}
+            labels={
+              t
+                ? {
+                    footnoteAria: t.footnoteButtonAria,
+                    footnoteTitle: t.footnoteTitle,
+                    footnoteLoading: t.footnoteLoading,
+                    footnoteError: t.footnoteError,
+                    footnoteRetry: t.footnoteRetry,
+                    footnoteCloseAria: t.footnoteCloseAria,
+                  }
+                : undefined
+            }
+          />
         </p>
       ) : null}
       {showMenus ? (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { htmlToParagraphs, htmlToText } from './html-to-text.ts';
+import { htmlToParagraphs, htmlToText, htmlToTranslationSegments } from './html-to-text.ts';
 
 describe('htmlToParagraphs', () => {
   it('splits block elements and line breaks into paragraphs', () => {
@@ -63,5 +63,23 @@ describe('htmlToParagraphs hardening', () => {
 
   it('keeps paragraph breaks across p and br', () => {
     expect(htmlToParagraphs('<p>one</p><p>two<br/>three</p>')).toEqual(['one', 'two', 'three']);
+  });
+});
+
+describe('htmlToTranslationSegments', () => {
+  it('extracts quoted and unquoted foot_note markers while sanitising surrounding text', () => {
+    expect(
+      htmlToTranslationSegments(
+        'This is the Book<sup foot_note=312384>1</sup> about which there is no doubt.',
+      ),
+    ).toEqual([
+      { kind: 'text', text: 'This is the Book' },
+      { kind: 'footnote', id: 312384, label: '1' },
+      { kind: 'text', text: ' about which there is no doubt.' },
+    ]);
+    expect(htmlToTranslationSegments('A &amp; B<sup foot_note="42">2</sup>')).toEqual([
+      { kind: 'text', text: 'A & B' },
+      { kind: 'footnote', id: 42, label: '2' },
+    ]);
   });
 });
