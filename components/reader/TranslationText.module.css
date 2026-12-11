@@ -49,7 +49,7 @@
   /* Solid reader card (Ivory or Night), so the verse text behind never shows through. */
   background: var(--reader-card);
   color: var(--reader-ink);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-float);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   line-height: var(--leading-relaxed);
@@ -68,7 +68,7 @@
 .popKicker {
   font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-kicker);
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--gold-700);
 }

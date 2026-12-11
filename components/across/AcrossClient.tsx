@@ -11,7 +11,10 @@ import {
   buildSurahTimelineMap,
   computeCallsInsight,
   parseAcrossTab,
+  peakIndex,
+  smoothPath,
   sparklinePaths,
+  splitByPlace,
 } from '@/lib/across/model';
 import { HIJRAH, MAKKAH_PERCENT, REVELATION_END, REVELATION_START } from '@/lib/reader/revelation-timeline';
 import { fill } from '@/lib/text/template';
@@ -222,32 +225,37 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
       </div>
 
       {tab === 'calls' && (
-        <div>
-          <p className={styles.insight}>
-            {fill(t.callsInsight ?? '', {
-              mankindMakkah: insight.mankindMakkah,
-              believersMadinah: insight.believersMadinah,
-            })}
-          </p>
-          <p className={styles.hint}>{t.callsHint}</p>
+        <div className={styles.panel}>
+          <header className={styles.intro}>
+            <p className={styles.kicker}>{t.callsKicker}</p>
+            <p className={styles.insight}>
+              {fill(t.callsInsight ?? '', {
+                mankindMakkah: insight.mankindMakkah,
+                believersMadinah: insight.believersMadinah,
+              })}
+            </p>
+            <p className={styles.hint}>{t.callsHint}</p>
+          </header>
 
           <section
-            className={styles.timelineCard}
+            className={styles.sheet}
             aria-label={t.callsTimelineAria}
             style={{ '--hijrah': `${MAKKAH_PERCENT}%` } as CSSProperties}
           >
-            <div className={styles.axisHead} aria-hidden="true">
-              <span />
-              <div className={styles.eras}>
-                <span>{t.placeMakkah}</span>
-                <span>{t.placeMadinah}</span>
+            <div className={styles.callGrid}>
+              <div className={styles.axisTop} aria-hidden="true">
+                <span className={styles.eraMakkah}>{t.placeMakkah}</span>
+                <span className={styles.eraMadinah}>{t.placeMadinah}</span>
               </div>
-            </div>
+              <span className={styles.splitHead} aria-hidden="true">
+                {t.placeMakkah} · {t.placeMadinah}
+              </span>
 
-            <div className={styles.rows}>
               {calls.map((call) => {
                 const label = t[CALL_LABEL_KEYS[call.id] ?? ''] ?? call.id;
                 const color = CALL_COLORS[call.id] ?? 'var(--gold-500)';
+                const split = splitByPlace(call.keys, surahMap);
+                const total = Math.max(1, split.makkah + split.madinah);
                 const perSurahSeen = new Map<number, number>();
                 return (
                   <div
@@ -256,30 +264,28 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
                     style={{ '--row-color': color } as CSSProperties}
                   >
                     <div className={styles.callMeta}>
-                      <span className={styles.callName}>
-                        <span className={styles.swatch} aria-hidden="true" />
-                        {label}
-                      </span>
+                      <span className={styles.callName}>{label}</span>
                       <span className={styles.callCount}>
                         {fill(t.callCount ?? '', { n: call.keys.length })}
                       </span>
                     </div>
                     <div className={styles.track}>
-                      <span className={styles.hijrahLine} aria-hidden="true" />
                       {call.keys.map((key) => {
                         const surahNum = Number(key.split(':')[0]);
                         const meta = surahMap.get(surahNum);
                         if (!meta) return null;
                         const idx = perSurahSeen.get(surahNum) ?? 0;
                         perSurahSeen.set(surahNum, idx + 1);
-                        const jitter = ((idx % 5) - 2) * 3;
+                        // Verses from one surah stack: centre, then above and below in turn.
+                        const lift = idx === 0 ? 0 : (idx % 2 === 1 ? -1 : 1) * Math.ceil(idx / 2) * 9;
                         const placeLabel = meta.place === 'makkah' ? t.placeMakkah : t.placeMadinah;
                         return (
                           <button
                             key={key}
                             type="button"
                             className={styles.dotBtn}
-                            style={{ left: `${meta.percent}%`, '--jitter': `${jitter}px` } as CSSProperties}
+                            data-hidden={Math.abs(lift) > 18 || undefined}
+                            style={{ left: `${meta.percent}%`, '--lift': `${lift}px` } as CSSProperties}
                             aria-label={fill(t.dotAria ?? '', {
                               call: label,
                               surah: meta.nameSimple,
@@ -291,14 +297,27 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
                         );
                       })}
                     </div>
+                    <div className={styles.split} role="img" aria-label={fill(t.callsSplitAria ?? '', split)}>
+                      <span className={styles.splitBar}>
+                        <span
+                          className={styles.splitMakkah}
+                          style={{ width: `${(split.makkah / total) * 100}%` }}
+                        />
+                        <span
+                          className={styles.splitMadinah}
+                          style={{ width: `${(split.madinah / total) * 100}%` }}
+                        />
+                      </span>
+                      <span className={styles.splitNums}>
+                        <span>{split.makkah}</span>
+                        <span>{split.madinah}</span>
+                      </span>
+                    </div>
                   </div>
                 );
               })}
-            </div>
 
-            <div className={styles.axisFoot} aria-hidden="true">
-              <span />
-              <div className={styles.years}>
+              <div className={styles.axisFoot} aria-hidden="true">
                 <span>{REVELATION_START}</span>
                 <span className={styles.hijrahYear}>
                   {HIJRAH} · {t.hijrah}
@@ -311,16 +330,29 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
       )}
 
       {tab === 'themes' && (
-        <div>
-          <p className={styles.hint}>{t.themesLead}</p>
+        <div className={styles.panel}>
+          <header className={styles.intro}>
+            <p className={styles.kicker}>{t.themesKicker}</p>
+            <p className={styles.hint}>{t.themesLead}</p>
+          </header>
           <div className={styles.themesGrid}>
             {themes.map((theme) => {
               const keys = THEME_LABEL_KEYS[theme.id];
               const name = keys ? (t[keys.name] ?? theme.id) : theme.id;
               const sub = keys ? (t[keys.sub] ?? '') : '';
               const counts = bucketThemeByEra(theme.keys, surahMap, chapterIds);
-              const spark = sparklinePaths(counts, 240, 56, 8);
-              const hijrahX = Math.round((6 / Math.max(1, chapterIds.length - 1)) * 240);
+              const W = 480;
+              const H = 112;
+              const chart = sparklinePaths(counts, W, H, 14);
+              const line = smoothPath(chart.points);
+              const firstPt = chart.points[0];
+              const lastPt = chart.points.at(-1);
+              const area = firstPt && lastPt ? `${line} L${lastPt.x} ${H} L${firstPt.x} ${H} Z` : '';
+              const hijrahX = Math.round((6 / Math.max(1, chapterIds.length - 1)) * W);
+              const peak = peakIndex(counts);
+              const peakPt = chart.points[peak];
+              const peakChapter = chapters[peak]?.title;
+              const gradId = `across-grad-${theme.id}`;
               return (
                 <button
                   key={theme.id}
@@ -329,24 +361,47 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
                   onClick={() => openTheme(theme.id, theme.featured)}
                 >
                   <div className={styles.themeTop}>
-                    <h2 className={styles.themeName}>{name}</h2>
-                    <span className={styles.themeCount}>
-                      {fill(t.themeOccurrences ?? '', { n: theme.keys.length })}
-                    </span>
+                    <div>
+                      <h2 className={styles.themeName}>{name}</h2>
+                      <p className={styles.themeSub}>{sub}</p>
+                    </div>
+                    <p className={styles.themeStat}>
+                      <span className={styles.themeNum}>{theme.keys.length}</span>
+                      <span className={styles.themeUnit}>{t.themeVersesUnit}</span>
+                    </p>
                   </div>
-                  <p className={styles.themeSub}>{sub}</p>
-                  <svg className={styles.spark} viewBox="0 0 240 56" aria-hidden="true">
-                    <rect x="0" y="0" width={hijrahX} height="56" fill="var(--across-makkah-shade)" />
+                  <svg className={styles.chart} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+                    <defs>
+                      <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--across-spark-stroke)" stopOpacity="0.28" />
+                        <stop offset="100%" stopColor="var(--across-spark-stroke)" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
                     <rect
                       x={hijrahX}
                       y="0"
-                      width={240 - hijrahX}
-                      height="56"
+                      width={W - hijrahX}
+                      height={H}
                       fill="var(--across-madinah-shade)"
                     />
-                    <path d={spark.area} fill="var(--across-spark-fill)" />
-                    <path d={spark.line} fill="none" stroke="var(--across-spark-stroke)" strokeWidth="2" />
+                    <line x1="0" y1={H - 0.5} x2={W} y2={H - 0.5} className={styles.chartBase} />
+                    <line x1={hijrahX} y1="0" x2={hijrahX} y2={H} className={styles.chartHijrah} />
+                    <path d={area} fill={`url(#${gradId})`} />
+                    <path d={line} fill="none" className={styles.chartLine} />
+                    {peakPt ? (
+                      <circle cx={peakPt.x} cy={peakPt.y} r="4.5" className={styles.chartPeak} />
+                    ) : null}
                   </svg>
+                  <div className={styles.chartAxis} aria-hidden="true">
+                    <span>{REVELATION_START}</span>
+                    <span className={styles.chartAxisHijrah} style={{ left: `${(hijrahX / W) * 100}%` }}>
+                      {t.hijrah}
+                    </span>
+                    <span>{REVELATION_END}</span>
+                  </div>
+                  {peakChapter ? (
+                    <p className={styles.themePeak}>{fill(t.themePeak ?? '', { chapter: peakChapter })}</p>
+                  ) : null}
                 </button>
               );
             })}
@@ -355,9 +410,20 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
       )}
 
       {tab === 'openings' && (
-        <div>
-          <p className={styles.hint}>{t.openingsLead}</p>
-          <div className={styles.openingsList}>
+        <div className={styles.panel}>
+          <header className={styles.intro}>
+            <p className={styles.kicker}>{t.openingsKicker}</p>
+            <p className={styles.hint}>{t.openingsLead}</p>
+            <p className={styles.legend}>
+              <span className={styles.legendItem} data-place="makkah">
+                {t.legendMakkan}
+              </span>
+              <span className={styles.legendItem} data-place="madinah">
+                {t.legendMadinan}
+              </span>
+            </p>
+          </header>
+          <div className={styles.sheet}>
             {openings.map((group) => {
               const keys = OPENING_LABEL_KEYS[group.id];
               const name = keys ? (t[keys.name] ?? group.id) : group.id;
@@ -366,24 +432,25 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
                 <article key={group.id} className={styles.openingGroup}>
                   <div className={styles.openingHead}>
                     <h2 className={styles.openingTitle}>{name}</h2>
-                    <span className={styles.themeCount}>
+                    <p className={styles.openingCount}>
                       {fill(t.openingsCount ?? '', { n: group.surahs.length })}
-                    </span>
+                    </p>
+                    <p className={styles.openingNote}>{note}</p>
                   </div>
-                  <p className={styles.openingNote}>{note}</p>
-                  <div className={styles.chips}>
+                  <ul className={styles.tiles}>
                     {group.surahs.map((num) => {
                       const meta = surahMap.get(num);
                       if (!meta) return null;
                       return (
-                        <Link key={num} href={`/quran/${num}`} className={styles.chip}>
-                          <span className={styles.placeDot} data-place={meta.place} aria-hidden="true" />
-                          <span className={styles.chipNum}>{num}</span>
-                          <span>{meta.nameSimple}</span>
-                        </Link>
+                        <li key={num}>
+                          <Link href={`/quran/${num}`} className={styles.tile} data-place={meta.place}>
+                            <span className={styles.tileNum}>{num}</span>
+                            <span className={styles.tileName}>{meta.nameSimple}</span>
+                          </Link>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 </article>
               );
             })}
@@ -505,9 +572,17 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
                     height="120"
                     fill="var(--across-madinah-shade)"
                   />
-                  <path d={activeThemeSpark.area} fill="var(--across-spark-fill)" />
                   <path
-                    d={activeThemeSpark.line}
+                    d={(() => {
+                      const pts = activeThemeSpark.points;
+                      const a = pts[0];
+                      const b = pts.at(-1);
+                      return a && b ? `${smoothPath(pts)} L${b.x} 120 L${a.x} 120 Z` : '';
+                    })()}
+                    fill="var(--across-spark-fill)"
+                  />
+                  <path
+                    d={smoothPath(activeThemeSpark.points)}
                     fill="none"
                     stroke="var(--across-spark-stroke)"
                     strokeWidth="2.5"

@@ -2,11 +2,11 @@
   width: min(460px, calc(100vw - 2 * var(--gutter)));
   padding: 0;
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--glass-ivory-hi);
   backdrop-filter: var(--blur-glass);
   color: var(--ink);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-float);
   overflow: hidden;
   animation: share-in var(--dur-base) var(--ease-out) both;
 }
@@ -58,7 +58,7 @@
   aspect-ratio: 4 / 5;
   object-fit: contain;
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-card);
   background: var(--navy-700);
 }
 

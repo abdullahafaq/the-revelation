@@ -5,7 +5,10 @@ import {
   buildSurahTimelineMap,
   computeCallsInsight,
   parseAcrossTab,
+  peakIndex,
+  smoothPath,
   sparklinePaths,
+  splitByPlace,
 } from './model.ts';
 
 describe('parseAcrossTab', () => {
@@ -99,5 +102,44 @@ describe('bucketThemeByEra and sparklinePaths', () => {
     expect(svg.points).toHaveLength(3);
     expect(svg.line).toMatch(/^M0 /);
     expect(svg.area).toContain('Z');
+  });
+});
+
+describe('smoothPath', () => {
+  it('starts at the first point and ends at the last', () => {
+    const d = smoothPath([
+      { x: 0, y: 50 },
+      { x: 10, y: 10 },
+      { x: 20, y: 40 },
+      { x: 30, y: 50 },
+    ]);
+    expect(d.startsWith('M0 50')).toBe(true);
+    expect(d.endsWith('30 50')).toBe(true);
+  });
+
+  it('never bends outside the data range', () => {
+    const d = smoothPath([
+      { x: 0, y: 50 },
+      { x: 10, y: 0 },
+      { x: 20, y: 50 },
+    ]);
+    const ys = [...d.matchAll(/-?\d+(?:\.\d+)? (-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(50);
+  });
+});
+
+describe('peakIndex and splitByPlace', () => {
+  it('finds the first largest count', () => {
+    expect(peakIndex([1, 4, 4, 2])).toBe(1);
+    expect(peakIndex([])).toBe(-1);
+  });
+
+  it('splits keys by the surah place', () => {
+    const map = new Map<number, { place: 'makkah' | 'madinah' }>([
+      [2, { place: 'madinah' }],
+      [96, { place: 'makkah' }],
+    ]);
+    expect(splitByPlace(['2:21', '2:104', '96:1', '200:1'], map)).toEqual({ makkah: 1, madinah: 2 });
   });
 });

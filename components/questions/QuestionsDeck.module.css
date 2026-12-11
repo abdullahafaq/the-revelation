@@ -1,5 +1,5 @@
 .wrap {
-  max-width: var(--max-w);
+  max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--space-6) var(--gutter) var(--space-12);
 }
@@ -59,9 +59,9 @@
   position: relative;
   padding: clamp(28px, 5vw, 56px);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--ivory-50);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -79,7 +79,7 @@
   margin: 0;
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-kicker);
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--gold-700);
 }
@@ -95,8 +95,8 @@
 .arabic {
   margin: 0;
   font-family: var(--font-quran);
-  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
-  line-height: 2;
+  font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+  line-height: 1.9;
   color: var(--ink);
   text-align: center;
 }
@@ -105,10 +105,10 @@
   margin: 0 auto;
   max-width: 54ch;
   font-family: var(--font-display);
-  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
-  font-weight: var(--weight-regular);
-  line-height: 1.55;
-  color: var(--ink-2);
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+  font-weight: var(--weight-light);
+  line-height: 1.45;
+  color: var(--ink);
   text-align: center;
 }
 
@@ -241,7 +241,7 @@
 @media (hover: hover) {
   .gridCard:hover {
     transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-card);
     border-color: var(--gold-500);
   }
 }
@@ -287,7 +287,7 @@
   height: 320px;
   max-width: 760px;
   margin: 0 auto;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--chip);
 }
 

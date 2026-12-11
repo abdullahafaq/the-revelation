@@ -44,6 +44,8 @@
   --scrim: rgb(27 26 46 / 0.4);
   /* Behind modal dialogs (shortcuts): dims and softens the page. */
   --scrim-dialog: rgb(11 13 30 / 0.58);
+  /* Hairline on dark surfaces (shortcuts dialog). */
+  --on-dark-line: rgb(242 237 226 / 0.14);
   --scrim-dialog-blur: blur(6px);
   /* Landing iPhone mockup: the status bar under the dynamic island. */
   --iphone-status-h: 34px;
@@ -1557,6 +1559,9 @@
   --across-spark-stroke: var(--gold-600);
   --across-dot-makkah: var(--navy-600);
   --across-dot-madinah: var(--gold-550);
+  --across-intro-bg: rgb(255 253 248 / 0.82);
+  --across-tile-madinah: rgb(217 164 65 / 0.16);
+  --across-tile-madinah-edge: rgb(200 146 46 / 0.42);
   --slip-dot: var(--amber-400);
 }
 
