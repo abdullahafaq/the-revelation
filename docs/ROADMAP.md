@@ -41,7 +41,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] Tafsir / Lessons / Reflections sheet (Ibn Kathir; reviewed QuranReflect posts only, D-035)
 - [x] Quran index (revelation / mushaf / juz; Ramadan's Tonight, D-036)
 - [x] Today (time-of-day hero, today's reading, Continue, Journey card, season card, story of the day, journal, feelings, D-037)
-- [ ] **Content:** the 114 one-line surah stories drafted
+- [x] **Content:** the 114 one-line surah stories drafted
 
 ## M4 · The story → `v0.3.0` (Fri 11)
 

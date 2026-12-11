@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
         }),
       },
       // The styleguide and OAuth callback are not for search engines.
-      { source: '/styleguide', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/styleguide/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/callback', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
   },

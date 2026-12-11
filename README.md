@@ -25,23 +25,26 @@ The Revelation lets you read the Quran in the order it was revealed, with the co
 ## What's inside
 
 - **Journey.** One painted road through 23 years: 114 stops in 9 chapters, lighting up as you read. Switch to mushaf order and it becomes the 30 juz.
-- **The reader.** A clean, familiar reader with word-by-word audio, translation and tafsir, plus _the story behind it_ for every surah: when, where and why.
+- **The reader.** A clean, familiar reader with word-by-word audio, translation and tafsir, plus _the story behind it_ for every surah: when, where and why. Compare three translations side by side, open translation footnotes in place, loop a passage for memorising, and share any ayah as an image.
+- **Recite.** Recite any part of the Quran aloud to find the surah and ayah with its story, or practise a passage from memory with gentle slip checks. Recognition runs on your device and your voice is never uploaded. Recite in a 604-page Madani mushaf that turns its pages as you go, with the verses you slipped on marked in the margin.
+- **Across the 23 years.** Who the Quran addresses ("O mankind" in Makkah, "O you who believe" in Madinah), ten themes charted across the years, and all 114 surahs grouped by how they open.
+- **Questions Allah asks you.** Twenty-eight of the Quran's direct questions, one at a time, to sit with.
+- **They Ask You…** The questions people brought to the Prophet ﷺ, who asked, and how revelation answered.
 - **Story.** The life of the revelation in six parts, every step with its source.
-- **Feelings.** Pick how you feel and the Quran answers: three ayahs, each with the moment it came down, and a dua a prophet made.
-- **Duas.** The duas of the prophets in the Quran, and the moment each one was said.
+- **Feelings and Duas.** Pick how you feel and the Quran answers with the moment each ayah came down; the duas of the prophets and the righteous, and the moment each one was said.
 - **Today.** A daily reading that follows the season: Al-Kahf on Fridays, tonight's juz in Ramadan.
-- **Profile.** Your road, your year with the Quran, your journal and bookmarks, and a reading goal. No streaks, no points, no pressure.
-- **Search.** Press <kbd>⌘K</kbd> to jump to any surah, verse or word.
+- **Profile.** Your road, your year with the Quran, your journal, bookmarks and folders, and a reading goal. No streaks, no points, no pressure.
+- **Search and short links.** Press <kbd>⌘K</kbd> to jump to any surah, verse or word, or type `quranrevelation.org/2:255`, `/kahf` or `/juz/30`.
 
 ## Built on the Quran Foundation
 
 | API                  | What I use it for                                                                                                     |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Content API          | Arabic text, Saheeh International translation, Ibn Kathir tafsir, recitations, word-by-word audio and timings, search |
+| Content API          | Arabic text, translations and their footnotes, Ibn Kathir tafsir, recitations, word-by-word audio and timings, search |
 | Quran ID (OAuth 2.0) | Optional sign-in. Everything works without an account                                                                 |
-| User APIs            | Bookmarks, Continue, reading goals, notes, activity days and preferences, synced with quran.com                       |
+| User APIs            | Bookmarks and folders, Continue, reading goals, notes, activity days and preferences, synced with quran.com           |
 
-**I never type, generate or store Quran text.** Every verse comes straight from the Quran Foundation. The stories are my own summaries of the classical sources, and each one names its source. If you spot a mistake, please [report it](https://github.com/abdullahafaq/the-revelation/issues/new?template=content-error.yml) and I'll fix it. [How I source the stories](https://quranrevelation.org/sources).
+**I never type, generate or store Quran text.** Every verse comes straight from the Quran Foundation. The stories are my own summaries of the classical sources, and each one names its source. If you spot a mistake, please [email report@quranrevelation.org](mailto:report@quranrevelation.org) and I'll fix it. [How I source the stories](https://quranrevelation.org/sources).
 
 ## Under the hood
 
@@ -51,11 +54,11 @@ Want the details? [Architecture](docs/ARCHITECTURE.md) · [Design system](docs/D
 
 ## Made with AI, honestly
 
-I designed it in Claude Design and built it with Claude Code. The paintings were made with Gemini. Every design choice, story and source was picked and checked by me.
+I designed it in Claude Design and built it with Claude Code; a few later features were built with Antigravity and reviewed by Claude Code and me. The paintings were made with Gemini. On-device recitation uses the open-source Tilawa engine. Every design choice, story and source was picked and checked by me.
 
 ## Credits
 
-Quran text, translation, tafsir, recitations and fonts: [Quran Foundation](https://quran.foundation). Revelation order: Tanzil. Stories drawn from Ibn Hisham's _Sirah_, Sahih al-Bukhari, Sahih Muslim and Tafsir Ibn Kathir.
+Quran text, translation, tafsir, recitations and fonts: [Quran Foundation](https://quran.foundation). Revelation order: Tanzil. On-device recitation: Tilawa. Stories drawn from Ibn Hisham's _Sirah_, Sahih al-Bukhari, Sahih Muslim and Tafsir Ibn Kathir.
 
 Built in one week for the **BuildGood × LaunchGood** buildathon (7 to 13 December 2026), Quran track.
 

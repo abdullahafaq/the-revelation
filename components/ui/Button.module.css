@@ -28,6 +28,13 @@
   padding: 0 var(--space-4);
 }
 
+/* Touch screens keep the 44px target even on small buttons. */
+@media (pointer: coarse) {
+  .sm {
+    min-height: var(--tap);
+  }
+}
+
 .primary {
   background: var(--pill-bg);
   color: var(--pill-ink);
