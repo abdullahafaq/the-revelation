@@ -87,9 +87,16 @@
   -webkit-backdrop-filter: var(--ambient-panel-blur);
   backdrop-filter: var(--ambient-panel-blur);
   color: var(--ambient-ink);
+  font: inherit;
   font-size: var(--text-sm);
+  cursor: pointer;
   text-decoration: none;
   transition: background-color var(--dur-fast) ease;
+}
+
+.contextPill[aria-busy] {
+  opacity: 0.7;
+  cursor: progress;
 }
 
 .contextPill:hover {

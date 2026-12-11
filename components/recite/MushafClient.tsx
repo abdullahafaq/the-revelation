@@ -45,6 +45,7 @@ import {
   estimateModelTier,
   initTilawa,
   isBrowserSupported,
+  prepareMicrophone,
 } from '@/lib/recite/tilawa-client';
 import type { ReciteErrorKind } from '@/lib/recite/types';
 import { fill } from '@/lib/text/template';
@@ -543,6 +544,8 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       return;
     }
 
+    // First, while the tap is fresh: iOS asks for the microphone only now (D-125).
+    const prepared = prepareMicrophone();
     setEndSummaryText(null);
     setErrorKind(null);
     setSessionState(initialReciteState());
@@ -574,6 +577,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       });
 
       const mic = await tilawa.listen(session, {
+        ...(prepared ? { prepared } : {}),
         onLevel: (db) => {
           const normalized = Math.max(0, Math.min(1, (db + 55) / 45));
           setVoiceLevel(normalized);
@@ -582,6 +586,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       micRef.current = mic;
       setMicStatus('listening');
     } catch (error) {
+      prepared?.release();
       if (error instanceof DOMException && error.name === 'AbortError') {
         setMicStatus('idle');
         return;
@@ -852,9 +857,11 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
               </span>
             </div>
           ) : activeSurahMeta ? (
-            <Link
-              href={`/quran/${activeSurahMeta.number}#story`}
+            <button
+              type="button"
               className={`${styles.contextPill} ${styles.narrowOnly}`}
+              aria-busy={storyLoading === activeSurahMeta.number || undefined}
+              onClick={() => void openStory(activeSurahMeta.number)}
             >
               <span>
                 {fill(copy.mushafContextPill ?? '{surah} · {where} · Read its story', {
@@ -863,7 +870,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
                 })}
               </span>
               <Icon name="arrow" size={14} />
-            </Link>
+            </button>
           ) : (
             <div className={styles.contextPlaceholder} aria-hidden="true" />
           )}
@@ -1390,10 +1397,19 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
                 {bookmarks.has(selectedAyah.key) ? copy.mushafActionBookmarked : copy.mushafActionBookmark}
               </span>
             </button>
-            <Link href={`/quran/${selectedAyah.surah}#story`} className={styles.ayahAction}>
+            <button
+              type="button"
+              className={styles.ayahAction}
+              aria-busy={storyLoading === selectedAyah.surah || undefined}
+              onClick={() => {
+                const n = selectedAyah.surah;
+                setSelectedAyah(null);
+                void openStory(n);
+              }}
+            >
               <Icon name="story" size={16} />
               <span>{copy.mushafActionStory}</span>
-            </Link>
+            </button>
           </div>
         </div>
       ) : null}
