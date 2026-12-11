@@ -127,13 +127,7 @@
   margin-left: auto;
 }
 
-/* Desktop has Recite in the nav links; phones keep this top-bar mic button so the bottom tab bar stays 5 tabs. */
-@media (min-width: 744px) {
-  .recite {
-    display: none;
-  }
-}
-
+/* Recite has no nav link: this mic button beside Search is its door on every screen size. */
 .recite[aria-current="page"] {
   background: var(--chip);
   color: var(--gold-700);

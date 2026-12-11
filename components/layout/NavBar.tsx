@@ -30,7 +30,6 @@ interface NavBarProps {
 }
 
 const PROFILE_ID = 'profile';
-const RECITE_ID = 'recite';
 
 export function NavBar({
   items,
@@ -61,7 +60,7 @@ export function NavBar({
   }, []);
 
   const tabs = items.filter((item) => item.id !== PROFILE_ID);
-  const tabbarItems = items.filter((item) => item.id !== RECITE_ID);
+  const tabbarItems = items;
   const profile = items.find((item) => item.id === PROFILE_ID);
   const reciteActive = pathname === recite.href || pathname.startsWith(`${recite.href}/`);
 
