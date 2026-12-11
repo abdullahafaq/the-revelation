@@ -68,6 +68,7 @@ export async function initTilawa(options: {
     tier: 'auto',
     telemetry: false,
     threads: 1,
+    wasmPaths: '/ort/1.30.0/',
     ...(options.onProgress ? { onProgress: options.onProgress } : {}),
     ...(options.signal ? { signal: options.signal } : {}),
   });
