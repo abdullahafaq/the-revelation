@@ -1501,5 +1501,32 @@
     "openingStatementNote": "Surahs that open with a declaration, narrative, condition, or warning.",
     "errorHeading": "Couldn't load Across the 23 years",
     "errorBody": "Try refreshing in a moment."
+  },
+  "questions": {
+    "metaTitle": "Questions Allah asks you",
+    "metaDescription": "Twenty-eight direct questions Allah asks in the Quran — read one at a time, listen, and open each in its surah.",
+    "heroArabic": "أفلا يتدبرون",
+    "heroTitle": "Questions Allah asks you",
+    "heroLead": "One question at a time. Sit with the words, listen, or open the surah where it came down.",
+    "viewDeck": "Deck",
+    "viewGrid": "All {n}",
+    "viewAria": "View mode",
+    "counter": "{current} of {total}",
+    "prevAria": "Previous question",
+    "nextAria": "Next question",
+    "prevLabel": "Previous",
+    "nextLabel": "Next",
+    "readInSurah": "Read in its surah",
+    "placeMakkah": "Makkah",
+    "placeMadinah": "Madinah",
+    "themePurpose": "Purpose",
+    "themeMercy": "Mercy",
+    "themeReflection": "Reflection",
+    "themeCreation": "Creation",
+    "themeFaith": "Faith",
+    "themeGratitude": "Gratitude",
+    "themeHereafter": "Hereafter",
+    "openInDeckAria": "Open {surah} {key} in deck",
+    "deckHint": "Use ← and → keys, or swipe on a phone."
   }
 }

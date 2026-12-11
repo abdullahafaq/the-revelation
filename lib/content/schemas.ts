@@ -578,3 +578,18 @@ export const acrossSchema = z.strictObject({
 });
 
 export type AcrossContent = z.infer<typeof acrossSchema>;
+
+/** content/questions.json: direct questions Allah asks in the Quran, stored as verse keys only (D-138). */
+export const questionsSchema = z.strictObject({
+  hero: imageKey,
+  items: z
+    .array(
+      z.strictObject({
+        key: verseKey,
+        theme: id.optional(),
+      }),
+    )
+    .min(1),
+});
+
+export type QuestionsContent = z.infer<typeof questionsSchema>;
