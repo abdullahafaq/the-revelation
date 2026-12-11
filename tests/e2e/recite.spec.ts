@@ -43,7 +43,10 @@ test.describe('recite', () => {
     await page.goto('/recite');
 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('link', { name: copy.nav.recite })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', { name: copy.nav.recite, exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await expect(page.getByRole('button', { name: copy.recite.findMicAria })).toBeVisible();
 
     const practiseCard = page.getByRole('button', { name: new RegExp(copy.recite.practiseTitle) });
@@ -86,7 +89,10 @@ test.describe('recite', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/recite/mushaf?page=3');
 
-    await expect(page.getByRole('link', { name: copy.nav.recite })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', { name: copy.nav.recite, exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     const page3 = page.locator('section[aria-label="Page 3"]');
     await expect(page3).toBeVisible();
     await expect(page3.locator('p')).toHaveCount(15);

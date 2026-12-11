@@ -416,6 +416,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
 
   return (
     <div className={styles.page}>
+      <h1 className={styles.srOnly}>{copy.mushafMetaTitle}</h1>
       <ReciteBackdrop image={primarySurah?.image ?? mushafScene} variant="dense" />
 
       <div className={styles.stage}>

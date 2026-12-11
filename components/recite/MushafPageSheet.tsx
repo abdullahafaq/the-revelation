@@ -118,7 +118,7 @@ export function MushafPageSheet({
                             aria-label={fill(copy.mushafAyahActionsAria ?? '', { key: w.key })}
                             onClick={() => onSelectAyah(w.key, w.surah, w.ayah)}
                           >
-                            {w.text}
+                            <span aria-hidden="true">{w.text}</span>
                           </button>
                         );
                       }
