@@ -12,7 +12,12 @@ const nextConfig: NextConfig = {
   // Tilawa imports onnxruntime-web's "all" build, whose WebGPU runtime (28 MB .wasm) is over the Workers
   // 25 MiB asset limit and that Tilawa never uses: it runs on the WASM backend only. The WASM-only
   // build loads exactly the two files self-hosted in public/ort (D-116).
+  // `next build --webpack` (the production build) needs the same alias, or the 27 MiB WebGPU .wasm ships.
   turbopack: { resolveAlias: { 'onnxruntime-web/all': 'onnxruntime-web/wasm' } },
+  webpack: (config) => {
+    config.resolve.alias = { ...config.resolve.alias, 'onnxruntime-web/all$': 'onnxruntime-web/wasm' };
+    return config;
+  },
   // Images are pre-sized WebP; Workers has no Next.js image optimiser (ARCHITECTURE.md).
   images: { unoptimized: true },
   poweredByHeader: false,
