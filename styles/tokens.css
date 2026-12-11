@@ -1446,21 +1446,22 @@
   --mushaf-ribbon: linear-gradient(180deg, var(--gold-300), var(--gold-600));
   --mushaf-paper: #fbf6eb;
   --mushaf-paper-edge: #efe4cc;
-  /* A softer ink-blue than the site's near-black navy: printed mushaf linework reads calm, not heavy. */
-  --mushaf-ink: #22243a;
-  --mushaf-line: #4a5a8f;
-  --mushaf-line-soft: rgb(74 90 143 / 0.3);
-  --mushaf-marker: #4a5a8f;
+  /* Gold linework from our palette, light enough that the page reads calm rather than heavy. */
+  /* The reader's ivory-theme Arabic ink, fixed: the mushaf paper stays light in night mode too. */
+  --mushaf-ink: #14183a;
+  --mushaf-line: var(--gold-600);
+  --mushaf-line-soft: rgb(184 134 46 / 0.24);
+  --mushaf-marker: var(--gold-ink);
   --mushaf-ornament-gold: var(--gold-500);
   --mushaf-ornament-gold-deep: var(--gold-600);
   --mushaf-gold-tint: rgb(217 164 65 / 0.14);
-  --mushaf-band-bg: rgb(217 164 65 / 0.06);
-  --mushaf-band-w: 9px;
-  --mushaf-corner-size: 22px;
+  --mushaf-band-bg: rgb(217 164 65 / 0.04);
+  --mushaf-band-w: 7px;
+  --mushaf-corner-size: 18px;
   --mushaf-rule: rgb(18 20 43 / 0.65);
   --mushaf-rule-inner: rgb(18 20 43 / 0.35);
   --mushaf-header-bg: rgb(217 164 65 / 0.12);
-  --mushaf-header-ink: #4a5a8f;
+  --mushaf-header-ink: var(--gold-ink);
   --mushaf-ayah-wash: rgb(217 164 65 / 0.14);
   --mushaf-word-glow: rgb(217 164 65 / 0.28);
   --mushaf-book-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
@@ -1647,8 +1648,8 @@
     --ambient-tr-boost: 0px;
     --ambient-ar-boost-long: 0px;
     --ambient-tr-boost-long: 0px;
-    --mushaf-band-w: 6px;
-    --mushaf-corner-size: 16px;
+    --mushaf-band-w: 5px;
+    --mushaf-corner-size: 14px;
   }
 }
 

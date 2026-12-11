@@ -41,7 +41,7 @@
   white-space: nowrap;
 }
 
-/* Two-rule ornamental frame: 1.5px navy outer rule, patterned star+dot band, 4 corner medallions. */
+/* Two-rule ornamental frame: 1px gold outer rule, patterned star+dot band, 4 corner medallions. */
 .frame {
   position: relative;
   display: flex;
@@ -49,7 +49,7 @@
   flex-direction: column;
   min-height: 0;
   padding: var(--mushaf-band-w);
-  border: 1.5px solid var(--mushaf-line);
+  border: 1px solid var(--mushaf-line);
   background: var(--mushaf-band-bg);
 }
 
@@ -90,7 +90,7 @@
   bottom: calc((var(--mushaf-band-w) - var(--mushaf-corner-size)) / 2);
 }
 
-/* Inner 1px navy rule with ivory fill covering the band interior and comfortable padding. */
+/* Inner 1px gold rule with ivory fill covering the band interior and comfortable padding. */
 .innerBorder {
   position: relative;
   z-index: 1;
