@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useProgress } from '@/lib/progress/ProgressProvider';
+import { readPracticeLog, type SurahSlipGroup, slipsBySurah } from '@/lib/recite/practice-log';
+import { fill } from '@/lib/text/template';
 import { todayClock } from '@/lib/today/period';
 import { parsePreview, type TodayPreview } from '@/lib/today/preview';
 import { todaySeason } from '@/lib/today/season';
@@ -14,6 +16,7 @@ import { FeelingsCard } from './FeelingsCard';
 import { JournalCard } from './JournalCard';
 import { JourneyCard } from './JourneyCard';
 import { ReadingCard } from './ReadingCard';
+import { ReviseTodayCard } from './ReviseTodayCard';
 import { SeasonCard } from './SeasonCard';
 import { StoryOfDay } from './StoryOfDay';
 import styles from './TodayPage.module.css';
@@ -41,6 +44,11 @@ export function TodayPage({ data, t }: TodayPageProps) {
   const [now, setNow] = useState<Date | null>(null);
   const [preview, setPreview] = useState<TodayPreview>({});
   const [progress, setProgress] = useState<Progress | null>(null);
+  const [topSlip, setTopSlip] = useState<SurahSlipGroup | null>(null);
+
+  useEffect(() => {
+    setTopSlip(slipsBySurah(readPracticeLog())[0] ?? null);
+  }, []);
 
   // Before paint, on a full load (after the pre-paint script) and on client navigation alike, so
   // the hero never shows another time of day first. Only then is the cross-fade switched on.
@@ -130,6 +138,17 @@ export function TodayPage({ data, t }: TodayPageProps) {
       </div>
 
       {/* Space is held for the season card until the date is known; it closes only on a day with none. */}
+      {topSlip ? (
+        <ReviseTodayCard
+          kicker={t.today.reviseTodayKicker}
+          line={fill(topSlip.keys.length === 1 ? t.today.reviseTodayOne : t.today.reviseTodayMany, {
+            n: topSlip.keys.length,
+            surah: data.surahs[topSlip.surah]?.name ?? `Surah ${topSlip.surah}`,
+          })}
+          actionLabel={t.today.reviseTodayAction}
+          href={`/recite?mode=practise&surah=${topSlip.surah}&from=${topSlip.minAyah}&to=${topSlip.maxAyah}`}
+        />
+      ) : null}
       {day === null ? (
         <div className={styles.seasonSpace} aria-hidden="true" />
       ) : day.season ? (

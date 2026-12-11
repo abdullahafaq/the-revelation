@@ -788,3 +788,7 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 ### D-145 · 2026-12-11 · Share a verse as a 1080×1350 image card
 
 **Decision:** added "Share as image" to `VerseMenu`, opening `ShareVerseImageDialog` (`components/reader/ShareVerseImageDialog.tsx`) which renders a 1080×1350 card onto an in-browser `<canvas>` (`lib/reader/share-card.ts`) using the surah's softened painting, the QF Arabic already on the page (waiting for `document.fonts.ready`), the translation, `"Al-Kahf · 18:10"`, and our gold logo mark with `"quranrevelation.org"`. Uses Web Share API with file when supported (`navigator.canShare({ files })`), falling back to PNG download. **Why:** lets readers share a calm, legible verse card without screenshots or server rendering. **Revisit when:** readers want to toggle light/dark card styles.
+
+### D-146 · 2026-12-11 · "Revise today" card on `/today` when on-device slips exist
+
+**Decision:** wired `slipsBySurah(readPracticeLog())` from C5 into `TodayPage` (`components/today/ReviseTodayCard.tsx`). When at least one ayah has been slipped 2+ times in the last 30 days, `/today` shows one small card (`"{n} ayahs to revise from {surah}"`) linking directly to `"Practise these"` (`/recite?mode=practise&surah=…&from=…&to=…`). When there are no slips, nothing renders. Zero streak or gamification copy. **Why:** brings memorisation revision gently into the daily home screen only when there is something real to revise. **Revisit when:** a reader wants to dismiss the card for the day.
