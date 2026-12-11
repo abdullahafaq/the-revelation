@@ -109,9 +109,18 @@ export function QuestionsDeck({ items, t, playAria, playerError, defaultReciterI
   return (
     <section className={styles.wrap}>
       <div className={styles.toolbar}>
-        <span className={styles.counter}>
-          {fill(t.counter ?? '', { current: index + 1, total: items.length })}
-        </span>
+        <div className={styles.progress}>
+          <span className={styles.counter}>
+            {mode === 'deck'
+              ? fill(t.counter ?? '', { current: index + 1, total: items.length })
+              : t.gridLead}
+          </span>
+          {mode === 'deck' ? (
+            <span className={styles.progressBar} aria-hidden="true">
+              <span style={{ width: `${((index + 1) / items.length) * 100}%` }} />
+            </span>
+          ) : null}
+        </div>
         <div className={styles.viewSwitch} role="tablist" aria-label={t.viewAria}>
           <button
             type="button"
@@ -140,7 +149,12 @@ export function QuestionsDeck({ items, t, playAria, playerError, defaultReciterI
       {mode === 'deck' ? (
         <div className={styles.deckWrap}>
           <article
+            key={current.key}
             className={styles.card}
+            // Longer ayahs set smaller, so the whole question fits on one screen.
+            data-length={
+              current.arabic.length > 150 ? 'long' : current.arabic.length > 80 ? 'medium' : undefined
+            }
             onTouchStart={(e) => {
               const touch = e.touches[0];
               if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY };
@@ -194,35 +208,60 @@ export function QuestionsDeck({ items, t, playAria, playerError, defaultReciterI
           <p className={styles.hint}>{t.deckHint}</p>
         </div>
       ) : (
-        <div className={styles.grid}>
-          {items.map((item, i) => {
-            const label = item.theme ? (t[THEME_COPY_KEYS[item.theme] ?? ''] ?? item.theme) : null;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                className={styles.gridCard}
-                onClick={() => {
-                  setIndex(i);
-                  setMode('deck');
-                }}
+        <div className={styles.index}>
+          {Object.keys(THEME_COPY_KEYS)
+            .map((theme) => ({
+              theme,
+              entries: items.map((item, i) => ({ item, i })).filter(({ item }) => item.theme === theme),
+            }))
+            .concat([
+              {
+                theme: '',
+                entries: items
+                  .map((item, i) => ({ item, i }))
+                  .filter(({ item }) => !item.theme || !(item.theme in THEME_COPY_KEYS)),
+              },
+            ])
+            .filter((group) => group.entries.length > 0)
+            .map((group) => (
+              <section
+                key={group.theme || 'other'}
+                className={styles.group}
+                aria-labelledby={`q-${group.theme}`}
               >
-                {label && <span className={styles.themeKicker}>{label}</span>}
-                <p className={`${styles.gridArabic} notranslate`} lang="ar" dir="rtl" translate="no">
-                  {item.arabic}
-                </p>
-                <p className={`${styles.gridTr} notranslate`} translate="no">
-                  {item.translation}
-                </p>
-                <div className={styles.gridFoot}>
-                  <span>
-                    {item.surahName} · {item.key}
-                  </span>
-                  <span>{item.place === 'makkah' ? t.placeMakkah : t.placeMadinah}</span>
+                <div className={styles.groupHead}>
+                  <h2 id={`q-${group.theme}`} className={styles.groupTitle}>
+                    {group.theme ? (t[THEME_COPY_KEYS[group.theme] ?? ''] ?? group.theme) : ''}
+                  </h2>
+                  <p className={styles.groupCount}>{fill(t.groupCount ?? '', { n: group.entries.length })}</p>
                 </div>
-              </button>
-            );
-          })}
+                <ul className={styles.rows}>
+                  {group.entries.map(({ item, i }) => (
+                    <li key={item.key}>
+                      <button
+                        type="button"
+                        className={styles.row}
+                        onClick={() => {
+                          setIndex(i);
+                          setMode('deck');
+                        }}
+                      >
+                        <p className={`${styles.rowArabic} notranslate`} lang="ar" dir="rtl" translate="no">
+                          {item.arabic}
+                        </p>
+                        <p className={`${styles.rowTr} notranslate`} translate="no">
+                          {item.translation}
+                        </p>
+                        <p className={styles.rowMeta}>
+                          {item.surahName} · {item.key} ·{' '}
+                          {item.place === 'makkah' ? t.placeMakkah : t.placeMadinah}
+                        </p>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
         </div>
       )}
     </section>

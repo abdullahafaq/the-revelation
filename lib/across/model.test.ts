@@ -9,6 +9,7 @@ import {
   smoothPath,
   sparklinePaths,
   splitByPlace,
+  surahMarks,
 } from './model.ts';
 
 describe('parseAcrossTab', () => {
@@ -141,5 +142,21 @@ describe('peakIndex and splitByPlace', () => {
       [96, { place: 'makkah' }],
     ]);
     expect(splitByPlace(['2:21', '2:104', '96:1', '200:1'], map)).toEqual({ makkah: 1, madinah: 2 });
+  });
+});
+
+describe('surahMarks', () => {
+  it('groups verses by surah and moves close neighbours to another lane', () => {
+    const map = new Map([
+      [2, { percent: 60 }],
+      [3, { percent: 61 }],
+      [4, { percent: 70 }],
+    ]);
+    const marks = surahMarks(['2:21', '2:104', '3:102', '4:1', '9:1'], map);
+    expect(marks.map((m) => [m.surah, m.keys.length, m.lane])).toEqual([
+      [2, 2, 0],
+      [3, 1, -1],
+      [4, 1, 0],
+    ]);
   });
 });
