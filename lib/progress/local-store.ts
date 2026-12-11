@@ -19,6 +19,7 @@ export const DEFAULT_PREFS: ReaderPrefs = {
   followAlong: false,
   ambientBackground: 'painting',
   ambientBackdrop: 'veil',
+  ambientScene: 'surah',
   ambientTranslation: true,
 };
 
@@ -60,6 +61,7 @@ const prefsSchema = z.object({
   followAlong: z.boolean().catch(DEFAULT_PREFS.followAlong),
   ambientBackground: z.enum(['painting', 'plain']).catch(DEFAULT_PREFS.ambientBackground),
   ambientBackdrop: z.enum(['veil', 'blur', 'clear']).catch(DEFAULT_PREFS.ambientBackdrop),
+  ambientScene: z.string().max(40).catch(DEFAULT_PREFS.ambientScene),
   ambientTranslation: z.boolean().catch(DEFAULT_PREFS.ambientTranslation),
 });
 

@@ -34,6 +34,10 @@ interface AmbientPlayerProps {
   t: ReaderCopy['surah'];
   surah: ReaderData['surah'];
   image: ReaderImage;
+  /** Paintings to choose from instead of the surah's own (D-153). */
+  scenes: readonly { id: string; label: string; image: ReaderImage }[];
+  /** 'surah' or a scene id. */
+  scene: string;
   verses: Verse[];
   ayahNumber: number;
   playing: boolean;
@@ -54,6 +58,7 @@ interface AmbientPlayerProps {
   onReciter(id: number): void;
   onBackground(bg: AmbientBackground): void;
   onBackdrop(backdrop: AmbientBackdrop): void;
+  onScene(scene: string): void;
   onShowTranslation(show: boolean): void;
   onTextSize(dir: 1 | -1): void;
   onSetVolume(level: number): void;
@@ -68,7 +73,9 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
   const {
     t,
     surah,
-    image,
+    image: surahImage,
+    scenes,
+    scene,
     verses,
     ayahNumber,
     playing,
@@ -89,6 +96,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     onReciter,
     onBackground,
     onBackdrop,
+    onScene,
     onShowTranslation,
     onTextSize,
     onSetVolume,
@@ -96,6 +104,12 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     onClearEnded,
     onExit,
   } = props;
+  // The chosen painting, or the surah's own (also when a saved choice no longer exists).
+  const image = (scene !== 'surah' && scenes.find((s) => s.id === scene)?.image) || surahImage;
+  const sceneLabel =
+    scene === 'surah'
+      ? t.ambientSceneSurah
+      : (scenes.find((s) => s.id === scene)?.label ?? t.ambientSceneSurah);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -588,6 +602,30 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
                   </button>
                 </fieldset>
               </div>
+
+              {background === 'painting' ? (
+                <div className={styles.option}>
+                  <span className={styles.optionLabel}>
+                    {t.ambientSceneLabel} · <span className={styles.optionValue}>{sceneLabel}</span>
+                  </span>
+                  <fieldset className={styles.swatches} aria-label={t.ambientSceneAria}>
+                    {[{ id: 'surah', label: t.ambientSceneSurah, image: surahImage }, ...scenes].map(
+                      (option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          className={styles.swatch}
+                          aria-pressed={(scenes.some((s) => s.id === scene) ? scene : 'surah') === option.id}
+                          aria-label={option.label}
+                          title={option.label}
+                          style={{ backgroundImage: `url(${option.image.src})` }}
+                          onClick={() => onScene(option.id)}
+                        />
+                      ),
+                    )}
+                  </fieldset>
+                </div>
+              ) : null}
 
               {background === 'painting' ? (
                 <div className={styles.option}>

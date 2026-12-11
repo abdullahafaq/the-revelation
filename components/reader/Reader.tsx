@@ -1076,6 +1076,8 @@ export function Reader({ data, t }: ReaderProps) {
           t={t.surah}
           surah={surah}
           image={data.image}
+          scenes={data.ambientScenes}
+          scene={prefs.ambientScene}
           verses={verses}
           ayahNumber={shownAmbientAyah}
           playing={ambientActive}
@@ -1103,6 +1105,7 @@ export function Reader({ data, t }: ReaderProps) {
           onReciter={(id) => updatePrefs({ reciterId: id })}
           onBackground={(ambientBackground) => updatePrefs({ ambientBackground })}
           onBackdrop={(ambientBackdrop) => updatePrefs({ ambientBackdrop })}
+          onScene={(ambientScene) => updatePrefs({ ambientScene })}
           onShowTranslation={(ambientTranslation) => updatePrefs({ ambientTranslation })}
           onTextSize={(dir) => updatePrefs(stepAmbientTextSize(prefs, dir))}
           onSetVolume={ambientRecitation.setVolume}
