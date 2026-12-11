@@ -1537,6 +1537,19 @@
     transparent 24%
   );
   --dur-mushaf-turn: 550ms;
+
+  /* Across the 23 years (C1) — gold, amber, ivory, navy tints only (no blue) */
+  --across-call-believers: var(--gold-550);
+  --across-call-mankind: var(--navy-600);
+  --across-call-prophet: var(--gold-700);
+  --across-call-israel: var(--amber-400);
+  --across-call-book: var(--navy-500);
+  --across-makkah-shade: rgb(27 26 46 / 0.045);
+  --across-madinah-shade: rgb(217 164 65 / 0.09);
+  --across-spark-fill: rgb(217 164 65 / 0.18);
+  --across-spark-stroke: var(--gold-600);
+  --across-dot-makkah: var(--navy-600);
+  --across-dot-madinah: var(--gold-550);
 }
 
 /* The reader's Night theme (SU_THEME.night). Set on <html> by the reader's pre-paint script, so

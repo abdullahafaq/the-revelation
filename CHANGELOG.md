@@ -6,6 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **"Across the 23 years" (`/across`, D-137).** Explore how direct calls ("O mankind", "O you who believe", "O Prophet", "O Children of Israel", "O People of the Book"), ten Quranic themes (sparklines by revelation era), and all 114 surah openings shift from Makkah to Madinah.
 - **"Coming soon on iPhone" landing section (D-136).** Added a section after Built with Care featuring pure-CSS iPhone mockups in a −6° / 0° / +6° fan displaying real app screenshots (Today, Al-Kahf, Recite in the mushaf, Journey), with a neutral "Coming soon to the App Store" pill.
 - **Explore dropdown menu on desktop (D-135).** Hovering or focusing Explore on desktop opens a categorized glass navigation menu (Quran, Heart, Practise) with full keyboard support, and adds Across the 23 years and Questions Allah asks to Explore.
 - **Keyboard shortcuts and `?` help dialog (D-133).** Added `J`/`K` (next/previous ayah), `T` (tafsir), `R` (Recite), and `?` (frosted-glass keyboard shortcuts sheet) to the reader, plus `?` in the mushaf.

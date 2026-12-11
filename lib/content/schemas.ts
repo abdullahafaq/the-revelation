@@ -546,3 +546,35 @@ export const theyAskSchema = z.strictObject({
 
 export type TheyAskQuestion = z.infer<typeof theyAskQuestionSchema>;
 export type TheyAskFile = z.infer<typeof theyAskSchema>;
+
+/** content/across.json: verse keys for Calls and Themes plus surah groupings for Openings (D-137). */
+export const acrossSchema = z.strictObject({
+  hero: imageKey,
+  calls: z
+    .array(
+      z.strictObject({
+        id,
+        keys: z.array(verseKey).min(1),
+      }),
+    )
+    .min(1),
+  themes: z
+    .array(
+      z.strictObject({
+        id,
+        keys: z.array(verseKey).min(1),
+        featured: z.array(verseKey).min(1),
+      }),
+    )
+    .min(1),
+  openings: z
+    .array(
+      z.strictObject({
+        id,
+        surahs: z.array(surahNumber).min(1),
+      }),
+    )
+    .min(1),
+});
+
+export type AcrossContent = z.infer<typeof acrossSchema>;
