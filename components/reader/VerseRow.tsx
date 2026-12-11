@@ -30,6 +30,7 @@ interface VerseRowProps {
   surahName: string;
   t?: ReaderCopy['surah'] | undefined;
   reportHref?: string | undefined;
+  textIssueReportHref?: string | undefined;
   quranComVerseUrl?: string | undefined;
   bookmarked?: boolean | undefined;
   /** Whether Save to a folder is offered: folders are quran.com collections, so Quran ID only. */
@@ -60,6 +61,7 @@ export const VerseRow = memo(function VerseRow({
   surahName,
   t,
   reportHref = '',
+  textIssueReportHref = '',
   quranComVerseUrl = '',
   bookmarked = false,
   canFile = false,
@@ -113,6 +115,9 @@ export const VerseRow = memo(function VerseRow({
                 href: fill(quranComVerseUrl, { surah: surahNumber, ayah: verse.number }),
               },
             ]
+          : []),
+        ...(textIssueReportHref
+          ? [{ label: t.menuReportTextIssue, icon: 'flag' as const, href: textIssueReportHref }]
           : []),
         { label: t.menuReportError, icon: 'flag', href: reportHref },
       ]

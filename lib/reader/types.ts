@@ -2,6 +2,7 @@
 // lib/qf and lib/content, so the client never imports either (ARCHITECTURE.md, "Our content").
 import type en from '@/content/copy/en.json';
 import type { ChapterInfo, Reciter, VersePage } from '../qf/types.ts';
+import type { ReportTemplate } from '../report/report-href.ts';
 
 type Copy = typeof en;
 
@@ -110,6 +111,9 @@ export interface ReaderData {
     next: { title: string; year: string } | null;
   };
   reportHref: string;
+  siteUrl: string;
+  reportTemplate: ReportTemplate;
+  textIssueReportTemplate: ReportTemplate;
   /** The verse URL on quran.com, with `{surah}` and `{ayah}` to fill in. */
   quranComVerseUrl: string;
 }

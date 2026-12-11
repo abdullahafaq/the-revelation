@@ -203,7 +203,7 @@ export function SurahEnd({
       <footer className={styles.credits}>
         <span>{fill(s.credits, { translation: data.translationName, reciter: reciterName })}</span>
         <span className={styles.draftRow}>
-          <a href={data.reportHref} target="_blank" rel="noopener noreferrer" className={styles.report}>
+          <a href={data.reportHref} className={styles.report}>
             {s.reportErrorLink}
           </a>
         </span>

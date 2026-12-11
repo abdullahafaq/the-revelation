@@ -11,7 +11,7 @@ import { PaintedHero } from '@/components/layout/PaintedHero';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { copy, copyGroup } from '@/lib/content/copy';
 import { getImage } from '@/lib/content/images';
-import { getReportHref, getSite } from '@/lib/content/site';
+import { buildReportHref, getReportTemplate, getSite } from '@/lib/content/site';
 import { loadDuas } from '@/lib/duas/load-duas';
 import type { DuasCopy } from '@/lib/duas/types';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
@@ -47,7 +47,8 @@ export default async function DuasPage({ params }: Props) {
   const data = await loadDuas();
   const site = getSite();
   const { src, width, height } = getImage(site.heroes.duasCalligraphy);
-  const reportHref = getReportHref();
+  const reportHref = buildReportHref({ context: copy('duas.heroTitle'), path: '/duas' });
+  const reportTemplate = getReportTemplate();
   return (
     <DuasSession data={data} t={duasCopy} reciterId={site.quran.defaultReciterId}>
       <div className={`${styles.page} ${surahNameFont.variable}`}>
@@ -76,7 +77,7 @@ export default async function DuasPage({ params }: Props) {
               <PaintedHero imageKey={site.heroes.duas} size="dua" pad="tight" priority>
                 <DuaHeader />
               </PaintedHero>
-              <DuaReading reportHref={reportHref} />
+              <DuaReading reportTemplate={reportTemplate} siteUrl={site.url} />
             </>
           }
         />

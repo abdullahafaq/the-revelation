@@ -47,6 +47,7 @@ import { useChosenTranslation } from '@/lib/reader/use-chosen-translation';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
 import { useRecitation } from '@/lib/reader/use-recitation';
 import { useVersePages } from '@/lib/reader/use-verse-pages';
+import { reportHref } from '@/lib/report/report-href';
 import { ordinal } from '@/lib/text/ordinal';
 import { fill } from '@/lib/text/template';
 import { MODAL_OPEN } from '@/lib/ui/modal';
@@ -886,7 +887,17 @@ export function Reader({ data, t }: ReaderProps) {
                 verse={verse}
                 surahName={surah.name}
                 t={t.surah}
-                reportHref={data.reportHref}
+                reportHref={reportHref({
+                  context: `${surah.name} ${verse.key}`,
+                  url: `${data.siteUrl}/quran/${surah.number}#ayah-${verse.number}`,
+                  template: data.reportTemplate,
+                })}
+                textIssueReportHref={reportHref({
+                  context: `${surah.name} ${verse.key}`,
+                  url: `${data.siteUrl}/quran/${surah.number}#ayah-${verse.number}`,
+                  translation: shownTranslationName,
+                  template: data.textIssueReportTemplate,
+                })}
                 quranComVerseUrl={data.quranComVerseUrl}
                 bookmarked={bookmarks.has(verse.key)}
                 canFile={quranId !== null}

@@ -20,6 +20,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Changed
 
+- **Report by email (D-127).** "Report an error" links now open an email to `report@quranrevelation.org` pre-filled with the page or verse context, and the verse `⋯` menu adds "Report a text or translation issue" with the active translation name.
 - **A story for every surah (D-121). All 114 surahs now have a sourced story of when, where and why they were revealed, drawn from Ibn Ashur's tafsir via Quran.com's Surah Info, with well-known hadith cited where they apply; Story mode adds Abyssinia, the Night Journey, the Aqabah pledges, Badr, Uhud and the Trench, Hudaybiyyah and the farewell pilgrimage. A surah's story now opens from "Watch its story" rather than by itself.
 - **Story screens, redesigned (D-120).** A surah's opening story is now three clear steps (when and where, why it came down, what to listen for) instead of five; a timeline of the 23 years shows where the surah falls, replacing the map; and Story mode's text sits on a soft focus over the painting instead of in boxes.
 - **Ambient mode, redesigned (D-107).** The painting now softens and darkens gently behind the words instead of sitting under a dark box; Plain mode is true black; the player is one calm capsule, and a new Display button lets you choose the background, how the painting sits behind the words (soft focus, blurred or clear), whether the translation shows, and the text size.

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { StaticDoc } from '@/components/static/StaticDoc';
 import styles from '@/components/static/StaticDoc.module.css';
 import { copy } from '@/lib/content/copy';
-import { getReportHref, getSite } from '@/lib/content/site';
+import { buildReportHref, getSite } from '@/lib/content/site';
 import { profileHref } from '@/lib/profile/tab';
 import { pageMetadata } from '@/lib/seo/metadata';
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function PrivacyPage() {
   const site = getSite();
-  const reportHref = getReportHref();
+  const reportHref = buildReportHref({ context: copy('privacy.title'), path: '/privacy' });
 
   return (
     <StaticDoc eyebrow={copy('privacy.eyebrow')} title={copy('privacy.title')} lead={copy('privacy.lead')}>
@@ -49,9 +49,7 @@ export default function PrivacyPage() {
           <a href={site.quranFoundationUrl} rel="noopener noreferrer">
             {copy('privacy.quranFoundationLinkLabel')}
           </a>
-          <a href={reportHref} rel="noopener noreferrer">
-            {copy('privacy.reportLinkLabel')}
-          </a>
+          <a href={reportHref}>{copy('privacy.reportLinkLabel')}</a>
         </div>
       </section>
     </StaticDoc>

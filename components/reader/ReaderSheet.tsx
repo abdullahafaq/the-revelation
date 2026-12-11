@@ -15,6 +15,7 @@ import { coveredRange, isReflectFeed, isTafsir, type SheetTab, sheetUrl } from '
 import { isHighlightedWord, type StudyPanelView, stepVerse } from '@/lib/reader/study-panel';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { type SheetData, useSheetData } from '@/lib/reader/use-sheet-data';
+import { reportHref } from '@/lib/report/report-href';
 import { ordinal } from '@/lib/text/ordinal';
 import { isMostlyArabic } from '@/lib/text/script';
 import { fill } from '@/lib/text/template';
@@ -88,6 +89,11 @@ export function ReaderSheet({
   } else if (view?.kind === 'verse') {
     const { ayah, tab, toNote = false, focusWord } = view;
     const key = `${surah.number}:${ayah}`;
+    const verseReportHref = reportHref({
+      context: `${surah.name} ${key}`,
+      url: `${data.siteUrl}/quran/${surah.number}#ayah-${ayah}`,
+      template: data.reportTemplate,
+    });
     const tabs: { value: SheetTab; label: string }[] = [
       { value: 'tafsir', label: s.sheetTabTafsir },
       { value: 'lessons', label: s.sheetTabLessons },
@@ -167,7 +173,7 @@ export function ReaderSheet({
               ayah={ayah}
               verseKey={key}
               t={t}
-              href={data.reportHref}
+              href={verseReportHref}
             />
           ) : tab === 'lessons' ? (
             <ReflectPanel key={key} surah={surah.number} ayah={ayah} kind="lessons" verseKey={key} t={t} />
@@ -204,7 +210,7 @@ export function ReaderSheet({
                     : s.sourceWords
               }
               t={s}
-              href={data.reportHref}
+              href={verseReportHref}
             />
           )}
         </div>
@@ -239,7 +245,7 @@ function SourceLine({ text, t, href }: { text: string | null; t: ReaderCopy['sur
   return (
     <p className={styles.source}>
       {text ? `${text} · ` : null}
-      <a href={href} target="_blank" rel="noopener noreferrer" className={styles.report}>
+      <a href={href} className={styles.report}>
         {t.reportErrorLink}
       </a>
     </p>

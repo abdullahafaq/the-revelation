@@ -5,7 +5,7 @@ import { PaintedHero } from '@/components/layout/PaintedHero';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { copy } from '@/lib/content/copy';
 import { getFeelings } from '@/lib/content/feelings';
-import { getReportHref, getSite } from '@/lib/content/site';
+import { buildReportHref, getSite } from '@/lib/content/site';
 import { buildFeelingSummaries } from '@/lib/feelings/build-feeling';
 import { HIDDEN_PAGES, HIDDEN_PARAM } from '@/lib/routes/hidden-pages';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -47,7 +47,7 @@ export default async function FeelingsPage({ params }: Props) {
           note: copy('feelings.safetyNote'),
           reportLabel: copy('feelings.reportErrorLink'),
         }}
-        reportHref={getReportHref()}
+        reportHref={buildReportHref({ context: copy('feelings.heroTitle'), path: '/feelings' })}
       />
     </div>
   );

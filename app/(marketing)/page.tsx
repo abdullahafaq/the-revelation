@@ -13,7 +13,7 @@ import { getFeelings } from '@/lib/content/feelings';
 import { getImage } from '@/lib/content/images';
 import { getLanding } from '@/lib/content/landing';
 import { getRevelationOrder } from '@/lib/content/revelation-order';
-import { getSite } from '@/lib/content/site';
+import { buildReportHref, getSite } from '@/lib/content/site';
 import { getSurahStory } from '@/lib/content/surahs';
 import { getChapter, getVerse } from '@/lib/qf/content';
 import { QfError } from '@/lib/qf/errors';
@@ -88,7 +88,7 @@ export default async function LandingPage() {
   const revelationOrder = getRevelationOrder();
   const moment = story?.moment;
   const why = story?.behind[0];
-  const reportHref = site.footerLinks.find((link) => link.id === 'report')?.href ?? site.url;
+  const reportHref = buildReportHref({ context: site.name, path: '/' });
   const everyDayAyahs = chapters[landing.everyDay.surah - 1]?.versesCount ?? 0;
   const signInHref = site.signIn ? landing.links.signIn : null;
   const profileHref = site.nav.find((item) => item.id === 'profile')?.href ?? landing.links.openApp;

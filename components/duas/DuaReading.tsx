@@ -4,22 +4,29 @@ import { FeelingsNote } from '@/components/feelings/FeelingsNote';
 import { AyahText } from '@/components/story/AyahText';
 import { PlayAyah } from '@/components/story/PlayAyah';
 import { Divider } from '@/components/ui/Divider';
+import { type ReportTemplate, reportHref } from '@/lib/report/report-href';
 import { fill } from '@/lib/text/template';
 import { DuaActions } from './DuaActions';
 import styles from './DuaReading.module.css';
 import { useDuasSession } from './DuasSession';
 
 interface DuaReadingProps {
-  reportHref: string;
+  reportTemplate: ReportTemplate;
+  siteUrl: string;
 }
 
 /** One dua's ivory reading card (Duas board), its actions, and the note under them. */
-export function DuaReading({ reportHref }: DuaReadingProps) {
+export function DuaReading({ reportTemplate, siteUrl }: DuaReadingProps) {
   const { data, t, clip, openId } = useDuasSession();
   const dua = openId === null ? undefined : data.duas[openId];
   if (!dua) return null;
   const { id } = dua;
   const label = fill(t.duas.duaAria, { title: dua.title, ref: dua.ref });
+  const href = reportHref({
+    context: `${dua.title} (${dua.ref})`,
+    url: `${siteUrl}/duas#${id}`,
+    template: reportTemplate,
+  });
   return (
     <div className={styles.reading}>
       <article className={styles.card} aria-label={label}>
@@ -52,7 +59,7 @@ export function DuaReading({ reportHref }: DuaReadingProps) {
         </div>
       </article>
       <DuaActions id={id} />
-      <FeelingsNote text={t.duas.safetyNote} reportLabel={t.duas.reportErrorLink} reportHref={reportHref} />
+      <FeelingsNote text={t.duas.safetyNote} reportLabel={t.duas.reportErrorLink} reportHref={href} />
     </div>
   );
 }

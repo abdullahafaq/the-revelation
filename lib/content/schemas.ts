@@ -38,7 +38,10 @@ export const siteSchema = z.strictObject({
   /** Each id needs a label at footer.<id> in copy/en.json. */
   footerLinks: z
     .array(
-      z.strictObject({ id, href: z.string().regex(/^(\/|https:\/\/)/, 'use a /path or an https:// URL') }),
+      z.strictObject({
+        id,
+        href: z.string().regex(/^(\/|https:\/\/|mailto:)/, 'use a /path, https:// URL, or mailto:'),
+      }),
     )
     .min(1),
   /** Each app page's painted hero: a scene key in images.json (its 9:16 version is used on phones). */

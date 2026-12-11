@@ -4,7 +4,7 @@ import { copy } from '../content/copy.ts';
 import { getImage } from '../content/images.ts';
 import { getChapters as getJourneyChapters } from '../content/journey.ts';
 import { getRevelationOrder, neighbours } from '../content/revelation-order.ts';
-import { getReportHref, getSite } from '../content/site.ts';
+import { buildReportHref, getReportTemplate, getSite, getTextIssueReportTemplate } from '../content/site.ts';
 import { getSurahStories, getSurahStory } from '../content/surahs.ts';
 import { getChapterInfo, getChapters, getVerse, getVersesPage } from '../qf/content.ts';
 import type { Chapter } from '../qf/types.ts';
@@ -136,7 +136,10 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
         ? { title: nextEra.title, year: nextEra.years.split(/[–-]/)[0]?.trim() ?? nextEra.years }
         : null,
     },
-    reportHref: getReportHref(),
-    quranComVerseUrl: getSite().quran.quranComVerseUrl,
+    reportHref: buildReportHref({ context: chapter.nameSimple, path: `/quran/${chapter.number}` }),
+    siteUrl: site.url,
+    reportTemplate: getReportTemplate(),
+    textIssueReportTemplate: getTextIssueReportTemplate(),
+    quranComVerseUrl: site.quran.quranComVerseUrl,
   };
 });
