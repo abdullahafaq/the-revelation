@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { computeLineScaleX, isSurahLastLine } from '@/lib/recite/mushaf-book';
+import { computeLineScaleX, isSurahLastLine, MIN_LINE_SCALE, pageTextFit } from '@/lib/recite/mushaf-book';
 import type { MushafPagePayload } from '@/lib/recite/mushaf-lines';
 import { type WordKey, wordKey } from '@/lib/recite/state';
 import { computePillGeometry, type PillGeometry } from '@/lib/recite/tracking';
@@ -66,25 +66,29 @@ export function MushafPageSheet({
 
   const activeWordKey = activeWord ? `${activeWord.surah}:${activeWord.ayah}:${activeWord.word}` : null;
 
-  // Measure every word line after fonts load and on resize; scale overflowing lines down horizontally
-  // with `transform: scaleX(ratio)` (clamped >= 0.86, origin on the right for RTL) so lines never wrap.
+  // Measure every word line and scale overflowing ones down horizontally with `transform: scaleX(ratio)`
+  // (clamped >= 0.86, origin on the right for RTL) so lines never wrap. Re-fit whenever the page is
+  // shown (page-flip mounts neighbouring pages hidden, where nothing can be measured), whenever a font
+  // finishes loading (the Quran font can land after `fonts.ready`), and on resize.
   useEffect(() => {
     const container = linesRef.current;
     if (!container || !data) return;
 
     const fitLines = () => {
-      const lineEls = container.querySelectorAll<HTMLElement>('[data-word-line]');
+      const lineEls = [...container.querySelectorAll<HTMLElement>('[data-word-line]')];
+      // A page set from its height alone can hold a line too long to squeeze (a narrow page, a long
+      // line): shrink the whole page's text just enough that its longest line fits at the squeeze limit.
+      container.style.setProperty('--mushaf-text-fit', '1');
+      const fit = pageTextFit(
+        lineEls.map((lineEl) => [lineEl.scrollWidth, lineEl.clientWidth]),
+        MIN_LINE_SCALE,
+      );
+      if (fit < 1) container.style.setProperty('--mushaf-text-fit', String(fit));
       for (const lineEl of lineEls) {
         const available = lineEl.clientWidth;
-        if (available <= 0) continue;
-        const children = lineEl.children;
-        if (children.length === 0) continue;
-        const gap = Number.parseFloat(getComputedStyle(lineEl).columnGap) || 0;
-        let natural = gap * Math.max(0, children.length - 1);
-        for (let i = 0; i < children.length; i++) {
-          natural += (children[i] as HTMLElement).offsetWidth;
-        }
-        const scale = computeLineScaleX(natural, available, 0.86);
+        if (available <= 0 || lineEl.children.length === 0) continue;
+        // scrollWidth is layout width, unaffected by the transform, and counts every word, gap and pad.
+        const scale = computeLineScaleX(lineEl.scrollWidth, available, MIN_LINE_SCALE);
         lineEl.style.transform = scale < 1 ? `scaleX(${scale})` : '';
       }
     };
@@ -92,21 +96,29 @@ export function MushafPageSheet({
     fitLines();
 
     let cancelled = false;
-    if (typeof document !== 'undefined' && document.fonts?.ready) {
-      void document.fonts.ready.then(() => {
-        if (!cancelled) fitLines();
-      });
-    }
+    const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
+    const onFonts = () => {
+      if (!cancelled) fitLines();
+    };
+    void fonts?.ready.then(onFonts);
+    fonts?.addEventListener('loadingdone', onFonts);
 
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(() => fitLines());
-      ro.observe(container);
-    }
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => fitLines()) : null;
+    ro?.observe(container);
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) fitLines();
+          })
+        : null;
+    io?.observe(container);
 
     return () => {
       cancelled = true;
+      fonts?.removeEventListener('loadingdone', onFonts);
       ro?.disconnect();
+      io?.disconnect();
     };
   }, [data]);
 

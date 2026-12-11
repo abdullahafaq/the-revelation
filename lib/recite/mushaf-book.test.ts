@@ -7,6 +7,7 @@ import {
   formatMushafSessionSummary,
   isSurahLastLine,
   needsMushafRewindow,
+  pageTextFit,
 } from './mushaf-book.ts';
 
 describe('computeMushafWindow', () => {
@@ -131,5 +132,33 @@ describe('isSurahLastLine', () => {
     ).toBe(false);
 
     expect(isSurahLastLine([{ surah: 99, ayah: 8, charType: 'word' }], (s) => counts.get(s))).toBe(false);
+  });
+});
+
+describe('pageTextFit', () => {
+  it('keeps the text size when every line fits once squeezed', () => {
+    expect(
+      pageTextFit(
+        [
+          [100, 100],
+          [110, 100],
+          [0, 0],
+        ],
+        0.86,
+      ),
+    ).toBe(1);
+  });
+
+  it('shrinks the page just enough for its longest line to fit at the squeeze limit', () => {
+    const fit = pageTextFit(
+      [
+        [100, 100],
+        [119, 100],
+      ],
+      0.86,
+    );
+    expect(fit).toBeLessThan(1);
+    expect(119 * fit * 0.86).toBeLessThanOrEqual(100);
+    expect(119 * (fit + 0.01) * 0.86).toBeGreaterThan(100);
   });
 });

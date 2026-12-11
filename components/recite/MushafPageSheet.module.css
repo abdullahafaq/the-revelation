@@ -123,9 +123,10 @@
   min-height: 0;
   overflow: hidden;
   --mushaf-line-h: calc(100cqh / 15);
-  --mushaf-font-size: calc(var(--mushaf-line-h) * 0.64);
+  --mushaf-font-size: calc(var(--mushaf-line-h) * 0.6);
   font-family: var(--font-quran);
-  font-size: var(--mushaf-font-size);
+  /* --mushaf-text-fit (set by MushafPageSheet) shrinks a page whose longest line can't fit even squeezed. */
+  font-size: calc(var(--mushaf-font-size) * var(--mushaf-text-fit, 1));
   line-height: var(--mushaf-line-h);
   color: var(--mushaf-ink);
 }
@@ -135,7 +136,7 @@
   justify-content: center;
   gap: calc(var(--mushaf-line-h) * 0.12);
   padding: 20% 10.5% 11%;
-  font-size: calc(var(--mushaf-font-size) * 1.07);
+  font-size: calc(var(--mushaf-font-size) * var(--mushaf-text-fit, 1) * 1.07);
   line-height: calc(var(--mushaf-line-h) * 1.1);
 }
 

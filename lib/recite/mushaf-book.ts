@@ -142,6 +142,25 @@ export function formatMushafSessionSummary(
   return fill(copy.mushafEndSummary ?? '{count} verses recited', { count: recitedCount });
 }
 
+/** The most a mushaf line is squeezed horizontally before the page's text shrinks instead. */
+export const MIN_LINE_SCALE = 0.84;
+
+/**
+ * The factor a page's text size is multiplied by so its longest line fits at `minScale`: 1 when every
+ * line already fits squeezed. Lines are `[naturalWidth, availableWidth]`; hidden ones (width 0) are skipped.
+ */
+export function pageTextFit(
+  lines: readonly (readonly [number, number])[],
+  minScale = MIN_LINE_SCALE,
+): number {
+  let worst = 1;
+  for (const [natural, available] of lines) {
+    if (available > 0) worst = Math.max(worst, natural / available);
+  }
+  const limit = 1 / minScale;
+  return worst <= limit ? 1 : Math.floor((limit / worst) * 1000) / 1000;
+}
+
 /**
  * Horizontal scale factor for a full-width justified mushaf line when its natural word width
  * overflows the line box. Clamped to `minScale` (default 0.86) so characters never crush.
