@@ -115,10 +115,10 @@ export function MushafPageSheet({
                             key={`${w.key}-${w.position}-end`}
                             type="button"
                             className={styles.endMarker}
-                            aria-label={fill(copy.mushafAyahActionsAria ?? '', { key: w.key })}
+                            aria-label={`${w.text} — ${fill(copy.mushafAyahActionsAria ?? '', { key: w.key })}`}
                             onClick={() => onSelectAyah(w.key, w.surah, w.ayah)}
                           >
-                            <span aria-hidden="true">{w.text}</span>
+                            {w.text}
                           </button>
                         );
                       }
