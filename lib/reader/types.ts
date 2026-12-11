@@ -94,6 +94,8 @@ export interface ReaderData {
   defaultReciterId: number;
   /** Reciter ids marked "Calm" inside ambient mode only. */
   calmReciterIds: number[];
+  /** Paintings ambient mode can use instead of the surah's own (the mushaf's set, D-153). */
+  ambientScenes: { id: string; label: string; image: ReaderImage }[];
   /** The default translation's name, shown while it is the one on the page. */
   translationName: string;
   /** The translations the reader offers (D-086), and the default among them. */

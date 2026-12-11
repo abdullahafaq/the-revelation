@@ -1429,6 +1429,8 @@
   /* A low shade so the player reads over bright foregrounds. */
   --ambient-floor: linear-gradient(180deg, rgb(0 0 0 / 0) 62%, rgb(0 0 0 / 0.45) 100%);
   --ambient-panel-bg: rgb(14 14 20 / 0.86);
+  /* The Display sheet sits over the words, so it's near-solid (D-153). */
+  --ambient-sheet-bg: rgb(14 14 20 / 0.96);
   --ambient-panel-edge: rgb(255 255 255 / 0.12);
   --ambient-panel-shadow: 0 28px 64px -24px rgb(0 0 0 / 0.6);
   --ambient-panel-blur: blur(24px) saturate(140%);

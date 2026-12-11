@@ -23,6 +23,8 @@ export interface ReaderPrefs {
   /** Ambient mode backdrop: the surah's painting or a calm dark plain surface. */
   ambientBackground: AmbientBackground;
   ambientBackdrop: AmbientBackdrop;
+  /** Which painting ambient shows: 'surah' for the surah's own, else a mushaf backdrop id (D-153). */
+  ambientScene: string;
   /** Whether ambient shows the translation under the Arabic. */
   ambientTranslation: boolean;
 }

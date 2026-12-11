@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { copy } from '../content/copy.ts';
+import { copy, copyGroup } from '../content/copy.ts';
 import { getImage } from '../content/images.ts';
 import { getChapters as getJourneyChapters } from '../content/journey.ts';
 import { getRevelationOrder, neighbours } from '../content/revelation-order.ts';
@@ -14,6 +14,16 @@ import type { AroundSurah, ReaderData, ReaderImage, SurahLink } from './types.ts
 const BISMILLAH_IMAGE = 'calligraphy.bismillah';
 /** The bismillah's English line is QF's translation of its first occurrence, never our text. */
 const BISMILLAH_KEY = '1:1';
+
+/** The mushaf's paintings, offered in ambient mode too, with the mushaf's own labels (D-153). */
+function ambientScenes(): ReaderData['ambientScenes'] {
+  const labels: Record<string, string | undefined> = copyGroup('recite');
+  return getSite().quran.mushafBackdrops.map(({ id, image }) => ({
+    id,
+    label: labels[`backdrop${id[0]?.toUpperCase() ?? ''}${id.slice(1)}`] ?? id,
+    image: toImage(image),
+  }));
+}
 
 function toImage(key: string): ReaderImage {
   const image = getImage(key);
@@ -110,6 +120,7 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
     reciters,
     defaultReciterId: site.quran.defaultReciterId,
     calmReciterIds: site.quran.calmReciters,
+    ambientScenes: ambientScenes(),
     translationName: copy('footer.defaultTranslation'),
     translations: site.quran.translations,
     defaultTranslationId: site.quran.translationId,
