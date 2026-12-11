@@ -63,7 +63,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] V3 paintings (22 scene pairs), Round 11 brand mark/icons/manifest/share images, Round 12 SVG calligraphy masks & star avatar, and polish pass (D-070 to D-074)
 - [x] Explore hub (`/explore`, 5-tab phone nav, D-096) and They Ask You… (`/they-ask`, `#tafsir-N` deep link, D-097)
 - [x] Onboarding (✂ down to one screen): `/welcome`, three starts, the reader's one-time tip (D-101 to D-104)
-- [x] Recite (`/recite`, D-110 to D-112): on-device Find a verse with its story, and Practise (hifz) with hidden words, gentle slip marking, stuck hint and summary
+- [x] Recite (`/recite` and `/recite/mushaf`, D-110 to D-115): on-device Find a verse with its story, Practise (hifz) with hidden words and gentle slip marking, and 604-page Madani mushaf book that turns pages as you recite
 - [ ] ✂ Wrapped
 - [ ] Full pass: axe, keyboard, mobile 390, reduced motion, Lighthouse
 - [ ] README screenshots + GIF, the demo video (≤ 4 min), release notes

@@ -630,3 +630,21 @@ Ayah marks and joining across coloured spans were fine. **What QF sends:** on wo
 **Decision:** Practise mode defaults to "Hide everything" (blurred words with `aria-hidden` and a per-verse `"Verse N, hidden"` label), with "First word" and "Show everything" options, a 4-second stuck hint at 40% opacity on `expected`, and a quiet skipped-passage pill. Slips are marked only on Tilawa `checker` events with `state: 'confirmed'` (soft amber underline + revealed word, never red, never sound, never shake) and cleared on `state: 'resolved'`; `suspected` is never shown. Practice history is stored in its own zod-validated `localStorage` module (`lib/recite/practice-log.ts`, key `rv:v1:recite-practice-log`) rather than modifying `lib/progress/local-store.ts`. When signed in, the end-of-session summary offers "Save to Quran ID" using `ProgressStore.saveSession` (furthest verse) and `setBookmark` (each verse to review).
 
 **Why:** keeps hifz feedback calm and respectful, avoids false-positive flicker from `suspected` events, and avoids merge conflicts with `feat/qf-sync`. **Revisit when:** Quran Foundation adds a dedicated hifz/memorisation sync endpoint.
+
+### D-113 · 2026-12-11 · Self-host ONNX Runtime WASM/MJS; no third-party scripts from tilawa.dev
+
+**Decision:** `ort-wasm-simd-threaded.wasm` and `ort-wasm-simd-threaded.mjs` (onnxruntime-web 1.30.0, ~14 MB total, under Cloudflare Workers' 25 MiB static asset limit) are self-hosted in `public/ort/1.30.0/` and passed via `wasmPaths: '/ort/1.30.0/'` to `createTilawa`. `https://tilawa.dev` is removed from `script-src` and kept in `connect-src` only (for sha256-verified model and reference data downloads). `script-src` keeps `'wasm-unsafe-eval'` and `blob:` (for Tilawa's AudioWorklet).
+
+**Why:** running third-party JavaScript from another origin weakens CSP; self-hosting the pinned runtime eliminates remote code execution while keeping model weights cached from tilawa.dev with integrity checks. **Revisit when:** `onnxruntime-web` is upgraded (update `public/ort/<version>/` alongside it).
+
+### D-114 · 2026-12-11 · 604-page Madani mushaf (`/recite/mushaf`) from QF `mushaf=2`
+
+**Decision:** `/recite/mushaf` renders the 604-page 15-line KFGQPC Hafs Madani mushaf using our self-hosted `quranHafs` font (`app/fonts.ts`, no per-page QCF fonts) and a new `GET /api/mushaf/[page]` route (1–604, gated in `proxy.ts`, `force-dynamic`, `Cache-Control: public, max-age=86400`, no KV, uncached 502 on QF errors). The route queries QF's `/content/api/v4/verses/by_page/{page}` with `mushaf=2` and `word_fields=text_qpc_hafs,line_number,page_number`, verified on pages 1, 2, 3, 50, 106, 187, 507, and 604. Pure `buildMushafPageLines` derives surah header and bismillah lines from empty line numbers before each surah's first ayah (including page 507's L1 bismillah where Surah 47's header sits on page 506 L15, and Surah 1/9 with no separate bismillah). Last visited page is persisted in `localStorage` (`rv:v1:mushaf-last-page`).
+
+**Why:** keeps Quran text 100% QF-sourced, matches the printed 15-line Madani layout accurately, avoids per-page font downloads, and uses zero KV writes. **Revisit when:** QF exposes explicit header/bismillah line metadata in `verses/by_page`.
+
+### D-115 · 2026-12-11 · Recite in desktop nav; phone keeps 5-tab bar + top-bar mic button
+
+**Decision:** `recite` is added to `content/site.json` → `nav` between Journey and Explore (with `children: ['/recite/mushaf']` for active state). Desktop shows Recite as a normal nav link and hides the top-bar mic icon button; phones keep the 5-tab bottom bar (excluding `recite`) and use the top-bar mic button. `/recite` is redesigned in the site's veiled-text (`Moment` + `AmbientPlayer`) and painted-card (`ExploreGrid`) language: a 120 px gold mic orb whose ring becomes a circular download progress ring, veiled left-aligned Found/Summary screens, and a right-docked Practise sheet.
+
+**Why:** makes Recite a first-class destination on desktop without crowding the 5-tab phone bar, and aligns every Recite screen with the rest of The Revelation. **Revisit when:** the phone navigation architecture changes.

@@ -6,10 +6,11 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
-- **Recite** (`/recite`, D-110 to D-112). On-device Quran recitation powered by Tilawa (`@tilawa/core` + `onnxruntime-web`, `telemetry: false`); audio never leaves the device.
-  - **Find a verse:** tap the mic and recite anything; shows the QF verse with word highlight, its revelation story strip (place, era, revelation order, story excerpt), crossfades to that surah's scene, and lets you keep reciting, read its story, open it in the reader or bookmark it.
-  - **Practise (hifz):** pick any surah and verse range, choose Hide everything, First word or Show everything, get gentle amber underlines on confirmed slips (cleared on self-correction), a 4 s stuck hint, a skipped-verse pill, and a session summary with Practise the slips and Save to Quran ID (when signed in).
-  - **Entry points:** mic button in the nav bar, "Recite instead" in the ⌘K search palette, a 5th Recite card on `/explore`, and "Practise from here" in the reader's verse `⋯` menu.
+- **Recite** (`/recite` and `/recite/mushaf`, D-110 to D-115). On-device Quran recitation powered by Tilawa (`@tilawa/core` + self-hosted `onnxruntime-web` WASM/MJS under `/ort/1.30.0/`, `telemetry: false`); audio never leaves the device and no third-party scripts run from tilawa.dev.
+  - **Find a verse:** 120 px gold mic orb with circular download progress ring; veiled Moment-style Found screen with the QF verse, gold word highlight, revelation story strip, and crossfaded surah scene.
+  - **Practise (hifz):** right-docked glass sheet (bottom sheet on mobile) with searchable Arabic surahs, from–to steppers, Hide everything / First word / Show everything, gentle amber underlines on confirmed slips, 4 s stuck hint, skipped-verse pill, and veiled session summary with Practise the slips and Save to Quran ID (when signed in).
+  - **Mushaf (`/recite/mushaf`):** 604-page 15-line Madani mushaf in warm ivory paper, navy ink, and gold double rules (two-page RTL spread at ≥1100 px, single page on smaller screens), 3D page turns, verse-end marker popover (Open in reader, Tafsir, Bookmark, Read its story), veiled surah-context pill above the book, live recitation auto-turn & word highlight, Hide words mode, and last-page memory.
+  - **Entry points:** Recite nav link on desktop (top-bar mic button on phones, keeping the 5-tab bar), "Recite instead" in the ⌘K search palette, a 5th Recite card on `/explore`, and "Practise from here" in the reader's verse `⋯` menu.
   - **Privacy & Sources:** Privacy explains on-device audio processing and one-time model download from tilawa.dev; Sources credits Tilawa (MIT; models CC BY 4.0; Tanzil reference).
 
 ### Changed
