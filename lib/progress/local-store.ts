@@ -65,6 +65,7 @@ const prefsSchema = z.object({
 
 const verseKey = z.string().refine((key) => parseVerseKey(key) !== null);
 const surahNumber = z.number().int().min(1).max(SURAH_COUNT);
+const ayahNumber = z.number().int().min(1);
 const JUZ_COUNT = 30;
 const juzNumber = z.number().int().min(1).max(JUZ_COUNT);
 // Strict, so `new Date(value)` is always valid wherever the UI reads these times.
@@ -202,6 +203,10 @@ export function createLocalStore(source: StorageSource): ProgressStore {
       loadEntries('juz', isoTime).filter(([key]) => juzNumber.safeParse(Number(key)).success),
     );
   const loadMoments = () => loadItems('moments', surahNumber);
+  const loadSurahPositions = () =>
+    Object.fromEntries(
+      loadEntries('surahPositions', ayahNumber).filter(([key]) => surahNumber.safeParse(Number(key)).success),
+    );
   const loadPrefs = (): ReaderPrefs => load('prefs', prefsSchema, DEFAULT_PREFS);
 
   return {
@@ -298,6 +303,15 @@ export function createLocalStore(source: StorageSource): ProgressStore {
     async markMomentSeen(surah) {
       if (!surahNumber.safeParse(surah).success) return;
       save('moments', unique([...loadMoments(), surah]));
+    },
+    async getSurahPositions() {
+      return Object.fromEntries(
+        Object.entries(loadSurahPositions()).map(([key, ayah]) => [Number(key), ayah]),
+      );
+    },
+    async saveSurahPosition(surah, ayah) {
+      if (!surahNumber.safeParse(surah).success || !ayahNumber.safeParse(ayah).success) return;
+      save('surahPositions', { ...loadSurahPositions(), [surah]: ayah });
     },
   };
 }

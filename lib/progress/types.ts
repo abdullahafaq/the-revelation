@@ -80,4 +80,7 @@ export interface ProgressStore {
   setPrefs(patch: Partial<ReaderPrefs>): Promise<ReaderPrefs>;
   getSeenMoments(): Promise<number[]>;
   markMomentSeen(surah: number): Promise<void>;
+  /** Last ayah reached per surah on this device (surah number → ayah number, D-132). */
+  getSurahPositions(): Promise<Record<number, number>>;
+  saveSurahPosition(surah: number, ayah: number): Promise<void>;
 }

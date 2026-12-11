@@ -273,6 +273,8 @@ export function createQuranIdStore({
     getReadJuz: () => local.getReadJuz(),
     markJuzRead: (juz) => local.markJuzRead(juz),
     unmarkJuzRead: (juz) => local.unmarkJuzRead(juz),
+    getSurahPositions: () => local.getSurahPositions(),
+    saveSurahPosition: (surah, ayah) => local.saveSurahPosition(surah, ayah),
     async hasAccountGoal() {
       return (await call('/api/user/goal', goalAnswer)).hasGoal;
     },

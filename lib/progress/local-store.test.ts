@@ -442,3 +442,22 @@ describe('ambientBackground pref', () => {
     expect(parsed.theme).toBe('night');
   });
 });
+
+describe('surahPositions', () => {
+  it('stores and reads last ayah per surah, ignoring invalid entries', async () => {
+    const storage = new FakeStorage();
+    const store = createLocalStore(storage);
+    expect(await store.getSurahPositions()).toEqual({});
+
+    await store.saveSurahPosition(18, 45);
+    await store.saveSurahPosition(2, 255);
+    await store.saveSurahPosition(0, 5);
+    await store.saveSurahPosition(115, 5);
+    await store.saveSurahPosition(18, 0);
+
+    expect(await store.getSurahPositions()).toEqual({ 18: 45, 2: 255 });
+
+    storage.setItem(PROGRESS_KEYS.surahPositions, JSON.stringify({ '18': 45, '999': 10, '2': -3 }));
+    expect(await store.getSurahPositions()).toEqual({ 18: 45 });
+  });
+});

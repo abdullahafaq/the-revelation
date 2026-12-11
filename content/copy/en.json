@@ -338,6 +338,7 @@
     "eraMadani": "Madani",
     "translationAria": "Translation: {translation}. Change",
     "continueFrom": "Continue from {key} →",
+    "continueAt": "Continue at {key}",
     "ayahAria": "{surah}, ayah {n}",
     "playAyahAria": "Play {key}",
     "pauseAyahAria": "Pause {key}",

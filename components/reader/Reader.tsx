@@ -111,6 +111,9 @@ function prefersReducedMotion(): boolean {
 }
 
 /** The surah reader: everything below the site nav that reacts to the reader. */
+/** How long the per-surah resume chip stays visible before hiding itself (D-132). */
+const RESUME_CHIP_MS = 8000;
+
 export function Reader({ data, t }: ReaderProps) {
   const { surah } = data;
   const router = useRouter();
@@ -180,6 +183,11 @@ export function Reader({ data, t }: ReaderProps) {
   // Where the list last loaded from, so taps made on this device while the account loaded follow it.
   const loadedFrom = useRef<BookmarkHome | null>(null);
   const [lastSession, setLastSession] = useState<ReadingSession | null>(null);
+  const [savedSurahAyah, setSavedSurahAyah] = useState<number | null>(null);
+  const [resumeDismissed, setResumeDismissed] = useState(false);
+  const [hasInitialHash] = useState(() =>
+    typeof window !== 'undefined' ? window.location.hash.length > 1 : false,
+  );
   const [readMap, setReadMap] = useState<Record<number, string>>({});
   const [goal, setGoal] = useState<Goal | null>(null);
   const read = readMap[surah.number] !== undefined;
@@ -311,20 +319,22 @@ export function Reader({ data, t }: ReaderProps) {
       store.getLastSession().catch(() => null),
       store.getReadSurahs(),
       store.getGoal(),
-    ]).then(([savedPrefs, savedBookmarks, session, readSurahs, savedGoal]) => {
+      store.getSurahPositions().catch((): Record<number, number> => ({})),
+    ]).then(([savedPrefs, savedBookmarks, session, readSurahs, savedGoal, positions]) => {
       if (!live) return;
       // The Moment never opens by itself (D-120): every surah has one, and opening it on each first visit got in the way of reading.
       setPrefs(savedPrefs);
       setPrefsLoaded(true);
       setBookmarks(mergeLoaded(savedBookmarks, touched.current));
       setLastSession(session);
+      setSavedSurahAyah(positions[surah.number] ?? null);
       setReadMap(readSurahs);
       setGoal(savedGoal);
     });
     return () => {
       live = false;
     };
-  }, [store, home]);
+  }, [store, home, surah.number]);
 
   // The Moment's "listen for" ayah may sit past the first 50; fetch its page while the Moment opens.
   const highlightAyah = data.story.moment ? (parseVerseKey(data.story.moment.highlight)?.from ?? null) : null;
@@ -340,6 +350,7 @@ export function Reader({ data, t }: ReaderProps) {
       store
         .saveSession({ surah: surah.number, ayah: current, at: new Date().toISOString() })
         .catch(() => undefined);
+      store.saveSurahPosition(surah.number, current).catch(() => undefined);
     }, SESSION_DWELL_MS);
     return () => window.clearTimeout(timer);
   }, [current, store, surah.number]);
@@ -671,14 +682,22 @@ export function Reader({ data, t }: ReaderProps) {
     return () => window.clearTimeout(followTimer.current);
   }, [followAyah, followImmediate]);
 
+  const candidateResumeAyah =
+    savedSurahAyah && savedSurahAyah > 1
+      ? savedSurahAyah
+      : lastSession && lastSession.surah === surah.number && lastSession.ayah > 1
+        ? lastSession.ayah
+        : null;
   const resumeAyah =
-    lastSession &&
-    lastSession.surah === surah.number &&
-    lastSession.ayah > 1 &&
-    !read &&
-    prefs.mode === 'verse'
-      ? lastSession.ayah
+    !hasInitialHash && !resumeDismissed && candidateResumeAyah !== null && !read && prefs.mode === 'verse'
+      ? candidateResumeAyah
       : null;
+
+  useEffect(() => {
+    if (resumeAyah === null) return;
+    const timer = window.setTimeout(() => setResumeDismissed(true), RESUME_CHIP_MS);
+    return () => window.clearTimeout(timer);
+  }, [resumeAyah]);
 
   // Ambient mode: continuation handoff on mount, sync with playing ayah, open/exit/step handlers.
   const ambientHandoffChecked = useRef(false);
@@ -819,8 +838,11 @@ export function Reader({ data, t }: ReaderProps) {
           resumeAyah === null
             ? null
             : {
-                label: fill(t.surah.continueFrom, { key: `${surah.number}:${resumeAyah}` }),
-                onResume: () => void scrollToAyah(resumeAyah),
+                label: fill(t.surah.continueAt, { key: `${surah.number}:${resumeAyah}` }),
+                onResume: () => {
+                  setResumeDismissed(true);
+                  void scrollToAyah(resumeAyah);
+                },
               }
         }
       />

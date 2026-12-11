@@ -11,4 +11,5 @@ export const PROGRESS_KEYS = {
   goal: 'rv:v1:goal',
   juz: 'rv:v1:juz',
   moments: 'rv:v1:moments',
+  surahPositions: 'rv:v1:positions',
 } as const;

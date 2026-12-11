@@ -732,3 +732,7 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 ### D-131 · 2026-12-11 · Keep the screen awake while the mushaf is open and release wake lock on hide
 
 **Decision:** `MushafClient` holds `useWakeLock(true)` while open (in addition to `ReciteClient` holding it while listening), and `useWakeLock` (`lib/reader/use-wake-lock.ts`) explicitly releases the sentinel when `document.visibilityState === 'hidden'` and re-acquires when visible again. **Why:** reading or reciting from the mushaf without touching the screen shouldn't let the phone dim and lock. **Revisit when:** users ask for a toggle to disable wake lock.
+
+### D-132 · 2026-12-11 · Per-surah resume position on device
+
+**Decision:** extended `ProgressStore` (`lib/progress/keys.ts` → `rv:v1:positions`, `local-store.ts`, `quran-id-store.ts`) with `getSurahPositions()` and `saveSurahPosition(surah, ayah)` on-device, saved alongside `saveSession` after dwelling on an ayah. When a surah is opened without a URL hash, `Reader` shows the quiet hero chip "Continue at {surah}:{ayah}" (`surah.continueAt`), scrolling to that ayah on click and auto-hiding after use or 8 s. **Why:** readers often dip into a short surah (e.g. Al-Mulk) in between reading a long one (e.g. Al-Kahf) without wanting to lose their place in either. **Revisit when:** Quran ID supports per-surah bookmarks/positions.
