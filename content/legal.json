@@ -60,9 +60,10 @@
       "id": "analytics",
       "heading": "6. Analytics",
       "paragraphs": [
-        "We use Google Analytics 4, loaded through Google Tag Manager, to understand how many people visit the Site and which pages they read. It sets first-party cookies (named _ga and _ga_*), and Google receives the pages you view, how you arrived, an approximate location derived from your IP address, and your browser and device type.",
+        "We use Google Analytics 4, loaded through Google Tag Manager, to understand how many people visit the Site and which pages they read. When it runs, it sets first-party cookies (named _ga and _ga_*), and Google receives the pages you view, how you arrived, an approximate location derived from your IP address, and your browser and device type.",
+        "If your device is set to a time zone in Europe (including the EU, the EEA, the United Kingdom and Switzerland), we ask first: Google Analytics does not load until you choose Allow, and nothing is sent if you choose Decline. Elsewhere it loads by default. Wherever you are, you can change your choice at any time with Cookie settings on this page; choosing Decline also removes the _ga cookies already set.",
         "Advertising features, ads personalisation and Google signals are turned off. We never send Google your notes, bookmarks, reading history, recitation or Quran ID details.",
-        "Google processes this data as described in its own privacy policy. You can block it with a content blocker, your browser's tracking protection, or the Google Analytics opt-out browser add-on. The Site works fully either way."
+        "Google processes this data as described in its own privacy policy. You can also block it with a content blocker, your browser's tracking protection, or the Google Analytics opt-out browser add-on. The Site works fully either way."
       ]
     },
     {
@@ -89,15 +90,17 @@
         "rv_session: keeps you signed in with Quran ID. Strictly necessary for that feature, encrypted and httpOnly. Up to 30 days.",
         "rv_login: protects the sign-in flow against forgery. Strictly necessary, httpOnly. 10 minutes.",
         "rv_flash: shows a one-time message after you sign in or out. Strictly necessary. Removed once shown.",
-        "_ga and _ga_*: Google Analytics, as described in section 6. Up to the period set by Google Analytics, typically 2 years."
+        "_ga and _ga_*: Google Analytics, as described in section 6, set only when analytics is allowed. Up to the period set by Google Analytics, typically 2 years."
       ],
-      "after": ["Local storage and the browser cache are used as described in sections 3 and 4."]
+      "after": [
+        "Local storage and the browser cache are used as described in sections 3 and 4. Your analytics choice is kept in local storage (rv:v1:consent) so we don't ask again."
+      ]
     },
     {
       "id": "legal-bases",
       "heading": "9. Legal bases for processing",
       "paragraphs": [
-        "Where the EU or UK General Data Protection Regulation applies, we rely on: our legitimate interests in operating, securing and improving a free public website (hosting, security logs and analytics); the performance of the service you ask for (Quran ID features when you choose to sign in); and your consent where the law requires it, which you can withdraw at any time without affecting the Site's other features."
+        "Where the EU or UK General Data Protection Regulation applies, we rely on: our legitimate interests in operating and securing a free public website (hosting and security logs); the performance of the service you ask for (Quran ID features when you choose to sign in); and your consent for analytics, which you can withdraw at any time with Cookie settings, without affecting the Site's other features."
       ]
     },
     {

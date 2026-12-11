@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CookieSettingsButton } from '@/components/consent/CookieSettingsButton';
 import { StaticDoc } from '@/components/static/StaticDoc';
 import styles from '@/components/static/StaticDoc.module.css';
 import { copy } from '@/lib/content/copy';
@@ -58,6 +59,7 @@ export default function PrivacyPage() {
           <Section key={section.id} prefix="privacy" section={section} />
         ))}
         <div className={styles.links}>
+          <CookieSettingsButton label={copy('privacy.cookieSettings')} />
           <Link href={profileHref('settings')}>{copy('privacy.settingsLinkLabel')}</Link>
           <a href={mailto}>{copy('privacy.contactLinkLabel', { email: legal.contactEmail })}</a>
         </div>
