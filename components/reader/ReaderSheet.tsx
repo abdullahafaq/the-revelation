@@ -218,6 +218,41 @@ export function ReaderSheet({
         </div>
       </>
     );
+  } else if (view?.kind === 'compare') {
+    const { ayah } = view;
+    const key = `${surah.number}:${ayah}`;
+    const verse = verses.find((v) => v.number === ayah) ?? null;
+    title = fill(s.sheetTitleCompare, { key });
+    const step = (dir: 1 | -1) => {
+      const next = ayah + dir;
+      if (next < 1 || next > surah.versesCount) return;
+      void ensureLoaded(next);
+      onView({ kind: 'compare', ayah: next });
+    };
+    footer = (
+      <div className={styles.steps}>
+        <button type="button" className={styles.step} onClick={() => step(-1)} aria-disabled={ayah === 1}>
+          {s.sheetPreviousVerse}
+        </button>
+        <button
+          type="button"
+          className={styles.step}
+          onClick={() => step(1)}
+          aria-disabled={ayah === surah.versesCount}
+        >
+          {s.sheetNextVerse}
+        </button>
+      </div>
+    );
+    body = (
+      <ComparePanel
+        key={key}
+        verseKey={key}
+        fallbackArabic={verse?.text ?? null}
+        t={s}
+        loadingLabel={t.common.loading}
+      />
+    );
   }
 
   return (
@@ -233,9 +268,11 @@ export function ReaderSheet({
       scrollKey={
         view?.kind === 'verse'
           ? `${view.ayah}:${view.tab}`
-          : view?.kind === 'verse-story'
-            ? `story:${view.index}`
-            : (view?.kind ?? '')
+          : view?.kind === 'compare'
+            ? `compare:${view.ayah}`
+            : view?.kind === 'verse-story'
+              ? `story:${view.index}`
+              : (view?.kind ?? '')
       }
     >
       <div className={styles.body}>{body}</div>
@@ -705,6 +742,85 @@ function WordsPanel({
           );
         })}
       </ol>
+    </>
+  );
+}
+
+interface CompareResponse {
+  key: string;
+  arabic: string;
+  translations: { id: number; name: string; text: string }[];
+}
+
+function ComparePanel({
+  verseKey,
+  fallbackArabic,
+  t,
+  loadingLabel,
+}: {
+  verseKey: string;
+  fallbackArabic: string | null;
+  t: ReaderCopy['surah'];
+  loadingLabel: string;
+}) {
+  const [state, setState] = useState<
+    { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: CompareResponse }
+  >({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    void attempt;
+    const controller = new AbortController();
+    setState({ status: 'loading' });
+    fetch(`/api/translations/${encodeURIComponent(verseKey)}`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error('bad status');
+        return res.json() as Promise<CompareResponse>;
+      })
+      .then((data) => setState({ status: 'ready', data }))
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        setState({ status: 'error' });
+      });
+    return () => controller.abort();
+  }, [verseKey, attempt]);
+
+  const arabic = state.status === 'ready' ? state.data.arabic : fallbackArabic;
+
+  return (
+    <>
+      {arabic ? (
+        <div className={styles.verse}>
+          <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
+            {arabic}
+          </p>
+        </div>
+      ) : null}
+      {state.status === 'loading' ? (
+        <div className={styles.compareList} role="status" aria-label={loadingLabel}>
+          <Skeleton width="100%" height={76} />
+          <Skeleton width="100%" height={76} />
+          <Skeleton width="100%" height={76} />
+        </div>
+      ) : state.status === 'error' ? (
+        <div className={styles.empty}>
+          <p>{t.compareError}</p>
+          <Button variant="glass" onClick={() => setAttempt((n) => n + 1)}>
+            {t.compareRetry}
+          </Button>
+        </div>
+      ) : (
+        <div className={styles.compareList}>
+          {state.data.translations.map((item) => (
+            <article key={item.id} className={styles.compareCard}>
+              <p className={styles.compareLabel}>{item.name}</p>
+              <p translate="no" className={`${styles.compareText} notranslate`}>
+                {item.text}
+              </p>
+            </article>
+          ))}
+        </div>
+      )}
     </>
   );
 }

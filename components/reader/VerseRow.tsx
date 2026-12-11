@@ -19,6 +19,8 @@ export interface VerseActions {
   share(verse: Verse): void;
   /** Opens the side sheet on this verse at one tab. */
   sheet(key: string, tab: SheetTab): void;
+  /** Opens Compare translations in the side sheet / study panel. */
+  compare?(key: string): void;
   story(index: number): void;
   word(verse: Verse, position: number): void;
 }
@@ -102,6 +104,15 @@ export const VerseRow = memo(function VerseRow({
           : []),
         { label: t.menuCopyWithTranslation, icon: 'copy', onSelect: () => actions.copy(verse, true) },
         { label: t.menuGoToTafsir, icon: 'tafsir', onSelect: () => actions.sheet(key, 'tafsir') },
+        ...(actions.compare
+          ? [
+              {
+                label: t.menuCompareTranslations,
+                icon: 'words' as const,
+                onSelect: () => actions.compare?.(key),
+              },
+            ]
+          : []),
         {
           label: t.menuPractiseFromHere,
           icon: 'mic',

@@ -10,7 +10,8 @@ export type StudyPanelView =
   | { kind: 'verse-story'; index: number }
   | { kind: 'info' }
   /** `toNote`: arrived from a #note-N link ("Write about this ayah"), so bring the note box into view. */
-  | { kind: 'verse'; ayah: number; tab: SheetTab; toNote?: boolean; focusWord?: number };
+  | { kind: 'verse'; ayah: number; tab: SheetTab; toNote?: boolean; focusWord?: number }
+  | { kind: 'compare'; ayah: number };
 
 export interface StudyPanelState {
   view: StudyPanelView | null;
@@ -22,7 +23,7 @@ export function isVerseView(view: StudyPanelView | null): view is Extract<StudyP
 }
 
 export function isDockedPanel(view: StudyPanelView | null, open: boolean, wide: boolean): boolean {
-  return open && wide && isVerseView(view);
+  return open && wide && (view?.kind === 'verse' || view?.kind === 'compare');
 }
 
 /** Opens or updates the verse panel in place without stacking or reopening. */

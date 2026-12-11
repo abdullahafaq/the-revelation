@@ -105,6 +105,7 @@
       { "id": 84, "name": "T. Usmani" },
       { "id": 203, "name": "Hilali & Khan" }
     ],
+    "compareTranslations": [20, 85, 84],
     "tafsirId": 169,
     "defaultReciterId": 7,
     "hiddenReciters": [158],

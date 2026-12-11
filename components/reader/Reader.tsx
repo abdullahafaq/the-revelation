@@ -517,6 +517,11 @@ export function Reader({ data, t }: ReaderProps) {
       setAaOpen(false);
       setSheet(openVerseTab(Number(key.split(':')[1]), tab));
     },
+    compare: (key) => {
+      recordManualPick();
+      setAaOpen(false);
+      setSheet({ view: { kind: 'compare', ayah: Number(key.split(':')[1]) }, open: true });
+    },
     story: (index) => openSheet({ kind: 'verse-story', index }),
     word: (verse, position) => {
       playWord(verse, position);
@@ -536,6 +541,7 @@ export function Reader({ data, t }: ReaderProps) {
       copy: (verse, translation) => latest.current.copy(verse, translation),
       share: (verse) => latest.current.share(verse),
       sheet: (key, tab) => latest.current.sheet(key, tab),
+      compare: (key) => latest.current.compare?.(key),
       story: (index) => latest.current.story(index),
       word: (verse, position) => latest.current.word(verse, position),
     }),

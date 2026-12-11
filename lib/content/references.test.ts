@@ -72,6 +72,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         reciteWaitAyahs: ['1:1'],
         mushafBackdrops: [{ id: 'day', image: 'scene.a' }],
         translations: [{ id: 1, name: 'T' }],
+        compareTranslations: [1],
         tafsirId: 1,
         defaultReciterId: 1,
         hiddenReciters: [],

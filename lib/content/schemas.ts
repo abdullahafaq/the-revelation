@@ -78,6 +78,8 @@ export const siteSchema = z.strictObject({
         .refine((list) => new Set(list.map((t) => t.id)).size === list.length, {
           message: 'translation ids must be unique',
         }),
+      /** Ordered translation ids shown in "Compare translations" (D-139). */
+      compareTranslations: z.array(z.int().positive()).min(1).default([20, 85, 84]),
       /** An id from QF /resources/tafsirs. */
       tafsirId: z.int().positive(),
       /** A chapter-reciter id (QF /resources/chapter_reciters, not /resources/recitations). */
