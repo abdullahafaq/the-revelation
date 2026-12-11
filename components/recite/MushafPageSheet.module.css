@@ -130,11 +130,11 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.14em;
+  gap: 0.1em;
   margin: 0;
   color: var(--mushaf-ink);
   font-family: var(--font-quran);
-  font-size: clamp(15px, 2.25vh, 24px);
+  font-size: clamp(13px, 1.95vh, 20px);
   font-weight: var(--weight-regular);
   line-height: 1.55;
   white-space: nowrap;
@@ -144,6 +144,7 @@
   justify-content: center;
   gap: 0.3em;
   flex-wrap: wrap;
+  font-size: clamp(16px, 2.3vh, 24px);
   white-space: normal;
 }
 

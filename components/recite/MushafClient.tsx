@@ -682,6 +682,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
               type="button"
               className={styles.capBtn}
               aria-pressed={hideWords}
+              aria-label={hideWords ? copy.mushafShowWords : copy.mushafHideWords}
               data-active={hideWords || undefined}
               onClick={() => setHideWords((h) => !h)}
             >
