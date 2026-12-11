@@ -22,6 +22,7 @@ const PATHS = {
   reflections: 'M5 5h14v10H9l-4 4z',
   words: 'M4 6h7v5H4z M13 6h7v5h-7z M4 13h7v5H4z M13 13h7v5h-7z',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  folder: 'M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z',
   close: 'M6 6l12 12M18 6L6 18',
   left: 'M15 5l-7 7 7 7',
   right: 'M9 5l7 7-7 7',
@@ -36,6 +37,7 @@ const PATHS = {
   // The reader (Surah board): write a note, report an error, reading settings, repeat.
   pen: 'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',
   flag: 'M5 21V4 M5 4h11l-2 4 2 4H5',
+  external: 'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6',
   aa: 'M3 19l5-13 5 13 M4.8 14.5h6.4 M15 19v-6.5a3 3 0 0 1 6 0V19 M21 15.5h-5',
   repeat: 'M17 2l3 3-3 3 M4 11V9a4 4 0 0 1 4-4h12 M7 22l-3-3 3-3 M20 13v2a4 4 0 0 1-4 4H4',
   story: 'M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z',

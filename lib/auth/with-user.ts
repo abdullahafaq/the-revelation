@@ -26,6 +26,8 @@ function finish(response: Response, cookie: string | null): Response {
 function failure(error: unknown): Response {
   // A revoked token: the store treats it as a failed refresh and signs out after one retry.
   if (error instanceof QfError && error.kind === 'auth') return json({ error: 'refresh_failed' }, 401);
+  // A session from before the reader granted a newer scope (folders): signing in again fixes it.
+  if (error instanceof QfError && error.kind === 'forbidden') return json({ error: 'needs_consent' }, 403);
   if (error instanceof QfError) {
     const where = { kind: error.kind, status: error.status, path: error.path };
     // Where a QF body broke its schema, paths and codes only, so a live check can say what changed.

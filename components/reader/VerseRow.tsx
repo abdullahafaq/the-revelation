@@ -13,6 +13,8 @@ import styles from './VerseRow.module.css';
 export interface VerseActions {
   play(key: string): void;
   bookmark(key: string): void;
+  /** Opens Save to a folder on this verse (signed in with Quran ID only). */
+  file(key: string): void;
   copy(verse: Verse, withTranslation: boolean): void;
   share(verse: Verse): void;
   /** Opens the side sheet on this verse at one tab. */
@@ -26,7 +28,10 @@ interface VerseRowProps {
   surahName: string;
   t: ReaderCopy['surah'];
   reportHref: string;
+  quranComVerseUrl: string;
   bookmarked: boolean;
+  /** Whether Save to a folder is offered: folders are quran.com collections, so Quran ID only. */
+  canFile: boolean;
   /** 'playing' while the recitation is on this verse, 'paused' when it stopped here. */
   audio: 'playing' | 'paused' | null;
   activeWord: number | null;
@@ -41,7 +46,9 @@ export const VerseRow = memo(function VerseRow({
   surahName,
   t,
   reportHref,
+  quranComVerseUrl,
   bookmarked,
+  canFile,
   audio,
   activeWord,
   wordByWord,
@@ -63,8 +70,16 @@ export const VerseRow = memo(function VerseRow({
   ];
   const items: VerseMenuItem[] = [
     ...narrowItems,
+    ...(canFile
+      ? [{ label: t.menuSaveToFolder, icon: 'folder' as const, onSelect: () => actions.file(key) }]
+      : []),
     { label: t.menuCopyWithTranslation, icon: 'copy', onSelect: () => actions.copy(verse, true) },
     { label: t.menuGoToTafsir, icon: 'tafsir', onSelect: () => actions.sheet(key, 'tafsir') },
+    {
+      label: t.menuOpenOnQuranCom,
+      icon: 'external',
+      href: fill(quranComVerseUrl, { surah: key.slice(0, key.indexOf(':')), ayah: verse.number }),
+    },
     { label: t.menuReportError, icon: 'flag', href: reportHref },
   ];
 

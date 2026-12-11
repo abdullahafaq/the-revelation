@@ -137,5 +137,6 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
         : null,
     },
     reportHref: getReportHref(),
+    quranComVerseUrl: getSite().quran.quranComVerseUrl,
   };
 });

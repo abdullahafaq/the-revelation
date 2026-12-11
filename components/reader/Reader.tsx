@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { FolderPicker } from '@/components/folders/FolderPicker';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useToast } from '@/components/ui/Toast';
 import { consumeCoachTip } from '@/lib/onboarding/coach-tip';
@@ -112,7 +113,9 @@ export function Reader({ data, t }: ReaderProps) {
   const { surah } = data;
   const router = useRouter();
   const store = useProgress();
-  const { local } = useSyncStores();
+  const { local, quranId } = useSyncStores();
+  // The verse being filed into a folder, while Save to a folder is open.
+  const [filing, setFiling] = useState<string | null>(null);
   const home: BookmarkHome = store === local ? 'device' : 'account';
   const hasMoment = data.story.moment !== null;
   const toast = useToast();
@@ -466,6 +469,7 @@ export function Reader({ data, t }: ReaderProps) {
         },
       );
     },
+    file: (key) => setFiling(key),
     copy: (verse, translation) =>
       void copyText(
         translation ? withTranslation(verse) : withKey(verse),
@@ -501,6 +505,7 @@ export function Reader({ data, t }: ReaderProps) {
     () => ({
       play: (key) => latest.current.play(key),
       bookmark: (key) => latest.current.bookmark(key),
+      file: (key) => latest.current.file(key),
       copy: (verse, translation) => latest.current.copy(verse, translation),
       share: (verse) => latest.current.share(verse),
       sheet: (key, tab) => latest.current.sheet(key, tab),
@@ -882,7 +887,9 @@ export function Reader({ data, t }: ReaderProps) {
                 surahName={surah.name}
                 t={t.surah}
                 reportHref={data.reportHref}
+                quranComVerseUrl={data.quranComVerseUrl}
                 bookmarked={bookmarks.has(verse.key)}
+                canFile={quranId !== null}
                 audio={
                   litKey === verse.key
                     ? recitation.state === 'playing'
@@ -959,6 +966,22 @@ export function Reader({ data, t }: ReaderProps) {
         }
         ensureLoaded={pages.ensureLoaded}
       />
+      {quranId ? (
+        <FolderPicker
+          store={quranId}
+          verseKey={filing}
+          copy={t.folders}
+          onClose={(key) => {
+            setFiling(null);
+            // Filing a verse bookmarks it on quran.com, and taking it out of its last folder can
+            // drop the bookmark: the star follows what the account holds now.
+            quranId.getBookmarks().then(
+              (keys) => setBookmarks((current) => withBookmark(current, key, keys.includes(key))),
+              () => undefined,
+            );
+          }}
+        />
+      ) : null}
       {momentOpen ? (
         <Moment
           data={data}

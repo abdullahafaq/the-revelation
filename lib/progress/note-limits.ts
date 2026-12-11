@@ -14,3 +14,6 @@ export function fitsQuranId(text: string): boolean {
   const length = noteLength(text);
   return length >= NOTE_MIN && length <= NOTE_MAX;
 }
+
+/** quran.com caps a collection name at 255; ours is shorter so a folder fits its chip. */
+export const FOLDER_NAME_MAX = 60;

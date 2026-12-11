@@ -29,6 +29,9 @@ interface BookmarkItemProps {
   track: (key: string, card: Element) => () => void;
   removeFailed: boolean;
   onRemove: (key: string) => void;
+  /** Opens Save to a folder; absent without Quran ID. */
+  onFile?: ((key: string) => void) | undefined;
+  fileAria?: string;
 }
 
 function classes(...names: (string | false | undefined)[]): string {
@@ -83,6 +86,8 @@ export function BookmarkItem({
   track,
   removeFailed,
   onRemove,
+  onFile,
+  fileAria = '',
 }: BookmarkItemProps) {
   const refId = useId();
   const watch = useCallback(
@@ -96,6 +101,16 @@ export function BookmarkItem({
         <span id={refId} className={styles.ref}>
           {fill(copy.ref, { surah: surahName, key: verseKey })}
         </span>
+        {onFile ? (
+          <button
+            type="button"
+            className={styles.remove}
+            aria-label={fill(fileAria, { key: verseKey })}
+            onClick={() => onFile(verseKey)}
+          >
+            <Icon name="folder" size={15} />
+          </button>
+        ) : null}
         <button
           type="button"
           className={styles.remove}
