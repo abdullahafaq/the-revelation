@@ -19,6 +19,7 @@ import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { VersePage } from '@/lib/qf/types';
 import { useWakeLock } from '@/lib/reader/use-wake-lock';
 import type { MushafShellData } from '@/lib/recite/load-mushaf-data';
+import { PLAIN_BACKDROP, readMushafBackdrop, saveMushafBackdrop } from '@/lib/recite/mushaf-backdrop';
 import {
   type BookZoomTransform,
   computeLineZoomTransform,
@@ -71,7 +72,21 @@ interface MushafClientProps {
 }
 
 export function MushafClient({ data, initialPage }: MushafClientProps) {
-  const { surahs, mushafScene, surahStartPages, bismillahText, juzStartPages, copy } = data;
+  const { surahs, backdrops, surahStartPages, bismillahText, juzStartPages, copy } = data;
+  // What sits behind the book: one of the offered paintings or Plain, remembered on this device.
+  const [backdropId, setBackdropId] = useState<string | null>(null);
+  const [backdropOpen, setBackdropOpen] = useState(false);
+  useEffect(() => {
+    setBackdropId(readMushafBackdrop(backdrops.map((b) => b.id)));
+  }, [backdrops]);
+  const chooseBackdrop = (id: string) => {
+    setBackdropId(id);
+    saveMushafBackdrop(id);
+  };
+  const backdropImage =
+    backdropId === PLAIN_BACKDROP
+      ? null
+      : ((backdrops.find((b) => b.id === backdropId) ?? backdrops[0])?.image ?? null);
   const progress = useProgress();
   const toast = useToast();
 
@@ -666,7 +681,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   return (
     <div className={styles.page}>
       <h1 className={styles.srOnly}>{copy.mushafMetaTitle ?? 'Mushaf'}</h1>
-      <ReciteBackdrop image={mushafScene} variant="center" />
+      <ReciteBackdrop image={backdropImage} variant="center" still />
 
       {/* Shared SVG ornament definitions referenced by every mushaf page via <use> and url(#…). */}
       <svg className={styles.svgDefs} aria-hidden="true" focusable="false">
@@ -783,6 +798,14 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       <div className={styles.stage}>
         {/* Slim veiled pill above the book: surah context from content/surahs. */}
         <div className={styles.topRow}>
+          <Link
+            href="/recite"
+            className={`${styles.contextPill} ${styles.backLink}`}
+            aria-label={copy.mushafBackToReciteAria}
+          >
+            <Icon name="left" size={14} />
+            <span className={styles.backLabel}>{copy.mushafBackToRecite}</span>
+          </Link>
           {activeSurahMeta ? (
             <Link href={`/quran/${activeSurahMeta.number}#story`} className={styles.contextPill}>
               <span>
@@ -1024,6 +1047,17 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
             <button
               type="button"
               className={styles.capBtn}
+              aria-expanded={backdropOpen}
+              aria-label={copy.mushafBackdropAria}
+              onClick={() => setBackdropOpen((v) => !v)}
+            >
+              <Icon name="sliders" size={15} />
+              <span className={styles.capLabel}>{copy.mushafBackdrop}</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.capBtn}
               aria-pressed={hideWords}
               aria-label={hideWords ? copy.mushafShowWords : copy.mushafHideWords}
               onClick={() => setHideWords((v) => !v)}
@@ -1036,6 +1070,45 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
           </div>
         </div>
       </div>
+
+      {/* Background picker: the offered paintings and Plain. */}
+      {backdropOpen ? (
+        <div className={styles.popoverBackdrop} onClick={() => setBackdropOpen(false)} aria-hidden="true" />
+      ) : null}
+      {backdropOpen ? (
+        <div className={styles.jumpPopover} role="dialog" aria-label={copy.mushafBackdrop}>
+          <div className={styles.popHead}>
+            <span className={styles.popTitle}>{copy.mushafBackdrop}</span>
+          </div>
+          <div className={styles.swatches} role="radiogroup" aria-label={copy.mushafBackdrop}>
+            {[
+              ...backdrops.map((b) => ({ id: b.id, label: b.label, src: b.image.src })),
+              { id: PLAIN_BACKDROP, label: copy.backdropPlain ?? '', src: null },
+            ].map((option) => {
+              const current = (backdropId ?? backdrops[0]?.id) === option.id;
+              return (
+                // biome-ignore lint/a11y/useSemanticElements: a row of picture swatches, each one choice.
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={current}
+                  className={styles.swatch}
+                  onClick={() => chooseBackdrop(option.id)}
+                >
+                  <span
+                    className={styles.swatchArt}
+                    data-plain={option.src ? undefined : true}
+                    style={option.src ? { backgroundImage: `url(${option.src})` } : undefined}
+                    aria-hidden="true"
+                  />
+                  <span className={styles.swatchLabel}>{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
 
       {/* Jump popover: Surah, Juz, or Page 1–604. */}
       {jumpOpen ? (

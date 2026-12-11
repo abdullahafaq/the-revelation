@@ -1447,6 +1447,10 @@
   --recite-pill-shadow: 0 2px 14px rgb(217 164 65 / 0.34);
   --recite-progress-track: rgb(245 239 228 / 0.22);
   --recite-progress-fill: var(--gold-400);
+  /* Found screen sits on a dark painting: the ayah-end star reads light, like the story page's. */
+  --recite-ayah-mark-fill: var(--story-ayah-mark-fill);
+  --recite-ayah-mark-stroke: var(--story-ayah-mark-stroke);
+  --recite-ayah-mark-ink: var(--on-art);
   --dur-recite-breathe: 3.4s;
   --dur-recite-reveal: 180ms;
   --dur-recite-glide: 160ms;
@@ -1468,6 +1472,11 @@
   --mushaf-ornament-gold: var(--gold-500);
   --mushaf-ornament-gold-deep: var(--gold-600);
   --mushaf-gold-tint: rgb(217 164 65 / 0.14);
+  /* The Plain background behind the mushaf: warm sand, lighter at the centre where the book sits. */
+  /* Recite's footer, on dark glass over its painting. */
+  --recite-footer-bg: rgb(11 13 30 / 0.72);
+  --recite-footer-blur: blur(18px) saturate(110%);
+  --mushaf-plain-bg: radial-gradient(ellipse 70% 70% at 50% 45%, #efe7d7 0%, #e2d6bf 100%);
   --mushaf-band-bg: rgb(217 164 65 / 0.04);
   --mushaf-band-w: 7px;
   --mushaf-corner-size: 18px;
@@ -1708,6 +1717,7 @@
     --ambient-bar-bg: rgb(18 18 22);
     --ambient-veil-blur: none;
     --recite-veil-blur: none;
+    --recite-footer-blur: none;
     --ambient-full-blur: none;
   }
 }
@@ -1719,6 +1729,7 @@
     --ambient-bar-bg: rgb(18 18 22);
     --ambient-veil-blur: none;
     --recite-veil-blur: none;
+    --recite-footer-blur: none;
     --ambient-full-blur: none;
   }
 }

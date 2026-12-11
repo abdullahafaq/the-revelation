@@ -46,6 +46,15 @@
   object-position: 50% 42%;
 }
 
+.breathe[data-still] {
+  animation: none;
+}
+
+/* The mushaf's Plain choice: a calm warm ground, no painting, no veil. */
+.scene[data-plain] {
+  background: var(--mushaf-plain-bg);
+}
+
 @keyframes recite-breathe {
   0%,
   100% {

@@ -89,6 +89,13 @@
   "googleTagId": "GTM-PSSF4LJ2",
   "quran": {
     "translationId": 20,
+    "mushafBackdrops": [
+      { "id": "day", "image": "scene.madinah-golden" },
+      { "id": "morning", "image": "scene.quba-morning" },
+      { "id": "sunrise", "image": "scene.safa-sunrise" },
+      { "id": "dusk", "image": "scene.taif-dusk" },
+      { "id": "night", "image": "scene.makkah-night" }
+    ],
     "reciteWaitAyahs": ["54:17", "73:4", "17:9", "38:29", "15:9", "39:23", "12:2", "2:2"],
     "translations": [
       { "id": 20, "name": "Saheeh International" },

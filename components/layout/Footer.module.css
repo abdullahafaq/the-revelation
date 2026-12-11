@@ -19,6 +19,20 @@
   color: var(--on-dark);
 }
 
+/* Recite's fixed painting sits behind its whole page: lift the footer above it on dark glass, and drop
+   the ivory sunset band, which has no ivory page to fade from here. */
+:global(:root:has([data-recite-scene])) .dusk {
+  display: none;
+}
+
+:global(:root:has([data-recite-scene])) .footer {
+  position: relative;
+  z-index: 1;
+  background: var(--recite-footer-bg);
+  -webkit-backdrop-filter: var(--recite-footer-blur);
+  backdrop-filter: var(--recite-footer-blur);
+}
+
 .painted {
   position: relative;
   background: transparent;

@@ -1,12 +1,13 @@
 import 'server-only';
 import { cache } from 'react';
+import { copyGroup } from '../content/copy.ts';
 import { getImage } from '../content/images.ts';
+import { getSite } from '../content/site.ts';
 import { getVerse } from '../qf/content.ts';
 import { getChapterMeta } from '../quran/chapters.ts';
+import type { ReaderImage } from '../reader/types.ts';
 import { loadReciteData } from './load-recite-data.ts';
 import type { RecitePageData } from './types.ts';
-
-const MUSHAF_BACKDROP_SCENE = 'scene.today-day';
 
 /** Standard 15-line Madani mushaf start page for each of the 30 juz. */
 const JUZ_START_PAGES: readonly number[] = [
@@ -14,7 +15,15 @@ const JUZ_START_PAGES: readonly number[] = [
   462, 482, 502, 522, 542, 562, 582,
 ];
 
+interface MushafBackdrop {
+  id: string;
+  label: string;
+  image: ReaderImage;
+}
+
 export interface MushafShellData extends RecitePageData {
+  /** The paintings a reader can choose behind the book; the first is the default. Plain is extra. */
+  backdrops: MushafBackdrop[];
   /** Starting page (1..604) for each surah, indexed by surah number. */
   surahStartPages: Record<number, number>;
   /** QF's verbatim 1:1 text for Bismillah lines (CLAUDE.md rule 2). */
@@ -28,18 +37,29 @@ export const loadMushafData = cache(async (): Promise<MushafShellData> => {
   for (const ch of getChapterMeta()) {
     surahStartPages[ch.number] = ch.pages[0];
   }
-  const img = getImage(MUSHAF_BACKDROP_SCENE);
+  const copy: Record<string, string | undefined> = copyGroup('recite');
+  const backdrops = getSite().quran.mushafBackdrops.map(({ id, image }) => {
+    const img = getImage(image);
+    return {
+      id,
+      label: copy[`backdrop${id[0]?.toUpperCase() ?? ''}${id.slice(1)}`] ?? id,
+      image: {
+        src: img.src,
+        portrait: img.portrait ?? null,
+        width: img.width,
+        height: img.height,
+        alt: img.alt,
+        focal: img.focal ?? null,
+        base: img.base ?? null,
+      },
+    };
+  });
+  const [first] = backdrops;
+  if (!first) throw new Error('site.quran.mushafBackdrops is empty');
   return {
     ...base,
-    mushafScene: {
-      src: img.src,
-      portrait: img.portrait ?? null,
-      width: img.width,
-      height: img.height,
-      alt: img.alt,
-      focal: img.focal ?? null,
-      base: img.base ?? null,
-    },
+    mushafScene: first.image,
+    backdrops,
     surahStartPages,
     bismillahText: bismillah.text,
     juzStartPages: JUZ_START_PAGES,
