@@ -301,5 +301,29 @@
     "width": 237,
     "height": 48,
     "alt": "Sign in with Quran ID"
+  },
+  "app.screen-today": {
+    "src": "/images/app/screen-today.webp",
+    "width": 585,
+    "height": 1266,
+    "alt": "The Revelation on iPhone showing the Today screen with a painted sky and daily reading card"
+  },
+  "app.screen-kahf": {
+    "src": "/images/app/screen-kahf.webp",
+    "width": 585,
+    "height": 1266,
+    "alt": "The Revelation on iPhone showing Surah Al-Kahf in the reader with Uthmani Arabic and translation"
+  },
+  "app.screen-mushaf": {
+    "src": "/images/app/screen-mushaf.webp",
+    "width": 585,
+    "height": 1266,
+    "alt": "The Revelation on iPhone showing Recite in the 15-line Madani mushaf"
+  },
+  "app.screen-journey": {
+    "src": "/images/app/screen-journey.webp",
+    "width": 585,
+    "height": 1266,
+    "alt": "The Revelation on iPhone showing the 23-year Journey timeline"
   }
 }

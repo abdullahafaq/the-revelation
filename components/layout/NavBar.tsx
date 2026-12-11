@@ -28,7 +28,7 @@ export interface NavItem {
   children?: readonly string[];
 }
 
-export interface ExploreMenuItem {
+interface ExploreMenuItem {
   id: string;
   href: string;
   title: string;

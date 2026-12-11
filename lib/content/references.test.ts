@@ -33,6 +33,7 @@ const landing = (): Landing => ({
   stats: Array.from({ length: 4 }, () => ({ value: 1, label: 'stat' })),
   everyDay: { surah: 93, minutes: 3 },
   ramadan: { nights: 30, tonight: 12 },
+  iphone: { screens: ['scene.a', 'scene.a'] },
   footer: { painting: 'scene.a', word: 'scene.a' },
 });
 

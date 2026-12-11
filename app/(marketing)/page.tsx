@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { AllYear } from '@/components/landing/AllYear';
 import { BuiltWithCare } from '@/components/landing/BuiltWithCare';
+import { ComingSoonIphone } from '@/components/landing/ComingSoonIphone';
 import { Hero } from '@/components/landing/Hero';
 import { Inside } from '@/components/landing/Inside';
 import { LandingFooter } from '@/components/landing/LandingFooter';
@@ -40,6 +41,7 @@ const IDS = {
   years: 'years',
   allYear: 'all-year',
   trust: 'trust',
+  iphone: 'iphone',
   final: 'final',
 } as const;
 const FOOTER_STAR_SEED = 23;
@@ -287,6 +289,18 @@ export default async function LandingPage() {
             label: copy('landing.reportLink'),
             href: reportHref,
           }}
+        />
+        <ComingSoonIphone
+          id={IDS.iphone}
+          eyebrow={copy('landing.iphoneEyebrow')}
+          heading={copy('landing.iphoneHeading')}
+          emphasis={copy('landing.iphoneHeadingEmphasis')}
+          lead={copy('landing.iphoneLead')}
+          pill={copy('landing.iphonePill')}
+          screens={landing.iphone.screens.map((key) => {
+            const img = getImage(key);
+            return { src: img.src, width: img.width, height: img.height, alt: img.alt };
+          })}
         />
       </main>
       <LandingFooter

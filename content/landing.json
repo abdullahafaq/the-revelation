@@ -114,6 +114,9 @@
     "nights": 30,
     "tonight": 12
   },
+  "iphone": {
+    "screens": ["app.screen-today", "app.screen-kahf", "app.screen-mushaf", "app.screen-journey"]
+  },
   "footer": {
     "painting": "scene.footer-night",
     "word": "calligraphy.al-wahy"
