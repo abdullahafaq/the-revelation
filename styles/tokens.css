@@ -44,13 +44,9 @@
   --scrim: rgb(27 26 46 / 0.4);
   /* Behind modal dialogs (shortcuts): dims and softens the page. */
   --scrim-dialog: rgb(11 13 30 / 0.58);
-  /* 404: the cave of Hira at night (D-151). */
+  /* 404: a desert path at dusk (D-151). */
   --nf-copy-w: 640px;
   --nf-inset: max(0px, calc((100vw - 1200px) / 2));
-  --nf-glow: rgb(240 190 110 / 0.22);
-  --nf-glow-x: 74%;
-  --nf-glow-y: 38%;
-  --nf-glow-r: 34%;
   --nf-shade:
     linear-gradient(90deg, rgb(8 10 24 / 0.78) 0%, rgb(8 10 24 / 0.45) 42%, rgb(8 10 24 / 0) 70%),
     linear-gradient(0deg, rgb(8 10 24 / 0.55) 0%, rgb(8 10 24 / 0) 40%);

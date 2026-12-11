@@ -21,10 +21,10 @@ const STARTS = [
   { href: '/mulk', label: 'notFound.mulk' },
 ] as const;
 
-/** The 404: the cave of Hira at night, where revelation began, and the ways back (D-151). */
+/** The 404: a path through the desert at dusk, and the ways back to it (D-151). */
 export default function NotFound() {
   const site = getSite();
-  const art = getImage('scene.hira-night');
+  const art = getImage('scene.hijrah-dusk');
   return (
     <main className={styles.page} style={{ backgroundColor: art.base }}>
       <div className={styles.art} aria-hidden="true">
@@ -32,7 +32,6 @@ export default function NotFound() {
           {art.portrait ? <source media="(max-width: 743px)" srcSet={art.portrait} /> : null}
           <img src={art.src} alt="" className={styles.image} style={{ objectPosition: art.focal }} />
         </picture>
-        <div className={styles.glow} />
         <div className={styles.shade} />
       </div>
 

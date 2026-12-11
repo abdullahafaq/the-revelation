@@ -4,9 +4,13 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11 · Recite, Across the 23 years, and a site ready to submit
+
+The first full release for the BuildGood × LaunchGood buildathon. The Quran with the story of every surah, read in revelation, mushaf or juz order; on-device Recite to find a verse, practise from memory and follow along in a 604-page mushaf; Across the 23 years and Questions Allah asks you; Quran ID sync with bookmark folders; and a full privacy policy with analytics consent.
+
 ### Added
 
-- **A new 404 page (D-151).** "This page was never revealed": the cave of Hira at night, with the ways back and four famous places to begin.
+- **A new 404 page (D-151).** "You've wandered off the path": a desert path at dusk, with the ways back and four famous places to begin.
 - **"Revealed around the same time" in `SurahEnd` (D-150).** Every surah now ends with a 4-card row of the 2 surahs revealed just before and 2 just after in revelation order, showing each surah's painting thumbnail, name, era, and one-line story.
 - **"Somewhere new" on `/today` (D-149).** Added a quiet button that opens an unopened surah favouring your current Journey era, automatically hidden once all 114 surahs have been opened.
 - **"Revise today" card on `/today` (D-148).** When on-device Practise slips exist, Today surfaces one quiet card ("{n} ayahs to revise from {surah}") linking directly to Practise; hidden when there are no slips.
@@ -31,11 +35,24 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
   - **Mushaf (`/recite/mushaf`):** 604-page 15-line Madani mushaf book with `page-flip` page curls (±4-page RTL windowing), soft warm paper edge, proportional page stacks, gold silk bookmark ribbon, container-sized 15-line justified Arabic typesetting with RTL `scaleX` overflow fitting, shared-SVG ornamental navy-and-gold double-rule frame with corner star medallions, lattice surah header bands, opening-spread mihrab arch on pages 1–2, navy ayah markers, scalloped page medallions, live recitation auto-turn with 1.7× active-line zoom camera and gliding gold word pill, top-left live status pill, verse-end marker popover, veiled surah-context pill, Hide words mode, end summary strip, and last-page memory.
   - **Entry points:** Recite nav link on desktop (top-bar mic button on phones, keeping the 5-tab bar), "Recite instead" in the ⌘K search palette, a 5th Recite card on `/explore`, and "Practise from here" in the reader's verse `⋯` menu.
   - **Privacy & Sources:** Privacy explains on-device audio processing and one-time model download from tilawa.dev; Sources credits Tilawa (MIT; models CC BY 4.0; Tanzil reference).
+- **Welcome** (D-101 to D-104). A first visit's Open the app and Begin reading on the landing page now go through `/welcome`: one full-screen question over the dawn painting, "How would you like to start?", with three starts (cards on desktop, one panel of rows on phones).
+  - **Follow the story** opens Al-Alaq and sets your road to revelation order; **Read in mushaf order** opens Al-Fatihah in mushaf order; **Just exploring** opens Explore.
+  - Quran Foundation's own Sign in with Quran ID button and Skip for now sit below. Keys 1, 2 and 3 pick a start and S skips.
+  - The surah you land on shows a one-time tip about "The story behind it" (and, on desktop, the study panel).
+  - Shown once per device: anyone with reading progress or signed in never sees it, and deep links are never interrupted. Deleting this device's data in Profile shows it again.
 
 ### Changed
 
 - **Analytics consent (D-128).** Visitors in Europe are asked before Google Analytics loads, and anyone can change their choice with Cookie settings on the Privacy page.
 - **Privacy Policy and Terms of Use (D-127).** A full, sectioned privacy policy (device storage, Recite and the microphone, Quran ID, analytics, cookies, your rights) and terms of use replace the short summary.
+- **Calm polish motion (D-136).** Popovers and menus now open with a subtle 6 px fade-rise, Explore card images remain still on hover, and interactive cards respect `prefers-reduced-motion`.
+- **Report by email (D-129).** "Report an error" links now open an email to `report@quranrevelation.org` pre-filled with the page or verse context, and the verse `⋯` menu adds "Report a text or translation issue" with the active translation name.
+- **A story for every surah (D-121). All 114 surahs now have a sourced story of when, where and why they were revealed, drawn from Ibn Ashur's tafsir via Quran.com's Surah Info, with well-known hadith cited where they apply; Story mode adds Abyssinia, the Night Journey, the Aqabah pledges, Badr, Uhud and the Trench, Hudaybiyyah and the farewell pilgrimage. A surah's story now opens from "Watch its story" rather than by itself.
+- **Story screens, redesigned (D-120).** A surah's opening story is now three clear steps (when and where, why it came down, what to listen for) instead of five; a timeline of the 23 years shows where the surah falls, replacing the map; and Story mode's text sits on a soft focus over the painting instead of in boxes.
+- **Ambient mode, redesigned (D-107).** The painting now softens and darkens gently behind the words instead of sitting under a dark box; Plain mode is true black; the player is one calm capsule, and a new Display button lets you choose the background, how the painting sits behind the words (soft focus, blurred or clear), whether the translation shows, and the text size.
+- Moving between pages now feels smoother: the page you leave fades out and the new one rises gently into place, while the nav bar stays still. Less motion is used for anyone who asks for it (D-106).
+- Signing in on your profile now uses Quran Foundation's own "Sign in with Quran ID" button (D-106).
+- Explore's cards are redesigned in the welcome screen's style: brighter daytime paintings that fill each card and turn to soft dusky glass behind the words, with a short gold line on what's inside (10 feelings, 16 questions…).
 
 ### Fixed
 
@@ -43,38 +60,13 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 - **Keep auto-translate off Quran text (D-130).** Added `translate="no"` and `notranslate` to every Quran Arabic and translation surface so browser translation extensions never alter scripture or scholarly translations.
 - **Search and sharing (D-126).** Recite and the Recite mushaf are now in the sitemap and llms.txt with clearer titles, descriptions and structured data, and links to the site share a new sunrise image with the logo on a soft halo instead of the night sky.
 - **Phones (D-125).** Recite asks for the microphone the moment you tap, so iPhones show the permission prompt instead of "access blocked"; an old saved page whose scripts a deploy removed now reloads itself instead of showing unstyled; the surah page's buttons wrap instead of running off the screen; a long story slide opens at its top; and "Read its story" in the mushaf plays the story in place.
-
-### Changed
-
-- **Calm polish motion (D-136).** Popovers and menus now open with a subtle 6 px fade-rise, Explore card images remain still on hover, and interactive cards respect `prefers-reduced-motion`.
-- **Report by email (D-129).** "Report an error" links now open an email to `report@quranrevelation.org` pre-filled with the page or verse context, and the verse `⋯` menu adds "Report a text or translation issue" with the active translation name.
-- **A story for every surah (D-121). All 114 surahs now have a sourced story of when, where and why they were revealed, drawn from Ibn Ashur's tafsir via Quran.com's Surah Info, with well-known hadith cited where they apply; Story mode adds Abyssinia, the Night Journey, the Aqabah pledges, Badr, Uhud and the Trench, Hudaybiyyah and the farewell pilgrimage. A surah's story now opens from "Watch its story" rather than by itself.
-- **Story screens, redesigned (D-120).** A surah's opening story is now three clear steps (when and where, why it came down, what to listen for) instead of five; a timeline of the 23 years shows where the surah falls, replacing the map; and Story mode's text sits on a soft focus over the painting instead of in boxes.
-- **Ambient mode, redesigned (D-107).** The painting now softens and darkens gently behind the words instead of sitting under a dark box; Plain mode is true black; the player is one calm capsule, and a new Display button lets you choose the background, how the painting sits behind the words (soft focus, blurred or clear), whether the translation shows, and the text size.
-
-### Changed
-
-- Moving between pages now feels smoother: the page you leave fades out and the new one rises gently into place, while the nav bar stays still. Less motion is used for anyone who asks for it (D-106).
-- Signing in on your profile now uses Quran Foundation's own "Sign in with Quran ID" button (D-106).
-- Explore's cards are redesigned in the welcome screen's style: brighter daytime paintings that fill each card and turn to soft dusky glass behind the words, with a short gold line on what's inside (10 feelings, 16 questions…).
-
-### Added
-
-- **Welcome** (D-101 to D-104). A first visit's Open the app and Begin reading on the landing page now go through `/welcome`: one full-screen question over the dawn painting, "How would you like to start?", with three starts (cards on desktop, one panel of rows on phones).
-  - **Follow the story** opens Al-Alaq and sets your road to revelation order; **Read in mushaf order** opens Al-Fatihah in mushaf order; **Just exploring** opens Explore.
-  - Quran Foundation's own Sign in with Quran ID button and Skip for now sit below. Keys 1, 2 and 3 pick a start and S skips.
-  - The surah you land on shows a one-time tip about "The story behind it" (and, on desktop, the study panel).
-  - Shown once per device: anyone with reading progress or signed in never sees it, and deep links are never interrupted. Deleting this device's data in Profile shows it again.
+- Pages no longer load unstyled on a phone after a deploy. Browsers were showing a copy saved before the deploy; they now check for the current page on every visit, and a page that still arrives without its styles reloads itself once (D-105).
+- Reflections: an ayah with no note of yours no longer shows "note didn't load".
+- Explore: the cards fit a 320 px screen instead of scrolling sideways.
 
 ### Removed
 
 - The unused copy of the old four-step onboarding (order, goal, reminders, Quran ID).
-
-### Fixed
-
-- Pages no longer load unstyled on a phone after a deploy. Browsers were showing a copy saved before the deploy; they now check for the current page on every visit, and a page that still arrives without its styles reloads itself once (D-105).
-- Reflections: an ayah with no note of yours no longer shows "note didn't load".
-- Explore: the cards fit a 320 px screen instead of scrolling sideways.
 
 ## [0.7.0] - 2026-12-10 · Ambient mode, Explore and They Ask You
 
