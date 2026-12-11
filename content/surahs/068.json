@@ -1,8 +1,37 @@
 {
   "number": 68,
   "status": "draft",
-  "line": "The Prophet ﷺ is mocked as mad, and is told he is of outstanding character.",
+  "line": "Answered Makkah's leaders who called the Prophet ﷺ mad, and affirmed his character.",
+  "short": "the pen",
   "chapter": 1,
   "image": "scene.hira-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah came in the first wave of severe persecution in Makkah, when leading men such as Abu Jahl and al-Walid ibn al-Mughirah were denying the Prophet ﷺ. It rejects their claim that he was mad or a poet.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Jabir ibn Zayd counted it the second surah revealed, though it is generally placed after al-Muddaththir and al-Muzzammil.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "A parable tells of wealthy garden owners who lost everything after refusing charity, as a warning to the Makkans.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "68:17-33"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~611",
+    "stage": "Early Makkah",
+    "happening": "Persecution and mockery in Makkah were growing, led by influential men who called the Prophet ﷺ mad.",
+    "known": false,
+    "highlight": "68:4",
+    "listen": [
+      "A character mockery cannot touch",
+      "The pen and the worth of knowledge",
+      "Patience, not haste like Yunus"
+    ],
+    "prompt": "How do you hold on to your character when people mock you?"
+  }
 }

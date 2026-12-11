@@ -1,8 +1,33 @@
 {
   "number": 82,
   "status": "draft",
-  "line": "Makkah; the sky splitting open.",
+  "line": "Came to confront Makkans who denied the Resurrection with the account each person must give.",
+  "short": "the sky split open",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah confronts the polytheists' denial of the Resurrection: it describes the heavens breaking apart, asks what has made people careless of their generous Lord, and says every deed is written down by noble scribes.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It closes on a Day when no soul can help another, and all authority belongs to Allah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "82:19"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~612",
+    "stage": "Early Makkah",
+    "happening": "The polytheists of Makkah denied that they would be raised and held to account for what they did.",
+    "known": false,
+    "highlight": "82:6",
+    "listen": [
+      "The sky breaking apart",
+      "Ingratitude toward a generous Lord",
+      "Deeds written by noble scribes"
+    ],
+    "prompt": "What has made you forget, at times, how generously you have been treated?"
+  }
 }

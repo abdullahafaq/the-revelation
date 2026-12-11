@@ -1,8 +1,33 @@
 {
   "number": 61,
   "status": "draft",
-  "line": "Madinah; standing together, and words matched by deeds.",
+  "line": "A rebuke for promises made and not kept, likely after the Battle of Uhud.",
+  "short": "the ranks",
   "chapter": 9,
   "image": "scene.arafat-morning",
-  "behind": []
+  "behind": [
+    {
+      "text": "Most count this surah Madinan, though some called it Makkan or mixed. It came after Muslims had promised to fight in defence of the faith, then wavered when the command came, likely after Uhud. It calls for unity, and for words matched by deeds.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The surah closes by asking believers to follow the sincere commitment of the disciples of Jesus.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "61:14"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~625",
+    "stage": "Building Madinah",
+    "happening": "Muslims who had promised to fight in defence of the faith wavered when the command actually came.",
+    "known": true,
+    "highlight": "61:2",
+    "listen": [
+      "Saying only what you will do",
+      "Standing together like a firm structure",
+      "A trade that truly saves"
+    ],
+    "prompt": "What have you said you would do that you have not yet done?"
+  }
 }

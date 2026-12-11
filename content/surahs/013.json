@@ -1,8 +1,29 @@
 {
   "number": 13,
   "status": "draft",
-  "line": "Thunder, signs in nature, and hearts that find rest in remembrance.",
+  "line": "Answers deniers who scorned the Resurrection and demanded miracles of their own choosing.",
+  "short": "the thunder",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Ibn Ashur, with most authorities, holds it Makkan; it is traditionally counted among the Madinan surahs. It quotes the deniers' claims one by one and answers each with signs from creation.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The thunder is described here as glorifying Allah, the image that gives the surah its name.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "13:13"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~624",
+    "stage": "Building Madinah",
+    "happening": "The Prophet ﷺ was in a long dispute with a comfortable elite who denied the Resurrection, mocked the believers and kept demanding miracles.",
+    "known": false,
+    "highlight": "13:13",
+    "listen": ["Signs in the sky and earth", "The certainty of believers", "This world will pass"],
+    "prompt": "When did something in nature last remind you of Allah?"
+  }
 }

@@ -1,28 +1,29 @@
 {
   "number": 1,
   "status": "draft",
-  "line": "The opening prayer, recited in every unit of prayer.",
+  "line": "A short opening prayer, placed first by the Prophet ﷺ to gather the Quran's purposes.",
   "short": "the opening prayer",
   "chapter": 2,
   "image": "scene.makkah-night",
   "behind": [
     {
-      "text": "No single occasion is reliably reported. Most scholars hold it is Makkan; some say it was revealed in Madinah, or twice.",
-      "source": "Ibn Kathir, Tafsir (introduction to Al-Fatihah)"
+      "text": "No single occasion is recorded. The vast majority hold it is Makkan and very early, coming after al-Alaq and al-Muddaththir. Some say it was the first surah revealed complete, and some link it to the time prayer was first set.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These words name the two halves of a believer's life: worship given to Allah alone, and help sought from Him alone. Ibn Ashur sees here a summary of law and of sincere trust.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "1:5"
     }
   ],
   "moment": {
     "place": "Makkah",
     "year": "~611",
-    "stage": "The early years",
-    "happening": "The Muslims were a small group, many praying quietly at home.",
+    "stage": "Early Makkah",
+    "happening": "In the earliest days of the message, soon after the first revelations, prayer was taking shape among a small group of believers.",
     "known": false,
     "highlight": "1:5",
-    "listen": [
-      "Praise before asking",
-      "Worship and help belong to Allah alone",
-      "A request for the straight path"
-    ],
-    "prompt": "Which line of Al-Fatihah do you want to mean more in your prayers?"
+    "listen": ["Praise before asking", "Worship and help from Allah alone", "Asking for the straight path"],
+    "prompt": "Which line of this prayer do you want to mean more each time you say it?"
   }
 }

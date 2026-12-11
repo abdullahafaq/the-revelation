@@ -1,27 +1,32 @@
 {
   "number": 80,
   "status": "draft",
-  "line": "Makkah; a gentle correction about a blind man who came to learn.",
-  "short": "the man who came to learn",
+  "line": "Came when the Prophet ﷺ turned from a blind seeker toward a leader of Quraysh.",
+  "short": "the blind seeker",
   "chapter": 3,
   "image": "scene.safa-sunrise",
   "behind": [
     {
-      "text": "Abdullah ibn Umm Maktum, a blind man, came asking to be taught. The Prophet ﷺ frowned and turned back to the leaders, and these verses came down. Afterwards he honoured Ibn Umm Maktum.",
-      "source": "Jami' at-Tirmidhi 3331 (Aisha); Muwatta Malik"
+      "text": "The surah opens with a lesson in priorities, then turns to the honour of the Quran, the signs of creation and a Day when a person flees from family. Sincerity, not status, is what gives a person worth.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The Prophet ﷺ was busy trying to bring a leader of Quraysh to Islam when his blind Companion Abdullah ibn Umm Maktum interrupted him. These ayahs teach him to give his attention to the sincere seeker.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com); Jami' at-Tirmidhi 3331 (Aishah)",
+      "verses": "80:1-10"
     }
   ],
   "moment": {
     "place": "Makkah",
     "year": "~613",
-    "stage": "The early public years",
-    "happening": "The Prophet ﷺ was speaking with leaders of Quraysh, hoping they would accept the message.",
+    "stage": "The public call",
+    "happening": "The Prophet ﷺ was speaking with a leader of Quraysh, hoping to win him to Islam, when the blind Abdullah ibn Umm Maktum came and interrupted.",
     "known": true,
     "highlight": "80:1",
     "listen": [
       "Every sincere seeker deserves attention",
-      "The Quran as a reminder for whoever wills",
-      "The Day a person flees even from family"
+      "The honour of the Quran",
+      "The Day a person flees from family"
     ],
     "prompt": "Who in your life is quietly asking to learn, and could use your attention?"
   }

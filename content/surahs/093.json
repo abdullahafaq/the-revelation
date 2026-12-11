@@ -1,32 +1,32 @@
 {
   "number": 93,
   "status": "draft",
-  "line": "Revealed after a pause in revelation, when the Prophet ﷺ was saddened.",
+  "line": "Came after revelation paused and the Prophet ﷺ was mocked as abandoned.",
   "short": "after the pause",
   "chapter": 2,
   "image": "scene.makkah-night",
   "behind": [
     {
-      "text": "Jundub ibn Sufyan reports that when revelation paused and a woman taunted him, Ad-Duha was revealed.",
-      "source": "Sahih al-Bukhari, Book of Tafsir (Jundub ibn Sufyan)"
+      "text": "The surah came after a pause in revelation, to console the Prophet ﷺ and assure him of Allah's care. It reminds him how he was sheltered as an orphan, guided and enriched, and asks him to honour the orphan and the one who asks.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
     },
     {
-      "text": "Revealed when revelation paused and he was taunted that his Lord had left him.",
-      "source": "Sahih al-Bukhari (Jundub ibn Sufyan)",
+      "text": "His finger was injured and he missed his night prayer. His enemies, Umm Jamil, wife of Abu Lahab, among them, mocked him as left behind. This ayah answers that he was neither abandoned nor despised.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com); Sahih al-Bukhari 4950 (Jundub ibn Sufyan)",
       "verses": "93:3"
     }
   ],
   "moment": {
     "place": "Makkah",
     "year": "~612",
-    "stage": "The early years",
-    "happening": "Revelation paused for some days. Some in Makkah mocked the Prophet ﷺ, saying his Lord had left him.",
+    "stage": "Early Makkah",
+    "happening": "Revelation had paused. When an injury kept the Prophet ﷺ from his night prayer, Umm Jamil, wife of Abu Lahab, mocked him as abandoned.",
     "known": true,
     "highlight": "93:3",
     "listen": [
       "You have not been abandoned",
       "What comes later is better",
-      "Care for the orphan and the one who asks"
+      "Honour the orphan, welcome the one asking"
     ],
     "prompt": "When have you felt alone, and what helped you see you weren't?"
   }

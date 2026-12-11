@@ -1,8 +1,33 @@
 {
   "number": 40,
   "status": "draft",
-  "line": "Makkah; a believer in Pharaoh's court who spoke up.",
+  "line": "Came under heavy persecution, telling of a man in Pharaoh's household who stood up for Moses.",
+  "short": "the believer at court",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It came as persecution in Makkah grew sharper after the death of Abu Talib, the Prophet's ﷺ uncle. It affirms one God and the Resurrection against those who argued with pride and without proof.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The account of a believer from Pharaoh's own family, who quietly defended Moses, spoke directly to a Prophet ﷺ facing the same hostility at home.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "40:28-45"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah",
+    "happening": "Persecution was growing heavier, especially after Abu Talib's death left the Prophet ﷺ with less protection among his people.",
+    "known": false,
+    "highlight": "40:28",
+    "listen": [
+      "Speaking up for the truth",
+      "The Forgiver who accepts return",
+      "Patience until the promise comes"
+    ],
+    "prompt": "Where might one quiet, honest word from you matter right now?"
+  }
 }

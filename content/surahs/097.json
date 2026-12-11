@@ -1,27 +1,27 @@
 {
   "number": 97,
   "status": "draft",
-  "line": "The night the Quran was first sent down.",
-  "short": "the night it came down",
+  "line": "Revealed to tell the believers how great the night of the Quran's descent is.",
+  "short": "the Night of Power",
   "chapter": 3,
   "image": "scene.safa-sunrise",
   "behind": [
     {
-      "text": "No reliable report names an occasion; reports about one are weak. It describes the night the Quran was first sent down, in Ramadan.",
-      "source": "Ibn Kathir, Tafsir"
+      "text": "No single occasion is recorded. The surah came to tell the Muslims how great the night was in which the Quran was sent down, and to encourage them to seek it in devotion. Most hold it is Makkan, though there are strong arguments for Madinah too.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
     }
   ],
   "moment": {
     "place": "Makkah",
-    "year": "~613",
-    "stage": "Early Makkah",
-    "happening": "The early years in Makkah. Some scholars class it as Madani.",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "By the majority view it came in Makkah, around the twenty-fifth surah to be revealed, after Abasa and before ash-Shams.",
     "known": false,
     "highlight": "97:3",
     "listen": [
-      "One night better than a thousand months",
-      "Angels and the Spirit descend",
-      "Peace until dawn"
+      "A night better than a thousand months",
+      "Angels and the Spirit coming down",
+      "Peace until the break of dawn"
     ],
     "prompt": "If tonight were Laylat al-Qadr, what would you ask for?"
   }

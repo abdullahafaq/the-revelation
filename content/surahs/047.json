@@ -1,8 +1,34 @@
 {
   "number": 47,
   "status": "draft",
-  "line": "Madinah; early battles and steadfastness.",
+  "line": "Came as conflict with Makkah grew, when some wavered at the command to fight.",
+  "short": "those who disbelieve",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "Madinan by agreement. It came as conflict with the polytheists was escalating; some scholars place it around Badr, others around Uhud. It sets rules for war, promises support to the believers, and exposes the hypocrites.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "When a surah commanding fighting came down, the hypocrites, and some hesitant believers, wavered, and this passage addresses them.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "47:20-21"
+    },
+    {
+      "text": "It ends by warning against stinginess, and against corruption and cutting family ties if given authority.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "47:38"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~624",
+    "stage": "Building Madinah",
+    "happening": "Fighting with the polytheists was escalating. When a surah commanding battle came down, the hypocrites and some believers hesitated.",
+    "known": true,
+    "highlight": "47:20",
+    "listen": ["Steadiness when it is hard", "Hearts that waver are exposed", "Give, for all of it passes"],
+    "prompt": "When something hard is asked of you, what makes you hesitate?"
+  }
 }

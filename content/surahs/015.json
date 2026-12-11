@@ -1,8 +1,29 @@
 {
   "number": 15,
   "status": "draft",
-  "line": "Makkah; reassurance to the Prophet ﷺ as the call was rejected.",
+  "line": "Came as the Prophet ﷺ was told to proclaim the message openly, consoling him amid mockery.",
+  "short": "proclaim it openly",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "Entirely Makkan by the majority view. It consoles the Prophet ﷺ against mockery, assures him that Allah protects the revelation, and warns the deniers through the people of al-Hijr, Thamud.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Ibn Ashur dates this command, which began open preaching, to the end of the fourth year of prophethood.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "15:94"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~613",
+    "stage": "The public call",
+    "happening": "The Prophet ﷺ was told to proclaim the message openly and turn away from those who mocked him.",
+    "known": true,
+    "highlight": "15:94",
+    "listen": ["Allah guards the Quran", "Iblis and the human heart", "Courage to speak openly"],
+    "prompt": "What truth do you hold quietly that you could say more openly?"
+  }
 }

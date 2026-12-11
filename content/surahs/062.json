@@ -1,8 +1,33 @@
 {
   "number": 62,
   "status": "draft",
-  "line": "Madinah; the Friday prayer.",
+  "line": "Some left the Friday sermon when a trade caravan arrived; this surah answered.",
+  "short": "the Friday prayer",
   "chapter": 9,
   "image": "scene.arafat-morning",
-  "behind": []
+  "behind": [
+    {
+      "text": "Madinan by consensus, and likely late in that period, around the sixth year after the Hijrah, the year of Khaybar. It affirms that the Prophet ﷺ was sent to the Arabs and to every people after them, and it makes the Friday prayer an obligation.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "A group of Muslims left the Friday sermon when a trade caravan arrived from the Levant. The closing ayahs tell believers to stop trading at the call, seek Allah's provision after the prayer, and reprove those who left.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "62:9-11"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~628",
+    "stage": "Building Madinah",
+    "happening": "During a Friday sermon, a trade caravan arrived from the Levant, and a group of Muslims left the sermon.",
+    "known": true,
+    "highlight": "62:9",
+    "listen": [
+      "A message for every people",
+      "Answering the call to prayer",
+      "Setting trade aside for a while"
+    ],
+    "prompt": "What pulls you away when it is time to pray?"
+  }
 }

@@ -1,8 +1,32 @@
 {
   "number": 77,
   "status": "draft",
-  "line": "Reported as revealed in a cave at Mina.",
+  "line": "Sent to answer those in Makkah who mocked the Prophet ﷺ and denied the Resurrection.",
+  "short": "the Day denied",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded for this surah. It answers the polytheists of Makkah, who denied the Resurrection and mocked the Prophet ﷺ, with oaths, signs from creation and a warning repeated ten times.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The Prophet ﷺ recited this surah often in prayer, even shortly before his death, and counted it among the surahs whose warnings had greyed his hair.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~612",
+    "stage": "Early Makkah",
+    "happening": "Quraysh were denying that the dead would rise again, and mocking the Prophet ﷺ for warning them of it.",
+    "known": false,
+    "highlight": "77:15",
+    "listen": [
+      "The Resurrection is certain",
+      "Creation points to a second creation",
+      "A warning repeated for the deniers"
+    ],
+    "prompt": "Which warning do you hear often but have stopped really listening to?"
+  }
 }

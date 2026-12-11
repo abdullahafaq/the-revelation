@@ -1,8 +1,33 @@
 {
   "number": 98,
   "status": "draft",
-  "line": "The clear proof.",
+  "line": "Revealed in Madinah as many People of the Book turned away from the Prophet ﷺ they had expected.",
+  "short": "the clear proof",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It answers a situation in Madinah, likely in the third or fourth year after the Hijrah: many Jews and Christians had prophecies of a coming prophet, yet refused the Prophet ﷺ once he arrived. Ibn Ashur judges Madinah the more accurate view.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "At its centre, the surah says every earlier scripture called to the same thing: sincere worship of Allah alone, which is the message the Prophet ﷺ brought.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "98:5"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~625",
+    "stage": "Building Madinah",
+    "happening": "In Madinah, many Jews and Christians who had awaited a prophet refused to accept the Prophet ﷺ once he came.",
+    "known": false,
+    "highlight": "98:5",
+    "listen": [
+      "Clear proof that was turned away",
+      "One message of sincere worship",
+      "The best of creation and their reward"
+    ],
+    "prompt": "What does sincere worship look like in your ordinary day?"
+  }
 }

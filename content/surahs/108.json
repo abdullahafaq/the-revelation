@@ -1,8 +1,29 @@
 {
   "number": 108,
   "status": "draft",
-  "line": "The shortest surah: abundance given to the Prophet ﷺ.",
+  "line": "Revealed to console the Prophet ﷺ after his sons died and an enemy mocked him as cut off.",
+  "short": "abundance",
   "chapter": 2,
   "image": "scene.makkah-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "After the Prophet's ﷺ sons passed away, the polytheist al-As ibn Wa'il mocked him as abtar, a man whose line is cut off. The surah came to console him with the gift of al-Kawthar. Most scholars count it Makkan; some evidence points to Madinah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Its last ayah turns the insult around: it is the one who reviled him whose efforts are cut off.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "108:3"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~612",
+    "stage": "Early Makkah",
+    "happening": "The Prophet ﷺ had lost his sons, and al-As ibn Wa'il used the loss to mock him as one with no lasting line.",
+    "known": true,
+    "highlight": "108:1",
+    "listen": ["A gift of abundance", "Prayer and sacrifice for Allah alone", "Comfort when others mock"],
+    "prompt": "When someone belittles you, what gift from Allah can you remember?"
+  }
 }

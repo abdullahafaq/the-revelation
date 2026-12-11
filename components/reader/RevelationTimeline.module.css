@@ -1,0 +1,111 @@
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, var(--moment-timeline-w));
+  margin: var(--space-2) 0 0;
+}
+
+.eras {
+  display: grid;
+  grid-template-columns: var(--hijrah) 1fr;
+  color: var(--on-dark-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--moment-label-tracking);
+  text-transform: uppercase;
+}
+
+.eras > span:last-child {
+  padding-left: 12px;
+}
+
+.eras [data-on] {
+  color: var(--gold-300);
+}
+
+.track {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--hijrah) 1fr;
+  gap: 4px;
+  height: 18px;
+  align-items: center;
+}
+
+.segment {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--moment-track);
+}
+
+.segment[data-on] {
+  background: var(--moment-track-on);
+}
+
+.hijrah {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: var(--hijrah);
+  width: 1px;
+  background: var(--on-dark-2);
+}
+
+.marker {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--gold-300);
+  box-shadow: var(--moment-marker-glow);
+  transform: translate(-50%, -50%);
+  animation: marker-in 700ms var(--ease-spring) 240ms both;
+}
+
+.markerLabel {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  color: var(--gold-300);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.years {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  color: var(--on-dark-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.hijrahYear {
+  position: absolute;
+  left: var(--hijrah);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.caption {
+  color: var(--on-dark-2);
+  font-size: var(--text-sm);
+}
+
+@keyframes marker-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker {
+    animation: none;
+  }
+}

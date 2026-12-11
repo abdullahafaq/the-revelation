@@ -1,28 +1,38 @@
 {
   "number": 36,
   "status": "draft",
-  "line": "Makkah; a town that rejected its messengers, and one man who spoke up.",
-  "short": "one man who spoke up",
+  "line": "Makkan; consoled the Prophet ﷺ in severe early persecution and warned his deniers.",
+  "short": "heart of the Quran",
   "chapter": 4,
   "image": "scene.hijr-dusk",
   "behind": [
     {
-      "text": "No single occasion is reliably reported for the surah.",
-      "source": "Ibn Kathir, Tafsir"
+      "text": "No single occasion is recorded. Makkan, it came to console the Prophet ﷺ during the severe early persecution and to warn the polytheists that rejection would bring the fate of earlier generations. It argues for his mission, the Quran's divine source and the Resurrection.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "A city rejects the messengers sent to it, and one man who believed comes running from its farthest part.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "36:13-30"
+    },
+    {
+      "text": "The ease of the first creation is offered as proof that bringing people back is easy too.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "36:77-80"
     }
   ],
   "moment": {
     "place": "Makkah",
-    "year": "~616",
+    "year": "~615",
     "stage": "Middle Makkah",
-    "happening": "Most of Makkah's leaders were rejecting the message.",
+    "happening": "The Prophet ﷺ and the believers faced severe persecution in Makkah, while the polytheists rejected his message.",
     "known": false,
-    "highlight": "36:82",
+    "highlight": "36:79",
     "listen": [
-      "A town that rejected its messengers, and one man who spoke up",
-      "Signs in the night, the sun and the moon",
-      "Be, and it is"
+      "A messenger on a straight path",
+      "The man who came running",
+      "The One who made us can remake us"
     ],
-    "prompt": "One man spoke up when his town would not. When have you spoken up, or wished you had?"
+    "prompt": "Would you speak up for the truth if you stood alone in your town?"
   }
 }

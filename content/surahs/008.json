@@ -1,29 +1,29 @@
 {
   "number": 8,
   "status": "draft",
-  "line": "Revealed after the Battle of Badr, 624.",
+  "line": "Came at Badr itself, when the companions disagreed over the spoils of the battle.",
   "short": "after Badr",
   "chapter": 7,
   "image": "scene.hijrah-dusk",
   "behind": [
     {
-      "text": "Reports say it was revealed after Badr, when companions differed over the spoils; it opens by assigning them to Allah and the Messenger.",
-      "source": "Musnad Ahmad; Sunan Abi Dawud (Ubadah ibn as-Samit; Sa'd ibn Abi Waqqas)"
+      "text": "Revelation began at Badr in Ramadan of 2 AH, before the Muslims had left or divided the spoils. It reviews the battle, sets rules for spoils, treaties and captives, and calls for unity and obedience.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
     },
     {
-      "text": "Revealed when the companions differed over the spoils of Badr.",
-      "source": "Musnad Ahmad (Ubadah ibn as-Samit)",
+      "text": "The opening answers the dispute among the companions over how the spoils should be shared.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
       "verses": "8:1"
     }
   ],
   "moment": {
-    "place": "Madinah",
+    "place": "Badr",
     "year": "624",
-    "stage": "After the Battle of Badr",
-    "happening": "A small Muslim force had just won at Badr against a larger army from Makkah, and they disagreed about the spoils.",
+    "stage": "Early Madinah",
+    "happening": "The Muslims had set out for a caravan and met an army instead. After the battle, they disagreed about the spoils.",
     "known": true,
-    "highlight": "8:46",
-    "listen": ["Victory comes from Allah", "Setting things right between you", "Patience and steadfastness"],
+    "highlight": "8:1",
+    "listen": ["Victory is from Allah", "Mending relations between you", "Steadfast and united"],
     "prompt": "Is there a disagreement you could help set right this week?"
   }
 }

@@ -1,8 +1,34 @@
 {
   "number": 33,
   "status": "draft",
-  "line": "Madinah, around the Battle of the Trench, 627.",
+  "line": "Came after the siege of Madinah by the Confederates, and on reforms to adoption and family.",
+  "short": "the confederates",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "Madinan by agreement. It came after the Battle of the Confederates, dated by many to 5 AH and by Ibn Ashur, following a report from Imam Malik, to 4 AH. It exposes the hypocrites, abolishes the pre-Islamic law of adoption and sets norms for the Prophet's ﷺ household.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "These ayahs recall the siege of Madinah by Quraysh, Ghatafan and others, Allah's sending of wind and angels against them, and the hypocrites' fearful talk.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "33:9-27"
+    },
+    {
+      "text": "The case of Zayd ibn Harithah and Zaynab bint Jahsh put the end of adoption into practice, removing a taboo the hypocrites had exploited.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "33:37-40"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~626",
+    "stage": "Building Madinah",
+    "happening": "Allied tribes had besieged Madinah. In the aftermath, hypocrites spread fear and rumour, and the community needed clear rulings on family and the Prophet's ﷺ home.",
+    "known": true,
+    "highlight": "33:9",
+    "listen": ["Allah's help in the siege", "The Prophet ﷺ as the example", "Speak truthfully"],
+    "prompt": "When fear spreads around you, what keeps you steady?"
+  }
 }

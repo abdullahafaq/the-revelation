@@ -1,8 +1,34 @@
 {
   "number": 25,
   "status": "draft",
-  "line": "Makkah; the Criterion between truth and falsehood.",
+  "line": "Makkan answers to the objections of the deniers, ending with the servants of the Most Merciful.",
+  "short": "the criterion",
   "chapter": 4,
   "image": "scene.hijr-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. This Makkan surah names the Quran the Criterion and answers the deniers' objections: that it was fabricated, that a messenger should not be human, and that it should have come down all at once.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The Prophet ﷺ is told to persevere, to strive against the rejecters with the Quran and to trust in Allah, asking no reward from anyone.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "25:52-58"
+    },
+    {
+      "text": "It closes with a full portrait of the servants of the Most Merciful and the character that marks them.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "25:63-76"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~616",
+    "stage": "Middle Makkah",
+    "happening": "The deniers in Makkah called the Quran old legends, mocked the Prophet ﷺ for being human and demanded to see angels.",
+    "known": false,
+    "highlight": "25:1",
+    "listen": ["The Quran as the criterion", "Answers to every objection", "Servants of the Most Merciful"],
+    "prompt": "Which trait of the servants of the Most Merciful do you see in someone you love?"
+  }
 }

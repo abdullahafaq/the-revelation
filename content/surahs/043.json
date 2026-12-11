@@ -1,8 +1,38 @@
 {
   "number": 43,
   "status": "draft",
-  "line": "Makkah; gold and status, and what truly lasts.",
+  "line": "Answered Quraysh's claim that a true prophet would have come with wealth, not as an ordinary man.",
+  "short": "gold and glitter",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It answers the material objections of the Quraysh, who argued that a truly important messenger would have been given riches or angels. It also rejects the claim that angels are Allah's daughters.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Worldly ornament, it explains, is given to believer and denier alike, and is fleeting beside what lasts.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "43:29-35"
+    },
+    {
+      "text": "The stories of Moses and Jesus show the message has always been one, and Abraham's word of One God lives on among his descendants.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "43:26-28"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~618",
+    "stage": "The boycott years",
+    "happening": "Leaders of Quraysh measured worth by wealth and status, and dismissed the Prophet ﷺ because he was not a rich or powerful man.",
+    "known": false,
+    "highlight": "43:35",
+    "listen": [
+      "Worldly glitter does not last",
+      "Abraham's word passed down",
+      "One message through Moses and Jesus"
+    ],
+    "prompt": "Whose worth do you quietly judge by what they own?"
+  }
 }

@@ -1,8 +1,33 @@
 {
   "number": 85,
   "status": "draft",
-  "line": "Makkah; believers persecuted for their faith in an earlier time.",
+  "line": "Came as Quraysh persecuted the first Muslims, recalling the People of the Ditch.",
+  "short": "People of the Ditch",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah came while Quraysh were harshly persecuting the new Muslims. It strengthens the believers, promises reward to the patient, and affirms that the Quran is truthful and preserved.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It recalls the People of the Ditch, who burned believers alive, as a warning that Quraysh would face the same judgment if they did not stop.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "85:4-10"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "The polytheists of Makkah were severely persecuting the new Muslims for their faith.",
+    "known": false,
+    "highlight": "85:10",
+    "listen": [
+      "The People of the Ditch",
+      "Patience rewarded, persecution judged",
+      "A Quran kept on a guarded tablet"
+    ],
+    "prompt": "What keeps a person firm when holding to the truth costs them something?"
+  }
 }

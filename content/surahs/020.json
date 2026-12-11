@@ -1,8 +1,34 @@
 {
   "number": 20,
   "status": "draft",
-  "line": "Makkah; Musa's story, linked in reports to Umar accepting Islam.",
+  "line": "Came early in Makkah to steady the Prophet ﷺ with the story of Musa.",
+  "short": "the story of Musa",
   "chapter": 4,
   "image": "scene.hijr-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Ibn Ashur places it early in Makkah, before Umar accepted Islam and shortly before the first emigration to Abyssinia. It retells Musa's life at length to show the Prophet ﷺ that his path mirrored that of an earlier messenger.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Musa's victory over Pharaoh is turned into a promise that the Prophet ﷺ will likewise prevail over those opposing him.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "20:79-82"
+    },
+    {
+      "text": "The closing passage answers the mockery of his people by telling him to stay patient and steady.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "20:130-131"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~615",
+    "stage": "Middle Makkah",
+    "happening": "The Prophet ﷺ faced the mockery of his people. Umar had not yet accepted Islam, and the first emigration to Abyssinia was near.",
+    "known": false,
+    "highlight": "20:9",
+    "listen": ["Musa's long road to freedom", "Guidance for the willing heart", "Patience under mockery"],
+    "prompt": "Whose story helps you keep going when people doubt you?"
+  }
 }

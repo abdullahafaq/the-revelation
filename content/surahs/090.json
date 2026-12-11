@@ -1,8 +1,29 @@
 {
   "number": 90,
   "status": "draft",
-  "line": "Makkah; the steep path of freeing and feeding others.",
+  "line": "Came to humble wealthy Makkans who boasted of their spending while neglecting the poor.",
+  "short": "the steep path",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah addresses wealthy Makkans who boasted of spending on pleasure or tribal honour, while opposing the Prophet ﷺ and ignoring the poor. It swears by Makkah, where the Prophet ﷺ lived, that human life is struggle.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The steep path to salvation is set out as sincere faith, freeing slaves, and feeding those in need, among them the orphan and the destitute.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "90:11-16"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "Wealthy Makkans boasted of what they spent on pleasure and tribal honour, while opposing the Prophet ﷺ and neglecting the poor.",
+    "known": false,
+    "highlight": "90:11",
+    "listen": ["Created for struggle", "The gifts of eyes and tongue", "The steep path of giving"],
+    "prompt": "What would climbing the steep path look like for you this week?"
+  }
 }

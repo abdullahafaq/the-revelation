@@ -23,7 +23,14 @@
   inset: 0;
 }
 
+.art picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .image {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -34,6 +41,17 @@
   position: absolute;
   inset: 0;
   background: var(--reader-moment-shade);
+}
+
+/* Soft focus behind the copy, as in ambient (D-107/D-120): the painting stays, no box edges. */
+.veil {
+  position: absolute;
+  inset: 0;
+  background: var(--moment-veil-tint);
+  -webkit-backdrop-filter: var(--moment-veil-blur);
+  backdrop-filter: var(--moment-veil-blur);
+  -webkit-mask-image: var(--moment-veil-mask);
+  mask-image: var(--moment-veil-mask);
 }
 
 .top {
@@ -95,29 +113,35 @@
 .copy {
   position: absolute;
   z-index: 2;
-  top: 130px;
-  right: 0;
+  top: 96px;
+  bottom: 96px;
   left: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-width: 720px;
+  justify-content: center;
+  gap: 18px;
+  box-sizing: border-box;
+  width: min(100%, calc(var(--moment-copy-w) + 144px));
   padding: 0 72px;
+  overflow-y: auto;
   text-shadow: var(--on-art-shadow);
   animation: rise 640ms var(--ease-spring) both;
+  scrollbar-width: none;
 }
 
 .kicker {
   margin: 0;
-  color: color-mix(in srgb, var(--on-art) 84%, transparent);
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
+  color: var(--gold-300);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--moment-label-tracking);
+  text-transform: uppercase;
 }
 
 .title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 72px;
+  font-size: 64px;
   font-weight: var(--weight-light);
   line-height: 1.02;
   letter-spacing: -0.035em;
@@ -126,9 +150,31 @@
 .text,
 .list {
   margin: 0;
-  color: color-mix(in srgb, var(--on-art) 84%, transparent);
-  font-size: 22px;
-  line-height: 1.55;
+  color: color-mix(in srgb, var(--on-art) 88%, transparent);
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+.paragraph {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.paragraph + .paragraph {
+  padding-top: 18px;
+  border-top: 1px solid var(--moment-rule);
+}
+
+.verses {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--reader-chip-dark);
+  color: var(--gold-300);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
 }
 
 .list {
@@ -141,38 +187,26 @@
 
 .source {
   margin: 0;
-  color: color-mix(in srgb, var(--on-art) 84%, transparent);
+  color: var(--on-dark-muted);
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
 }
 
 .ayah {
-  position: absolute;
-  z-index: 2;
-  right: 0;
-  bottom: 110px;
-  left: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  box-sizing: border-box;
-  width: min(640px, 100% - 32px);
-  margin: 0 auto;
-  padding: 22px 26px;
-  border-radius: var(--radius-lg);
-  background: var(--glass-navy-hi);
-  -webkit-backdrop-filter: var(--blur-glass);
-  backdrop-filter: var(--blur-glass);
-  box-shadow: inset 0 1px 0 var(--glass-edge-on-dark);
-  text-align: center;
-  animation: rise 640ms var(--ease-spring) both;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--moment-rule);
 }
 
 .ayahArabic {
   margin: 0;
   font-family: var(--font-quran);
-  font-size: 38px;
+  font-size: 34px;
   line-height: 1.9;
+  text-align: right;
 }
 
 .ayahTranslation {
@@ -184,51 +218,6 @@
 
 .ayahKey {
   color: var(--on-dark-muted);
-}
-
-.map {
-  position: absolute;
-  z-index: 2;
-  right: 72px;
-  bottom: 110px;
-  width: 240px;
-  height: 288px;
-  border-radius: var(--radius-md);
-  background: var(--glass-navy-hi);
-  -webkit-backdrop-filter: var(--blur-glass);
-  backdrop-filter: var(--blur-glass);
-  box-shadow: inset 0 1px 0 var(--glass-edge-on-dark);
-}
-
-.sea {
-  fill: color-mix(in srgb, var(--navy-500) 80%, transparent);
-}
-
-.coast {
-  fill: none;
-  stroke: var(--hairline-on-dark);
-  stroke-width: 1.5;
-}
-
-.city {
-  fill: var(--on-art);
-}
-
-.cityName,
-.mapNote {
-  font-family: var(--font-sans);
-}
-
-.cityName {
-  fill: var(--on-art);
-  font-size: 14px;
-  font-weight: var(--weight-semibold);
-}
-
-.mapNote {
-  fill: var(--on-dark-muted);
-  font-size: 12px;
-  font-style: italic;
 }
 
 .bottom {
@@ -327,8 +316,16 @@
     padding-top: 0;
   }
 
+  .veil {
+    -webkit-mask-image: var(--moment-veil-mask-phone);
+    mask-image: var(--moment-veil-mask-phone);
+  }
+
   .copy {
-    top: 116px;
+    top: 76px;
+    bottom: 84px;
+    justify-content: flex-end;
+    width: 100%;
     padding: 0 24px;
   }
 
@@ -338,22 +335,11 @@
 
   .text,
   .list {
-    font-size: 18px;
-  }
-
-  .ayah {
-    bottom: 92px;
+    font-size: 17px;
   }
 
   .ayahArabic {
-    font-size: 28px;
-  }
-
-  .map {
-    right: 24px;
-    bottom: 96px;
-    width: 150px;
-    height: 180px;
+    font-size: 26px;
   }
 }
 
@@ -362,8 +348,7 @@
     animation: none;
   }
 
-  .copy,
-  .ayah {
+  .copy {
     animation: fade var(--dur-base) ease both;
   }
 }

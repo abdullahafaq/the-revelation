@@ -1,8 +1,33 @@
 {
   "number": 105,
   "status": "draft",
-  "line": "Makkah; the army of the elephant, in the year of the Prophet's birth ﷺ.",
+  "line": "A reminder to Quraysh of the elephant army, and of who protects His House and His Messenger.",
+  "short": "the elephant",
   "chapter": 2,
   "image": "scene.makkah-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Early in the mission, it reminded Quraysh of Abrahah's army, which came with elephants to destroy the Kaaba in the year of the Prophet's ﷺ birth and was scattered by birds, an event within their own lifetimes.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The surah also quietly consoles the Prophet ﷺ: the Lord who undid Abrahah's plan would undo the plots against him too.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "105:2"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~612",
+    "stage": "Early Makkah",
+    "happening": "Quraysh, who had lived through the year of the elephant, still worshipped idols around the Kaaba while opposing the Prophet ﷺ.",
+    "known": false,
+    "highlight": "105:1",
+    "listen": [
+      "Allah protects His House",
+      "Plots that come to nothing",
+      "Strength and numbers are no shield"
+    ],
+    "prompt": "What worry could you hand over to the One who protected His House?"
+  }
 }
