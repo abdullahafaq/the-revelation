@@ -1333,5 +1333,16 @@
     "mushafEndSummaryOne": "1 verse recited",
     "mushafEndSummaryReview": "{count} verses recited · review {verses}",
     "mushafEndSummaryOneReview": "1 verse recited · review {verses}"
+  },
+  "reciteWait": {
+    "kicker": "While it downloads",
+    "ayahKicker": "The Quran on itself · {key}",
+    "factKicker": "Did you know",
+    "fact1": "The Quran has 114 surahs and 6,236 ayahs.",
+    "fact2": "It came down over about 23 years, from 610 to 632 CE, in Makkah and Madinah.",
+    "fact3": "The first words revealed were “Read in the name of your Lord” (96:1), on Mount Hira.",
+    "fact4": "Al-Baqarah is the longest surah, with 286 ayahs. Al-Kawthar is the shortest, with 3.",
+    "fact5": "The mushaf here follows the 604-page Madinah layout, 15 lines a page, as in print.",
+    "fact6": "The listener runs on this device: your voice is never uploaded."
   }
 }

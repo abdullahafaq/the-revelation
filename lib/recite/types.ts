@@ -52,6 +52,9 @@ export interface RecitePageData {
   practiseScene: ReaderImage;
   mushafScene: ReaderImage;
   copy: Record<string, string>;
+  /** Ayahs and facts shown while the listener downloads. */
+  waitItems: ReciteWaitItem[];
+  waitCopy: { kicker: string; ayahKicker: string; factKicker: string };
 }
 
 export interface PracticePassage {
@@ -79,3 +82,8 @@ export interface PracticeSummary {
   cleanRun: boolean;
   slipRange: PracticePassage | null;
 }
+
+/** One card in the rotation shown while the listener downloads. */
+export type ReciteWaitItem =
+  | { kind: 'ayah'; key: string; arabic: string; translation: string }
+  | { kind: 'fact'; text: string };

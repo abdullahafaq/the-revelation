@@ -257,6 +257,15 @@
   font-size: var(--text-sm);
 }
 
+/* The download wait's ayahs and facts, centred over the book (its own glass reads over the ivory). */
+.waitPanel {
+  position: fixed;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
 .stripAction {
   min-height: 32px;
   padding: 0 var(--space-2-5);

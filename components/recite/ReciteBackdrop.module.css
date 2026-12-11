@@ -60,11 +60,11 @@
 .veil {
   position: absolute;
   inset: 0;
-  background: var(--ambient-veil-tint);
-  -webkit-backdrop-filter: var(--ambient-veil-blur);
-  backdrop-filter: var(--ambient-veil-blur);
-  -webkit-mask-image: var(--ambient-veil-mask);
-  mask-image: var(--ambient-veil-mask);
+  background: var(--recite-veil-tint);
+  -webkit-backdrop-filter: var(--recite-veil-blur);
+  backdrop-filter: var(--recite-veil-blur);
+  -webkit-mask-image: var(--recite-veil-mask);
+  mask-image: var(--recite-veil-mask);
 }
 
 .scene[data-variant="left"] .veil {

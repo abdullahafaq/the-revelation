@@ -6,6 +6,7 @@ import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState }
 import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/components/ui/Toast';
 import { useProgress } from '@/lib/progress/ProgressProvider';
+import type { ReaderCopy } from '@/lib/reader/types';
 import { useWakeLock } from '@/lib/reader/use-wake-lock';
 import { type PracticeLog, readPracticeLog, recordPracticeRun } from '@/lib/recite/practice-log';
 import { initialReciteState, type ReciteSessionState, reduceReciteEvent } from '@/lib/recite/state';
@@ -34,6 +35,7 @@ import { PractisePicker } from './PractisePicker';
 import { ReciteBackdrop } from './ReciteBackdrop';
 import styles from './ReciteClient.module.css';
 import { ReciteFollowView } from './ReciteFollowView';
+import { WaitReel } from './WaitReel';
 
 const SLOW_LOCK_MS = 20_000;
 const RING_RADIUS = 68;
@@ -43,11 +45,13 @@ type ViewStage = 'start' | 'loading' | 'listening' | 'found' | 'follow' | 'summa
 
 interface ReciteClientProps {
   data: RecitePageData;
+  /** The reader's Aa copy, for the display options in the Practise view. */
+  displayCopy: { surah: ReaderCopy['surah']; close: string };
   initialMode: ReciteMode;
   initialPassage: PracticePassage | null;
 }
 
-export function ReciteClient({ data, initialMode, initialPassage }: ReciteClientProps) {
+export function ReciteClient({ data, displayCopy, initialMode, initialPassage }: ReciteClientProps) {
   const { surahs, defaultScene, practiseScene, mushafScene, copy } = data;
   const progress = useProgress();
   const toast = useToast();
@@ -427,10 +431,6 @@ export function ReciteClient({ data, initialMode, initialPassage }: ReciteClient
     }
   };
 
-  const cycleVisibility = () => {
-    setVisibility((prev) => (prev === 'hide' ? 'first' : prev === 'first' ? 'show' : 'hide'));
-  };
-
   const stuckHint = resolveStuckHint({
     mode,
     visibility,
@@ -479,13 +479,15 @@ export function ReciteClient({ data, initialMode, initialPassage }: ReciteClient
           visibility={visibility}
           activeWord={sessionState.activeWord}
           clearedWords={sessionState.clearedWords}
+          recitedRuns={sessionState.recitedRuns}
           recitedAyahs={sessionState.recitedAyahs}
           slipsByWord={sessionState.slipsByWord}
           stuckHint={stuckHint}
           skippedAyah={sessionState.skippedAyah}
           elapsedSeconds={elapsedSeconds}
           copy={copy}
-          onCycleVisibility={cycleVisibility}
+          displayCopy={displayCopy}
+          onVisibilityChange={setVisibility}
           onStop={() => void handleStop()}
           onRetryVerses={retryVerses}
         />
@@ -609,6 +611,9 @@ export function ReciteClient({ data, initialMode, initialPassage }: ReciteClient
               <button type="button" className={styles.textCancelBtn} onClick={() => void handleStop()}>
                 {copy.loadingCancel}
               </button>
+              {!loadProgress?.fromCache && data.waitItems.length > 0 ? (
+                <WaitReel items={data.waitItems} copy={data.waitCopy} />
+              ) : null}
             </section>
           ) : null}
 

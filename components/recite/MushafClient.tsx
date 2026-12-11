@@ -48,6 +48,7 @@ import { fill } from '@/lib/text/template';
 import styles from './MushafClient.module.css';
 import { MushafPageSheet } from './MushafPageSheet';
 import { ReciteBackdrop } from './ReciteBackdrop';
+import { WaitReel } from './WaitReel';
 
 const PAGE_RATIO = 3 / 4.6;
 const FLIP_MS = 620;
@@ -917,6 +918,11 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         </div>
 
         {/* Loading or error toast strip for the listener. */}
+        {micStatus === 'loading' && !loadProgress?.fromCache && data.waitItems.length > 0 ? (
+          <div className={styles.waitPanel}>
+            <WaitReel items={data.waitItems} copy={data.waitCopy} />
+          </div>
+        ) : null}
         {micStatus === 'loading' ? (
           <div className={styles.statusStrip} role="status">
             <span>

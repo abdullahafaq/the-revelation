@@ -1413,6 +1413,15 @@
   --recite-mic-bg: radial-gradient(circle at 32% 28%, var(--gold-300), var(--gold-550));
   --recite-mic-ink: var(--on-gold);
   --recite-mic-shadow: 0 20px 52px -12px rgb(217 164 65 / 0.58), inset 0 1px 0 rgb(255 250 235 / 0.6);
+  /* Recite's centre veil: lighter than ambient's, so the painting still shows through behind the title. */
+  --recite-veil-blur: blur(9px) saturate(108%);
+  --recite-veil-tint: radial-gradient(
+    ellipse 58% 52% at 50% 44%,
+    rgb(8 8 12 / 0.42) 0%,
+    rgb(8 8 12 / 0.24) 55%,
+    rgb(8 8 12 / 0) 100%
+  );
+  --recite-veil-mask: radial-gradient(ellipse 56% 52% at 50% 44%, rgb(0 0 0) 30%, rgb(0 0 0 / 0) 100%);
   --recite-veil-left: radial-gradient(
     ellipse 66% 74% at 30% 48%,
     rgb(8 8 12 / 0.62) 0%,
@@ -1431,6 +1440,10 @@
   --recite-pill-ring: rgb(217 164 65 / 0.48);
   --recite-pill-solid: var(--gold-400);
   --recite-pill-solid-ink: var(--navy-900);
+  /* Practise toolbar: over the page, under the Aa panel's scrim (24) and level with the nav. */
+  --z-recite-capsule: 20;
+  /* Room the Aa panel leaves above the Practise toolbar on desktop. */
+  --recite-aa-gap: 84px;
   --recite-pill-shadow: 0 2px 14px rgb(217 164 65 / 0.34);
   --recite-progress-track: rgb(245 239 228 / 0.22);
   --recite-progress-fill: var(--gold-400);
@@ -1694,6 +1707,7 @@
     --ambient-panel-blur: none;
     --ambient-bar-bg: rgb(18 18 22);
     --ambient-veil-blur: none;
+    --recite-veil-blur: none;
     --ambient-full-blur: none;
   }
 }
@@ -1704,6 +1718,7 @@
     --ambient-panel-blur: none;
     --ambient-bar-bg: rgb(18 18 22);
     --ambient-veil-blur: none;
+    --recite-veil-blur: none;
     --ambient-full-blur: none;
   }
 }

@@ -8,6 +8,7 @@ import { getSurahStories } from '../content/surahs.ts';
 import { getChapters } from '../qf/content.ts';
 import type { ReaderImage } from '../reader/types.ts';
 import { ordinal } from '../text/ordinal.ts';
+import { loadReciteWaitItems } from './load-wait-items.ts';
 import type { RecitePageData, ReciteSurahMeta } from './types.ts';
 
 const DEFAULT_RECITE_SCENE = 'scene.quba-morning';
@@ -32,7 +33,11 @@ function toImage(key: string): ReaderImage {
  * Never includes Quran text (CLAUDE.md rule 2): Arabic verses come from `/api/verses/{surah}/{page}`.
  */
 export const loadReciteData = cache(async (): Promise<RecitePageData> => {
-  const [chapters, stories] = await Promise.all([getChapters(), getSurahStories()]);
+  const [chapters, stories, waitItems] = await Promise.all([
+    getChapters(),
+    getSurahStories(),
+    loadReciteWaitItems(),
+  ]);
   const journey = getJourneyChapters();
   const eraById = new Map(journey.map((c) => [c.id, c]));
   const storyByNumber = new Map(stories.map((s) => [s.number, s]));
@@ -68,5 +73,7 @@ export const loadReciteData = cache(async (): Promise<RecitePageData> => {
     practiseScene: toImage(PRACTISE_CARD_SCENE),
     mushafScene: toImage(MUSHAF_CARD_SCENE),
     copy: copyGroup('recite'),
+    waitItems,
+    waitCopy: copyGroup('reciteWait'),
   };
 });
