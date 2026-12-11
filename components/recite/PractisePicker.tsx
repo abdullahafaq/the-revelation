@@ -28,6 +28,10 @@ interface PractisePickerProps {
   onClose(): void;
 }
 
+/**
+ * Right-docked glass sheet on desktop (bottom sheet on mobile), matching AmbientPlayer's Display
+ * sheet language, with searchable Arabic surah names, from–to steppers, and segmented visibility.
+ */
 export function PractisePicker({
   open,
   surahs,
@@ -130,6 +134,17 @@ export function PractisePicker({
   const clampedTo = Math.min(maxAyah, Math.max(clampedFrom, toAyah));
   const verseCount = clampedTo - clampedFrom + 1;
 
+  const stepFrom = (delta: number) => {
+    const next = Math.min(maxAyah, Math.max(1, clampedFrom + delta));
+    setFromAyah(next);
+    if (next > clampedTo) setToAyah(next);
+  };
+
+  const stepTo = (delta: number) => {
+    const next = Math.min(maxAyah, Math.max(clampedFrom, clampedTo + delta));
+    setToAyah(next);
+  };
+
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: Escape is handled by native dialog onCancel; click only dismisses on backdrop.
     <dialog
@@ -209,39 +224,80 @@ export function PractisePicker({
                   <label htmlFor={fromId} className={styles.label}>
                     {copy.pickerFromLabel}
                   </label>
-                  <input
-                    id={fromId}
-                    type="number"
-                    min={1}
-                    max={maxAyah}
-                    value={clampedFrom}
-                    onChange={(e) => {
-                      const val = Math.min(maxAyah, Math.max(1, Number(e.target.value) || 1));
-                      setFromAyah(val);
-                      if (val > toAyah) setToAyah(val);
-                    }}
-                    className={styles.numInput}
-                  />
+                  <div className={styles.stepper}>
+                    <button
+                      type="button"
+                      className={styles.stepBtn}
+                      disabled={clampedFrom <= 1}
+                      aria-label={`${copy.pickerFromLabel} −`}
+                      onClick={() => stepFrom(-1)}
+                    >
+                      <Icon name="minus" size={14} />
+                    </button>
+                    <input
+                      id={fromId}
+                      type="number"
+                      min={1}
+                      max={maxAyah}
+                      value={clampedFrom}
+                      onChange={(e) => {
+                        const val = Math.min(maxAyah, Math.max(1, Number(e.target.value) || 1));
+                        setFromAyah(val);
+                        if (val > toAyah) setToAyah(val);
+                      }}
+                      className={styles.numInput}
+                    />
+                    <button
+                      type="button"
+                      className={styles.stepBtn}
+                      disabled={clampedFrom >= maxAyah}
+                      aria-label={`${copy.pickerFromLabel} +`}
+                      onClick={() => stepFrom(1)}
+                    >
+                      <Icon name="plus" size={14} />
+                    </button>
+                  </div>
                 </div>
+
                 <div className={styles.field}>
                   <label htmlFor={toId} className={styles.label}>
                     {copy.pickerToLabel}
                   </label>
-                  <input
-                    id={toId}
-                    type="number"
-                    min={clampedFrom}
-                    max={maxAyah}
-                    value={clampedTo}
-                    onChange={(e) => {
-                      const val = Math.min(
-                        maxAyah,
-                        Math.max(clampedFrom, Number(e.target.value) || clampedFrom),
-                      );
-                      setToAyah(val);
-                    }}
-                    className={styles.numInput}
-                  />
+                  <div className={styles.stepper}>
+                    <button
+                      type="button"
+                      className={styles.stepBtn}
+                      disabled={clampedTo <= clampedFrom}
+                      aria-label={`${copy.pickerToLabel} −`}
+                      onClick={() => stepTo(-1)}
+                    >
+                      <Icon name="minus" size={14} />
+                    </button>
+                    <input
+                      id={toId}
+                      type="number"
+                      min={clampedFrom}
+                      max={maxAyah}
+                      value={clampedTo}
+                      onChange={(e) => {
+                        const val = Math.min(
+                          maxAyah,
+                          Math.max(clampedFrom, Number(e.target.value) || clampedFrom),
+                        );
+                        setToAyah(val);
+                      }}
+                      className={styles.numInput}
+                    />
+                    <button
+                      type="button"
+                      className={styles.stepBtn}
+                      disabled={clampedTo >= maxAyah}
+                      aria-label={`${copy.pickerToLabel} +`}
+                      onClick={() => stepTo(1)}
+                    >
+                      <Icon name="plus" size={14} />
+                    </button>
+                  </div>
                 </div>
               </div>
 

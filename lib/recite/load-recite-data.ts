@@ -11,6 +11,8 @@ import { ordinal } from '../text/ordinal.ts';
 import type { RecitePageData, ReciteSurahMeta } from './types.ts';
 
 const DEFAULT_RECITE_SCENE = 'scene.hira-night';
+const PRACTISE_CARD_SCENE = 'scene.makkah-night';
+const MUSHAF_CARD_SCENE = 'scene.ramadan-night';
 
 function toImage(key: string): ReaderImage {
   const image = getImage(key);
@@ -63,6 +65,8 @@ export const loadReciteData = cache(async (): Promise<RecitePageData> => {
   return {
     surahs,
     defaultScene: toImage(DEFAULT_RECITE_SCENE),
+    practiseScene: toImage(PRACTISE_CARD_SCENE),
+    mushafScene: toImage(MUSHAF_CARD_SCENE),
     copy: copyGroup('recite'),
   };
 });

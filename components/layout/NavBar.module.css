@@ -127,6 +127,13 @@
   margin-left: auto;
 }
 
+/* Desktop has Recite in the nav links; phones keep this top-bar mic button so the bottom tab bar stays 5 tabs. */
+@media (min-width: 744px) {
+  .recite {
+    display: none;
+  }
+}
+
 .recite[aria-current="page"] {
   background: var(--chip);
   color: var(--gold-700);

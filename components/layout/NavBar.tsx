@@ -30,6 +30,7 @@ interface NavBarProps {
 }
 
 const PROFILE_ID = 'profile';
+const RECITE_ID = 'recite';
 
 export function NavBar({
   items,
@@ -60,7 +61,9 @@ export function NavBar({
   }, []);
 
   const tabs = items.filter((item) => item.id !== PROFILE_ID);
+  const tabbarItems = items.filter((item) => item.id !== RECITE_ID);
   const profile = items.find((item) => item.id === PROFILE_ID);
+  const reciteActive = pathname === recite.href || pathname.startsWith(`${recite.href}/`);
 
   return (
     <>
@@ -104,7 +107,7 @@ export function NavBar({
           href={recite.href}
           className={styles.recite}
           aria-label={recite.label}
-          aria-current={pathname === recite.href ? 'page' : undefined}
+          aria-current={reciteActive ? 'page' : undefined}
         >
           <Icon name="mic" size={19} />
         </Link>
@@ -120,7 +123,7 @@ export function NavBar({
         ) : null}
       </header>
       <nav aria-label={tabsLabel} className={styles.tabbar}>
-        {items.map((item) => {
+        {tabbarItems.map((item) => {
           const current = isNavItemActive(pathname, item);
           return (
             <Link

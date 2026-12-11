@@ -25,6 +25,9 @@ function formatReviewList(ayahs: number[]): string {
   return `${ayahs.slice(0, -1).join(', ')} and ${ayahs.at(-1)}`;
 }
 
+/**
+ * Veiled-text session summary in the Moment style (no boxed card).
+ */
 export function PracticeSummaryCard({
   surah,
   summary,
@@ -81,11 +84,11 @@ export function PracticeSummaryCard({
 
   return (
     <motion.section
-      className={styles.card}
+      className={styles.wrap}
       aria-label={copy.summaryEyebrow}
-      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reducedMotion ? 0.12 : 0.42, ease: [0.2, 0.8, 0.2, 1] }}
+      transition={{ duration: reducedMotion ? 0.12 : 0.44, ease: [0.22, 1, 0.36, 1] }}
     >
       <p className={styles.eyebrow}>{copy.summaryEyebrow}</p>
       <h2 className={styles.headline}>{headline}</h2>

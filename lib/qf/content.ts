@@ -353,3 +353,39 @@ export async function search(
   }
   return [...results.values()];
 }
+
+/**
+ * One page (1..604) of the 15-line KFGQPC Hafs Madani mushaf (QF `mushaf=2`, D-114),
+ * returning raw verses with word `line_number` and `char_type_name` (word + end markers).
+ */
+export async function getMushafPage(page: number) {
+  const p = positiveInt(page, 'mushaf page');
+  if (p > 604) throw new QfError('bad_request', `mushaf page out of range: ${p}`);
+  const data = await qfGet(
+    `${QF_CONTENT_PATH}/verses/by_page/${p}`,
+    {
+      words: true,
+      word_fields: 'text_qpc_hafs,line_number,page_number',
+      mushaf: 2,
+      per_page: 50,
+    },
+    versesResponse,
+  );
+  return data.verses.map((v) => {
+    const [surahStr] = v.verse_key.split(':');
+    return {
+      key: v.verse_key,
+      surah: Number(surahStr) || 1,
+      ayah: v.verse_number,
+      juz: v.juz_number,
+      words: v.words
+        .filter((w) => (w.char_type_name === 'word' || w.char_type_name === 'end') && w.line_number != null)
+        .map((w) => ({
+          position: w.position,
+          charType: (w.char_type_name === 'end' ? 'end' : 'word') as 'word' | 'end',
+          text: w.text_qpc_hafs,
+          lineNumber: w.line_number ?? 1,
+        })),
+    };
+  });
+}

@@ -21,6 +21,12 @@
       "icon": "journey"
     },
     {
+      "id": "recite",
+      "href": "/recite",
+      "icon": "mic",
+      "children": ["/recite/mushaf"]
+    },
+    {
       "id": "explore",
       "href": "/explore",
       "icon": "explore",

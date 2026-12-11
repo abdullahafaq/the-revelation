@@ -27,6 +27,10 @@ interface FoundCardProps {
   onReset(): void;
 }
 
+/**
+ * Moment-style veiled layout for a detected verse: left-aligned text directly over the surah's
+ * crossfaded painting, with no floating box borders.
+ */
 export function FoundCard({
   surah,
   ayahNumber,
@@ -50,38 +54,31 @@ export function FoundCard({
     : fill(copy.storyMetaShort ?? '', { place: placeLabel, ordinal: surah.ordinal });
   const storyExcerpt = surah.behindFirst ?? surah.line;
 
+  const key = `${surah.number}:${ayahNumber}`;
   const highlight = verse ? resolveHighlight(verse.words.length, activeWord) : { kind: 'none' as const };
 
   return (
     <motion.section
-      className={styles.card}
+      className={styles.wrap}
       aria-label={`${surah.name}, ${ayahNumber}`}
-      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reducedMotion ? 0.12 : 0.42, ease: [0.2, 0.8, 0.2, 1] }}
+      transition={{ duration: reducedMotion ? 0.12 : 0.48, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className={styles.head}>
-        <div>
-          <p className={styles.kicker}>{copy.foundKicker}</p>
-          <h2 className={styles.title}>
-            <span>{surah.name}</span>
-            <span className={styles.verseNum}>
-              {surah.number}:{ayahNumber}
-            </span>
-          </h2>
-          <p className={styles.meaning}>{surah.meaning}</p>
-        </div>
+      <p className={styles.kicker}>{fill(copy.foundKicker ?? '', { surah: surah.name, key })}</p>
+      <div className={styles.titleRow}>
+        <h2 className={styles.title}>{surah.name}</h2>
         <span lang="ar" dir="rtl" className={styles.arabicName}>
           {surah.nameArabic}
         </span>
       </div>
 
-      <div className={styles.verseBox} data-whole-highlight={highlight.kind === 'verse' || undefined}>
+      <div className={styles.verseBlock} data-whole-highlight={highlight.kind === 'verse' || undefined}>
         {versesLoading && !verse ? (
           <div className={styles.skeleton} role="status" aria-label={copy.versesLoading}>
-            <Skeleton width="90%" height={28} shape="text" />
-            <Skeleton width="72%" height={28} shape="text" />
-            <Skeleton width="84%" height={16} shape="text" />
+            <Skeleton width="90%" height={32} shape="text" />
+            <Skeleton width="72%" height={32} shape="text" />
+            <Skeleton width="84%" height={18} shape="text" />
           </div>
         ) : versesError && !verse ? (
           <div className={styles.errorRow}>
@@ -121,19 +118,17 @@ export function FoundCard({
           <span>{copy.actionKeepReciting}</span>
         </button>
 
-        <Link href={`/quran/${surah.number}#story`} className={styles.secondaryBtn}>
-          <Icon name="story" size={16} />
+        <Link href={`/quran/${surah.number}#story`} className={styles.ghostBtn}>
           <span>{copy.actionReadStory}</span>
         </Link>
 
-        <Link href={`/quran/${surah.number}#ayah-${ayahNumber}`} className={styles.secondaryBtn}>
-          <Icon name="quran" size={16} />
+        <Link href={`/quran/${surah.number}#ayah-${ayahNumber}`} className={styles.ghostBtn}>
           <span>{copy.actionOpenReader}</span>
         </Link>
 
         <button
           type="button"
-          className={styles.secondaryBtn}
+          className={styles.ghostBtn}
           aria-pressed={bookmarked}
           data-active={bookmarked || undefined}
           onClick={onBookmark}
@@ -141,9 +136,7 @@ export function FoundCard({
           <Icon name="bookmark" size={16} filled={bookmarked} />
           <span>{bookmarked ? copy.actionBookmarked : copy.actionBookmark}</span>
         </button>
-      </div>
 
-      <div className={styles.foot}>
         <button type="button" className={styles.textBtn} onClick={onReset}>
           {copy.actionTryAgain}
         </button>

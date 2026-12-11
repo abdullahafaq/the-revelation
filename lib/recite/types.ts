@@ -49,6 +49,8 @@ export interface ReciteSurahMeta {
 export interface RecitePageData {
   surahs: ReciteSurahMeta[];
   defaultScene: ReaderImage;
+  practiseScene: ReaderImage;
+  mushafScene: ReaderImage;
   copy: Record<string, string>;
 }
 

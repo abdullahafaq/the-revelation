@@ -1,0 +1,15 @@
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: calc(var(--nav-reserve) + var(--space-5)) var(--gutter) var(--space-10);
+  background: var(--navy-900);
+}
+
+.book {
+  width: min(460px, 86vw);
+  height: min(680px, 72dvh);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}

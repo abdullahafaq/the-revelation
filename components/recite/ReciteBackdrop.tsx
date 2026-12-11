@@ -5,20 +5,20 @@ import styles from './ReciteBackdrop.module.css';
 
 interface ReciteBackdropProps {
   image: ReaderImage;
-  /** Stronger veil when showing reading/follow text over the scene. */
-  dense?: boolean;
+  /** 'center' for orb/start/listening, 'left' for Moment-style Found/Summary, 'dense' for Follow/Practise/Mushaf. */
+  variant?: 'center' | 'left' | 'dense';
 }
 
 /**
- * Full-bleed night-sky or surah scene behind `/recite`, matching AmbientPlayer's soft-focus veil.
- * Crossfades smoothly when the detected or practised surah changes.
+ * Full-bleed night-sky or surah scene behind `/recite` and `/recite/mushaf`, matching AmbientPlayer
+ * and Moment's soft-focus veil. Crossfades smoothly when the detected or practised surah changes.
  */
-export function ReciteBackdrop({ image, dense = false }: ReciteBackdropProps) {
+export function ReciteBackdrop({ image, variant = 'center' }: ReciteBackdropProps) {
   return (
     <div
       className={styles.scene}
       aria-hidden="true"
-      data-dense={dense || undefined}
+      data-variant={variant}
       style={image.base ? { backgroundColor: image.base } : undefined}
     >
       <div key={image.src} className={styles.layer}>

@@ -74,7 +74,15 @@
   mask-image: var(--ambient-veil-mask);
 }
 
-.scene[data-dense] .veil {
+.scene[data-variant="left"] .veil {
+  background: var(--recite-veil-left);
+  -webkit-backdrop-filter: var(--ambient-veil-blur);
+  backdrop-filter: var(--ambient-veil-blur);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.scene[data-variant="dense"] .veil {
   background: var(--ambient-full-tint);
   -webkit-backdrop-filter: var(--ambient-full-blur);
   backdrop-filter: var(--ambient-full-blur);
