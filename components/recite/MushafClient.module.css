@@ -453,13 +453,22 @@
     max-height: calc(100svh - 250px);
   }
 
+  .capsule {
+    gap: 2px;
+    padding: var(--space-1);
+  }
+
+  .capBtn {
+    padding: 0 var(--space-2-5);
+  }
+
   .capLabel {
     display: none;
   }
 
   .metaText {
     font-size: var(--text-xs);
-    padding: 0 var(--space-1-5);
+    padding: 0 var(--space-1);
   }
 }
 
