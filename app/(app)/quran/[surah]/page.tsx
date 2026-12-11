@@ -43,7 +43,12 @@ function surahSeo(data: Awaited<ReturnType<typeof loadSurah>>) {
       withoutLine: copy('seo.surahDescriptionNoLine'),
     },
   );
-  return { title, description, path: readerHref(data.surah.number) };
+  return {
+    title,
+    description,
+    path: readerHref(data.surah.number),
+    image: `/og/surah-${data.surah.number}.jpg`,
+  };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
