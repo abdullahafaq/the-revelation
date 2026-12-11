@@ -25,6 +25,7 @@ import {
   estimateModelTier,
   initTilawa,
   isBrowserSupported,
+  prepareMicrophone,
 } from '@/lib/recite/tilawa-client';
 import type {
   Hypothesis,
@@ -231,6 +232,8 @@ export function ReciteClient({
   }, []);
 
   const startFind = useCallback(async () => {
+    // First, while the tap is fresh: iOS asks for the microphone only now (D-125).
+    const prepared = prepareMicrophone();
     setErrorKind(null);
     setSelectedFound(null);
     setSummary(null);
@@ -265,6 +268,7 @@ export function ReciteClient({
         });
       });
       const mic = await tilawa.listen(session, {
+        ...(prepared ? { prepared } : {}),
         onLevel: (db) => {
           const normalized = Math.max(0, Math.min(1, (db + 55) / 45));
           setVoiceScale(1 + normalized * 0.24);
@@ -273,6 +277,7 @@ export function ReciteClient({
       micRef.current = mic;
       setStage('listening');
     } catch (error) {
+      prepared?.release();
       if (error instanceof DOMException && error.name === 'AbortError') {
         setStage('start');
         return;
@@ -288,6 +293,7 @@ export function ReciteClient({
 
   const startPractise = useCallback(
     async (target: PracticePassage, vis: VisibilityMode) => {
+      const prepared = prepareMicrophone();
       setPickerOpen(false);
       setErrorKind(null);
       setSummary(null);
@@ -316,6 +322,7 @@ export function ReciteClient({
           });
         });
         const mic = await tilawa.listen(session, {
+          ...(prepared ? { prepared } : {}),
           onLevel: (db) => {
             const normalized = Math.max(0, Math.min(1, (db + 55) / 45));
             setVoiceScale(1 + normalized * 0.24);
@@ -324,6 +331,7 @@ export function ReciteClient({
         micRef.current = mic;
         setStage('follow');
       } catch (error) {
+        prepared?.release();
         if (error instanceof DOMException && error.name === 'AbortError') {
           setStage('start');
           return;
