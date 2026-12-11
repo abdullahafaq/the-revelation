@@ -4,7 +4,7 @@ import { getImage } from '../content/images.ts';
 import { getChapters as getJourneyChapters } from '../content/journey.ts';
 import { getJuzNames } from '../content/juz.ts';
 import { getRevelationOrder } from '../content/revelation-order.ts';
-import { getSurahStories } from '../content/surahs.ts';
+import { getSurahStories, hasKnownStory } from '../content/surahs.ts';
 import { getChapters } from '../qf/content.ts';
 import { getChapterMeta, getJuzMeta } from './chapters.ts';
 import { mergeJuzs, mergeSurahs, toIndexChapter } from './index-data.ts';
@@ -17,7 +17,7 @@ import { loadJuzNames } from './load-juz-names.ts';
  */
 export const loadQuranIndex = cache(async (): Promise<QuranIndexData> => {
   const [qf, stories, juzNames] = await Promise.all([getChapters(), getSurahStories(), loadJuzNames()]);
-  const withStory = new Set(stories.filter((s) => s.behind.length > 0).map((s) => s.number));
+  const withStory = new Set(stories.filter(hasKnownStory).map((s) => s.number));
   const chapterOf = new Map(stories.map((s) => [s.number, s.chapter]));
 
   return {
