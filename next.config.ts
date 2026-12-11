@@ -9,6 +9,10 @@ import { TILAWA_HOSTS } from './lib/security/tilawa-hosts.ts';
 const dev = process.env.NODE_ENV === 'development';
 
 const nextConfig: NextConfig = {
+  // Tilawa imports onnxruntime-web's "all" build, whose WebGPU runtime (28 MB .wasm) is over the Workers
+  // 25 MiB asset limit and that Tilawa never uses: it runs on the WASM backend only. The WASM-only
+  // build loads exactly the two files self-hosted in public/ort (D-116).
+  turbopack: { resolveAlias: { 'onnxruntime-web/all': 'onnxruntime-web/wasm' } },
   // Images are pre-sized WebP; Workers has no Next.js image optimiser (ARCHITECTURE.md).
   images: { unoptimized: true },
   poweredByHeader: false,

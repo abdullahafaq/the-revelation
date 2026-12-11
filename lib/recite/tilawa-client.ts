@@ -7,16 +7,9 @@ type TilawaWebModule = typeof import('@tilawa/core/web');
 
 let cachedModule: TilawaWebModule | null = null;
 
-/**
- * Estimates whether Tilawa's `tier: 'auto'` will pick lite (25 MB) or full (68 MB)
- * so we can show the download size before the user taps the mic.
- */
+/** The model the listener downloads, for the size shown before the first tap: always lite (D-116). */
 export function estimateModelTier(): 'lite' | 'full' {
-  if (typeof navigator === 'undefined') return 'full';
-  const nav = navigator as Navigator & { deviceMemory?: number };
-  if (typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4) return 'lite';
-  if (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)) return 'lite';
-  return 'full';
+  return 'lite';
 }
 
 export function isBrowserSupported(): boolean {
@@ -65,7 +58,9 @@ export async function initTilawa(options: {
   }
   const mod = await loadTilawaModule();
   return mod.createTilawa({
-    tier: 'auto',
+    // Lite everywhere (D-116): 25 MB instead of 68 MB on desktop, and Tilawa's own figures give it the same
+    // accuracy (82.9% of mistakes caught against 81.4%, with no false warnings on either).
+    tier: 'lite',
     telemetry: false,
     threads: 1,
     wasmPaths: '/ort/1.30.0/',
