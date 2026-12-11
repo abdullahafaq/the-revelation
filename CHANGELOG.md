@@ -6,6 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **Share a verse as an image (D-145).** Added "Share as image" to the verse `⋯` menu, previewing a 1080×1350 `<canvas>` card with the surah's painting, QF Arabic, translation, reference, and logo mark, shared via Web Share API or downloaded as PNG.
 - **Per-surah link preview images (D-144).** Generated 114 static 1200×630 OpenGraph JPGs (`public/og/surah-<n>.jpg`) pairing each surah's painting with the gold logo mark and surah title, wired through `pageMetadata`.
 - **Short links (D-143).** Added 308 redirects for `/2:255`, `/2/255`, surah slugs (`/kahf`, `/al-kahf`, `/mulk`, `/yaseen`…), `/juz/30`, and `/page/602` in `proxy.ts` without shadowing any real route.
 - **Ayah-range Looper in the reader player (D-142).** Loop any start–end ayah range 1×, 3×, 5×, or ∞ with live pass status (`Loop 2 of 5 · 18:1–18:4`), full word highlighting, and automatic clear on stop or surah change.

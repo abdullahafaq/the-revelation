@@ -22,6 +22,8 @@ export interface VerseActions {
   sheet(key: string, tab: SheetTab): void;
   /** Opens Compare translations in the side sheet / study panel. */
   compare?(key: string): void;
+  /** Opens Share as image preview dialog for this verse. */
+  shareImage?(verse: Verse): void;
   story(index: number): void;
   word(verse: Verse, position: number): void;
 }
@@ -111,6 +113,15 @@ export const VerseRow = memo(function VerseRow({
                 label: t.menuCompareTranslations,
                 icon: 'words' as const,
                 onSelect: () => actions.compare?.(key),
+              },
+            ]
+          : []),
+        ...(actions.shareImage
+          ? [
+              {
+                label: t.menuShareAsImage,
+                icon: 'share' as const,
+                onSelect: () => actions.shareImage?.(verse),
               },
             ]
           : []),

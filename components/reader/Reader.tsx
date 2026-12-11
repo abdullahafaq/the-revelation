@@ -65,6 +65,7 @@ import { ReaderBar } from './ReaderBar';
 import { ReaderHero } from './ReaderHero';
 import { ReaderSheet } from './ReaderSheet';
 import { ReadingView } from './ReadingView';
+import { ShareVerseImageDialog } from './ShareVerseImageDialog';
 import { SurahEnd } from './SurahEnd';
 import { TranslationStatus } from './TranslationStatus';
 import { type VerseActions, VerseRow } from './VerseRow';
@@ -207,6 +208,7 @@ export function Reader({ data, t }: ReaderProps) {
   const [sheet, setSheet] = useState<StudyPanelState>({ view: null, open: false });
   const [momentOpen, setMomentOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [shareImageVerse, setShareImageVerse] = useState<Verse | null>(null);
   const wide = useSyncExternalStore(subscribeWide, readWide, serverWide);
   const [coachTip, setCoachTip] = useState(false);
   const closeCoachTip = useCallback(() => setCoachTip(false), []);
@@ -522,6 +524,7 @@ export function Reader({ data, t }: ReaderProps) {
       setAaOpen(false);
       setSheet({ view: { kind: 'compare', ayah: Number(key.split(':')[1]) }, open: true });
     },
+    shareImage: (verse) => setShareImageVerse(verse),
     story: (index) => openSheet({ kind: 'verse-story', index }),
     word: (verse, position) => {
       playWord(verse, position);
@@ -542,6 +545,7 @@ export function Reader({ data, t }: ReaderProps) {
       share: (verse) => latest.current.share(verse),
       sheet: (key, tab) => latest.current.sheet(key, tab),
       compare: (key) => latest.current.compare?.(key),
+      shareImage: (verse) => latest.current.shareImage?.(verse),
       story: (index) => latest.current.story(index),
       word: (verse, position) => latest.current.word(verse, position),
     }),
@@ -1132,6 +1136,13 @@ export function Reader({ data, t }: ReaderProps) {
         />
       )}
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} data={t.shortcuts} />
+      <ShareVerseImageDialog
+        verse={shareImageVerse}
+        surahName={surah.name}
+        sceneSrc={data.image.src}
+        t={t.surah}
+        onClose={() => setShareImageVerse(null)}
+      />
     </div>
   );
 }
