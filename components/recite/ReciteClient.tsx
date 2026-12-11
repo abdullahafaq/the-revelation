@@ -16,7 +16,12 @@ import { useToast } from '@/components/ui/Toast';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { ReaderCopy } from '@/lib/reader/types';
 import { useWakeLock } from '@/lib/reader/use-wake-lock';
-import { type PracticeLog, readPracticeLog, recordPracticeRun } from '@/lib/recite/practice-log';
+import {
+  type PracticeLog,
+  readPracticeLog,
+  recordPracticeRun,
+  slipsBySurah,
+} from '@/lib/recite/practice-log';
 import { initialReciteState, type ReciteSessionState, reduceReciteEvent } from '@/lib/recite/state';
 import { resolveStuckHint } from '@/lib/recite/stuck-hint';
 import { buildPracticeSummary } from '@/lib/recite/summary';
@@ -359,7 +364,10 @@ export function ReciteClient({
         elapsedSeconds,
       });
       setSummary(result);
-      setPracticeLog(recordPracticeRun(passage.surah, result.cleanRun));
+      const slipKeys = [
+        ...new Set([...current.slipsByWord.values()].map((s) => `${s.location.surah}:${s.location.ayah}`)),
+      ];
+      setPracticeLog(recordPracticeRun(passage.surah, result.cleanRun, undefined, undefined, slipKeys));
       setStage('summary');
       const surahMeta = surahByNumber.get(passage.surah);
       if (surahMeta) {
@@ -617,6 +625,45 @@ export function ReciteClient({
                   </span>
                 </Link>
               </div>
+              {(() => {
+                const slipGroups = slipsBySurah(practiceLog);
+                if (slipGroups.length === 0) return null;
+                return (
+                  <div className={styles.slipsCard}>
+                    <p className={styles.slipsKicker}>{copy.reviseSlipsKicker}</p>
+                    <h2 className={styles.slipsTitle}>{copy.reviseSlipsTitle}</h2>
+                    <ul className={styles.slipsList}>
+                      {slipGroups.map((group) => {
+                        const s = surahByNumber.get(group.surah);
+                        return (
+                          <li key={group.surah} className={styles.slipsRow}>
+                            <div className={styles.slipsMeta}>
+                              <span className={styles.slipsSurah}>{s?.name ?? `Surah ${group.surah}`}</span>
+                              <span className={styles.slipsKeys}>{group.keys.join(' · ')}</span>
+                            </div>
+                            <button
+                              type="button"
+                              className={styles.slipsBtn}
+                              onClick={() =>
+                                void startPractise(
+                                  {
+                                    surah: group.surah,
+                                    fromAyah: group.minAyah,
+                                    toAyah: group.maxAyah,
+                                  },
+                                  visibility,
+                                )
+                              }
+                            >
+                              {copy.reviseSlipsPractise}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })()}
             </section>
           ) : null}
 

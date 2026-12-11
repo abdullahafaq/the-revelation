@@ -1550,6 +1550,7 @@
   --across-spark-stroke: var(--gold-600);
   --across-dot-makkah: var(--navy-600);
   --across-dot-madinah: var(--gold-550);
+  --slip-dot: var(--amber-400);
 }
 
 /* The reader's Night theme (SU_THEME.night). Set on <html> by the reader's pre-paint script, so

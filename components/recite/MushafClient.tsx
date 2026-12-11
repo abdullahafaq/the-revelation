@@ -41,6 +41,7 @@ import {
   spreadForPage,
   turnDecision,
 } from '@/lib/recite/mushaf-spread';
+import { frequentSlips, readPracticeLog, recordPracticeRun } from '@/lib/recite/practice-log';
 import { initialReciteState, type ReciteSessionState, reduceReciteEvent } from '@/lib/recite/state';
 import {
   classifyReciteError,
@@ -113,6 +114,12 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
   const [loadingPages, setLoadingPages] = useState<ReadonlySet<number>>(new Set());
   const [errorPages, setErrorPages] = useState<ReadonlySet<number>>(new Set());
   const [hideWords, setHideWords] = useState(false);
+  const [showSlips, setShowSlips] = useState(true);
+  const [frequentSlipKeys, setFrequentSlipKeys] = useState<ReadonlySet<string>>(() => new Set());
+
+  useEffect(() => {
+    setFrequentSlipKeys(new Set(frequentSlips(readPracticeLog()).keys()));
+  }, []);
   const [zoomEnabled, setZoomEnabled] = useState(true);
   const [zoomTransform, setZoomTransform] = useState<BookZoomTransform>({
     scale: 1,
@@ -482,6 +489,21 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
       const reviewKeys = [
         ...new Set([...snap.slipsByWord.values()].map((s) => `${s.location.surah}:${s.location.ayah}`)),
       ];
+      if (reviewKeys.length > 0) {
+        const bySurah = new Map<number, string[]>();
+        for (const k of reviewKeys) {
+          const s = Number(k.split(':')[0]);
+          if (!s) continue;
+          const list = bySurah.get(s) ?? [];
+          list.push(k);
+          bySurah.set(s, list);
+        }
+        let nextLog = readPracticeLog();
+        for (const [surah, keys] of bySurah) {
+          nextLog = recordPracticeRun(surah, false, undefined, undefined, keys);
+        }
+        setFrequentSlipKeys(new Set(frequentSlips(nextLog).keys()));
+      }
       setEndSummaryText(formatMushafSessionSummary(snap.recitedAyahs.size, reviewKeys, copy));
     }
     setVoiceLevel(0);
@@ -1026,6 +1048,7 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
                         clearedWords={sessionState.clearedWords}
                         recitedRuns={sessionState.recitedRuns}
                         slipsByWord={sessionState.slipsByWord}
+                        marginSlipKeys={showSlips ? frequentSlipKeys : undefined}
                         copy={copy}
                         onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
                         onRetry={(p) => void fetchPage(p, true)}
@@ -1047,6 +1070,7 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
                       clearedWords={sessionState.clearedWords}
                       recitedRuns={sessionState.recitedRuns}
                       slipsByWord={sessionState.slipsByWord}
+                      marginSlipKeys={showSlips ? frequentSlipKeys : undefined}
                       copy={copy}
                       onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
                       onRetry={(p) => void fetchPage(p, true)}
@@ -1075,6 +1099,7 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
                           clearedWords={sessionState.clearedWords}
                           recitedRuns={sessionState.recitedRuns}
                           slipsByWord={sessionState.slipsByWord}
+                          marginSlipKeys={showSlips ? frequentSlipKeys : undefined}
                           copy={copy}
                           onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
                           onRetry={(pageNum) => void fetchPage(pageNum, true)}
@@ -1278,6 +1303,20 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
                 </button>
               );
             })}
+          </div>
+          <div className={styles.slipToggleRow}>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showSlips}
+              className={styles.slipToggleBtn}
+              onClick={() => setShowSlips((v) => !v)}
+            >
+              <span>{copy.mushafShowSlips}</span>
+              <span className={styles.slipSwitchTrack} data-on={showSlips || undefined} aria-hidden="true">
+                <span className={styles.slipSwitchThumb} />
+              </span>
+            </button>
           </div>
         </div>
       ) : null}

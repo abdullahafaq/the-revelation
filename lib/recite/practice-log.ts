@@ -3,16 +3,26 @@ import { SURAH_COUNT } from '@/lib/quran/verse-key';
 
 export const PRACTICE_LOG_KEY = 'rv:v1:recite-practice-log';
 
+const slipEntrySchema = z.object({
+  key: z.string().regex(/^\d+:\d+$/),
+  at: z.string().min(1),
+});
+
 const surahPracticeSchema = z.object({
   runs: z.number().int().min(1),
   lastRunAt: z.string().min(1),
   lastCleanAt: z.string().min(1).nullable(),
+  /** Confirmed slip verse keys + ISO dates recorded at session end (D-141, migration-safe default). */
+  slips: z.array(slipEntrySchema).default([]),
 });
 
 const practiceLogSchema = z.record(z.string(), surahPracticeSchema);
 
 type SurahPracticeRecord = z.infer<typeof surahPracticeSchema>;
 export type PracticeLog = Record<number, SurahPracticeRecord>;
+
+const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function browserStorage(): Storage | null {
   if (typeof window === 'undefined') return null;
@@ -48,16 +58,26 @@ export function recordPracticeRun(
   clean: boolean,
   nowIso: string = new Date().toISOString(),
   storage: Storage | null = browserStorage(),
+  slipKeys: readonly string[] = [],
 ): PracticeLog {
   const current = readPracticeLog(storage);
   if (!Number.isInteger(surah) || surah < 1 || surah > SURAH_COUNT) return current;
   const prev = current[surah];
+  const nowMs = Date.parse(nowIso);
+  const keptSlips = (prev?.slips ?? []).filter((entry) => {
+    const t = Date.parse(entry.at);
+    return Number.isNaN(nowMs) || Number.isNaN(t) || nowMs - t <= RETENTION_MS;
+  });
+  const uniqueNew = [...new Set(slipKeys)].filter((key) => /^\d+:\d+$/.test(key));
+  const nextSlips = [...keptSlips, ...uniqueNew.map((key) => ({ key, at: nowIso }))];
+
   const next: PracticeLog = {
     ...current,
     [surah]: {
       runs: (prev?.runs ?? 0) + 1,
       lastRunAt: nowIso,
       lastCleanAt: clean ? nowIso : (prev?.lastCleanAt ?? null),
+      slips: nextSlips,
     },
   };
   if (storage) {
@@ -68,6 +88,64 @@ export function recordPracticeRun(
     }
   }
   return next;
+}
+
+/**
+ * Counts confirmed slips per verse key within the last `days` days (default 30) and returns
+ * those slipped at least `minCount` times (default 2).
+ */
+export function frequentSlips(
+  log: PracticeLog,
+  { minCount = 2, days = 30, nowMs = Date.now() }: { minCount?: number; days?: number; nowMs?: number } = {},
+): Map<string, number> {
+  const cutoff = nowMs - days * DAY_MS;
+  const counts = new Map<string, number>();
+  for (const record of Object.values(log)) {
+    for (const entry of record.slips ?? []) {
+      const t = Date.parse(entry.at);
+      if (!Number.isNaN(t) && t < cutoff) continue;
+      counts.set(entry.key, (counts.get(entry.key) ?? 0) + 1);
+    }
+  }
+  const frequent = new Map<string, number>();
+  for (const [key, count] of counts) {
+    if (count >= minCount) frequent.set(key, count);
+  }
+  return frequent;
+}
+
+export interface SurahSlipGroup {
+  surah: number;
+  keys: string[];
+  minAyah: number;
+  maxAyah: number;
+}
+
+/** Groups frequent slips (≥2 in 30 days) by surah, sorted by most slips first. */
+export function slipsBySurah(
+  log: PracticeLog,
+  opts?: { minCount?: number; days?: number; nowMs?: number },
+): SurahSlipGroup[] {
+  const freq = frequentSlips(log, opts);
+  const bySurah = new Map<number, number[]>();
+  for (const key of freq.keys()) {
+    const [s, a] = key.split(':').map(Number);
+    if (!s || !a) continue;
+    const list = bySurah.get(s) ?? [];
+    list.push(a);
+    bySurah.set(s, list);
+  }
+  const groups: SurahSlipGroup[] = [];
+  for (const [surah, ayahs] of bySurah) {
+    ayahs.sort((a, b) => a - b);
+    groups.push({
+      surah,
+      keys: ayahs.map((a) => `${surah}:${a}`),
+      minAyah: ayahs[0] ?? 1,
+      maxAyah: ayahs.at(-1) ?? 1,
+    });
+  }
+  return groups.sort((a, b) => b.keys.length - a.keys.length || a.surah - b.surah);
 }
 
 export function isSameDay(isoA: string, isoB: string): boolean {
