@@ -26,6 +26,41 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Scrollbars: thin and rounded on a clear track, in the surface's own tone (D-152). Dark surfaces
+   set --scrollbar-thumb to soft gold. Chrome and Firefox read scrollbar-color; Safari the pseudos. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--scrollbar-thumb) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+:root[data-reader-theme="night"]:has([data-reader]) {
+  --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  --scrollbar-thumb-hover: var(--scrollbar-thumb-dark-hover);
+}
+
 /* The reader's Night theme colours the whole page, so no ivory shows around the reader. Gated on
    the reader being there, so an error or 404 page reached from a surah URL never turns navy. */
 :root[data-reader-theme="night"]:has([data-reader]) {

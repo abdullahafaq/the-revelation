@@ -1,0 +1,4 @@
+# Cloudflare Workers static-asset headers. The ONNX runtime is version-pinned in its path, so it
+# never changes in place: browsers keep it for a year instead of re-checking 14 MB each visit.
+/ort/*
+  Cache-Control: public, max-age=31536000, immutable

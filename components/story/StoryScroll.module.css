@@ -1,4 +1,6 @@
 .scroll {
+  --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  --scrollbar-thumb-hover: var(--scrollbar-thumb-dark-hover);
   position: absolute;
   inset: 0;
   overflow-y: auto;

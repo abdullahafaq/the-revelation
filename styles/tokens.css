@@ -44,6 +44,11 @@
   --scrim: rgb(27 26 46 / 0.4);
   /* Behind modal dialogs (shortcuts): dims and softens the page. */
   --scrim-dialog: rgb(11 13 30 / 0.58);
+  /* Scrollbars (D-152): soft ink on light surfaces, soft gold on dark glass. */
+  --scrollbar-thumb: rgb(27 26 46 / 0.22);
+  --scrollbar-thumb-hover: rgb(27 26 46 / 0.38);
+  --scrollbar-thumb-dark: rgb(240 201 122 / 0.38);
+  --scrollbar-thumb-dark-hover: rgb(240 201 122 / 0.6);
   /* 404: a desert path at dusk (D-151). */
   --nf-copy-w: 640px;
   --nf-inset: max(0px, calc((100vw - 1200px) / 2));

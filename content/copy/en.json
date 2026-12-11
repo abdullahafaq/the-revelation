@@ -370,8 +370,7 @@
     "menuPractiseFromHere": "Practise from here",
     "menuOpenOnQuranCom": "Open on Quran.com",
     "menuSaveToFolder": "Save to a folder",
-    "menuReportError": "Report an error",
-    "menuReportTextIssue": "Report a text or translation issue",
+    "menuReportError": "Report an issue",
     "footnoteAria": "Footnote for {key}",
     "footnoteLabel": "FOOTNOTE · SAHEEH INTERNATIONAL",
     "closeFootnoteAria": "Close footnote",
@@ -1460,7 +1459,7 @@
     "subjectWithContext": "Report: {context}",
     "subjectDefault": "Report: The Revelation",
     "body": "What seems wrong:\n\nSuggested correction:\n\nPage: {url}",
-    "textIssueSubject": "Text or translation issue: {context}",
+    "textIssueSubject": "Report: {context}",
     "textIssueBody": "Translation: {translation}\n\nWhat seems wrong:\n\nSuggested correction:\n\nPage: {url}"
   },
   "shortcuts": {
