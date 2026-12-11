@@ -896,7 +896,12 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
 
         {/* Wide screens: the surahs on these pages, each with its era and story, beside the book. */}
         {spreadSurahs.length > 0 && paneSurah ? (
-          <aside className={styles.storyPane} aria-label={copy.mushafPaneAria}>
+          <aside
+            className={styles.storyPane}
+            aria-label={copy.mushafPaneAria}
+            data-hidden={zoomTransform.scale > 1 || undefined}
+            inert={zoomTransform.scale > 1 || undefined}
+          >
             <p className={styles.paneKicker}>{copy.mushafPaneTitle}</p>
             <article className={styles.paneCard}>
               <div className={styles.paneArt}>

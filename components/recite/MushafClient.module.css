@@ -393,6 +393,16 @@
   }
 }
 
+/* While the camera zooms onto a line, the pane steps aside so it never covers the page. */
+.storyPane[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.storyPane {
+  transition: opacity var(--dur-base) ease;
+}
+
 .paneKicker {
   margin: var(--space-1) var(--space-1) var(--space-3);
   color: var(--gold-300);
