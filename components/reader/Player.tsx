@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { Reciter } from '@/lib/qf/types';
+import { formatLoopStatus, LOOP_REPEATS, type LoopConfig, type LoopRepeat } from '@/lib/reader/loop';
 import type { ReaderCopy } from '@/lib/reader/types';
 import type { RecitationState, Repeat } from '@/lib/reader/use-recitation';
 import { fill } from '@/lib/text/template';
@@ -10,18 +11,23 @@ import styles from './Player.module.css';
 
 interface PlayerProps {
   t: ReaderCopy['surah'];
+  surahNumber: number;
   surahName: string;
+  versesCount: number;
   state: RecitationState;
   verseKey: string | null;
   progress: number;
   speed: number;
   repeat: Repeat;
+  loop: LoopConfig | null;
   reciters: Reciter[];
   reciterId: number;
   onToggle(): void;
   onStep(dir: 1 | -1): void;
   onSpeed(): void;
   onRepeat(): void;
+  onStartLoop(startAyah: number, endAyah: number, repeat: LoopRepeat): void;
+  onClearLoop(): void;
   onStop(): void;
   onReciter(id: number): void;
 }
@@ -37,6 +43,22 @@ export function Player(props: PlayerProps) {
   const { t, state, verseKey } = props;
   const playing = state === 'playing' || state === 'loading';
   const [mini, setMini] = useState(false);
+  const [loopOpen, setLoopOpen] = useState(false);
+  const currentAyah = Number(verseKey?.split(':')[1]) || 1;
+  const [fromAyah, setFromAyah] = useState(currentAyah);
+  const [toAyah, setToAyah] = useState(currentAyah);
+  const [loopRepeat, setLoopRepeat] = useState<LoopRepeat>(3);
+
+  function toggleLoopPanel() {
+    setLoopOpen((open) => {
+      if (!open) {
+        setFromAyah(props.loop?.startAyah ?? currentAyah);
+        setToAyah(props.loop?.endAyah ?? currentAyah);
+        setLoopRepeat(props.loop?.repeat ?? 3);
+      }
+      return !open;
+    });
+  }
 
   // Only the reader's own scrolling tucks the bar away, never the page following the recitation.
   useEffect(() => {
@@ -126,7 +148,12 @@ export function Player(props: PlayerProps) {
         </div>
         <div className={styles.now}>
           <span className={styles.nowLine}>
-            {fill(t.playerNow, { surah: props.surahName, key: verseKey })}
+            {props.loop
+              ? formatLoopStatus(props.loop, props.surahNumber, {
+                  finite: t.playerLoopStatus,
+                  infinite: t.playerLoopStatusInf,
+                })
+              : fill(t.playerNow, { surah: props.surahName, key: verseKey })}
           </span>
           <label className={styles.reciter}>
             <span className={styles.reciterName}>{reciter?.name}</span>
@@ -155,6 +182,17 @@ export function Player(props: PlayerProps) {
           </button>
           <button
             type="button"
+            className={`${styles.tool} ${styles.text}`}
+            data-on={Boolean(props.loop) || undefined}
+            aria-expanded={loopOpen}
+            aria-label={t.playerLoopAria}
+            onClick={toggleLoopPanel}
+          >
+            <Icon name="repeat" size={15} />
+            {t.playerLoopLabel}
+          </button>
+          <button
+            type="button"
             className={`${styles.tool} ${styles.text} ${styles.wide}`}
             data-on={props.repeat === 'verse' || undefined}
             onClick={props.onRepeat}
@@ -168,6 +206,79 @@ export function Player(props: PlayerProps) {
           </button>
         </div>
       </div>
+      {loopOpen ? (
+        <div className={styles.loopPanel} role="dialog" aria-label={t.playerLoopTitle}>
+          <div className={styles.loopRow}>
+            <label className={styles.loopField}>
+              <span>{t.playerLoopFrom}</span>
+              <input
+                type="number"
+                min={1}
+                max={props.versesCount}
+                value={fromAyah}
+                onChange={(e) => {
+                  const n = Math.max(1, Math.min(props.versesCount, Number(e.target.value) || 1));
+                  setFromAyah(n);
+                  if (n > toAyah) setToAyah(n);
+                }}
+              />
+            </label>
+            <label className={styles.loopField}>
+              <span>{t.playerLoopTo}</span>
+              <input
+                type="number"
+                min={fromAyah}
+                max={props.versesCount}
+                value={toAyah}
+                onChange={(e) => {
+                  const n = Math.max(
+                    fromAyah,
+                    Math.min(props.versesCount, Number(e.target.value) || fromAyah),
+                  );
+                  setToAyah(n);
+                }}
+              />
+            </label>
+          </div>
+          <fieldset className={styles.loopRepeats} aria-label={t.playerLoopRepeat}>
+            {LOOP_REPEATS.map((rep) => (
+              <button
+                key={String(rep)}
+                type="button"
+                className={styles.loopChip}
+                aria-pressed={loopRepeat === rep}
+                onClick={() => setLoopRepeat(rep)}
+              >
+                {rep === 'infinite' ? '∞' : `${rep}×`}
+              </button>
+            ))}
+          </fieldset>
+          <div className={styles.loopActions}>
+            {props.loop ? (
+              <button
+                type="button"
+                className={styles.loopClearBtn}
+                onClick={() => {
+                  props.onClearLoop();
+                  setLoopOpen(false);
+                }}
+              >
+                {t.playerLoopClear}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className={styles.loopStartBtn}
+              onClick={() => {
+                props.onStartLoop(fromAyah, toAyah, loopRepeat);
+                setLoopOpen(false);
+              }}
+            >
+              {t.playerLoopStart}
+            </button>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

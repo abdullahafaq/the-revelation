@@ -1110,18 +1110,23 @@ export function Reader({ data, t }: ReaderProps) {
       {ambientOpen ? null : (
         <Player
           t={t.surah}
+          surahNumber={surah.number}
           surahName={surah.name}
+          versesCount={surah.versesCount}
           state={recitation.state}
           verseKey={playingKey}
           progress={recitation.progress}
           speed={recitation.speed}
           repeat={recitation.repeat}
+          loop={recitation.loop}
           reciters={data.reciters}
           reciterId={reciterId}
           onToggle={() => recitation.toggle(firstKey)}
           onStep={recitation.step}
           onSpeed={recitation.cycleSpeed}
           onRepeat={recitation.toggleRepeat}
+          onStartLoop={(from, to, rep) => recitation.startRangeLoop(from, to, rep, surah.versesCount)}
+          onClearLoop={recitation.clearLoop}
           onStop={recitation.stop}
           onReciter={(id) => updatePrefs({ reciterId: id })}
         />

@@ -6,6 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **Ayah-range Looper in the reader player (D-142).** Loop any start–end ayah range 1×, 3×, 5×, or ∞ with live pass status (`Loop 2 of 5 · 18:1–18:4`), full word highlighting, and automatic clear on stop or surah change.
 - **Stumbles in the margin (D-141).** Confirmed Practise and mushaf slips are recorded on-device; ayahs slipped 2+ times in 30 days show a faint amber margin dot in the mushaf (with a "Show my slips" toggle) and a "Revise your slips" card on `/recite`.
 - **Inline translation footnotes (D-140).** Translation footnote markers now render as focusable superscript buttons that open a glass popover fetching the QF footnote on demand.
 - **Compare translations (D-139).** Added "Compare translations" to the verse `⋯` menu, opening the Arabic alongside three stacked English translations (Saheeh International, Abdel Haleem, T. Usmani) in the sheet and desktop study panel.
