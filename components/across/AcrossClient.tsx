@@ -15,6 +15,7 @@ import {
   smoothPath,
   sparklinePaths,
   splitByPlace,
+  surahMarks,
 } from '@/lib/across/model';
 import { HIJRAH, MAKKAH_PERCENT, REVELATION_END, REVELATION_START } from '@/lib/reader/revelation-timeline';
 import { fill } from '@/lib/text/template';
@@ -123,7 +124,11 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
 
   // Verse preview sheet (Calls dot tap)
   const verseDialogRef = useRef<HTMLDialogElement>(null);
-  const [activeCallVerse, setActiveCallVerse] = useState<{ callLabel: string; key: string } | null>(null);
+  const [activeCallVerse, setActiveCallVerse] = useState<{
+    callLabel: string;
+    key: string;
+    keys: readonly string[];
+  } | null>(null);
   const [verseState, setVerseState] = useState<
     { status: 'idle' | 'loading' | 'error' } | { status: 'ready'; verse: VersePreview }
   >({ status: 'idle' });
@@ -141,8 +146,10 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
   }, []);
 
   const openCallVerse = useCallback(
-    (callLabel: string, key: string) => {
-      setActiveCallVerse({ callLabel, key });
+    (callLabel: string, keys: readonly string[]) => {
+      const key = keys[0];
+      if (!key) return;
+      setActiveCallVerse({ callLabel, key, keys });
       void loadVerse(key);
       verseDialogRef.current?.showModal();
     },
@@ -256,7 +263,6 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
                 const color = CALL_COLORS[call.id] ?? 'var(--gold-500)';
                 const split = splitByPlace(call.keys, surahMap);
                 const total = Math.max(1, split.makkah + split.madinah);
-                const perSurahSeen = new Map<number, number>();
                 return (
                   <div
                     key={call.id}
@@ -270,30 +276,28 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
                       </span>
                     </div>
                     <div className={styles.track}>
-                      {call.keys.map((key) => {
-                        const surahNum = Number(key.split(':')[0]);
-                        const meta = surahMap.get(surahNum);
+                      {surahMarks(call.keys, surahMap).map((mark) => {
+                        const meta = surahMap.get(mark.surah);
                         if (!meta) return null;
-                        const idx = perSurahSeen.get(surahNum) ?? 0;
-                        perSurahSeen.set(surahNum, idx + 1);
-                        // Verses from one surah stack: centre, then above and below in turn.
-                        const lift = idx === 0 ? 0 : (idx % 2 === 1 ? -1 : 1) * Math.ceil(idx / 2) * 9;
                         const placeLabel = meta.place === 'makkah' ? t.placeMakkah : t.placeMadinah;
+                        const n = mark.keys.length;
                         return (
                           <button
-                            key={key}
+                            key={mark.surah}
                             type="button"
                             className={styles.dotBtn}
-                            data-hidden={Math.abs(lift) > 18 || undefined}
-                            style={{ left: `${meta.percent}%`, '--lift': `${lift}px` } as CSSProperties}
-                            aria-label={fill(t.dotAria ?? '', {
+                            data-size={n >= 5 ? 'l' : n >= 2 ? 'm' : undefined}
+                            style={{ left: `${mark.percent}%`, '--lane': mark.lane } as CSSProperties}
+                            aria-label={fill(t.markAria ?? '', {
                               call: label,
                               surah: meta.nameSimple,
-                              key,
+                              n,
                               place: placeLabel ?? meta.place,
                             })}
-                            onClick={() => openCallVerse(label, key)}
-                          />
+                            onClick={() => openCallVerse(label, mark.keys)}
+                          >
+                            {n > 1 ? <span className={styles.dotNum}>{n}</span> : null}
+                          </button>
                         );
                       })}
                     </div>
@@ -487,6 +491,24 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
             </button>
           </div>
           <div className={styles.dialogBody}>
+            {activeCallVerse && activeCallVerse.keys.length > 1 ? (
+              <fieldset className={styles.keyPicker} aria-label={t.keyPickerAria}>
+                {activeCallVerse.keys.map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={styles.keyChip}
+                    aria-pressed={k === activeCallVerse.key}
+                    onClick={() => {
+                      setActiveCallVerse({ ...activeCallVerse, key: k });
+                      void loadVerse(k);
+                    }}
+                  >
+                    {k}
+                  </button>
+                ))}
+              </fieldset>
+            ) : null}
             {verseState.status === 'loading' && (
               <div role="status" aria-label={t.verseLoading}>
                 <div className={styles.skelTall} />

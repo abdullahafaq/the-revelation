@@ -190,3 +190,37 @@ export function splitByPlace(
   }
   return { makkah, madinah };
 }
+
+export interface SurahMark {
+  surah: number;
+  keys: string[];
+  percent: number;
+  /** 0 on the line, then -1 / 1 above and below, so neighbouring marks never overlap. */
+  lane: -1 | 0 | 1;
+}
+
+/**
+ * One mark per surah for a call's verses, in timeline order. A mark closer than `gap` percent to the
+ * last mark in its lane moves to the next free lane (on the line, above, below).
+ */
+export function surahMarks(
+  keys: readonly string[],
+  surahMap: ReadonlyMap<number, { percent: number }>,
+  gap = 2.6,
+): SurahMark[] {
+  const bySurah = new Map<number, string[]>();
+  for (const key of keys) {
+    const surah = Number(key.split(':')[0]);
+    if (!surahMap.has(surah)) continue;
+    bySurah.set(surah, [...(bySurah.get(surah) ?? []), key]);
+  }
+  const marks = [...bySurah.entries()]
+    .map(([surah, list]) => ({ surah, keys: list, percent: surahMap.get(surah)?.percent ?? 0 }))
+    .sort((a, b) => a.percent - b.percent);
+  const last: Record<string, number> = { '0': -Infinity, '-1': -Infinity, '1': -Infinity };
+  return marks.map((m) => {
+    const lane = ([0, -1, 1] as const).find((l) => m.percent - (last[String(l)] ?? -Infinity) >= gap) ?? 0;
+    last[String(lane)] = m.percent;
+    return { ...m, lane };
+  });
+}

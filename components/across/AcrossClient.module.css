@@ -1,4 +1,7 @@
 .wrap {
+  /* Above the hero painting, whose fade runs below the hero as its own layer. */
+  position: relative;
+  z-index: 1;
   max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--space-6) var(--gutter) var(--space-12);
@@ -165,7 +168,7 @@
 .callMeta,
 .track,
 .split {
-  min-height: 68px;
+  min-height: 84px;
   border-top: 1px solid var(--hairline);
 }
 
@@ -224,39 +227,84 @@
   position: absolute;
   z-index: 1;
   top: 50%;
-  width: 22px;
-  height: 22px;
-  margin: -11px 0 0 -11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mark);
+  height: var(--mark);
+  margin: calc(var(--mark) / -2) 0 0 calc(var(--mark) / -2);
   padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  transform: translateY(var(--lift, 0));
-}
-
-.dotBtn::after {
-  position: absolute;
-  inset: 6px;
+  border: 2px solid var(--ivory-50);
   border-radius: 50%;
   background: var(--row-color);
-  box-shadow: 0 0 0 2px var(--ivory-50);
-  content: "";
+  box-shadow: 0 1px 3px rgb(27 26 46 / 0.18);
+  color: var(--ivory-50);
+  cursor: pointer;
+  --mark: 16px;
+  transform: translateY(calc(var(--lane, 0) * 20px));
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.dotBtn[data-hidden] {
-  display: none;
+.dotBtn[data-size="m"] {
+  --mark: 22px;
 }
 
-.dotBtn:hover::after,
-.dotBtn:focus-visible::after {
-  transform: scale(1.6);
+.dotBtn[data-size="l"] {
+  --mark: 28px;
+}
+
+/* A bigger invisible hit area, so every mark is easy to tap. */
+.dotBtn::before {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  content: "";
+}
+
+.dotNum {
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dotBtn:hover,
+.dotBtn:focus-visible {
+  z-index: 2;
+  transform: translateY(calc(var(--lane, 0) * 20px)) scale(1.18);
 }
 
 .dotBtn:focus-visible {
   outline: 2px solid var(--gold-500);
-  outline-offset: 0;
-  border-radius: 50%;
+  outline-offset: 2px;
+}
+
+.keyPicker {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+
+.keyChip {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--ivory-100);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.keyChip[aria-pressed="true"] {
+  border-color: var(--navy-700);
+  background: var(--navy-700);
+  color: var(--on-dark);
 }
 
 .split {
@@ -626,12 +674,12 @@
 
   .track {
     border-top: 0;
-    min-height: 52px;
+    min-height: 72px;
   }
 
   .split {
     border-top: 0;
-    min-height: 52px;
+    min-height: 72px;
   }
 
   .themeCard,
@@ -653,14 +701,22 @@
     font-size: var(--text-xs);
   }
 
-  /* Smaller marks and tighter stacks on a narrow timeline. */
+  /* Narrow timeline: smaller marks, tighter lanes. */
   .dotBtn {
-    transform: translateY(calc(var(--lift, 0px) * 0.6));
+    --mark: 13px;
+    transform: translateY(calc(var(--lane, 0) * 16px));
   }
 
-  .dotBtn::after {
-    inset: 7.5px;
-    box-shadow: 0 0 0 1.5px var(--ivory-50);
+  .dotBtn[data-size="m"] {
+    --mark: 18px;
+  }
+
+  .dotBtn[data-size="l"] {
+    --mark: 22px;
+  }
+
+  .dotNum {
+    font-size: 9px;
   }
 }
 
@@ -671,7 +727,7 @@
 
   .themeCard,
   .tile,
-  .dotBtn::after {
+  .dotBtn {
     transition: none;
   }
 }
