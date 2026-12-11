@@ -227,6 +227,7 @@
 .row[data-on] .tick {
   border-color: var(--gold-500);
   background: var(--gold-500);
+  color: var(--ivory-50);
 }
 
 .none,

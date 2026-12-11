@@ -579,7 +579,8 @@ export async function foldersOfVerse(token: string, key: string): Promise<string
   const { surah, ayah } = singleVerse(key, '/bookmarks/collections');
   const found = await callOrMissing(token, {
     path: '/bookmarks/collections',
-    query: { key: surah, type: 'ayah', verseNumber: ayah, mushafId: QF_MUSHAF_ID },
+    // QF answers 422 without a page size; 20 is its maximum and more folders than any verse sits in.
+    query: { key: surah, type: 'ayah', verseNumber: ayah, mushafId: QF_MUSHAF_ID, first: PAGE_SIZE },
     schema: bookmarkCollectionIds,
   });
   return (found?.data ?? []).filter((id) => id !== DEFAULT_COLLECTION);
