@@ -32,6 +32,14 @@
       "title": "They Ask You…",
       "meta": "16 questions",
       "description": "The questions people put to the Prophet ﷺ, who asked, and how revelation answered."
+    },
+    {
+      "id": "recite",
+      "href": "/recite",
+      "image": "scene.hira-night",
+      "title": "Recite",
+      "meta": "On-device · Find & Practise",
+      "description": "Recite any verse to find it with its story, or practise a passage from memory on your device."
     }
   ]
 }

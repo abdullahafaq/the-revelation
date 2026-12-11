@@ -39,5 +39,7 @@ describe('securityHeaders', () => {
     expect(keys(false)).toEqual(
       expect.arrayContaining(['X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy']),
     );
+    const permissions = securityHeaders({ dev: false }).find((h) => h.key === 'Permissions-Policy');
+    expect(permissions?.value).toContain('microphone=(self)');
   });
 });

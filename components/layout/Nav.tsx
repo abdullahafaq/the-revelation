@@ -18,6 +18,7 @@ export function Nav() {
     <NavBar
       items={items}
       search={{ href: site.search.href, label: copy('search.openAria') }}
+      recite={{ href: '/recite', label: copy('recite.navAria') }}
       mainLabel={copy('shell.mainNavLabel')}
       tabsLabel={copy('shell.tabNavLabel')}
       logoFull={<Logo name={site.name} variant="full" size={36} />}

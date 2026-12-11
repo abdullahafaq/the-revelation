@@ -43,6 +43,16 @@ export default function SourcesPage() {
           </a>
         </div>
       </section>
+
+      <section aria-labelledby="sources-recite">
+        <h2 id="sources-recite">{copy('sources.reciteHeading')}</h2>
+        <p>{copy('sources.reciteBody')}</p>
+        <div className={styles.links}>
+          <a href="https://tilawa.dev" rel="noopener noreferrer">
+            {copy('sources.reciteLinkLabel')}
+          </a>
+        </div>
+      </section>
     </StaticDoc>
   );
 }

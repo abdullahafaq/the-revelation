@@ -22,6 +22,10 @@
   animation-delay: calc(var(--welcome-stagger) * var(--i, 0));
 }
 
+.item[data-wide] {
+  grid-column: 1 / -1;
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -160,6 +164,10 @@
   transform: scale(var(--welcome-press-scale));
 }
 
+.item[data-wide] .card {
+  aspect-ratio: 16 / 7;
+}
+
 @media (hover: hover) {
   .card:hover {
     box-shadow: var(--explore-card-shadow-hover);
@@ -183,6 +191,10 @@
 
   .card {
     aspect-ratio: 4 / 5;
+  }
+
+  .item[data-wide] .card {
+    aspect-ratio: 16 / 5;
   }
 }
 

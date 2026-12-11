@@ -1404,6 +1404,26 @@
   --dur-ambient-breathe: 14s;
   --dur-ambient-fade: 380ms;
   --dur-ambient-controls: 280ms;
+
+  /* Recite (/recite): dark night veil, breathing mic ring, blurred hifz words, gentle amber slip. */
+  --recite-mic-size: 84px;
+  --recite-mic-ring: rgb(217 164 65 / 0.32);
+  --recite-mic-ring-live: rgb(240 196 106 / 0.58);
+  --recite-mic-bg: radial-gradient(circle at 32% 28%, var(--gold-300), var(--gold-550));
+  --recite-mic-ink: var(--on-gold);
+  --recite-mic-shadow: 0 16px 40px -12px rgb(217 164 65 / 0.55), inset 0 1px 0 rgb(255 250 235 / 0.55);
+  --recite-card-bg: rgb(14 16 34 / 0.76);
+  --recite-card-edge: rgb(245 239 228 / 0.14);
+  --recite-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 28px 64px -24px rgb(0 0 0 / 0.65);
+  --recite-blur-word: blur(9px);
+  --recite-slip-underline: rgb(217 164 65 / 0.82);
+  --recite-slip-bg: rgb(217 164 65 / 0.12);
+  --recite-hint-opacity: 0.4;
+  --recite-progress-track: rgb(245 239 228 / 0.14);
+  --recite-progress-fill: var(--gold-400);
+  --dur-recite-breathe: 3.4s;
+  --dur-recite-reveal: 280ms;
+  --dur-recite-scene: 700ms;
 }
 
 /* The reader's Night theme (SU_THEME.night). Set on <html> by the reader's pre-paint script, so

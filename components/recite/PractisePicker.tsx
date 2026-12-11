@@ -1,0 +1,296 @@
+'use client';
+
+import {
+  type MouseEvent,
+  type PointerEvent,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { Icon } from '@/components/ui/Icon';
+import { formatShortDate, isSameDay, type PracticeLog } from '@/lib/recite/practice-log';
+import type { PracticePassage, ReciteSurahMeta, VisibilityMode } from '@/lib/recite/types';
+import { fill } from '@/lib/text/template';
+import styles from './PractisePicker.module.css';
+
+interface PractisePickerProps {
+  open: boolean;
+  surahs: ReciteSurahMeta[];
+  practiceLog: PracticeLog;
+  initialPassage: PracticePassage | null;
+  visibility: VisibilityMode;
+  copy: Record<string, string>;
+  onVisibilityChange(mode: VisibilityMode): void;
+  onStart(passage: PracticePassage, visibility: VisibilityMode): void;
+  onClose(): void;
+}
+
+export function PractisePicker({
+  open,
+  surahs,
+  practiceLog,
+  initialPassage,
+  visibility,
+  copy,
+  onVisibilityChange,
+  onStart,
+  onClose,
+}: PractisePickerProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const pressedBackdrop = useRef(false);
+  const titleId = useId();
+  const fromId = useId();
+  const toId = useId();
+
+  const [query, setQuery] = useState('');
+  const [selectedSurah, setSelectedSurah] = useState<number>(initialPassage?.surah ?? 67);
+  const [fromAyah, setFromAyah] = useState<number>(initialPassage?.fromAyah ?? 1);
+  const [toAyah, setToAyah] = useState<number>(initialPassage?.toAyah ?? 30);
+
+  const surahMap = useMemo(() => new Map(surahs.map((s) => [s.number, s])), [surahs]);
+  const activeSurah = surahMap.get(selectedSurah) ?? surahs[0];
+
+  useEffect(() => {
+    if (!open) return;
+    if (initialPassage) {
+      setSelectedSurah(initialPassage.surah);
+      setFromAyah(initialPassage.fromAyah);
+      setToAyah(initialPassage.toAyah);
+    } else {
+      const def = surahMap.get(67) ?? surahs[0];
+      if (def) {
+        setSelectedSurah(def.number);
+        setFromAyah(1);
+        setToAyah(def.versesCount);
+      }
+    }
+    setQuery('');
+  }, [open, initialPassage, surahMap, surahs]);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+      searchRef.current?.focus({ preventScroll: true });
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return surahs;
+    return surahs.filter(
+      (s) =>
+        String(s.number) === q ||
+        s.name.toLowerCase().includes(q) ||
+        s.meaning.toLowerCase().includes(q) ||
+        s.nameArabic.includes(q),
+    );
+  }, [surahs, query]);
+
+  const selectSurah = (surah: ReciteSurahMeta) => {
+    setSelectedSurah(surah.number);
+    setFromAyah(1);
+    setToAyah(surah.versesCount);
+  };
+
+  const todayIso = new Date().toISOString();
+
+  const formatLogLine = (surahNum: number): string | null => {
+    const rec = practiceLog[surahNum];
+    if (!rec) return null;
+    const last = rec.lastCleanAt
+      ? isSameDay(rec.lastCleanAt, todayIso)
+        ? (copy.pickerLastCleanToday ?? '')
+        : fill(copy.pickerLastCleanDate ?? '', { date: formatShortDate(rec.lastCleanAt) })
+      : isSameDay(rec.lastRunAt, todayIso)
+        ? (copy.pickerLastRunToday ?? '')
+        : fill(copy.pickerLastRunDate ?? '', { date: formatShortDate(rec.lastRunAt) });
+    return rec.runs === 1
+      ? fill(copy.pickerPractisedOne ?? '', { last })
+      : fill(copy.pickerPractisedMany ?? '', { n: rec.runs, last });
+  };
+
+  const handleBackdropDown = (e: PointerEvent<HTMLDialogElement>) => {
+    pressedBackdrop.current = e.target === e.currentTarget;
+  };
+  const handleBackdropClick = (e: MouseEvent<HTMLDialogElement>) => {
+    if (pressedBackdrop.current && e.target === e.currentTarget) onClose();
+    pressedBackdrop.current = false;
+  };
+
+  const maxAyah = activeSurah?.versesCount ?? 1;
+  const clampedFrom = Math.min(maxAyah, Math.max(1, fromAyah));
+  const clampedTo = Math.min(maxAyah, Math.max(clampedFrom, toAyah));
+  const verseCount = clampedTo - clampedFrom + 1;
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape is handled by native dialog onCancel; click only dismisses on backdrop.
+    <dialog
+      ref={dialogRef}
+      className={styles.dialog}
+      aria-labelledby={titleId}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onPointerDown={handleBackdropDown}
+      onClick={handleBackdropClick}
+    >
+      {open ? (
+        <div className={styles.sheet}>
+          <div className={styles.header}>
+            <h2 id={titleId} className={styles.title}>
+              {copy.pickerTitle}
+            </h2>
+            <button
+              type="button"
+              className={styles.closeBtn}
+              onClick={onClose}
+              aria-label={copy.pickerCloseAria}
+            >
+              <Icon name="close" size={18} />
+            </button>
+          </div>
+
+          <div className={styles.searchWrap}>
+            <Icon name="search" size={16} className={styles.searchIcon} />
+            <input
+              ref={searchRef}
+              type="search"
+              className={styles.searchInput}
+              aria-label={copy.pickerSearchLabel}
+              placeholder={copy.pickerSearchPlaceholder}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+
+          <div className={styles.list} role="listbox" aria-label={copy.pickerSearchLabel}>
+            {filtered.map((s) => {
+              const selected = s.number === activeSurah?.number;
+              const logLine = formatLogLine(s.number);
+              return (
+                <button
+                  key={s.number}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  className={styles.surahRow}
+                  data-selected={selected || undefined}
+                  onClick={() => selectSurah(s)}
+                >
+                  <span className={styles.surahNum}>{s.number}</span>
+                  <span className={styles.surahMeta}>
+                    <span className={styles.surahName}>{s.name}</span>
+                    <span className={styles.surahSub}>
+                      {s.meaning} · {s.versesCount}
+                    </span>
+                    {logLine ? <span className={styles.logLine}>{logLine}</span> : null}
+                  </span>
+                  <span lang="ar" dir="rtl" className={styles.surahAr}>
+                    {s.nameArabic}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeSurah ? (
+            <div className={styles.controls}>
+              <div className={styles.rangeRow}>
+                <div className={styles.field}>
+                  <label htmlFor={fromId} className={styles.label}>
+                    {copy.pickerFromLabel}
+                  </label>
+                  <input
+                    id={fromId}
+                    type="number"
+                    min={1}
+                    max={maxAyah}
+                    value={clampedFrom}
+                    onChange={(e) => {
+                      const val = Math.min(maxAyah, Math.max(1, Number(e.target.value) || 1));
+                      setFromAyah(val);
+                      if (val > toAyah) setToAyah(val);
+                    }}
+                    className={styles.numInput}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor={toId} className={styles.label}>
+                    {copy.pickerToLabel}
+                  </label>
+                  <input
+                    id={toId}
+                    type="number"
+                    min={clampedFrom}
+                    max={maxAyah}
+                    value={clampedTo}
+                    onChange={(e) => {
+                      const val = Math.min(
+                        maxAyah,
+                        Math.max(clampedFrom, Number(e.target.value) || clampedFrom),
+                      );
+                      setToAyah(val);
+                    }}
+                    className={styles.numInput}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.visRow}>
+                <span className={styles.label}>{copy.pickerVisibilityLabel}</span>
+                <fieldset className={styles.seg} aria-label={copy.pickerVisibilityLabel}>
+                  {(
+                    [
+                      ['hide', copy.visHideAll],
+                      ['first', copy.visFirstWord],
+                      ['show', copy.visShowAll],
+                    ] as const
+                  ).map(([val, label]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      className={styles.segBtn}
+                      aria-pressed={visibility === val}
+                      onClick={() => onVisibilityChange(val)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </fieldset>
+              </div>
+
+              <p className={styles.rangeSummary}>
+                {fill(copy.pickerRangeSummary ?? '', {
+                  surah: activeSurah.name,
+                  from: clampedFrom,
+                  to: clampedTo,
+                  count: verseCount,
+                })}
+              </p>
+
+              <button
+                type="button"
+                className={styles.startBtn}
+                onClick={() =>
+                  onStart({ surah: activeSurah.number, fromAyah: clampedFrom, toAyah: clampedTo }, visibility)
+                }
+              >
+                <Icon name="mic" size={17} />
+                <span>{copy.pickerStart}</span>
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </dialog>
+  );
+}

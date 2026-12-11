@@ -61,10 +61,16 @@ export const VerseRow = memo(function VerseRow({
       narrowOnly: true,
     },
   ];
+  const surahNumber = Number(key.split(':')[0]);
   const items: VerseMenuItem[] = [
     ...narrowItems,
     { label: t.menuCopyWithTranslation, icon: 'copy', onSelect: () => actions.copy(verse, true) },
     { label: t.menuGoToTafsir, icon: 'tafsir', onSelect: () => actions.sheet(key, 'tafsir') },
+    {
+      label: t.menuPractiseFromHere,
+      icon: 'mic',
+      href: `/recite?mode=practise&surah=${surahNumber}&from=${verse.number}`,
+    },
     { label: t.menuReportError, icon: 'flag', href: reportHref },
   ];
 
