@@ -4,6 +4,9 @@ import { getSite } from '../content/site.ts';
 import { ordinal } from '../text/ordinal.ts';
 import { fill } from '../text/template.ts';
 
+/** Bump when the share image changes: link previews (WhatsApp, X, iMessage) cache by URL (D-126). */
+const SHARE_IMAGE_VERSION = 'v=2';
+
 export interface PageMetadataInput {
   /** Page title; omit on the landing page to keep the root default title. */
   title?: string;
@@ -32,13 +35,15 @@ export function pageMetadata({ title, ogTitle, description, path, robots }: Page
       ...(openGraphTitle === undefined ? {} : { title: openGraphTitle }),
       description,
       url: path,
-      images: [{ url: '/opengraph-image.jpg', width: 1200, height: 630, alt: shareAlt }],
+      images: [
+        { url: `/opengraph-image.jpg?${SHARE_IMAGE_VERSION}`, width: 1200, height: 630, alt: shareAlt },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       ...(openGraphTitle === undefined ? {} : { title: openGraphTitle }),
       description,
-      images: [{ url: '/twitter-image.jpg', alt: shareAlt }],
+      images: [{ url: `/twitter-image.jpg?${SHARE_IMAGE_VERSION}`, alt: shareAlt }],
     },
     ...(robots === undefined ? {} : { robots }),
   };

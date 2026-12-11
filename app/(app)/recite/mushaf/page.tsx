@@ -1,16 +1,38 @@
 import type { Metadata } from 'next';
 import { MushafClient } from '@/components/recite/MushafClient';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { copy } from '@/lib/content/copy';
+import { getSite } from '@/lib/content/site';
 import { parseRouteInt } from '@/lib/quran/route-params';
 import { loadMushafData } from '@/lib/recite/load-mushaf-data';
 import { MUSHAF_PAGES } from '@/lib/recite/mushaf-lines';
-import { pageMetadata } from '@/lib/seo/metadata';
+import { breadcrumbJsonLd, webAppJsonLd } from '@/lib/seo/json-ld';
+import { pageMetadata, parseKeywords } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = pageMetadata({
   title: copy('recite.mushafMetaTitle'),
   description: copy('recite.mushafMetaDescription'),
   path: '/recite/mushaf',
 });
+
+function structuredData() {
+  const site = getSite();
+  return [
+    webAppJsonLd({
+      siteName: site.name,
+      siteUrl: site.url,
+      path: '/recite/mushaf',
+      name: copy('recite.mushafMetaAppName'),
+      description: copy('recite.mushafMetaDescription'),
+      features: parseKeywords(copy('recite.mushafMetaFeatures')),
+    }),
+    breadcrumbJsonLd(site.url, [
+      { name: copy('seo.breadcrumbHome'), path: '/' },
+      { name: copy('nav.recite'), path: '/recite' },
+      { name: copy('recite.mushafMetaTitle'), path: '/recite/mushaf' },
+    ]),
+  ];
+}
 
 export default async function MushafPage({
   searchParams,
@@ -21,5 +43,10 @@ export default async function MushafPage({
   const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
   const initialPage = rawPage ? parseRouteInt(rawPage, 1, MUSHAF_PAGES) : null;
 
-  return <MushafClient data={data} initialPage={initialPage} />;
+  return (
+    <>
+      <JsonLd data={structuredData()} />
+      <MushafClient data={data} initialPage={initialPage} />
+    </>
+  );
 }

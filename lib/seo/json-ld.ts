@@ -84,3 +84,31 @@ export function breadcrumbJsonLd(siteUrl: string, items: readonly BreadcrumbItem
     })),
   };
 }
+
+interface WebAppInput {
+  siteName: string;
+  siteUrl: string;
+  path: string;
+  name: string;
+  description: string;
+  features: readonly string[];
+}
+
+/** WebApplication structured data for Recite and its mushaf: free, in the browser, on-device (D-126). */
+export function webAppJsonLd(input: WebAppInput) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: input.name,
+    url: joinUrl(input.siteUrl, input.path),
+    description: input.description,
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any (web browser)',
+    browserRequirements: 'Requires a microphone and WebAssembly',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    featureList: [...input.features],
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: input.siteName, url: joinUrl(input.siteUrl, '/') },
+  };
+}

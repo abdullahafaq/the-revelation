@@ -15,6 +15,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Fixed
 
+- **Search and sharing (D-126).** Recite and the Recite mushaf are now in the sitemap and llms.txt with clearer titles, descriptions and structured data, and links to the site share a new sunrise image with the logo on a soft halo instead of the night sky.
 - **Phones (D-125).** Recite asks for the microphone the moment you tap, so iPhones show the permission prompt instead of "access blocked"; an old saved page whose scripts a deploy removed now reloads itself instead of showing unstyled; the surah page's buttons wrap instead of running off the screen; a long story slide opens at its top; and "Read its story" in the mushaf plays the story in place.
 
 ### Changed
