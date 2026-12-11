@@ -55,6 +55,11 @@ const PAGE_RATIO = 3 / 4.6;
 const FLIP_MS = 620;
 /** How long the camera waits after a page turn before framing the new line. */
 const PAGE_TURN_SETTLE_MS = FLIP_MS + 80;
+/** Most pages turned one by one on the way to a recognised ayah before the book jumps the rest. */
+const MAX_TRAVEL_FLIPS = 4;
+/** The story pane shows from this width (matches the CSS breakpoint) at --mushaf-pane-w. */
+const PANE_MIN_WIDTH = 1280;
+const PANE_WIDTH = 220;
 
 interface PageFlipInstance {
   loadFromHTML(items: NodeListOf<HTMLElement> | HTMLElement[]): void;
@@ -175,9 +180,12 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
       setReducedMotion(mqReduced.matches);
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      // Reserve space for top nav + story pill and bottom capsule so nothing clips at 1440x900 or 390x844.
-      const availH = Math.max(380, Math.min(vh * 0.86, vh - (wide ? 236 : 210)));
-      const availW = Math.max(280, vw - (wide ? 120 : 28));
+      // Reserve the nav, the top row, and the toolbar with its raised mic, so the whole book and the bar
+      // fit one screen at 1440x900 and 390x844; wide screens also keep a gutter on each side for the
+      // story pane (the book stays centred, so both sides are reserved).
+      const withPane = vw >= PANE_MIN_WIDTH;
+      const availH = Math.max(380, Math.min(vh * 0.86, vh - (wide ? 272 : 244)));
+      const availW = Math.max(280, vw - (withPane ? 2 * (PANE_WIDTH + 40) : wide ? 120 : 28));
       const maxPageWByHeight = availH * PAGE_RATIO;
       const maxPageWByWidth = wide ? (availW - 44) / 2 : availW - 24;
       const pageW = Math.floor(Math.max(220, Math.min(maxPageWByHeight, maxPageWByWidth, 560)));
@@ -492,12 +500,38 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   }, [disposeAll]);
 
   // Look up the QF page_number for a locked ayah and turn to its spread automatically.
+  // Recognition found an ayah on another spread: turn the pages towards it so the reader sees the
+  // book travel, a few at a time, then settle on it. A newer target cancels a journey under way.
+  const travelRef = useRef(0);
+  const travelTo = useCallback(
+    async (target: number) => {
+      const token = ++travelRef.current;
+      const twoUp = twoPageRef.current;
+      const step = (page: number, forward: boolean) =>
+        forward ? nextSpreadPage(page, twoUp) : prevSpreadPage(page, twoUp);
+      const forward = target > currentPageRef.current;
+      let flips = 0;
+      while (!reducedMotion && flips < MAX_TRAVEL_FLIPS) {
+        const here = currentPageRef.current;
+        const next = step(here, forward);
+        // Stop one turn short: goToPage below makes the last move (a turn, or a jump if still far).
+        if (next === null || turnDecision(here, target, twoUp) !== 'fade') break;
+        goToPage(next);
+        flips += 1;
+        await new Promise((resolve) => window.setTimeout(resolve, FLIP_MS + 60));
+        if (token !== travelRef.current) return;
+      }
+      goToPage(target);
+    },
+    [goToPage, reducedMotion],
+  );
+
   const followAyahPage = useCallback(
     async (surah: number, ayah: number) => {
       const key = `${surah}:${ayah}`;
       const known = ayahPageCacheRef.current.get(key);
       if (known !== undefined) {
-        goToPage(known);
+        void travelTo(known);
         return;
       }
       try {
@@ -509,14 +543,14 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         const targetPage = verse?.page ?? surahStartPages[surah];
         if (targetPage) {
           ayahPageCacheRef.current.set(key, targetPage);
-          goToPage(targetPage);
+          void travelTo(targetPage);
         }
       } catch {
         const fallback = surahStartPages[surah];
-        if (fallback) goToPage(fallback);
+        if (fallback) void travelTo(fallback);
       }
     },
-    [goToPage, surahStartPages],
+    [travelTo, surahStartPages],
   );
 
   const toggleMic = useCallback(async () => {
@@ -618,6 +652,20 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
     return num ? (surahByNumber.get(num) ?? null) : null;
   }, [leftPayload, rightPayload, surahByNumber]);
 
+  // Every surah on the open spread, right page first (the reading order), for the side pane.
+  const spreadSurahs = useMemo(() => {
+    const numbers = [...(rightPayload?.surahs ?? []), ...(leftPayload?.surahs ?? [])];
+    return [...new Set(numbers)].flatMap((n) => {
+      const meta = surahByNumber.get(n);
+      return meta ? [meta] : [];
+    });
+  }, [leftPayload, rightPayload, surahByNumber]);
+  const whereOf = (meta: { place: string; year: string | null }) => {
+    const place =
+      meta.place === 'madinah' ? (copy.placeMadinah ?? 'Madinah') : (copy.placeMakkah ?? 'Makkah');
+    return meta.year ? `${place}, ${meta.year}` : place;
+  };
+
   const activeJuz: number | null = rightPayload?.juz ?? leftPayload?.juz ?? null;
   const placeLabel =
     activeSurahMeta?.place === 'madinah' ? (copy.placeMadinah ?? 'Madinah') : (copy.placeMakkah ?? 'Makkah');
@@ -681,7 +729,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   return (
     <div className={styles.page}>
       <h1 className={styles.srOnly}>{copy.mushafMetaTitle ?? 'Mushaf'}</h1>
-      <ReciteBackdrop image={backdropImage} variant="center" still />
+      <ReciteBackdrop image={backdropImage} variant="center" />
 
       {/* Shared SVG ornament definitions referenced by every mushaf page via <use> and url(#…). */}
       <svg className={styles.svgDefs} aria-hidden="true" focusable="false">
@@ -779,22 +827,6 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         </defs>
       </svg>
 
-      {/* Top-left live status pill while reciting (e.g. "Al-Falaq 113:2" + voice-level bars). */}
-      {micStatus === 'listening' ? (
-        <div className={styles.liveStatus} role="status" aria-live="polite">
-          <span className={styles.voiceBars} aria-hidden="true">
-            <span className={styles.voiceBar} style={{ transform: `scaleY(${0.35 + voiceLevel * 0.65})` }} />
-            <span className={styles.voiceBar} style={{ transform: `scaleY(${0.5 + voiceLevel * 0.5})` }} />
-            <span className={styles.voiceBar} style={{ transform: `scaleY(${0.3 + voiceLevel * 0.7})` }} />
-          </span>
-          <span className={styles.liveLabel}>
-            {listeningSurah && listeningWord
-              ? `${listeningSurah.name} ${listeningWord.surah}:${listeningWord.ayah}`
-              : copy.listeningPrompt}
-          </span>
-        </div>
-      ) : null}
-
       <div className={styles.stage}>
         {/* Slim veiled pill above the book: surah context from content/surahs. */}
         <div className={styles.topRow}>
@@ -806,8 +838,33 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
             <Icon name="left" size={14} />
             <span className={styles.backLabel}>{copy.mushafBackToRecite}</span>
           </Link>
-          {activeSurahMeta ? (
-            <Link href={`/quran/${activeSurahMeta.number}#story`} className={styles.contextPill}>
+          {micStatus === 'listening' ? (
+            <div className={styles.liveStatus} role="status" aria-live="polite">
+              <span className={styles.voiceBars} aria-hidden="true">
+                <span
+                  className={styles.voiceBar}
+                  style={{ transform: `scaleY(${0.35 + voiceLevel * 0.65})` }}
+                />
+                <span
+                  className={styles.voiceBar}
+                  style={{ transform: `scaleY(${0.5 + voiceLevel * 0.5})` }}
+                />
+                <span
+                  className={styles.voiceBar}
+                  style={{ transform: `scaleY(${0.3 + voiceLevel * 0.7})` }}
+                />
+              </span>
+              <span className={styles.liveLabel}>
+                {listeningSurah && listeningWord
+                  ? `${listeningSurah.name} ${listeningWord.surah}:${listeningWord.ayah}`
+                  : copy.listeningPrompt}
+              </span>
+            </div>
+          ) : activeSurahMeta ? (
+            <Link
+              href={`/quran/${activeSurahMeta.number}#story`}
+              className={`${styles.contextPill} ${styles.narrowOnly}`}
+            >
               <span>
                 {fill(copy.mushafContextPill ?? '{surah} · {where} · Read its story', {
                   surah: activeSurahMeta.name,
@@ -821,8 +878,59 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
           )}
         </div>
 
+        {/* Wide screens: the surahs on these pages, each with its era and story, beside the book. */}
+        {spreadSurahs.length > 0 ? (
+          <aside className={styles.storyPane} aria-label={copy.mushafPaneAria}>
+            <p className={styles.paneKicker}>{copy.mushafPaneTitle}</p>
+            <ul className={styles.paneList}>
+              {spreadSurahs.map((meta) => (
+                <li key={meta.number}>
+                  <Link
+                    href={`/quran/${meta.number}#story`}
+                    className={styles.paneItem}
+                    aria-label={`${meta.name} · ${whereOf(meta)} · ${copy.mushafPaneStory}`}
+                  >
+                    <span className={styles.paneText}>
+                      <span className={styles.paneName}>{meta.name}</span>
+                      <span className={styles.paneMeta}>{whereOf(meta)}</span>
+                    </span>
+                    <span lang="ar" dir="rtl" className={styles.paneArabic}>
+                      {meta.nameArabic}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        ) : null}
+
         {/* Physical book with navy hardcover edge, proportional page stacks, spine shadow, and gold silk ribbon. */}
         <div className={styles.bookArea}>
+          {micStatus === 'loading' ? (
+            <div className={styles.loadingVeil} role="status">
+              <div className={styles.loadingCard}>
+                <p className={styles.loadingTitle}>
+                  {loadProgress?.fromCache
+                    ? copy.loadingCached
+                    : fill(copy.loadingTitle ?? '', { size: sizeLabel })}
+                </p>
+                <div className={styles.loadingTrack} aria-hidden="true">
+                  <span
+                    className={styles.loadingFill}
+                    style={{
+                      transform: `scaleX(${Math.max(0.04, Math.min(1, loadProgress?.fraction ?? 0.04))})`,
+                    }}
+                  />
+                </div>
+                <button type="button" className={styles.stripAction} onClick={() => void stopMic()}>
+                  {copy.loadingCancel}
+                </button>
+              </div>
+              {!loadProgress?.fromCache && data.waitItems.length > 0 ? (
+                <WaitReel items={data.waitItems} copy={data.waitCopy} />
+              ) : null}
+            </div>
+          ) : null}
           <div
             ref={cameraRef}
             className={styles.camera}
@@ -940,53 +1048,36 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
           </div>
         </div>
 
-        {/* Loading or error toast strip for the listener. */}
-        {micStatus === 'loading' && !loadProgress?.fromCache && data.waitItems.length > 0 ? (
-          <div className={styles.waitPanel}>
-            <WaitReel items={data.waitItems} copy={data.waitCopy} />
-          </div>
-        ) : null}
-        {micStatus === 'loading' ? (
-          <div className={styles.statusStrip} role="status">
-            <span>
-              {loadProgress?.fromCache
-                ? copy.loadingCached
-                : fill(copy.loadingTitle ?? '', { size: sizeLabel })}
-            </span>
-            <button type="button" className={styles.stripAction} onClick={() => void stopMic()}>
-              {copy.loadingCancel}
-            </button>
-          </div>
-        ) : null}
-
-        {micStatus === 'error' ? (
-          <div className={styles.statusStrip} role="alert">
-            <span>
-              {errorKind === 'mic-denied'
-                ? copy.errorMicDeniedBody
-                : errorKind === 'mic-unavailable'
-                  ? copy.errorMicUnavailableBody
-                  : errorKind === 'insecure-context'
-                    ? copy.errorInsecureBody
-                    : copy.errorDownloadBody}
-            </span>
-            <button type="button" className={styles.stripAction} onClick={() => setMicStatus('idle')}>
-              {copy.errorDismiss}
-            </button>
-          </div>
-        ) : null}
-
-        {endSummaryText && micStatus === 'idle' ? (
-          <div className={styles.statusStrip} role="status">
-            <span>{endSummaryText}</span>
-            <button type="button" className={styles.stripAction} onClick={() => setEndSummaryText(null)}>
-              {copy.summaryDone}
-            </button>
-          </div>
-        ) : null}
-
         {/* Ambient bottom capsule: ‹ › · Page X · Juz Y · Jump · Mic · Zoom · Hide words. */}
         <div className={styles.capsuleWrap}>
+          {/* Strips float above the toolbar so they never push it. */}
+          <div className={styles.stripDock}>
+            {micStatus === 'error' ? (
+              <div className={styles.statusStrip} role="alert">
+                <span>
+                  {errorKind === 'mic-denied'
+                    ? copy.errorMicDeniedBody
+                    : errorKind === 'mic-unavailable'
+                      ? copy.errorMicUnavailableBody
+                      : errorKind === 'insecure-context'
+                        ? copy.errorInsecureBody
+                        : copy.errorDownloadBody}
+                </span>
+                <button type="button" className={styles.stripAction} onClick={() => setMicStatus('idle')}>
+                  {copy.errorDismiss}
+                </button>
+              </div>
+            ) : null}
+
+            {endSummaryText && micStatus === 'idle' ? (
+              <div className={styles.statusStrip} role="status">
+                <span>{endSummaryText}</span>
+                <button type="button" className={styles.stripAction} onClick={() => setEndSummaryText(null)}>
+                  {copy.summaryDone}
+                </button>
+              </div>
+            ) : null}
+          </div>
           <div className={styles.capsule} role="toolbar" aria-label={copy.mushafMetaTitle}>
             <button
               type="button"
@@ -1001,13 +1092,18 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
             <button
               type="button"
               className={styles.metaBtn}
+              aria-label={spreadLabel}
               aria-expanded={jumpOpen}
               onClick={() => {
                 setSelectedAyah(null);
                 setJumpOpen((v) => !v);
               }}
             >
-              <span>{spreadLabel}</span>
+              <span className={styles.metaFull}>{spreadLabel}</span>
+              {/* Phones: just the page, so the bar fits; the full label is the button's name. */}
+              <span className={styles.metaShort} aria-hidden="true">
+                {spread.rightPage}
+              </span>
             </button>
 
             <button
@@ -1020,19 +1116,6 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
               <Icon name="right" size={18} />
             </button>
 
-            <span className={styles.sep} aria-hidden="true" />
-
-            <button
-              type="button"
-              className={styles.micCapBtn}
-              data-live={micStatus === 'listening' || undefined}
-              aria-pressed={micStatus === 'listening'}
-              aria-label={micStatus === 'listening' ? copy.mushafMicStopAria : copy.mushafMicStartAria}
-              onClick={() => void toggleMic()}
-            >
-              <Icon name="mic" size={18} />
-            </button>
-
             <button
               type="button"
               className={styles.capBtn}
@@ -1042,6 +1125,17 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
             >
               <Icon name="search" size={15} />
               <span className={styles.capLabel}>{zoomEnabled ? copy.mushafZoomOn : copy.mushafZoomOff}</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.micCapBtn}
+              data-live={micStatus === 'listening' || undefined}
+              aria-pressed={micStatus === 'listening'}
+              aria-label={micStatus === 'listening' ? copy.mushafMicStopAria : copy.mushafMicStartAria}
+              onClick={() => void toggleMic()}
+            >
+              <Icon name="mic" size={24} />
             </button>
 
             <button
