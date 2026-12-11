@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { computeLineScaleX, isSurahLastLine, MIN_LINE_SCALE, pageTextFit } from '@/lib/recite/mushaf-book';
 import type { MushafPagePayload } from '@/lib/recite/mushaf-lines';
-import { type WordKey, wordKey } from '@/lib/recite/state';
+import { isRecitedWord, type RecitedRun, type WordKey, wordKey } from '@/lib/recite/state';
 import { computePillGeometry, type PillGeometry } from '@/lib/recite/tracking';
 import type { ConfirmedSlip, ReciteSurahMeta, WordPosition } from '@/lib/recite/types';
 import { fill } from '@/lib/text/template';
@@ -24,6 +24,8 @@ interface MushafPageSheetProps {
   hideWords: boolean;
   activeWord: WordPosition | null;
   clearedWords: ReadonlySet<WordKey>;
+  /** Stretches heard from where each take began, so words said before recognition locked show too. */
+  recitedRuns: readonly RecitedRun[];
   slipsByWord: ReadonlyMap<WordKey, ConfirmedSlip>;
   copy: Record<string, string>;
   onSelectAyah(key: string, surah: number, ayah: number): void;
@@ -46,6 +48,7 @@ export function MushafPageSheet({
   hideWords,
   activeWord,
   clearedWords,
+  recitedRuns,
   slipsByWord,
   copy,
   onSelectAyah,
@@ -134,10 +137,25 @@ export function MushafPageSheet({
       setPill((prev) => (prev?.visible ? { ...prev, visible: false } : prev));
       return;
     }
+    // Screen rects carry every scale on the way (the zoom camera, page-flip fitting the page, a
+    // squeezed line), but the pill is drawn in the container's own pixels: divide the scale back out.
     const cRect = container.getBoundingClientRect();
     const wRect = el.getBoundingClientRect();
-    if (cRect.width === 0 || wRect.width === 0) return;
-    const geom = computePillGeometry(wRect, cRect, 4, 1);
+    if (cRect.width === 0 || wRect.width === 0 || container.offsetWidth === 0) return;
+    const sx = cRect.width / container.offsetWidth;
+    const sy = cRect.height / container.offsetHeight || sx;
+    const local = {
+      left: (wRect.left - cRect.left) / sx,
+      top: (wRect.top - cRect.top) / sy,
+      width: wRect.width / sx,
+      height: wRect.height / sy,
+    };
+    const geom = computePillGeometry(
+      local,
+      { left: 0, top: 0, width: container.offsetWidth, height: container.offsetHeight },
+      4,
+      1,
+    );
     setPill({ ...geom, visible: true });
   }, [activeWordKey, data]);
 
@@ -327,7 +345,10 @@ export function MushafPageSheet({
                             activeWord !== null && activeWord.surah === w.surah && activeWord.ayah === w.ayah;
                           const isWordActive = isAyahActive && activeWord?.word === w.position;
                           const hasSlip = slipsByWord.has(k);
-                          const isCleared = clearedWords.has(k);
+                          const isCleared = isRecitedWord(
+                            { clearedWords, recitedRuns },
+                            { surah: w.surah, ayah: w.ayah, word: w.position },
+                          );
                           const isHidden = hideWords && !isCleared && !hasSlip && !isWordActive;
                           const isRecitedOnLine = isActiveLine && isCleared && !isWordActive;
 

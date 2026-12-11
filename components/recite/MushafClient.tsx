@@ -51,6 +51,8 @@ import { ReciteBackdrop } from './ReciteBackdrop';
 
 const PAGE_RATIO = 3 / 4.6;
 const FLIP_MS = 620;
+/** How long the camera waits after a page turn before framing the new line. */
+const PAGE_TURN_SETTLE_MS = FLIP_MS + 80;
 
 interface PageFlipInstance {
   loadFromHTML(items: NodeListOf<HTMLElement> | HTMLElement[]): void;
@@ -104,6 +106,10 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
   const [modelTier, setModelTier] = useState<'lite' | 'full'>('full');
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const cameraRef = useRef<HTMLDivElement>(null);
+  // The line the camera last framed, and the page it was on: the camera moves only when either changes.
+  const lastZoomLine = useRef<HTMLElement | null>(null);
+  const lastZoomPage = useRef<number | null>(null);
   const flipMountRef = useRef<HTMLDivElement>(null);
   const [flipSlots, setFlipSlots] = useState<ReadonlyMap<number, HTMLElement>>(new Map());
   const pageFlipRef = useRef<PageFlipInstance | null>(null);
@@ -373,32 +379,59 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
     if (prev !== null) goToPage(prev);
   }, [goToPage]);
 
-  // Zoom in on the active line (1.7×) while reciting and zoom toggle is on; pull back when stopped.
+  // Zoom in on the active line (1.7×) while reciting with Zoom on; pull back when stopped. The camera
+  // moves only when the reciter reaches a new line (never per word), waits out a page turn, and measures
+  // the line in the book's own unzoomed units, so it can't chase its own movement and wobble.
   useLayoutEffect(() => {
     if (micStatus !== 'listening' || !zoomEnabled || reducedMotion || !sessionState.activeWord) {
-      setZoomTransform({ scale: 1, translateX: 0, translateY: 0 });
+      lastZoomLine.current = null;
+      setZoomTransform((prev) => (prev.scale === 1 ? prev : { scale: 1, translateX: 0, translateY: 0 }));
       return;
     }
     const stageEl = stageRef.current;
-    if (!stageEl) return;
+    const cameraEl = cameraRef.current;
+    if (!stageEl || !cameraEl || !pages.has(currentPage)) return;
     const { surah, ayah, word } = sessionState.activeWord;
     const wordEl = stageEl.querySelector<HTMLElement>(`[data-mushaf-word="${surah}:${ayah}:${word}"]`);
-    const lineEl = wordEl?.closest<HTMLElement>('[data-active-line]');
-    if (!lineEl) return;
+    const lineEl = wordEl?.closest<HTMLElement>('[data-word-line]');
+    if (!lineEl || lineEl === lastZoomLine.current) return;
 
-    const bookRect = stageEl.getBoundingClientRect();
-    const lineRect = lineEl.getBoundingClientRect();
-    if (bookRect.width === 0 || lineRect.width === 0) return;
-
-    // Undo current transform to compute unscaled coordinates relative to viewport.
-    if (!pages.has(currentPage)) return;
-    const next = computeLineZoomTransform(
-      lineRect,
-      bookRect,
-      { width: window.innerWidth, height: window.innerHeight },
-      1.7,
-    );
-    setZoomTransform(next);
+    const pageTurned = lastZoomPage.current !== currentPage;
+    lastZoomPage.current = currentPage;
+    const measure = () => {
+      const parentEl = cameraEl.parentElement;
+      if (!parentEl || !lineEl.isConnected) return;
+      const camRect = cameraEl.getBoundingClientRect();
+      const lineRect = lineEl.getBoundingClientRect();
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(cameraEl).transform);
+      const liveScale = matrix.a || 1;
+      if (camRect.width === 0 || lineRect.width === 0) return;
+      const parentRect = parentEl.getBoundingClientRect();
+      // The camera's untransformed box, from layout (transforms never change offsets).
+      const book = {
+        left: parentRect.left + cameraEl.offsetLeft,
+        top: parentRect.top + cameraEl.offsetTop,
+        width: cameraEl.offsetWidth,
+        height: cameraEl.offsetHeight,
+      };
+      // The line in the same unzoomed space: its offset inside the live camera, divided by the live scale.
+      const line = {
+        left: book.left + (lineRect.left - camRect.left) / liveScale,
+        top: book.top + (lineRect.top - camRect.top) / liveScale,
+        width: lineRect.width / liveScale,
+        height: lineRect.height / liveScale,
+      };
+      lastZoomLine.current = lineEl;
+      setZoomTransform(
+        computeLineZoomTransform(line, book, { width: window.innerWidth, height: window.innerHeight }, 1.7),
+      );
+    };
+    if (!pageTurned) {
+      measure();
+      return;
+    }
+    const timer = window.setTimeout(measure, PAGE_TURN_SETTLE_MS);
+    return () => window.clearTimeout(timer);
   }, [micStatus, zoomEnabled, reducedMotion, sessionState.activeWord, currentPage, pages]);
 
   const stopMic = useCallback(async () => {
@@ -767,6 +800,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
         {/* Physical book with navy hardcover edge, proportional page stacks, spine shadow, and gold silk ribbon. */}
         <div className={styles.bookArea}>
           <div
+            ref={cameraRef}
             className={styles.camera}
             style={cameraStyle}
             data-zoomed={zoomTransform.scale > 1 || undefined}
@@ -801,6 +835,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
                         hideWords={hideWords}
                         activeWord={sessionState.activeWord}
                         clearedWords={sessionState.clearedWords}
+                        recitedRuns={sessionState.recitedRuns}
                         slipsByWord={sessionState.slipsByWord}
                         copy={copy}
                         onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
@@ -821,6 +856,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
                       hideWords={hideWords}
                       activeWord={sessionState.activeWord}
                       clearedWords={sessionState.clearedWords}
+                      recitedRuns={sessionState.recitedRuns}
                       slipsByWord={sessionState.slipsByWord}
                       copy={copy}
                       onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}
@@ -848,6 +884,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
                           hideWords={hideWords}
                           activeWord={sessionState.activeWord}
                           clearedWords={sessionState.clearedWords}
+                          recitedRuns={sessionState.recitedRuns}
                           slipsByWord={sessionState.slipsByWord}
                           copy={copy}
                           onSelectAyah={(key, surah, ayah) => setSelectedAyah({ key, surah, ayah })}

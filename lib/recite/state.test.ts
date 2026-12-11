@@ -1,6 +1,6 @@
 import type { CheckerEvent, PositionEvent } from '@tilawa/core';
 import { describe, expect, it } from 'vitest';
-import { initialReciteState, reduceReciteEvent, resolveHighlight, wordKey } from './state.ts';
+import { initialReciteState, isRecitedWord, reduceReciteEvent, resolveHighlight, wordKey } from './state.ts';
 
 function posEvent(overrides: Partial<PositionEvent> = {}): PositionEvent {
   return {
@@ -208,5 +208,46 @@ describe('resolveHighlight', () => {
 
   it('returns none when targetWord is null', () => {
     expect(resolveHighlight(4, null)).toEqual({ kind: 'none' });
+  });
+});
+
+describe('words recited before the first lock', () => {
+  const locked = (
+    start: { surah: number; ayah: number; word: number },
+    word: { surah: number; ayah: number; word: number },
+  ) =>
+    posEvent({
+      state: 'locked',
+      observed: [{ word, span: { start, end: word }, confidence: 0.9, cost: 0, per: 0 }],
+    });
+
+  it('reveals the whole heard stretch, across ayahs, when recognition locks late', () => {
+    // The reader said 112:1 and 112:2; the tracker locked in 112:2 with a span reaching back to 112:1.
+    const state = reduceReciteEvent(
+      initialReciteState(),
+      locked({ surah: 112, ayah: 1, word: 1 }, { surah: 112, ayah: 2, word: 2 }),
+    );
+    expect(isRecitedWord(state, { surah: 112, ayah: 1, word: 4 })).toBe(true);
+    expect(isRecitedWord(state, { surah: 112, ayah: 2, word: 1 })).toBe(true);
+    expect(isRecitedWord(state, { surah: 112, ayah: 2, word: 3 })).toBe(false);
+    expect(isRecitedWord(state, { surah: 112, ayah: 3, word: 1 })).toBe(false);
+  });
+
+  it('grows the same take in place and starts a new run for a new take', () => {
+    let state = reduceReciteEvent(
+      initialReciteState(),
+      locked({ surah: 112, ayah: 1, word: 1 }, { surah: 112, ayah: 1, word: 3 }),
+    );
+    state = reduceReciteEvent(
+      state,
+      locked({ surah: 112, ayah: 1, word: 1 }, { surah: 112, ayah: 2, word: 1 }),
+    );
+    expect(state.recitedRuns).toHaveLength(1);
+    state = reduceReciteEvent(
+      state,
+      locked({ surah: 113, ayah: 1, word: 1 }, { surah: 113, ayah: 1, word: 2 }),
+    );
+    expect(state.recitedRuns).toHaveLength(2);
+    expect(isRecitedWord(state, { surah: 112, ayah: 4, word: 1 })).toBe(false);
   });
 });

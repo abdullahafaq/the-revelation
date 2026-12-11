@@ -14,6 +14,11 @@ export interface ReciteSessionState {
   hypotheses: Hypothesis[];
   /** Words cleared as recited in Practise mode. */
   clearedWords: ReadonlySet<WordKey>;
+  /**
+   * Stretches the tracker heard, from where each take began (its span may start ayahs back) to the
+   * latest word. Recognition locks a few seconds in, so this is what reveals the words said before it.
+   */
+  recitedRuns: readonly RecitedRun[];
   /** Currently active confirmed slips, keyed by CheckerEvent.id. */
   activeSlips: ReadonlyMap<string, ConfirmedSlip>;
   /** Unresolved confirmed slips indexed by wordKey for fast rendering. */
@@ -28,6 +33,36 @@ export interface ReciteSessionState {
   lastPositionTimeMs: number | null;
 }
 
+export interface RecitedRun {
+  start: WordPosition;
+  end: WordPosition;
+}
+
+function compareWords(a: WordPosition, b: WordPosition): number {
+  return a.surah - b.surah || a.ayah - b.ayah || a.word - b.word;
+}
+
+/** Whether a word was recited: cleared one by one, or inside a stretch the tracker heard. */
+export function isRecitedWord(
+  state: Pick<ReciteSessionState, 'clearedWords' | 'recitedRuns'>,
+  pos: WordPosition,
+): boolean {
+  if (state.clearedWords.has(wordKey(pos))) return true;
+  return state.recitedRuns.some(
+    (run) => compareWords(run.start, pos) <= 0 && compareWords(pos, run.end) <= 0,
+  );
+}
+
+/**
+ * The runs after a locked event: the same take (same start) grows in place; a take whose start moved
+ * (the tracker withdrew words) replaces the last run; anything else starts a new run.
+ */
+function nextRuns(runs: readonly RecitedRun[], run: RecitedRun, withdrew: boolean): RecitedRun[] {
+  const last = runs.at(-1);
+  if (last && (withdrew || compareWords(last.start, run.start) === 0)) return [...runs.slice(0, -1), run];
+  return [...runs, run];
+}
+
 export function initialReciteState(): ReciteSessionState {
   return {
     trackerState: 'acquiring',
@@ -35,6 +70,7 @@ export function initialReciteState(): ReciteSessionState {
     expectedWord: null,
     hypotheses: [],
     clearedWords: new Set(),
+    recitedRuns: [],
     activeSlips: new Map(),
     slipsByWord: new Map(),
     unresolvedSlipAyahs: new Set(),
@@ -103,8 +139,16 @@ function applyPosition(state: ReciteSessionState, event: PositionEvent): ReciteS
     }
   }
 
+  const heard = event.state === 'locked' ? event.observed[0]?.span : undefined;
+  const withdrew = (event.withdrawn?.length ?? 0) > 0;
+  const recitedRuns =
+    top && heard && compareWords(heard.start, top) <= 0
+      ? nextRuns(state.recitedRuns, { start: heard.start, end: top }, withdrew)
+      : state.recitedRuns;
+
   return {
     ...state,
+    recitedRuns,
     trackerState: event.state,
     activeWord: event.state === 'locked' && top ? top : state.activeWord,
     expectedWord: event.expected ?? state.expectedWord,
