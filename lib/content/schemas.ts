@@ -522,3 +522,22 @@ export const theyAskSchema = z.strictObject({
 
 export type TheyAskQuestion = z.infer<typeof theyAskQuestionSchema>;
 export type TheyAskFile = z.infer<typeof theyAskSchema>;
+
+const legalSectionSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  heading: z.string().min(1),
+  paragraphs: z.array(z.string().min(1)).optional(),
+  items: z.array(z.string().min(1)).optional(),
+  after: z.array(z.string().min(1)).optional(),
+});
+
+/** content/legal.json: the Privacy Policy and Terms of Use, section by section. */
+export const legalSchema = z.strictObject({
+  updated: z.string().min(1),
+  contactEmail: z.email(),
+  privacy: z.array(legalSectionSchema).min(1),
+  terms: z.array(legalSectionSchema).min(1),
+});
+
+export type LegalSection = z.infer<typeof legalSectionSchema>;
+export type LegalContent = z.infer<typeof legalSchema>;

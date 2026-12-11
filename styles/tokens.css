@@ -405,6 +405,8 @@
   --z-landing-fade: 3;
   --z-landing-nav: 10;
   --z-skip: 30;
+  /* Above toasts (50), below ambient (60) (D-128). */
+  --z-consent: 55;
 
   /* The reader (Surah board, SU_THEME.ivory). Night overrides these below. */
   /* Text sizes the reader's Aa panel changes (DEFAULT_PREFS: 34 and 18). */
