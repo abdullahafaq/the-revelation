@@ -440,6 +440,23 @@
     linear-gradient(90deg, rgb(8 10 24 / 0.72) 0%, rgb(8 10 24 / 0.38) 55%, rgb(8 10 24 / 0.18) 100%),
     linear-gradient(0deg, rgb(8 10 24 / 0.6) 0%, rgb(8 10 24 / 0) 40%);
   --reader-chip-dark: rgb(27 26 46 / 0.5);
+  /* The Moment (D-120): a soft-focus veil behind the copy instead of glass boxes, and the timeline. */
+  --moment-veil-tint: linear-gradient(
+    90deg,
+    rgb(8 10 24 / 0.55) 0%,
+    rgb(8 10 24 / 0.28) 60%,
+    rgb(8 10 24 / 0) 100%
+  );
+  --moment-veil-blur: blur(18px) saturate(115%);
+  --moment-veil-mask: linear-gradient(90deg, rgb(0 0 0) 0%, rgb(0 0 0) 38%, rgb(0 0 0 / 0) 72%);
+  --moment-veil-mask-phone: linear-gradient(0deg, rgb(0 0 0) 0%, rgb(0 0 0) 42%, rgb(0 0 0 / 0) 72%);
+  --moment-copy-w: 640px;
+  --moment-timeline-w: 460px;
+  --moment-track: rgb(245 239 228 / 0.2);
+  --moment-track-on: rgb(240 201 122 / 0.55);
+  --moment-marker-glow: 0 0 0 5px rgb(240 201 122 / 0.2), 0 0 22px rgb(240 201 122 / 0.6);
+  --moment-label-tracking: 0.12em;
+  --moment-rule: rgb(245 239 228 / 0.16);
   --reader-stop-ring: rgb(255 236 190 / 0.5);
   --reader-stop-halo: radial-gradient(
     circle,
@@ -542,9 +559,16 @@
   --story-text-shadow: 0 1px 14px rgb(7 8 20 / 0.6);
   --story-text-shadow-strong: 0 1px 10px rgb(7 8 20 / 0.8);
   --story-glass-bg: rgb(12 14 32 / 0.5);
-  --story-glass-blur: blur(18px) saturate(140%);
   --story-glass-radius: 24px;
-  --story-glass-shadow: inset 0 0 0 1px rgb(245 239 228 / 0.13), 0 30px 60px -32px rgb(0 0 0 / 0.65);
+  --story-veil-tint: radial-gradient(
+    closest-side,
+    rgb(8 10 24 / 0.62) 0%,
+    rgb(8 10 24 / 0.42) 62%,
+    rgb(8 10 24 / 0) 100%
+  );
+  --story-veil-blur: blur(20px) saturate(115%);
+  --story-veil-mask: radial-gradient(closest-side, rgb(0 0 0) 58%, rgb(0 0 0 / 0) 100%);
+  --story-veil-bleed: -72px -96px;
   --story-skeleton: rgb(245 239 228 / 0.1);
   --story-skeleton-shine: rgb(245 239 228 / 0.18);
   /* The paintings: a dim per screen kind, the vignette and the two scrims (Story board renderVals). */
@@ -586,7 +610,7 @@
   --story-bar-pad-b: 22px;
   --story-stage-bottom-final: 24px;
   --story-pad-x: 28px;
-  --story-panel-w-step: 560px;
+  --story-panel-w-step: 600px;
   --story-panel-w-open: 720px;
   --story-panel-pad: 30px;
   --story-panel-gap: 14px;
@@ -595,8 +619,8 @@
   --story-open-pad-b: 16px;
   --story-cal-h: 22dvh;
   --story-title: 56px;
-  --story-heading: 32px;
-  --story-body: 19px;
+  --story-heading: 40px;
+  --story-body: 20px;
   --story-source: 13.5px;
   --story-kicker: 15px;
   --story-kicker-title: 17px;
@@ -1546,6 +1570,7 @@
     --story-bar-gap: 8px;
     --story-bar-pad-b: 14px;
     --story-pad-x: 16px;
+    --story-veil-bleed: -48px -28px;
     --story-panel-pad: 20px;
     --story-step-pad-b: 14px;
     --story-open-gap: 18px;
@@ -1613,11 +1638,13 @@
     --duas-chip-bg: var(--ivory-50);
     --blur-pill: none;
     --story-glass-bg: var(--navy-700);
-    --story-glass-blur: none;
+    --story-veil-blur: none;
+    --story-veil-tint: radial-gradient(closest-side, rgb(8 10 24 / 0.9) 70%, rgb(8 10 24 / 0) 100%);
     --ambient-panel-bg: rgb(18 18 22);
     --ambient-panel-blur: none;
     --ambient-bar-bg: rgb(18 18 22);
     --ambient-veil-blur: none;
+    --moment-veil-blur: none;
     --ambient-full-blur: none;
   }
 }
