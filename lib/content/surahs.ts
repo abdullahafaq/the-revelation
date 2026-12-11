@@ -17,3 +17,12 @@ export async function getSurahStories(): Promise<SurahStory[]> {
   const all = await Promise.all(Array.from({ length: SURAH_COUNT }, (_, i) => getSurahStory(i + 1)));
   return all.filter((story) => story !== null);
 }
+
+/**
+ * Whether a surah shows a Story tag (the Quran index, the Journey book mark): only when the occasion of its revelation
+ * is known. Every surah has background paragraphs since D-121, but most say no single occasion is
+ * reported, and a tag on all 114 means nothing (D-122).
+ */
+export function hasKnownStory(story: Pick<SurahStory, 'moment'> | null | undefined): boolean {
+  return story?.moment?.known === true;
+}

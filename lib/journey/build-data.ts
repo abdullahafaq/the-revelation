@@ -4,6 +4,8 @@ import type {
   Stretch,
   SurahStory,
 } from '../content/schemas.ts';
+import { hasKnownStory } from '../content/surahs.ts';
+
 import type { Chapter } from '../qf/types.ts';
 import type { ChapterMeta, JuzMeta } from '../quran/meta.ts';
 import { readingMinutes } from '../quran/reading-time.ts';
@@ -51,6 +53,7 @@ export function buildJourneyData(input: JourneyInput): JourneyData {
       line: story?.line ?? '',
       lineDraft: story?.status === 'draft',
       hasStory: (story?.behind.length ?? 0) > 0,
+      knownStory: hasKnownStory(story),
     };
   });
 
