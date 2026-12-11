@@ -5,7 +5,7 @@
   width: 100%;
   height: 100%;
   box-sizing: border-box;
-  padding: clamp(6px, 1.1vh, 11px) clamp(10px, 2.4%, 18px) clamp(5px, 0.9vh, 9px);
+  padding: clamp(8px, 1.6vh, 16px) clamp(14px, 4.2%, 28px) clamp(6px, 1.2vh, 12px);
   background: var(--mushaf-paper);
   color: var(--mushaf-ink);
   overflow: hidden;
@@ -98,7 +98,7 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  padding: clamp(5px, 1vh, 10px) clamp(10px, 2.8cqi, 16px);
+  padding: clamp(8px, 1.6vh, 16px) clamp(14px, 4.4cqi, 26px);
   border: 1px solid var(--mushaf-line);
   background: var(--mushaf-paper);
 }
