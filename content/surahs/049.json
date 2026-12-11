@@ -1,8 +1,38 @@
 {
   "number": 49,
   "status": "draft",
-  "line": "Madinah; manners, brotherhood and checking news before acting.",
+  "line": "Came when Banu Tamim called out to the Prophet ﷺ from outside his rooms, teaching manners.",
+  "short": "the private rooms",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "A late Madinan surah, from around the ninth year after the Emigration. It came to address specific events in Madinah and to steady the community's relations, setting out manners toward the Prophet ﷺ and between believers.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Members of Banu Tamim called out rudely to the Prophet ﷺ from outside his private rooms, and these verses teach how to address him.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "49:1-5"
+    },
+    {
+      "text": "It teaches that nobility comes from mindfulness of Allah, not tribe or nation.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "49:13"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~630",
+    "stage": "The final years",
+    "happening": "Visitors from Banu Tamim shouted for the Prophet ﷺ from outside his private rooms, while the community needed its internal relations made steady.",
+    "known": true,
+    "highlight": "49:13",
+    "listen": [
+      "Check news before acting on it",
+      "Believers are one family",
+      "Honour lies in piety, not lineage"
+    ],
+    "prompt": "Before you passed on the last thing you heard, did you check it?"
+  }
 }

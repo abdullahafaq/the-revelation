@@ -1,8 +1,33 @@
 {
   "number": 79,
   "status": "draft",
-  "line": "Makkah; Musa sent to Pharaoh, and the Hour.",
+  "line": "Answers Makkans who mocked the Resurrection, with Pharaoh's downfall as the warning.",
+  "short": "Pharaoh and the Hour",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah answers polytheists who thought rising again impossible once a body had decayed. It points to Pharaoh, a king who claimed to be a god, as proof that Allah can punish, and to the heavens as greater than remaking a person.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "When they mocked by asking when the Hour would come, the reply was that the Prophet ﷺ is sent to warn of it, not to name its time.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "79:42-45"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah",
+    "happening": "Quraysh doubted the dead could rise after their bodies had fallen apart, and mocked the Prophet ﷺ by asking when the Hour would come.",
+    "known": false,
+    "highlight": "79:42",
+    "listen": [
+      "The arrogance and fall of Pharaoh",
+      "The heavens, greater than remaking us",
+      "A warner, not a timekeeper"
+    ],
+    "prompt": "If the Hour is certain but its time hidden, what would you change today?"
+  }
 }

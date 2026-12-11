@@ -1,8 +1,29 @@
 {
   "number": 66,
   "status": "draft",
-  "line": "Madinah; a matter in the Prophet's household ﷺ.",
+  "line": "Came after the Prophet ﷺ vowed to give up honey to settle a matter at home.",
+  "short": "the prohibition",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "Madinan by consensus. It teaches through the Prophet's ﷺ own household: it corrects forbidding oneself what Allah made lawful, sets the expiation for oaths, and warns the wives involved against working against him. It ends with the wives of Nuh and Lut, Pharaoh's wife, and Maryam as examples.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The main report says that after he ate honey at the home of one wife, likely Zaynab bint Jahsh, Aisha and Hafsa agreed to say he had bad breath, and he vowed to give honey up. A second, weaker report concerns Mariyah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "66:1-5"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~628",
+    "stage": "Building Madinah",
+    "happening": "Two of the Prophet's ﷺ wives had joined together to trouble him over honey, and he vowed to forbid it to himself to please them.",
+    "known": true,
+    "highlight": "66:1",
+    "listen": ["Don't forbid what Allah allows", "Sincere repentance", "Faith that stands on its own"],
+    "prompt": "Have you ever given up something good just to keep others happy?"
+  }
 }

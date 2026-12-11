@@ -1,8 +1,34 @@
 {
   "number": 32,
   "status": "draft",
-  "line": "Makkah; creation, resurrection and those who bow in prayer.",
+  "line": "Makkan; answers those who called the Quran fabricated and denied the Resurrection.",
+  "short": "the prostration",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. Makkan for most scholars, though some reported it, or some of its verses, as Madinan. It answers polytheists who mocked the Quran as invented and denied the Resurrection, arguing from creation that the One who creates can bring back.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The believers are those who fall in prostration when reminded and rise from their beds at night to call on their Lord.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "32:15-16"
+    },
+    {
+      "text": "The Prophet ﷺ is reminded of Musa and his Book, so that opposition to the truth is nothing new.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "32:23-25"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah",
+    "happening": "The polytheists mocked the Quran as a fabrication and laughed at the idea of being raised after death.",
+    "known": false,
+    "highlight": "32:15",
+    "listen": ["The Quran's true source", "Rising at night to pray", "Returning to our Lord"],
+    "prompt": "What draws you out of comfort to turn toward Allah?"
+  }
 }

@@ -1,8 +1,34 @@
 {
   "number": 39,
   "status": "draft",
-  "line": "Late Makkah; sincere worship, and the groups on the Last Day.",
+  "line": "Came amid hard rejection in Makkah, with a call to repent and a hint of leaving for Allah's sake.",
+  "short": "the groups",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The surah argues for one God and the Resurrection from creation and human nature, answers idol worship, comforts the Prophet ﷺ, and ends with people led in groups to their final homes.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Its encouragement to emigrate for Allah's sake suggests it came around the fifth year of Prophethood, shortly before some Companions left for Abyssinia.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "39:10"
+    },
+    {
+      "text": "Here comes its best-known call: those who have wronged themselves are told not to lose hope in Allah's mercy.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "39:53"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "Rejection in Makkah was intense. The believers were pressed hard, and some were beginning to think of leaving their homeland for the sake of their faith.",
+    "known": false,
+    "highlight": "39:53",
+    "listen": ["Never despair of Allah's mercy", "Worship Him sincerely", "Every soul returns in its group"],
+    "prompt": "What have you been treating as beyond forgiveness?"
+  }
 }

@@ -1,8 +1,33 @@
 {
   "number": 46,
   "status": "draft",
-  "line": "Makkah; the people of Ad, and jinn who listened.",
+  "line": "Came when persecution was high, telling the Prophet ﷺ to be patient as the resolute messengers were.",
+  "short": "the sand dunes",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It came when persecution was high and the Prophet ﷺ needed strengthening. It affirms the Quran and the Resurrection, warns with the fate of 'Ad in the sand dunes, and urges kindness to parents.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Witnesses to the truth are named: a believing Jewish scholar, identified as Abdullah ibn Salam, and a group of jinn who heard the Quran and believed.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It closes by telling the Prophet ﷺ to be patient as the messengers of firm resolve were patient.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "46:35"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~618",
+    "stage": "The boycott years",
+    "happening": "Persecution in Makkah was high, and the Prophet ﷺ was in need of comfort and strength to carry on.",
+    "known": false,
+    "highlight": "46:35",
+    "listen": ["Patience like the resolute messengers", "Kindness to parents", "Even the jinn listened"],
+    "prompt": "Who in your life showed patience you want to learn from?"
+  }
 }

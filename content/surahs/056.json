@@ -1,8 +1,28 @@
 {
   "number": 56,
   "status": "draft",
-  "line": "Makkah; the three groups of people on the inevitable day.",
+  "line": "Came while Makkah denied the Resurrection, dividing people into three groups on the Day.",
+  "short": "the inevitable event",
   "chapter": 4,
   "image": "scene.hijr-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It came while the polytheists strongly denied the Resurrection. It sorts humanity into three groups by their deeds, argues from birth, harvest, water and fire that a second creation is possible, and affirms the Quran's divine source.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Its weight was such that the Prophet ﷺ counted it among the surahs that turned his hair grey.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~616",
+    "stage": "Middle Makkah",
+    "happening": "The Makkan polytheists flatly denied that the dead would be raised and held to account.",
+    "known": false,
+    "highlight": "56:7",
+    "listen": ["Three groups on the Day", "The seed, the water, the fire", "A Book held in honour"],
+    "prompt": "Which of the three groups are your days leading you toward?"
+  }
 }

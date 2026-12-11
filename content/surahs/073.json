@@ -1,8 +1,29 @@
 {
   "number": 73,
   "status": "draft",
-  "line": "One of the first surahs; a call to pray at night.",
+  "line": "An early call to rise at night in prayer, eased years later in Madinah.",
+  "short": "rise at night",
   "chapter": 1,
   "image": "scene.hira-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. The opening came very early, likely fourth in order, after al-Muddaththir, and made night prayer a duty to prepare the Prophet ﷺ for the weighty revelation he would carry. It tells him to bear mockery patiently and trust in Allah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The final ayah came as many as ten years later in Madinah. It lifted the duty of praying most of the night, easing the hardship of a community busy with travel and fighting.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "73:20"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~610",
+    "stage": "The very first revelation",
+    "happening": "Revelation had only just begun, and the Prophet ﷺ was being prepared to carry a weighty message.",
+    "known": false,
+    "highlight": "73:2",
+    "listen": ["Rising at night to pray", "A weighty word to carry", "Allah lightens what is heavy"],
+    "prompt": "Could you give a few quiet minutes of tonight to Allah?"
+  }
 }

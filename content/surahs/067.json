@@ -1,21 +1,25 @@
 {
   "number": 67,
   "status": "draft",
-  "line": "Makkah; Allah's dominion over all things. Many read it each night.",
+  "line": "Makkah; Allah's dominion over all things, and life and death as a test.",
   "short": "the dominion",
   "chapter": 6,
   "image": "scene.taif-dusk",
   "behind": [
     {
-      "text": "No specific occasion is reliably reported. A hadith says this surah of thirty verses intercedes for whoever reads it.",
-      "source": "Jami' at-Tirmidhi; Sunan Abi Dawud (Abu Hurayrah)"
+      "text": "No single occasion is recorded for this Makkan surah. It sets out Allah's sovereignty over a flawless creation and the certainty of the Resurrection, and consoles the Prophet ﷺ against his people's mockery.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The Prophet ﷺ said this surah of thirty ayahs intercedes for its reader until they are forgiven, and he used to recite it before sleeping.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
     }
   ],
   "moment": {
     "place": "Makkah",
     "year": "~620",
     "stage": "Late Makkah",
-    "happening": "The Muslims were few and under pressure in Makkah.",
+    "happening": "The Prophet ﷺ faced mockery in Makkah, with people demanding that he produce a treasure or an angel.",
     "known": false,
     "highlight": "67:2",
     "listen": ["Life and death as a test", "Look again at the sky: no flaw", "Who could bring you water?"],

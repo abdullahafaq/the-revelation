@@ -1,8 +1,33 @@
 {
   "number": 65,
   "status": "draft",
-  "line": "Madinah; divorce handled with fairness and patience.",
+  "line": "Refined the law of divorce after Ibn Umar divorced his wife during her period.",
+  "short": "divorce with care",
   "chapter": 8,
   "image": "scene.madinah-golden",
-  "behind": []
+  "behind": [
+    {
+      "text": "Madinan by consensus. It refines the divorce laws given earlier in al-Baqarah and al-Nisa', setting the timing and limits of divorce, the waiting period, and support and nursing afterward. Throughout, it ties these laws to mindfulness of Allah and promises ease to those who keep them.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The Prophet ﷺ corrected Abdullah ibn Umar, who had divorced his wife while she was menstruating, and this incident prompted the surah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "65:1"
+    }
+  ],
+  "moment": {
+    "place": "Madinah",
+    "year": "~626",
+    "stage": "Building Madinah",
+    "happening": "Abdullah ibn Umar had divorced his wife while she was menstruating, and the Prophet ﷺ corrected him.",
+    "known": true,
+    "highlight": "65:1",
+    "listen": [
+      "Fairness at the end of a marriage",
+      "No harm to a divorced wife",
+      "Ease for those mindful of Allah"
+    ],
+    "prompt": "How can you stay fair to someone even when a relationship ends?"
+  }
 }

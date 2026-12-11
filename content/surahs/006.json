@@ -1,8 +1,29 @@
 {
   "number": 6,
   "status": "draft",
-  "line": "Late Makkah; a sustained call to reflect on signs in creation.",
+  "line": "A long Makkan surah said to have come all at once, setting out the case for one God.",
+  "short": "one God, many proofs",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. By the stronger opinion it came all at once, at night, in Makkah, the only long surah to do so. It sets out proofs for one God and answers the Arabs' invented rules about cattle and crops.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Abraham's reasoning with his father and his people is offered here as a model for calling others to one God.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "6:74-83"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~618",
+    "stage": "The boycott years",
+    "happening": "The Prophet ﷺ was facing mockery and demands for miracles from the polytheists of Makkah, who held to customs and taboos of their own making.",
+    "known": false,
+    "highlight": "6:1",
+    "listen": ["Signs of one Creator", "Abraham reasoning with his people", "Rank by piety, not wealth"],
+    "prompt": "Which habit of yours rests on custom more than on clear reason?"
+  }
 }

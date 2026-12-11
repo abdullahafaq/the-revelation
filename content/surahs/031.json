@@ -1,8 +1,38 @@
 {
   "number": 31,
   "status": "draft",
-  "line": "Makkah; a father's gentle advice to his son.",
+  "line": "Came when Quraysh asked about Luqman as a test, and an-Nadr told tales to distract.",
+  "short": "the wisdom of Luqman",
   "chapter": 5,
   "image": "scene.shib-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "Makkan, though some ayahs have been suggested as Madinan. Quraysh asked the Prophet ﷺ about Luqman to test him, and the surah answered with Luqman's counsel to his son, showing that true guidance rests on faith and devotion, not inherited custom or worldly prestige.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The opening also addresses an-Nadr ibn al-Harith, who bought foreign books such as Persian epics and recited them to Quraysh to pull them away from the Quran.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "31:1-9"
+    },
+    {
+      "text": "Luqman, a sage whose name was known among the Arabs, gives his son moral counsel, a subject found in no other surah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "31:12-19"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~618",
+    "stage": "The boycott years",
+    "happening": "Quraysh tested the Prophet ﷺ with a question about Luqman, while an-Nadr ibn al-Harith recited foreign tales to draw people away from the Quran.",
+    "known": true,
+    "highlight": "31:12",
+    "listen": [
+      "Wisdom passed from parent to child",
+      "Holding the firmest handhold",
+      "Signs of Allah in creation"
+    ],
+    "prompt": "What piece of wisdom would you most want to pass on to a child?"
+  }
 }

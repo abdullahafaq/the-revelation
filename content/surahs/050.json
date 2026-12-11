@@ -1,8 +1,29 @@
 {
   "number": 50,
   "status": "draft",
-  "line": "Makkah; resurrection, and Allah's nearness to every soul.",
+  "line": "Answered Makkah's disbelief in the Prophet ﷺ, the Quran and life after death.",
+  "short": "nearer than the jugular",
   "chapter": 3,
   "image": "scene.safa-sunrise",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It addresses three things the Makkan polytheists found hard to believe: that the Prophet ﷺ was truthful, that the Quran came from Allah, and that the dead will live again. It argues from creation and from the fate of past nations.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "It speaks of Allah's complete knowledge of each soul's secrets and of the record kept of every deed.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "50:16-18"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~614",
+    "stage": "The public call",
+    "happening": "The polytheists of Makkah, proud in their denial, found the idea of being raised after death unbelievable.",
+    "known": false,
+    "highlight": "50:16",
+    "listen": ["Allah is nearer than you think", "Rain that revives dead land", "Every word is recorded"],
+    "prompt": "If every word you said today were written down, which would you keep?"
+  }
 }

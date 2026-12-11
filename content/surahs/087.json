@@ -1,8 +1,33 @@
 {
   "number": 87,
   "status": "draft",
-  "line": "Early Makkah; often recited in the Friday and Eid prayers.",
+  "line": "Came when the Prophet ﷺ worried about holding on to revelation as it arrived.",
+  "short": "the Most High",
   "chapter": 2,
   "image": "scene.makkah-night",
-  "behind": []
+  "behind": [
+    {
+      "text": "The surah opens by glorifying Allah, who creates, proportions and guides all things. It consoles the Prophet ﷺ, names purification, remembrance and prayer as the path to success, and ties its message to the scriptures of Ibrahim and Musa.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "In the early Makkan years the Prophet ﷺ was anxious to memorise the revelation as it came down quickly. This ayah promised that he would recite it and not forget.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "87:6"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~611",
+    "stage": "Early Makkah",
+    "happening": "Revelation was coming quickly in early Makkah, and the Prophet ﷺ was anxious to memorise and keep every word of it.",
+    "known": true,
+    "highlight": "87:6",
+    "listen": [
+      "Glorify your Lord, the Most High",
+      "Revelation kept safe in the heart",
+      "Success through a purified soul"
+    ],
+    "prompt": "What do you fear losing, and who do you trust to keep it?"
+  }
 }

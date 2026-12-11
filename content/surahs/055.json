@@ -1,24 +1,33 @@
 {
   "number": 55,
   "status": "draft",
-  "line": "Its date is debated; a refrain on Allah's favours, reported recited to the jinn.",
+  "line": "Its date is debated; it answers those who denied the name al-Rahman, asking which favours they deny.",
   "short": "which of the favours",
   "chapter": 8,
   "image": "scene.madinah-golden",
   "behind": [
     {
-      "text": "No occasion of revelation is reliably reported. Jabir reports the Prophet ﷺ recited it to his companions and said the jinn had answered each 'Which of the favours' with praise.",
-      "source": "Jami' at-Tirmidhi (Jabir ibn Abdullah)"
+      "text": "No single occasion is recorded. Ibn Ashur and most early authorities held it Makkan; some placed it in Madinah after Hudaybiyyah, where it is counted here. It came when the polytheists were denying the name al-Rahman, and it lists Allah's favours to humans and jinn alike.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Asma' bint Abi Bakr heard it recited in Makkah, which Ibn Ashur takes as a sign it came early, before the public call was fully under way.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "One refrain, asking which of your Lord's favours you would deny, recurs 31 times.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "55:13"
     }
   ],
   "moment": {
-    "place": "Disputed",
-    "year": "~",
-    "stage": "Classed Madani in this order; many hold it is Makkan",
-    "happening": "Its date is debated. Reports place its recitation in Makkah.",
+    "place": "Madinah",
+    "year": "~628",
+    "stage": "Building Madinah",
+    "happening": "Its date is debated. Most place it in Makkah, when the polytheists rejected the divine name al-Rahman; a minority place it in Madinah after Hudaybiyyah.",
     "known": false,
     "highlight": "55:13",
-    "listen": ["A refrain asking which favours you deny", "Balance in all creation", "Two gardens"],
+    "listen": ["Which favours would you deny?", "Balance in all creation", "Two gardens"],
     "prompt": "Name three favours from today you almost didn't notice."
   }
 }

@@ -1,8 +1,29 @@
 {
   "number": 16,
   "status": "draft",
-  "line": "Late Makkah; the bee and the blessings of daily life.",
+  "line": "A Makkan surah of blessings, from the bee to the rain, calling people to thank the One who gives.",
+  "short": "countless blessings",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "No single occasion is recorded. It is Makkan by the majority view; some said its second half came in Madinah. It points to blessings across creation to answer polytheism and lays down justice, good conduct and wise calling.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "Some stated these closing verses came after Uhud, urging patience after the mutilation of the Prophet's ﷺ uncle Hamzah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "16:126-128"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~620",
+    "stage": "Late Makkah",
+    "happening": "Believers in Makkah faced oppression and pressure, some forced to speak words of disbelief, while others were leaving their homes.",
+    "known": false,
+    "highlight": "16:90",
+    "listen": ["The bee and its honey", "Justice and kindness", "Calling with wisdom"],
+    "prompt": "Which everyday blessing could you thank Allah for today?"
+  }
 }

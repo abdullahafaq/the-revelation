@@ -1,8 +1,38 @@
 {
   "number": 83,
   "status": "draft",
-  "line": "Those who give short measure.",
+  "line": "Came as Madinah's traders cheated on weights, readying the city for the Prophet ﷺ.",
+  "short": "honest measure",
   "chapter": 6,
   "image": "scene.taif-dusk",
-  "behind": []
+  "behind": [
+    {
+      "text": "Ibn Ashur's strongest view is that it came between Makkah and Madinah, or first after the Emigration; it is counted here as late Makkan. It ties cheating in trade to denying the reckoning, and sets the record of the wicked against that of the righteous.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
+    },
+    {
+      "text": "The people of Madinah were known for giving short weight and measure. The opening condemned this, preparing the city's trade for the arrival of the Prophet ﷺ.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "83:1-3"
+    },
+    {
+      "text": "The closing ayahs recall how the polytheists scorned and mocked the believers, and say that on the Day of Judgment this will be reversed.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "verses": "83:29-36"
+    }
+  ],
+  "moment": {
+    "place": "Makkah",
+    "year": "~622",
+    "stage": "Late Makkah",
+    "happening": "The Emigration was at hand, and the people of Madinah were known for cheating on weights and measures in their trade.",
+    "known": true,
+    "highlight": "83:1",
+    "listen": [
+      "Fairness in every weight and measure",
+      "Cheating grows from forgetting the reckoning",
+      "Mockery reversed on the Last Day"
+    ],
+    "prompt": "Where might you be giving a little less than you take?"
+  }
 }
