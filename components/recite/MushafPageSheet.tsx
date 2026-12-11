@@ -60,6 +60,7 @@ export function MushafPageSheet({
   edgeTurnLabel,
 }: MushafPageSheetProps) {
   const linesRef = useRef<HTMLDivElement>(null);
+  const [fitTick, setFitTick] = useState(0);
   const [pill, setPill] = useState<(PillGeometry & { visible: boolean }) | null>(null);
 
   const primarySurah = data?.surahs[0] ? surahByNumber.get(data.surahs[0]) : undefined;
@@ -116,6 +117,8 @@ export function MushafPageSheet({
         const scale = computeLineScaleX(natural, available, MIN_LINE_SCALE);
         lineEl.style.transform = scale < 1 ? `scaleX(${scale})` : '';
       }
+      // A re-fit can change a line's squeeze: let the highlight measure again.
+      setFitTick((n) => n + 1);
     };
 
     fitLines();
@@ -148,6 +151,7 @@ export function MushafPageSheet({
   }, [data]);
 
   // Measure the active word within this page to glide the solid gold highlight pill behind it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `fitTick` re-measures after a re-fit.
   useLayoutEffect(() => {
     const container = linesRef.current;
     if (!container || !activeWordKey || !data) {
@@ -159,18 +163,21 @@ export function MushafPageSheet({
       setPill((prev) => (prev?.visible ? { ...prev, visible: false } : prev));
       return;
     }
-    // Screen rects carry every scale on the way (the zoom camera, page-flip fitting the page, a
-    // squeezed line), but the pill is drawn in the container's own pixels: divide the scale back out.
-    const cRect = container.getBoundingClientRect();
-    const wRect = el.getBoundingClientRect();
-    if (cRect.width === 0 || wRect.width === 0 || container.offsetWidth === 0) return;
-    const sx = cRect.width / container.offsetWidth;
-    const sy = cRect.height / container.offsetHeight || sx;
+    // Layout offsets, not screen rects: a page mid-flip (tilted by page-flip), the zoom camera and
+    // page-flip's fitting all change what the screen shows but never these. Only the line's own
+    // squeeze (scaleX, anchored per its transform-origin) moves the word, so apply just that.
+    const lineEl = el.offsetParent instanceof HTMLElement ? el.offsetParent : null;
+    if (!lineEl || container.offsetWidth === 0) return;
+    const lineLeft = lineEl.offsetLeft;
+    const lineWidth = lineEl.offsetWidth;
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(lineEl).transform);
+    const squeeze = matrix.a || 1;
+    const origin = Number.parseFloat(getComputedStyle(lineEl).transformOrigin) || lineWidth;
     const local = {
-      left: (wRect.left - cRect.left) / sx,
-      top: (wRect.top - cRect.top) / sy,
-      width: wRect.width / sx,
-      height: wRect.height / sy,
+      left: lineLeft + origin + (el.offsetLeft - origin) * squeeze,
+      top: lineEl.offsetTop + el.offsetTop,
+      width: el.offsetWidth * squeeze,
+      height: el.offsetHeight,
     };
     const geom = computePillGeometry(
       local,
@@ -179,7 +186,7 @@ export function MushafPageSheet({
       1,
     );
     setPill({ ...geom, visible: true });
-  }, [activeWordKey, data]);
+  }, [activeWordKey, data, fitTick]);
 
   const versesCountFor = (surah: number) => surahByNumber.get(surah)?.versesCount;
 
