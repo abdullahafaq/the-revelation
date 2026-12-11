@@ -972,6 +972,7 @@ export function MushafClient({ data, initialPage }: MushafClientProps) {
             className={styles.camera}
             style={cameraStyle}
             data-zoomed={zoomTransform.scale > 1 || undefined}
+            data-loading={micStatus === 'loading' || undefined}
           >
             <div
               ref={stageRef}

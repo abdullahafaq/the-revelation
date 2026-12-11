@@ -1512,8 +1512,7 @@
   --mushaf-mic-size: 62px;
   --mushaf-mic-lift: 28px;
   --mushaf-mic-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.5);
-  --mushaf-loading-veil: rgb(8 8 12 / 0.3);
-  --mushaf-loading-blur: blur(8px);
+  --mushaf-loading-blur: blur(5px);
   --mushaf-plain-bg: radial-gradient(ellipse 70% 70% at 50% 45%, #efe7d7 0%, #e2d6bf 100%);
   --mushaf-band-bg: rgb(217 164 65 / 0.04);
   --mushaf-band-w: 7px;
