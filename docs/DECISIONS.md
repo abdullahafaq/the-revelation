@@ -796,3 +796,7 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 ### D-147 · 2026-12-11 · "Somewhere new" button on `/today`
 
 **Decision:** added pure `pickSomewhereNew(chapters, opened)` (`lib/today/somewhere-new.ts` + unit tests) and a quiet `"Somewhere new"` pill button on `TodayPage`. It inspects on-device opened surahs (`read` + `positions`), picks an unopened surah favouring the reader's current Journey chapter, and navigates to `/quran/<n>`. Hidden once all 114 surahs have been opened. **Why:** lowers the friction of choosing what to read next while staying anchored to the reader's current revelation era. **Revisit when:** readers want to filter by short/long surahs.
+
+### D-148 · 2026-12-11 · "Revealed around the same time" row in `SurahEnd`
+
+**Decision:** extended `loadSurah()` (`lib/reader/load-surah.ts`) and `ReaderData` (`lib/reader/types.ts`) with `aroundSameTime`: the 2 surahs revealed just before and 2 just after in traditional revelation order, each carrying its painting thumbnail, name, Makkah/Madinah era, and one-line story. Rendered as a responsive 4-card row (`2×2` on phones) inside `SurahEnd`. **Why:** invites readers who just finished a surah to explore its historical neighbours in revelation order. **Revisit when:** surah cards add audio duration or verse counts.

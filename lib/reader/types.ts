@@ -30,6 +30,16 @@ export interface ReaderImage {
   base: string | null;
 }
 
+/** A neighbouring surah revealed around the same time, for SurahEnd's 4-card row (D-148). */
+export interface AroundSurah {
+  number: number;
+  name: string;
+  place: 'makkah' | 'madinah';
+  line: string | null;
+  imageSrc: string;
+  imageFocal: string | null;
+}
+
 /** A neighbouring surah, for the end-of-surah cards and the road. */
 export interface SurahLink {
   number: number;
@@ -104,6 +114,7 @@ export interface ReaderData {
     nextMushaf: SurahLink | null;
     previousRevealed: SurahLink | null;
   };
+  aroundSameTime: AroundSurah[];
   /** The Journey chapter the surah belongs to: its surahs in revelation order, and the next one. */
   era: {
     id: number;

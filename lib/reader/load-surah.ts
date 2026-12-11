@@ -9,7 +9,7 @@ import { getSurahStories, getSurahStory } from '../content/surahs.ts';
 import { getChapterInfo, getChapters, getVerse, getVersesPage } from '../qf/content.ts';
 import type { Chapter } from '../qf/types.ts';
 import { getShownReciters } from './load-reciters.ts';
-import type { ReaderData, ReaderImage, SurahLink } from './types.ts';
+import type { AroundSurah, ReaderData, ReaderImage, SurahLink } from './types.ts';
 
 const BISMILLAH_IMAGE = 'calligraphy.bismillah';
 /** The bismillah's English line is QF's translation of its first occurrence, never our text. */
@@ -46,9 +46,34 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
   const byNumber = new Map<number, Chapter>(chapters.map((c) => [c.number, c]));
   const chapter = byNumber.get(n);
   if (!chapter) throw new Error(`QF returned no chapter ${n}`);
+  const storyByNumber = new Map(stories.map((s) => [s.number, s]));
   const lines = new Map(stories.map((s) => [s.number, s.line]));
   const order = getRevelationOrder();
   const revealedAt = new Map(order.map((s, i) => [s, i + 1]));
+  const journey = getJourneyChapters();
+  const chapterById = new Map(journey.map((c) => [c.id, c]));
+
+  const orderIndex = order.indexOf(n);
+  const aroundOffsets = [-2, -1, 1, 2];
+  const aroundSameTime: AroundSurah[] = aroundOffsets.flatMap((offset) => {
+    const targetNum = order[orderIndex + offset];
+    if (targetNum === undefined) return [];
+    const c = byNumber.get(targetNum);
+    if (!c) return [];
+    const st = storyByNumber.get(targetNum);
+    const ch = (st ? chapterById.get(st.chapter) : undefined) ?? journey[0];
+    const img = getImage(st?.image ?? ch?.scene ?? 'scene.safa-sunrise');
+    return [
+      {
+        number: c.number,
+        name: c.nameSimple,
+        place: c.revelationPlace,
+        line: st?.line ?? null,
+        imageSrc: img.src,
+        imageFocal: img.focal ?? null,
+      },
+    ];
+  });
 
   const link = (number: number | null): SurahLink | null => {
     const c = number === null ? undefined : byNumber.get(number);
@@ -64,7 +89,6 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
   };
 
   const place = neighbours(n);
-  const journey = getJourneyChapters();
   const era = journey.find((c) => c.id === story?.chapter) ?? journey[0];
   if (!era) throw new Error('content/journey/chapters.json is empty');
   const nextEra = journey.find((c) => c.id === era.id + 1) ?? null;
@@ -124,6 +148,7 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
       nextMushaf: link(n < 114 ? n + 1 : null),
       previousRevealed: link(place.prev),
     },
+    aroundSameTime,
     era: {
       id: era.id,
       title: era.title,

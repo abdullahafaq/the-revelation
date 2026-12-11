@@ -6,6 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **"Revealed around the same time" in `SurahEnd` (D-148).** Every surah now ends with a 4-card row of the 2 surahs revealed just before and 2 just after in revelation order, showing each surah's painting thumbnail, name, era, and one-line story.
 - **"Somewhere new" on `/today` (D-147).** Added a quiet button that opens an unopened surah favouring your current Journey era, automatically hidden once all 114 surahs have been opened.
 - **"Revise today" card on `/today` (D-146).** When on-device Practise slips exist, Today surfaces one quiet card ("{n} ayahs to revise from {surah}") linking directly to Practise; hidden when there are no slips.
 - **Share a verse as an image (D-145).** Added "Share as image" to the verse `⋯` menu, previewing a 1080×1350 `<canvas>` card with the surah's painting, QF Arabic, translation, reference, and logo mark, shared via Web Share API or downloaded as PNG.
