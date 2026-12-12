@@ -268,7 +268,9 @@ test.describe('surah reader', () => {
 
   test('at 390, word meanings on the first word and on a wrapped line stay on screen with no horizontal scroll', async ({
     page,
+    hasTouch,
   }) => {
+    test.skip(hasTouch, 'the meaning opens on hover here; a touch screen opens it by playing the word');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/quran/2');
     const verse = page.locator('main #ayah-6');

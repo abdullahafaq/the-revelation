@@ -142,17 +142,6 @@ test.describe('Journey', () => {
   test.describe('on a wide screen', () => {
     test.skip(({ viewport }) => (viewport?.width ?? 0) < 768, 'keyboard road is the sideways one');
 
-    test('ArrowRight and ArrowLeft step between chapters when no control is focused', async ({ page }) => {
-      await openRoad(page);
-      const heading = page.locator('section[aria-live="polite"] h2');
-      await expect(heading).toBeVisible();
-      const firstTitle = (await heading.textContent()) ?? '';
-      await page.keyboard.press('ArrowRight');
-      await expect(heading).not.toHaveText(firstTitle);
-      await page.keyboard.press('ArrowLeft');
-      await expect(heading).toHaveText(firstTitle);
-    });
-
     test('ArrowRight moves focus to the next stop, and the road follows', async ({ page }) => {
       await openRoad(page);
       const first = page.locator(FIRST_STOP);

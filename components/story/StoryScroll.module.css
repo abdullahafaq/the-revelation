@@ -12,20 +12,15 @@
   outline-offset: calc(-1 * var(--focus-offset) - 2px);
 }
 
+/* A fade alone says there is more below: an arrow here would sit on the ayah. */
 .cue {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
   z-index: 2;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
   height: 56px;
-  padding-bottom: var(--space-1-5);
-  box-sizing: border-box;
   background: var(--story-scroll-fade);
-  color: var(--story-text-hi);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-base) ease;

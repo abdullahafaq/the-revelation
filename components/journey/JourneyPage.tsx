@@ -262,32 +262,6 @@ export function JourneyPage({ data, t }: JourneyPageProps) {
     },
     [motion, close],
   );
-  // Desktop arrow keys step chapter by chapter when focus is not inside an interactive control.
-  const groupCount = model.heads.length;
-  useEffect(() => {
-    if (!desk) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return;
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      if (document.querySelector('dialog[open]')) return;
-      const target = event.target instanceof Element ? event.target : null;
-      if (
-        target?.closest(
-          'a, button, input, textarea, select, [contenteditable], [role="slider"], [role="radiogroup"], [role="dialog"]',
-        )
-      ) {
-        return;
-      }
-      const from = pick.current?.group ?? shown.current.view?.group ?? 0;
-      const delta = event.key === 'ArrowRight' ? 1 : -1;
-      const next = Math.max(0, Math.min(groupCount - 1, from + delta));
-      event.preventDefault();
-      if (next !== from) pickChapter(next);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [desk, groupCount, pickChapter]);
   const seek = (f: number, glide: boolean) => {
     const at = placed.current;
     const x = at ? stripSeekX(at.layout, f) : null;
