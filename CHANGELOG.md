@@ -11,6 +11,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 ### Fixed
 
 - **The Quran font in Reading view and the duas (D-154).** They now use the same Uthmanic Hafs font as verse by verse, and surah names at the top of each surah are back in their calligraphic font.
+- **The right surah on Today.** "Revise today" named the next surah instead of the one you slipped in, and "Somewhere new" could pick from the wrong Journey chapter and never offered An-Nas.
 
 ## [1.0.0] - 2026-12-11 · Recite, Across the 23 years, and a site ready to submit
 

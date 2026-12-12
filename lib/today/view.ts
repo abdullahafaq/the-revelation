@@ -89,7 +89,8 @@ export interface ProgressView {
 
 type T = TodayCopy['today'];
 
-function surahOf(data: TodayData, n: number): TodaySurah {
+/** `data.surahs` is in mushaf order from index 0, so surah n sits at n - 1. Always look one up through this. */
+export function surahOf(data: Pick<TodayData, 'surahs'>, n: number): TodaySurah {
   const surah = data.surahs[n - 1] ?? data.surahs[0];
   if (!surah) throw new Error('Today needs the 114 surahs');
   return surah;
