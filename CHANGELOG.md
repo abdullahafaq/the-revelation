@@ -8,6 +8,10 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 - **Choose the scene in Ambient mode (D-153).** Display → Scene offers the surah's own painting or any of the mushaf's five (Golden day, Morning, Sunrise, Dusk, Night), remembered on this device.
 
+### Fixed
+
+- **The Quran font in Reading view and the duas (D-154).** They now use the same Uthmanic Hafs font as verse by verse, and surah names at the top of each surah are back in their calligraphic font.
+
 ## [1.0.0] - 2026-12-11 · Recite, Across the 23 years, and a site ready to submit
 
 The first full release for the BuildGood × LaunchGood buildathon. The Quran with the story of every surah, read in revelation, mushaf or juz order; on-device Recite to find a verse, practise from memory and follow along in a 604-page mushaf; Across the 23 years and Questions Allah asks you; Quran ID sync with bookmark folders; and a full privacy policy with analytics consent.
