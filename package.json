@@ -23,6 +23,7 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "qf:smoke": "node --conditions=react-server scripts/qf-smoke.ts",
     "qf:snapshot": "node --conditions=react-server scripts/qf-meta-snapshot.ts",
+    "fonts:check": "node scripts/font-check.ts",
     "warm": "node scripts/warm.ts"
   },
   "dependencies": {

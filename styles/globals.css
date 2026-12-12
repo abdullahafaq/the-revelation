@@ -128,7 +128,9 @@ a {
   opacity: 0.55;
 }
 
-[lang="ar"] {
+/* :where keeps this default at zero specificity, so a component's own Arabic font always wins,
+   whatever order the production CSS chunks load in (D-154). */
+:where([lang="ar"]) {
   font-family: var(--font-arabic);
 }
 
