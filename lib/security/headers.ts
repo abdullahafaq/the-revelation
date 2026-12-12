@@ -48,7 +48,7 @@ export function securityHeaders(options: CspOptions): Header[] {
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     {
       key: 'Permissions-Policy',
-      value: 'camera=(), microphone=(self), geolocation=(), payment=(), usb=(), browsing-topics=()',
+      value: 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()',
     },
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   ];
