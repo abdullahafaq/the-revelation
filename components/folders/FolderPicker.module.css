@@ -108,12 +108,14 @@
 
 .create {
   background: var(--gold-500);
-  color: var(--gold-deep);
+  color: var(--on-gold);
   font-weight: 600;
 }
 
 .create:disabled {
-  opacity: 0.45;
+  opacity: 1;
+  background: var(--chip);
+  color: var(--ink-muted);
   cursor: default;
 }
 
@@ -227,7 +229,7 @@
 .row[data-on] .tick {
   border-color: var(--gold-500);
   background: var(--gold-500);
-  color: var(--ivory-50);
+  color: var(--on-gold);
 }
 
 .none,

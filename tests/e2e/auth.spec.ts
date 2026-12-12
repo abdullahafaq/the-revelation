@@ -22,7 +22,9 @@ const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', impor
   nav: { profile: string };
   surah: { bookmarkAyahAria: string; removeBookmarkAyahAria: string };
   profile: Record<
+    | 'tabBookmarks'
     | 'tabSettings'
+    | 'bookmarkRemoveAria'
     | 'settingReadingGoal'
     | 'goalOptionSurah'
     | 'goalOptionMonths'
@@ -384,4 +386,28 @@ test('a goal from quran.com is shown, kept unless the reader replaces it, and re
   await page.getByRole('button', { name: copy.profile.goalRemoveButton }).click();
   await expect.poll(async () => (await mockState(request)).goal, { timeout: SLOW_MS }).toBeNull();
   await expect(goalLine(page, copy.profile.goalSavedQuranId)).toBeVisible();
+});
+
+test('a Favorites bookmark removed in Profile disappears and stays gone after a reload', async ({
+  page,
+  request,
+}) => {
+  await signIn(page);
+  await expect(signOutButton(page)).toBeVisible();
+  expect((await postBookmark(page, VERSE, APP)).ok()).toBe(true);
+
+  await page.getByRole('tab', { name: copy.profile.tabBookmarks, exact: true }).click();
+  const item = page.getByRole('tabpanel').locator(`[data-bookmark-open="${VERSE}"]`);
+  await expect(item).toBeVisible({ timeout: SLOW_MS });
+
+  await page.getByRole('button', { name: fill(copy.profile.bookmarkRemoveAria, VERSE), exact: true }).click();
+  await expect(item).toHaveCount(0);
+  await expect.poll(async () => (await mockState(request)).bookmarks, { timeout: SLOW_MS }).toEqual([]);
+
+  await page.reload();
+  await expect(page.getByRole('tab', { name: copy.profile.tabBookmarks, exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(item).toHaveCount(0);
 });

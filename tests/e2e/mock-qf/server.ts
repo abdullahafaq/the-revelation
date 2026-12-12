@@ -42,6 +42,7 @@ interface Bookmark {
   key: number;
   verseNumber: number;
   mushafId: number;
+  collections: Set<string>;
 }
 
 interface StoredGoal {
@@ -290,7 +291,9 @@ async function userApi(req: IncomingMessage, res: ServerResponse, url: URL): Pro
   const path = url.pathname.slice('/auth/v1'.length);
   const q = url.searchParams;
   const body =
-    method === 'POST' || method === 'PATCH' || method === 'PUT' ? parseJson(await readBody(req)) : {};
+    method === 'POST' || method === 'PATCH' || method === 'PUT' || method === 'DELETE'
+      ? parseJson(await readBody(req))
+      : {};
   const size = Number(q.get('first') ?? q.get('limit') ?? PAGE_SIZE_DEFAULT) || PAGE_SIZE_DEFAULT;
 
   if (path === '/bookmarks' && method === 'GET') {
@@ -309,10 +312,35 @@ async function userApi(req: IncomingMessage, res: ServerResponse, url: URL): Pro
       (b) => b.key === key && b.verseNumber === verseNumber && b.mushafId === mushafId,
     );
     if (!found) {
-      found = { id: id(), key, verseNumber, mushafId };
+      found = { id: id(), key, verseNumber, mushafId, collections: new Set(['__default__']) };
       bookmarks.push(found);
     }
     return send(res, 200, { success: true, data: asBookmark(found) });
+  }
+  if (path === '/bookmarks/collections' && method === 'GET') {
+    const found = bookmarks.find(
+      (b) =>
+        b.key === Number(q.get('key')) &&
+        b.verseNumber === Number(q.get('verseNumber')) &&
+        b.mushafId === Number(q.get('mushafId')),
+    );
+    if (!found) return send(res, 404, { message: 'Not found', type: 'not_found', success: false });
+    const includeDefault = q.get('includeDefault') === 'true';
+    const ids = [...found.collections].filter((c) => includeDefault || c !== '__default__');
+    return send(res, 200, { success: true, data: ids });
+  }
+  const collectionBookmarkId = /^\/collections\/([^/]+)\/bookmarks$/.exec(path)?.[1];
+  if (collectionBookmarkId && method === 'DELETE') {
+    const found = bookmarks.find(
+      (b) =>
+        b.key === Number(body.key) &&
+        b.verseNumber === Number(body.verseNumber) &&
+        b.mushafId === Number(body.mushafId),
+    );
+    if (!found) return send(res, 404, { message: 'Not found', type: 'not_found', success: false });
+    found.collections.delete(decodeURIComponent(collectionBookmarkId));
+    if (found.collections.size === 0) bookmarks = bookmarks.filter((b) => b !== found);
+    return send(res, 200, { success: true });
   }
   if (path === '/bookmarks/bookmark' && method === 'GET') {
     const found = bookmarks.find(
@@ -327,11 +355,12 @@ async function userApi(req: IncomingMessage, res: ServerResponse, url: URL): Pro
   }
   const bookmarkId = /^\/bookmarks\/([^/]+)$/.exec(path)?.[1];
   if (bookmarkId && method === 'DELETE') {
-    const before = bookmarks.length;
-    bookmarks = bookmarks.filter((b) => b.id !== decodeURIComponent(bookmarkId));
-    return before === bookmarks.length
-      ? send(res, 404, { message: 'Not found', type: 'not_found', success: false })
-      : send(res, 200, { success: true });
+    const targetId = decodeURIComponent(bookmarkId);
+    const found = bookmarks.find((b) => b.id === targetId);
+    if (!found) return send(res, 404, { message: 'Not found', type: 'not_found', success: false });
+    // Real QF only drops orphan bookmarks here; attached ones stay while still answering 200.
+    if (found.collections.size === 0) bookmarks = bookmarks.filter((b) => b.id !== targetId);
+    return send(res, 200, { success: true });
   }
 
   if (path === '/reading-sessions' && method === 'GET') {

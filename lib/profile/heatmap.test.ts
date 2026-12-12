@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  clampTipX,
   type DayActivity,
   dayDetail,
   deviceDayLog,
@@ -179,5 +180,22 @@ describe('dayDetail', () => {
     expect(dayDetail(day(4))).toBe('ayahs');
     expect(dayDetail({ ayahs: null, minutes: 2, surahs: [] })).toBe('minutes');
     expect(dayDetail(day(null))).toBe('youRead');
+  });
+});
+
+describe('clampTipX', () => {
+  it('leaves a centred tip alone when it already fits', () => {
+    expect(clampTipX(200, 120, 0, 500)).toBe(200);
+  });
+
+  it('clamps near the left and right edges of the visible scroller, accounting for scrollLeft', () => {
+    expect(clampTipX(20, 120, 0, 500)).toBe(64);
+    expect(clampTipX(480, 120, 0, 500)).toBe(436);
+    expect(clampTipX(110, 120, 100, 350)).toBe(164);
+    expect(clampTipX(440, 120, 100, 350)).toBe(386);
+  });
+
+  it('centres a tip wider than the scroller', () => {
+    expect(clampTipX(20, 400, 50, 300)).toBe(200);
   });
 });

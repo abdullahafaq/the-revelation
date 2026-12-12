@@ -219,7 +219,30 @@ export async function addBookmark(token: string, key: string): Promise<void> {
   });
 }
 
-/** A bookmark that is already gone counts as removed. */
+/** Every collection one ayah is in, quran.com's virtual Favorites (`__default__`) included. */
+async function collectionsOfVerse(token: string, key: string): Promise<string[]> {
+  const { surah, ayah } = singleVerse(key, '/bookmarks/collections');
+  const found = await callOrMissing(token, {
+    path: '/bookmarks/collections',
+    // QF answers 422 without a page size; 20 is its maximum and more folders than any verse sits in.
+    query: {
+      key: surah,
+      type: 'ayah',
+      verseNumber: ayah,
+      mushafId: QF_MUSHAF_ID,
+      includeDefault: 'true',
+      first: PAGE_SIZE,
+    },
+    schema: bookmarkCollectionIds,
+  });
+  return found?.data ?? [];
+}
+
+/**
+ * Detaches the verse from Favorites and every folder before deleting it: QF's
+ * `DELETE /bookmarks/{id}` removes orphan bookmarks only and silently keeps attached ones.
+ * A bookmark that is already gone counts as removed.
+ */
 export async function removeBookmark(token: string, key: string): Promise<void> {
   const { surah, ayah } = singleVerse(key, '/bookmarks/bookmark');
   const found = await callOrMissing(token, {
@@ -228,6 +251,17 @@ export async function removeBookmark(token: string, key: string): Promise<void> 
     schema: bookmarkResponse,
   });
   if (!found) return;
+  let collections: string[];
+  try {
+    collections = await collectionsOfVerse(token, key);
+  } catch (error) {
+    // A session from before the folders permission gets 403 here; treat as empty so plain bookmarks still remove.
+    if (error instanceof QfError && error.kind === 'forbidden') collections = [];
+    else throw error;
+  }
+  for (const id of collections) {
+    await removeFromFolder(token, id, key);
+  }
   await callOrMissing(token, {
     method: 'DELETE',
     path: `/bookmarks/${encodeURIComponent(found.data.id)}`,

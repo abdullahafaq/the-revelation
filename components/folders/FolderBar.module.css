@@ -142,7 +142,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--gold-500);
-  color: var(--gold-deep);
+  color: var(--on-gold);
   font-family: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -150,7 +150,9 @@
 }
 
 .primary:disabled {
-  opacity: 0.45;
+  opacity: 1;
+  background: var(--chip);
+  color: var(--ink-muted);
   cursor: default;
 }
 
