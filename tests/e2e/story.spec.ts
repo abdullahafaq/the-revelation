@@ -232,6 +232,7 @@ test.describe('Story', () => {
         const scroller = page.locator('[data-story-scroll]');
         const cue = page.locator('[data-story-scroll-cue]');
         await expect(cue).toHaveAttribute('data-shown', 'true');
+        await expect(cue).toBeVisible();
         await scroller.evaluate((el) => {
           el.scrollTop = el.scrollHeight;
         });
