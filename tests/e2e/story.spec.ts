@@ -224,5 +224,19 @@ test.describe('Story', () => {
       });
       await expect(page).toHaveURL(/part=1&step=1$/);
     });
+
+    for (const height of [844, 664]) {
+      test(`Cave Thawr at 390×${height} shows a scroll cue that disappears at the end`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height });
+        await open(page, '?part=4&step=3', 'map');
+        const scroller = page.locator('[data-story-scroll]');
+        const cue = page.locator('[data-story-scroll-cue]');
+        await expect(cue).toHaveAttribute('data-shown', 'true');
+        await scroller.evaluate((el) => {
+          el.scrollTop = el.scrollHeight;
+        });
+        await expect(cue).not.toHaveAttribute('data-shown', 'true');
+      });
+    }
   });
 });

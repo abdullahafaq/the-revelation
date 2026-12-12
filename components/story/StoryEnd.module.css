@@ -27,6 +27,7 @@
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
+  text-shadow: var(--story-text-shadow-strong);
 }
 
 .heading {
