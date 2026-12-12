@@ -1,18 +1,18 @@
 {
   "number": 60,
   "status": "draft",
-  "line": "Came around Hudaybiyyah, after a Companion tried to warn Makkah by secret letter.",
+  "line": "Opened after a Companion tried to warn Makkah by secret letter, shortly before the Conquest.",
   "short": "the women examined",
   "chapter": 8,
   "image": "scene.madinah-golden",
   "behind": [
     {
-      "text": "Madinan by consensus, revealed around the sixth year after the Hijrah, during and just after the Treaty of al-Hudaybiyyah. It sets the limits of loyalty toward those who fight the faith, allows kindness to those who do not, and holds up Ibrahim as a model.",
+      "text": "Madinan by consensus. Ibn Ashur places it around the sixth year after the Hijrah, during and just after the Treaty of al-Hudaybiyyah, though the event behind its opening came later. It sets the limits of loyalty toward those who fight the faith, allows kindness to those who do not, and holds up Ibrahim as a model.",
       "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
     },
     {
-      "text": "The opening came about Hatib ibn Abi Balta'ah, a Companion who tried to send a letter to the Makkans warning them that the Prophet ﷺ was advancing.",
-      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)",
+      "text": "The opening came about Hatib ibn Abi Balta'ah, a Companion who sent the Makkans a secret letter about the Prophet's ﷺ plans. It was intercepted in the eighth year after the Hijrah, shortly before the Conquest of Makkah.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com); Sahih al-Bukhari 4274 (Ali)",
       "verses": "60:1"
     },
     {
@@ -23,9 +23,9 @@
   ],
   "moment": {
     "place": "Madinah",
-    "year": "~628",
+    "year": "~629",
     "stage": "Building Madinah",
-    "happening": "It was the time of the Treaty of al-Hudaybiyyah. Believing women were reaching Madinah as refugees, and a Companion had tried to warn the Makkans by letter.",
+    "happening": "The Prophet ﷺ was preparing to march on Makkah. Hatib ibn Abi Balta'ah, a Companion, sent the Makkans a secret warning, and his letter was intercepted on the way.",
     "known": true,
     "highlight": "60:1",
     "listen": [

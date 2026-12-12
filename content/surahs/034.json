@@ -1,7 +1,7 @@
 {
   "number": 34,
   "status": "draft",
-  "line": "Revealed, Muqatil reports, after Abu Sufyan mocked the idea of life after death.",
+  "line": "An answer to those who mocked life after death, and the story of a people who forgot to be grateful.",
   "short": "Saba and gratitude",
   "chapter": 5,
   "image": "scene.shib-night",
@@ -11,8 +11,8 @@
       "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
     },
     {
-      "text": "Muqatil reports that Abu Sufyan mocked the idea of a life after death, and that this surah was revealed in response.",
-      "source": "Report of Muqatil, cited by Ibn Ashur"
+      "text": "Muqatil, an early commentator, reports that Abu Sufyan mocked the idea of life after death, and that this surah came in reply.",
+      "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com), citing Muqatil"
     },
     {
       "text": "Worldly comfort, the surah says, should bring people closer to Allah rather than lull them into pride.",
@@ -24,7 +24,7 @@
     "place": "Makkah",
     "year": "~618",
     "stage": "The boycott years",
-    "happening": "Leading Makkans, Abu Sufyan among them, mocked the idea that people would live again after death.",
+    "happening": "Leading Makkans were mocking the idea that people would live again after death. One early tafsir report names Abu Sufyan among them.",
     "known": true,
     "highlight": "34:3",
     "listen": ["The Hour will surely come", "Gratitude keeps blessings", "Wealth should bring us nearer"],
