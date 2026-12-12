@@ -931,7 +931,7 @@
   --journey-sign-nail: #2a1a0d;
   --journey-sign-shadow: rgb(6 5 3 / 0.35);
   --journey-sign-ink: #fbefd9;
-  --journey-sign-ink-2: rgb(251 239 217 / 0.8);
+  --journey-sign-ink-2: rgb(251 239 217 / 0.96);
   --journey-sign-ink-shadow: 0 1px 0 rgb(40 24 10 / 0.6);
   --text-journey-sign: 13px;
   --text-journey-sign-ar: 17px;
@@ -958,9 +958,9 @@
   --journey-stop-glow-size: 76px;
   --text-journey-stop: 12px;
   --text-journey-stop-current: 14px;
-  --journey-label-bg: rgb(9 10 24 / 0.4);
+  --journey-label-bg: rgb(9 10 24 / 0.58);
   --journey-label-shadow: 0 1px 8px rgb(5 6 15 / 0.9);
-  --journey-label-ar: rgb(245 239 228 / 0.86);
+  --journey-label-ar: rgb(245 239 228 / 0.95);
   --journey-label-max: 420px;
   --text-journey-label: 13.5px;
   --text-journey-label-ar: 16px;
@@ -993,7 +993,7 @@
   --journey-row-hover: rgb(245 239 228 / 0.05);
   --journey-row-ink: rgb(245 239 228 / 0.8);
   --journey-row-n: rgb(245 239 228 / 0.4);
-  --journey-row-count: rgb(245 239 228 / 0.45);
+  --journey-row-count: rgb(245 239 228 / 0.72);
   --journey-row-track: rgb(245 239 228 / 0.12);
   --text-journey-count: 12.5px;
   /* The overview strip */
@@ -1046,7 +1046,7 @@
   --journey-stop-size-current-mobile: 40px;
   --journey-label-gap-mobile: 10px;
   --journey-label-min-mobile: 80px;
-  --journey-label-ar-line: rgb(245 239 228 / 0.84);
+  --journey-label-ar-line: rgb(245 239 228 / 0.95);
   --text-journey-label-mobile: 13px;
   --text-journey-label-ar-mobile: 15px;
   /* Where the road starts (the board's navH + 78 − 10) and runs beside the first header (x 26). */
