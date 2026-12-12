@@ -1,10 +1,11 @@
-import type { CSSProperties } from 'react';
 import styles from './ComingSoonIphone.module.css';
 import reveal from './Reveal.module.css';
 import { SectionIntro } from './SectionIntro';
 
-interface IphoneScreen {
+interface IphonePicture {
   src: string;
+  /** The single phone narrow screens get, where three would be too small to read. */
+  portrait?: string | undefined;
   width: number;
   height: number;
   alt: string;
@@ -17,14 +18,12 @@ interface ComingSoonIphoneProps {
   emphasis: string;
   lead: string;
   pill: string;
-  /** The status-bar clock, e.g. 9:41. */
-  time: string;
-  screens: readonly IphoneScreen[];
+  phones: IphonePicture;
 }
 
 /**
- * "Coming soon on iPhone" landing section (B2, D-138): pure-CSS iPhone mockups in a gentle
- * −6° / 0° / +6° fan displaying real app screenshots over the ivory surface.
+ * "Coming soon on iPhone" landing section (D-138, D-156): the app's design on three phones over the
+ * ivory surface, one phone on narrow screens.
  */
 export function ComingSoonIphone({
   id,
@@ -33,12 +32,8 @@ export function ComingSoonIphone({
   emphasis,
   lead,
   pill,
-  time,
-  screens,
+  phones,
 }: ComingSoonIphoneProps) {
-  // Show 3 phones in a fan on desktop (left, centre forward, right); centre only on phones.
-  const fan = screens.slice(0, 3);
-
   return (
     <section className={styles.section} aria-labelledby={id}>
       <div className={styles.inner}>
@@ -53,44 +48,18 @@ export function ComingSoonIphone({
           </div>
         </div>
 
-        <div className={styles.stage}>
-          {fan.map((screen, index) => {
-            const slot = index === 0 ? 'left' : index === 1 ? 'centre' : 'right';
-            return (
-              <div
-                key={screen.src}
-                className={[styles.slot, styles[slot], reveal.reveal].join(' ')}
-                style={{ '--i': index } as CSSProperties}
-              >
-                <div className={styles.phone}>
-                  <div className={styles.bezel}>
-                    <span className={styles.island} aria-hidden="true" />
-                    {/* The status bar under the island: a blurred copy of the screen's own top edge, so
-                        the island never covers the app's nav bar. */}
-                    <span
-                      className={styles.status}
-                      style={{ '--shot': `url(${screen.src})` } as CSSProperties}
-                      aria-hidden="true"
-                    >
-                      <span className={styles.time}>{time}</span>
-                      <span className={styles.signal} />
-                      <span className={styles.battery} />
-                    </span>
-                    <img
-                      src={screen.src}
-                      alt={screen.alt}
-                      width={screen.width}
-                      height={screen.height}
-                      className={styles.screen}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <picture className={[styles.phones, reveal.reveal].join(' ')}>
+          {phones.portrait ? <source media="(max-width: 743px)" srcSet={phones.portrait} /> : null}
+          <img
+            src={phones.src}
+            alt={phones.alt}
+            width={phones.width}
+            height={phones.height}
+            className={styles.image}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
       </div>
     </section>
   );

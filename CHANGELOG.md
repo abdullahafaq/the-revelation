@@ -8,12 +8,17 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 - **Choose the scene in Ambient mode (D-153).** Display → Scene offers the surah's own painting or any of the mushaf's five (Golden day, Morning, Sunrise, Dusk, Night), remembered on this device.
 
+### Changed
+
+- **New iPhone pictures on the landing page (D-156).** They show the planned iOS design, with its own tab bar, instead of the website in a phone frame.
+
 ### Fixed
 
 - **The Quran font in Reading view and the duas (D-154).** They now use the same Uthmanic Hafs font as verse by verse, and surah names at the top of each surah are back in their calligraphic font.
 - **The right surah on Today.** "Revise today" named the next surah instead of the one you slipped in, and "Somewhere new" could pick from the wrong Journey chapter and never offered An-Nas.
 - **Story accuracy (D-155).** Corrected the occasions of Al-Mumtahanah, Al-Muddaththir and Ad-Duhaa against the hadiths they cite, removed a weak hadith from Al-Hashr, and said plainly that Ar-Ra'd's date is debated. Stories now agree on Banu al-Mustaliq, Umar's conversion and the order of revelation, and ten more name their hadith. Occasions that rest on tafsir or seerah reports now say so.
 - **One translation at a time.** Choosing another translation now changes verses with footnotes too; they used to stay in Saheeh International.
+- **Last story details.** Ar-Rum explains its place in the order, Al-Mutaffifin is set in Madinah, An-Nasr is dated around 632 as the last surah revealed, and Al-Falaq and Al-'Adiyat no longer repeat their heading.
 - **Clearer story slides (D-155).** A shared source is named once, "No single occasion" isn't said twice, quoted ayahs drop the mushaf's page signs (۞ ۩), and the small text is easier to read.
 
 ## [1.0.0] - 2026-12-11 · Recite, Across the 23 years, and a site ready to submit
