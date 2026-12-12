@@ -550,6 +550,7 @@
     "momentListenKicker": "What to listen for",
     "momentWhyTitleKnown": "The occasion",
     "momentWhyTitleUnknown": "No single occasion is known",
+    "momentWhyOpener": "No single occasion is recorded.",
     "momentAbout": "A {era} surah of {n} ayahs.",
     "momentTimelineAria": "Revealed {when}, the {ordinal} surah of 114 in the order of revelation",
     "momentTimelineWhenYear": "around {year}, in {stage}",

@@ -3,6 +3,7 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { Verse } from '@/lib/qf/types';
+import { quotedAyah, type WhyParagraph, whyParagraphs } from '@/lib/reader/moment-why';
 import type { MomentData, ReaderCopy } from '@/lib/reader/types';
 import { fill } from '@/lib/text/template';
 import styles from './Moment.module.css';
@@ -16,17 +17,11 @@ interface MomentProps {
   onClose(): void;
 }
 
-interface Paragraph {
-  text: string;
-  source: string;
-  verses: string | null;
-}
-
 interface Step {
   kicker: string;
   title: string;
   text?: string;
-  paragraphs?: Paragraph[];
+  paragraphs?: WhyParagraph[];
   list?: string[];
   timeline?: boolean;
   ayah?: boolean;
@@ -51,11 +46,6 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
   }, []);
 
   if (!moment) return null;
-  // The surah-wide paragraph first, then one about particular ayahs: two at most, so the step stays one idea.
-  const why = [...data.story.behind]
-    .sort((a, b) => Number(a.verses !== null) - Number(b.verses !== null))
-    .slice(0, 2)
-    .map((p) => ({ ...p, source: fill(s.momentSource, { source: p.source }) }));
   const steps: Step[] = [
     {
       kicker: fill(s.momentWhenWhereKicker, { surah: surah.name }),
@@ -66,7 +56,7 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
     {
       kicker: fill(s.momentWhyKicker, { surah: surah.name }),
       title: moment.known ? s.momentWhyTitleKnown : s.momentWhyTitleUnknown,
-      paragraphs: why,
+      paragraphs: whyParagraphs(data.story.behind, { known: moment.known, opener: s.momentWhyOpener }),
     },
     {
       kicker: s.momentListenKicker,
@@ -140,7 +130,7 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
           <div key={p.text} className={styles.paragraph}>
             {p.verses ? <span className={styles.verses}>{p.verses}</span> : null}
             <p className={styles.text}>{p.text}</p>
-            <p className={styles.source}>{p.source}</p>
+            {p.source ? <p className={styles.source}>{fill(s.momentSource, { source: p.source })}</p> : null}
           </div>
         ))}
         {current.list ? (
@@ -153,7 +143,7 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
         {current.ayah && highlight ? (
           <figure className={styles.ayah}>
             <p lang="ar" dir="rtl" translate="no" className={`${styles.ayahArabic} notranslate`}>
-              {highlight.text}
+              {quotedAyah(highlight.text)}
             </p>
             <figcaption translate="no" className={`${styles.ayahTranslation} notranslate`}>
               {highlight.translation} <span className={styles.ayahKey}>({highlight.key})</span>

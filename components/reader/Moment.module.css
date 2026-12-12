@@ -196,7 +196,7 @@
 
 .source {
   margin: 0;
-  color: var(--on-dark-muted);
+  color: var(--on-dark-2);
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
 }
@@ -220,13 +220,13 @@
 
 .ayahTranslation {
   margin: 0;
-  color: var(--on-dark-2);
+  color: var(--on-art-2);
   font-size: 16px;
   line-height: var(--leading-normal);
 }
 
 .ayahKey {
-  color: var(--on-dark-muted);
+  color: var(--on-dark-2);
 }
 
 .bottom {
