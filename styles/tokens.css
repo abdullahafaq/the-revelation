@@ -65,7 +65,9 @@
   --on-dark-line: rgb(242 237 226 / 0.14);
   --scrim-dialog-blur: blur(6px);
   /* Landing iPhone mockup: the status bar under the dynamic island. */
-  --iphone-status-h: 34px;
+  --iphone-fan-w: 840px;
+  --iphone-single-ratio: 656 / 1372;
+  --iphone-shadow: drop-shadow(0 26px 34px rgb(20 22 48 / 0.2));
   --on-dark: #f5efe4;
   --on-dark-2: rgb(245 239 228 / 0.7);
   --on-dark-muted: rgb(245 239 228 / 0.55);

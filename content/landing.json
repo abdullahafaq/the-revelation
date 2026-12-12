@@ -115,7 +115,7 @@
     "tonight": 12
   },
   "iphone": {
-    "screens": ["app.screen-today", "app.screen-kahf", "app.screen-mushaf", "app.screen-journey"]
+    "image": "app.iphone-fan"
   },
   "footer": {
     "painting": "scene.footer-night",

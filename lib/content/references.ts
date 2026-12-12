@@ -295,7 +295,7 @@ function checkLanding(content: ContentBundle, { error, image, verse }: Reporters
   for (const key of [landing.hero.still, landing.hero.word, landing.hero.bismillah, landing.story.image])
     image(file, key);
   for (const key of [landing.footer.painting, landing.footer.word]) image(file, key);
-  for (const key of landing.iphone.screens) image(file, key);
+  image(file, landing.iphone.image);
   if (!content.surahs.get(landing.story.surah)?.moment) {
     error(file, `story surah ${landing.story.surah} needs a "moment" in its surah file`);
   }

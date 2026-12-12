@@ -444,7 +444,7 @@ export const landingSchema = z.strictObject({
   stats: z.array(z.strictObject({ value: z.int().nonnegative(), label: copyKey })).length(4),
   everyDay: z.strictObject({ surah: surahNumber, minutes: z.int().positive() }),
   ramadan: z.strictObject({ nights: z.int().positive(), tonight: z.int().positive() }),
-  iphone: z.strictObject({ screens: z.array(imageKey).min(2).max(4) }),
+  iphone: z.strictObject({ image: imageKey }),
   footer: z.strictObject({ painting: imageKey, word: imageKey }),
 });
 

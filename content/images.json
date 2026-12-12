@@ -302,28 +302,11 @@
     "height": 48,
     "alt": "Sign in with Quran ID"
   },
-  "app.screen-today": {
-    "src": "/images/app/screen-today.webp",
-    "width": 585,
-    "height": 1266,
-    "alt": "The Revelation on iPhone showing the Today screen with a painted sky and daily reading card"
-  },
-  "app.screen-kahf": {
-    "src": "/images/app/screen-kahf.webp",
-    "width": 585,
-    "height": 1266,
-    "alt": "The Revelation on iPhone showing Surah Al-Kahf in the reader with Uthmani Arabic and translation"
-  },
-  "app.screen-mushaf": {
-    "src": "/images/app/screen-mushaf.webp",
-    "width": 585,
-    "height": 1266,
-    "alt": "The Revelation on iPhone showing Recite in the 15-line Madani mushaf"
-  },
-  "app.screen-journey": {
-    "src": "/images/app/screen-journey.webp",
-    "width": 585,
-    "height": 1266,
-    "alt": "The Revelation on iPhone showing the 23-year Journey timeline"
+  "app.iphone-fan": {
+    "src": "/images/app/iphone-fan.webp",
+    "portrait": "/images/app/iphone-kahf.webp",
+    "width": 1852,
+    "height": 1372,
+    "alt": "The Revelation's iPhone app design: Today with the day's reading, Surah Al-Kahf with its story, and reciting in the mushaf"
   }
 }
