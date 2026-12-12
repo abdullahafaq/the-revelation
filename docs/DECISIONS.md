@@ -832,3 +832,7 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 ### D-156 · 2026-12-12 · The landing page shows the iPhone app's own design
 
 **Decision:** "Coming soon to iPhone" shows the owner's Claude Design mockup of the iOS app (Today, Al-Kahf, the mushaf) instead of website screenshots in CSS frames (D-138). It is one cut-out picture, `app.iphone-fan` in `content/images.json`, with `portrait` as the single phone for screens up to 743px; the section draws the shadow. The per-phone parallax is gone. The pill still says "Coming soon to the App Store". **Why:** the old phones showed the website's own menu bar, which an iPhone app would never have. **Revisit when:** the app exists and real screenshots can replace the design.
+
+### D-157 · 2026-12-12 · Sunlit story parts use a warm side shade
+
+**Decision:** Parts 5 and 6 of Story mode are marked `daylight` in `content/story/stage.json`. Their steps sit on a wide left-to-right shade in a warm near-black (top to bottom on phones) instead of the oval veil, and their dim and vignette use the same warm colour. The night parts are unchanged. Separately, a passage whose translation is over 180 characters (`isLongPassage`: 9:40 and 33:9) is set slightly smaller in a wider panel on screens from 744px, so its slide fits without scrolling; phones still scroll. **Why:** navy over pale sand and sky mixed into mauve and faded out before it reached the headings. **Revisit when:** a part gets a new painting.

@@ -33,6 +33,7 @@
   },
   {
     "part": 5,
+    "daylight": true,
     "pos": "50% 50%",
     "stepPos": "0% 55%",
     "stepScale": 1.2,
@@ -41,6 +42,7 @@
   },
   {
     "part": 6,
+    "daylight": true,
     "pos": "50% 60%",
     "stepPos": "66% 60%",
     "stepScale": 1,

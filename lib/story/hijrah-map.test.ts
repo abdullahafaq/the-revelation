@@ -38,6 +38,12 @@ describe('mapBox', () => {
     expect(box.scroll).toBe(false);
   });
 
+  it('gives a long passage a wider panel that still fits beside the map', () => {
+    const box = mapBox(1440, 700, false, true);
+    expect(box.panelW).toBeGreaterThan(mapBox(1440, 700, false).panelW);
+    expect(box.cardW + box.panelW + box.gap + 2 * 40).toBeLessThanOrEqual(1440);
+  });
+
   it('fills the width on a narrow screen', () => {
     const box = mapBox(390, 600, true);
     expect(box.cardW).toBe(390 - 32);

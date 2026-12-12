@@ -25,7 +25,7 @@ const framing = ({ stage }: StoryPartView): CSSProperties =>
 
 /**
  * The part's painting behind every screen, cross-fading between parts and zooming slowly, under a
- * dim, a vignette and two scrims set by the kind of screen. Only the part on screen and the next one
+ * dim, a vignette, a side shade and two scrims set by the kind of screen. Only the part on screen and the next one
  * are requested (D-041); a painting once requested is kept, so going back cross-fades too.
  */
 export function StoryBackdrop({ parts, part, kind, placed }: StoryBackdropProps) {
@@ -80,6 +80,7 @@ export function StoryBackdrop({ parts, part, kind, placed }: StoryBackdropProps)
       )}
       <div className={styles.dim} />
       <div className={styles.vignette} />
+      <div className={styles.shade} />
       <div className={styles.scrimTop} />
       <div className={styles.scrimBottom} />
     </div>

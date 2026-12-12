@@ -206,6 +206,7 @@ export function StoryPage({ data, t }: StoryPageProps) {
     <section
       ref={rootRef}
       className={styles.story}
+      data-daylight={part.stage.daylight}
       tabIndex={-1}
       aria-label={fill(t.story.ariaPart, values)}
       onKeyDown={onKeyDown}

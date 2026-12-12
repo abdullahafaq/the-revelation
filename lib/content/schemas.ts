@@ -373,6 +373,8 @@ const objectPosition = z.string().regex(/^\d{1,3}% \d{1,3}%$/, 'write a position
 /** How one story part is staged over its painting (content/story/stage.json). */
 const stageEntrySchema = z.strictObject({
   part: z.int().min(1),
+  /** A pale, sunlit painting: its text needs a warm, wider shade than the night ones (D-157). */
+  daylight: z.literal(true).optional(),
   /** The painting's object-position on the opener and the other full-width screens. */
   pos: objectPosition,
   /** Its object-position while a step panel is open, and its zoom then. */

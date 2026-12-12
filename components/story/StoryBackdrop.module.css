@@ -85,6 +85,18 @@
   opacity: var(--story-vignette-end);
 }
 
+/* Daylight parts only: the shade a step's words sit on, from the left edge into the painting. */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: var(--story-step-shade);
+  opacity: 0;
+}
+
+.backdrop[data-kind="step"] .shade {
+  opacity: 1;
+}
+
 .scrimTop {
   position: absolute;
   top: 0;
@@ -130,6 +142,7 @@
 
   .dim,
   .vignette,
+  .shade,
   .scrimBottom {
     transition: opacity var(--dur-story-dim) ease;
   }

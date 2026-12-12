@@ -125,6 +125,9 @@ const MAP_REGION = { x: 0, y: -6, w: 440, h: 722 } as const;
 const SCALE_BAR_LENGTH = 180;
 const MIN_PANEL = 360;
 const ROW_GAP = 48;
+const PANEL_MAX = 520;
+/** A long passage beside the map gets a wider panel, so it needs fewer lines. */
+const PANEL_MAX_LONG = 780;
 
 export interface MapBox {
   cardW: number;
@@ -137,7 +140,7 @@ export interface MapBox {
   scroll: boolean;
 }
 
-export function mapBox(width: number, stageH: number, narrow: boolean): MapBox {
+export function mapBox(width: number, stageH: number, narrow: boolean, long = false): MapBox {
   const side = narrow ? 16 : width >= 1200 ? 40 : 28;
   const padT = narrow ? 8 : 20;
   const padB = narrow ? 16 : 24;
@@ -152,7 +155,8 @@ export function mapBox(width: number, stageH: number, narrow: boolean): MapBox {
   const cardW = Math.round(svgH * 0.64);
   const room = width - cardW - 2 * side - ROW_GAP;
   if (room < MIN_PANEL) return stacked(width - 2 * side, 24);
-  return { cardW, svgH, panelW: Math.min(520, room), dir: 'row', gap: ROW_GAP, padT, padB, scroll: false };
+  const panelW = Math.min(long ? PANEL_MAX_LONG : PANEL_MAX, room);
+  return { cardW, svgH, panelW, dir: 'row', gap: ROW_GAP, padT, padB, scroll: false };
 }
 
 type Anchor = 'start' | 'end';

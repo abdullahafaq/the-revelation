@@ -17,3 +17,29 @@
   content: "";
   pointer-events: none;
 }
+
+/* A long passage is set a little smaller on wide screens, so its slide fits without scrolling. */
+@media (min-width: 744px) {
+  .glass[data-long] {
+    --story-panel-w-step: var(--story-panel-w-long);
+    --story-panel-pad: var(--story-long-pad);
+    --story-panel-gap: var(--story-long-gap);
+    --story-heading: var(--story-long-heading);
+    --story-body: var(--story-long-body);
+    --story-passage-ar: var(--story-long-ar);
+    --story-passage-en: var(--story-long-en);
+    --story-veil-bleed: var(--story-long-bleed);
+  }
+}
+
+/* Short laptop screens leave the stage about 520px. */
+@media (min-width: 744px) and (max-height: 800px) {
+  .glass[data-long] {
+    --story-long-pad: 4px 30px;
+    --story-long-gap: 6px;
+    --story-long-heading: 28px;
+    --story-long-body: 16px;
+    --story-long-ar: 22px;
+    --story-long-en: 15px;
+  }
+}
