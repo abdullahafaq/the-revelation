@@ -1,13 +1,13 @@
 {
   "number": 83,
   "status": "draft",
-  "line": "Came as Madinah's traders cheated on weights, readying the city for the Prophet ﷺ.",
+  "line": "Came as Madinah's traders were giving short measure, calling them back to honest weights.",
   "short": "honest measure",
   "chapter": 6,
   "image": "scene.taif-dusk",
   "behind": [
     {
-      "text": "Ibn Ashur's strongest view is that it came between Makkah and Madinah, or first after the Emigration; it is counted here as late Makkan. It ties cheating in trade to denying the reckoning, and sets the record of the wicked against that of the righteous.",
+      "text": "Ibn Ashur thinks it came on the way between Makkah and Madinah, or first of all after the Emigration. The standard order counts it as the last of the Makkan surahs. It ties cheating in trade to denying the reckoning, and sets the record of the wicked against that of the righteous.",
       "source": "Ibn Ashur, al-Tahrir wa al-Tanwir (Surah Info, Quran.com)"
     },
     {
@@ -22,10 +22,10 @@
     }
   ],
   "moment": {
-    "place": "Makkah",
+    "place": "Madinah",
     "year": "~622",
-    "stage": "Late Makkah",
-    "happening": "The Emigration was at hand, and the people of Madinah were known for cheating on weights and measures in their trade.",
+    "stage": "Early Madinah",
+    "happening": "The Prophet ﷺ had just arrived in Madinah, where traders were known for giving short measure.",
     "known": true,
     "highlight": "83:1",
     "listen": [
