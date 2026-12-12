@@ -42,7 +42,7 @@ import {
   type StudyPanelView,
   tapWordInReader,
 } from '@/lib/reader/study-panel';
-import { chosenTranslationId } from '@/lib/reader/translation';
+import { chosenTranslationId, withChosenText } from '@/lib/reader/translation';
 import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { useChosenTranslation } from '@/lib/reader/use-chosen-translation';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
@@ -153,10 +153,7 @@ export function Reader({ data, t }: ReaderProps) {
   const chosenTexts = chosen.texts;
   // One translation for the whole page: the chosen one once it covers every ayah, else the default.
   const verses = useMemo(
-    () =>
-      chosenTexts
-        ? rawVerses.map((v) => ({ ...v, translation: chosenTexts[v.key] ?? v.translation }))
-        : rawVerses,
+    () => (chosenTexts ? rawVerses.map((v) => withChosenText(v, chosenTexts[v.key])) : rawVerses),
     [rawVerses, chosenTexts],
   );
   const translationName = (id: number) =>
