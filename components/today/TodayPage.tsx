@@ -13,7 +13,7 @@ import { todaySeason } from '@/lib/today/season';
 import { pickSomewhereNew } from '@/lib/today/somewhere-new';
 import type { TodayCopy, TodayData } from '@/lib/today/types';
 import { useContinueSnippet } from '@/lib/today/use-continue-snippet';
-import { dayView, type Progress, progressView } from '@/lib/today/view';
+import { dayView, type Progress, progressView, surahOf } from '@/lib/today/view';
 import { ContinueCard, ContinueSkeleton } from './ContinueCard';
 import { FeelingsCard } from './FeelingsCard';
 import { JournalCard } from './JournalCard';
@@ -134,14 +134,13 @@ export function TodayPage({ data, t }: TodayPageProps) {
   const chaptersWithSurahs = useMemo(() => {
     const byId = new Map<number, number[]>();
     for (const n of data.revelationOrder) {
-      const ch = data.surahs[n]?.chapter;
-      if (ch === undefined) continue;
+      const ch = surahOf(data, n).chapter;
       const list = byId.get(ch) ?? [];
       list.push(n);
       byId.set(ch, list);
     }
     return data.chapters.map((c) => ({ surahs: byId.get(c.id) ?? [] }));
-  }, [data.chapters, data.revelationOrder, data.surahs]);
+  }, [data]);
 
   const hasSomewhereNew = useMemo(
     () => progress !== null && pickSomewhereNew(chaptersWithSurahs, openedSet, () => 0) !== null,
@@ -178,7 +177,7 @@ export function TodayPage({ data, t }: TodayPageProps) {
           kicker={t.today.reviseTodayKicker}
           line={fill(topSlip.keys.length === 1 ? t.today.reviseTodayOne : t.today.reviseTodayMany, {
             n: topSlip.keys.length,
-            surah: data.surahs[topSlip.surah]?.name ?? `Surah ${topSlip.surah}`,
+            surah: surahOf(data, topSlip.surah).name,
           })}
           actionLabel={t.today.reviseTodayAction}
           href={`/recite?mode=practise&surah=${topSlip.surah}&from=${topSlip.minAyah}&to=${topSlip.maxAyah}`}
