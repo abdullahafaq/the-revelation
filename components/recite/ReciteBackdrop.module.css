@@ -60,6 +60,12 @@
   mask-image: var(--recite-veil-mask);
 }
 
+.scene[data-variant="start"] .veil {
+  background: var(--recite-start-veil-tint);
+  -webkit-mask-image: var(--recite-start-veil-mask);
+  mask-image: var(--recite-start-veil-mask);
+}
+
 .scene[data-variant="left"] .veil {
   background: var(--recite-veil-left);
   -webkit-backdrop-filter: var(--ambient-veil-blur);

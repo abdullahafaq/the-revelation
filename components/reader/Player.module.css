@@ -226,8 +226,20 @@
 
 @media (max-width: 743px) {
   .inner {
-    gap: 6px;
+    gap: 2px;
     padding: 0 8px;
+  }
+
+  .text {
+    padding: 0 4px;
+  }
+
+  .loopLabel {
+    display: none;
+  }
+
+  .nowLine {
+    font-size: var(--text-sm);
   }
 
   .wide {

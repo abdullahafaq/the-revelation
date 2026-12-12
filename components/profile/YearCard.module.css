@@ -167,6 +167,10 @@
   transform: translate(-50%, calc(-100% - var(--space-1-5)));
 }
 
+.tip[data-below] {
+  transform: translate(-50%, var(--space-1-5));
+}
+
 .foot {
   display: flex;
   flex-wrap: wrap;

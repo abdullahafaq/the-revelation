@@ -75,6 +75,10 @@
   --on-art: #fbf6ec;
   --on-art-2: rgb(251 246 236 / 0.9);
   --on-art-shadow: 0 2px 24px rgb(8 10 24 / 0.55);
+  --on-art-shadow-strong:
+    0 1px 2px rgb(8 10 24 / 0.45), 0 0 14px rgb(8 10 24 / 0.5), 0 2px 28px rgb(8 10 24 / 0.5);
+  --art-action-bg: rgb(14 18 36 / 0.28);
+  --art-action-edge: rgb(242 237 226 / 0.22);
 
   /* Colour: the ivory pill (one primary action per area) and the glass pill */
   --pill-bg: #f2ede2;
@@ -249,6 +253,14 @@
     rgb(8 10 24 / 0.44) 36%,
     rgb(8 10 24 / 0.2) 62%,
     rgb(8 10 24 / 0) 84%
+  );
+  --hero-scrim-deep: linear-gradient(
+    180deg,
+    rgb(8 10 24 / 0.6) 0%,
+    rgb(8 10 24 / 0.56) 34%,
+    rgb(8 10 24 / 0.48) 52%,
+    rgb(8 10 24 / 0.2) 70%,
+    rgb(8 10 24 / 0) 86%
   );
   --hero-mist-rgb: 236 220 196;
   --divider-gold: linear-gradient(
@@ -446,10 +458,12 @@
   --reader-bg: var(--ivory-200);
   --reader-hero-scrim: linear-gradient(
     180deg,
-    rgb(8 10 24 / 0.58) 0%,
-    rgb(8 10 24 / 0.42) 38%,
-    rgb(8 10 24 / 0.2) 58%,
-    rgb(8 10 24 / 0) 76%
+    rgb(8 10 24 / 0.62) 0%,
+    rgb(8 10 24 / 0.56) 34%,
+    rgb(8 10 24 / 0.5) 50%,
+    rgb(8 10 24 / 0.3) 64%,
+    rgb(8 10 24 / 0.1) 78%,
+    rgb(8 10 24 / 0) 90%
   );
   --reader-ink: var(--ink);
   --reader-ar: #14183a;
@@ -576,7 +590,7 @@
   --story-text-hi: var(--on-art);
   --story-text-body: rgb(245 239 228 / 0.9);
   --story-text-kicker: rgb(245 239 228 / 0.86);
-  --story-text-kicker-narrow: rgb(245 239 228 / 0.8);
+  --story-text-kicker-narrow: rgb(245 239 228 / 0.92);
   --story-text-sub: rgb(245 239 228 / 0.78);
   --story-text-sub-narrow: rgb(245 239 228 / 0.85);
   --story-text-mark: rgb(245 239 228 / 0.7);
@@ -651,6 +665,8 @@
     rgb(7 8 20 / 0.4) 50%,
     rgb(7 8 20 / 0) 100%
   );
+  --story-scroll-fade: linear-gradient(0deg, rgb(7 8 20 / 0.72) 0%, rgb(7 8 20 / 0) 100%);
+  --story-day-scroll-fade: linear-gradient(0deg, rgb(22 15 9 / 0.72) 0%, rgb(22 15 9 / 0) 100%);
   --story-scrim-top-h: 150px;
   --story-scrim-bottom-h: 260px;
   --story-scrim-bottom-final: 0.55;
@@ -917,7 +933,7 @@
   --journey-sign-nail: #2a1a0d;
   --journey-sign-shadow: rgb(6 5 3 / 0.35);
   --journey-sign-ink: #fbefd9;
-  --journey-sign-ink-2: rgb(251 239 217 / 0.8);
+  --journey-sign-ink-2: rgb(251 239 217 / 0.96);
   --journey-sign-ink-shadow: 0 1px 0 rgb(40 24 10 / 0.6);
   --text-journey-sign: 13px;
   --text-journey-sign-ar: 17px;
@@ -944,9 +960,9 @@
   --journey-stop-glow-size: 76px;
   --text-journey-stop: 12px;
   --text-journey-stop-current: 14px;
-  --journey-label-bg: rgb(9 10 24 / 0.4);
+  --journey-label-bg: rgb(9 10 24 / 0.58);
   --journey-label-shadow: 0 1px 8px rgb(5 6 15 / 0.9);
-  --journey-label-ar: rgb(245 239 228 / 0.86);
+  --journey-label-ar: rgb(245 239 228 / 0.95);
   --journey-label-max: 420px;
   --text-journey-label: 13.5px;
   --text-journey-label-ar: 16px;
@@ -979,7 +995,7 @@
   --journey-row-hover: rgb(245 239 228 / 0.05);
   --journey-row-ink: rgb(245 239 228 / 0.8);
   --journey-row-n: rgb(245 239 228 / 0.4);
-  --journey-row-count: rgb(245 239 228 / 0.45);
+  --journey-row-count: rgb(245 239 228 / 0.72);
   --journey-row-track: rgb(245 239 228 / 0.12);
   --text-journey-count: 12.5px;
   /* The overview strip */
@@ -1032,7 +1048,7 @@
   --journey-stop-size-current-mobile: 40px;
   --journey-label-gap-mobile: 10px;
   --journey-label-min-mobile: 80px;
-  --journey-label-ar-line: rgb(245 239 228 / 0.84);
+  --journey-label-ar-line: rgb(245 239 228 / 0.95);
   --text-journey-label-mobile: 13px;
   --text-journey-label-ar-mobile: 15px;
   /* Where the road starts (the board's navH + 78 − 10) and runs beside the first header (x 26). */
@@ -1454,12 +1470,19 @@
   /* The veil: a blurred, darkened oval behind the words that melts into the sharp painting. */
   --ambient-veil-blur: blur(22px) saturate(110%);
   --ambient-veil-tint: radial-gradient(
-    ellipse 62% 58% at 50% 48%,
-    rgb(8 8 12 / 0.58) 0%,
-    rgb(8 8 12 / 0.4) 55%,
+    ellipse 78% 74% at 50% 48%,
+    rgb(8 8 12 / 0.56) 0%,
+    rgb(8 8 12 / 0.46) 35%,
+    rgb(8 8 12 / 0.22) 68%,
     rgb(8 8 12 / 0) 100%
   );
-  --ambient-veil-mask: radial-gradient(ellipse 60% 56% at 50% 48%, rgb(0 0 0) 40%, rgb(0 0 0 / 0) 100%);
+  --ambient-veil-mask: radial-gradient(
+    ellipse 78% 74% at 50% 48%,
+    #000 0%,
+    rgb(0 0 0 / 0.9) 32%,
+    rgb(0 0 0 / 0.45) 66%,
+    transparent 100%
+  );
   --ambient-full-blur: blur(28px) saturate(115%);
   --ambient-full-tint: rgb(8 8 12 / 0.42);
   /* A low shade so the player reads over bright foregrounds. */
@@ -1486,7 +1509,7 @@
   --ambient-plain-bar-bg: rgb(255 255 255 / 0.06);
   --ambient-ink: var(--ivory-200);
   --ambient-tr-ink: rgb(245 239 228 / 0.92);
-  --ambient-meta-ink: rgb(245 239 228 / 0.84);
+  --ambient-meta-ink: rgb(245 239 228 / 0.95);
   --ambient-text-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 24px rgb(0 0 0 / 0.45);
   --ambient-breathe-scale: 1.04;
   --dur-ambient-breathe: 14s;
@@ -1510,6 +1533,19 @@
     rgb(8 8 12 / 0) 100%
   );
   --recite-veil-mask: radial-gradient(ellipse 56% 52% at 50% 44%, rgb(0 0 0) 30%, rgb(0 0 0 / 0) 100%);
+  --recite-start-veil-tint: radial-gradient(
+    ellipse 72% 62% at 50% 30%,
+    rgb(8 8 12 / 0.56) 0%,
+    rgb(8 8 12 / 0.4) 45%,
+    rgb(8 8 12 / 0.14) 78%,
+    rgb(8 8 12 / 0) 100%
+  );
+  --recite-start-veil-mask: radial-gradient(
+    ellipse 76% 66% at 50% 30%,
+    #000 20%,
+    rgb(0 0 0 / 0.5) 62%,
+    transparent 100%
+  );
   --recite-veil-left: radial-gradient(
     ellipse 66% 74% at 30% 48%,
     rgb(8 8 12 / 0.62) 0%,
@@ -1690,6 +1726,15 @@
     --nav-pad: var(--space-2);
     --nav-reserve: 76px;
     --reader-nav-band: 70px;
+    --reader-hero-scrim: linear-gradient(
+      180deg,
+      rgb(8 10 24 / 0.62) 0%,
+      rgb(8 10 24 / 0.56) 40%,
+      rgb(8 10 24 / 0.52) 56%,
+      rgb(8 10 24 / 0.34) 68%,
+      rgb(8 10 24 / 0.1) 82%,
+      rgb(8 10 24 / 0) 92%
+    );
     --dusk-h: 150px;
     --feel-title: 40px;
     --feel-lead: 16px;
@@ -1828,6 +1873,7 @@
     --glass-pill-bg: var(--ivory-100);
     --glass-pill-hover: var(--ivory-50);
     --glass-pill-bg-on-art: var(--navy-600);
+    --art-action-bg: var(--navy-600);
     --duas-switch-track: var(--navy-700);
     --glass-pill-hover-on-art: var(--navy-500);
     --blur-glass: none;

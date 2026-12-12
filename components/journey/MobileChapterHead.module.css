@@ -41,9 +41,10 @@
 
 .kicker {
   margin: 0;
-  color: var(--journey-kicker);
+  color: var(--on-art);
   font-size: var(--text-journey-mkicker);
   font-weight: var(--weight-medium);
+  text-shadow: var(--on-art-shadow-strong);
 }
 
 .title {
@@ -58,16 +59,18 @@
 
 .sub {
   margin: 0;
-  color: var(--journey-msub);
+  color: var(--on-art);
   font-family: var(--font-display);
   font-size: var(--text-journey-msub);
+  text-shadow: var(--on-art-shadow-strong);
 }
 
 .line {
   margin: 0;
-  color: var(--journey-line);
+  color: var(--on-art);
   font-size: var(--text-base);
   line-height: var(--leading-normal);
+  text-shadow: var(--on-art-shadow-strong);
 }
 
 .progress {
@@ -78,9 +81,11 @@
 }
 
 .count {
+  color: var(--on-art);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-semibold);
+  text-shadow: var(--on-art-shadow-strong);
 }
 
 /* Holds the count's place until the reader's progress is known, so nothing shifts (ruling R2). */
@@ -103,6 +108,8 @@
 }
 
 .actions {
+  --glass-pill-bg-on-art: var(--art-action-bg);
+  --glass-pill-edge-on-art: var(--art-action-edge);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -116,6 +123,11 @@
 .read,
 .watch {
   font-size: var(--text-md);
+}
+
+.head .actions .continue {
+  color: var(--on-art);
+  text-shadow: var(--on-art-shadow-strong);
 }
 
 /* globals.css caps every svg at max-width: 100%, which WebKit counts as 0 wide when the pill sizes to

@@ -1,11 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
+  clampTipX,
   type DayActivity,
   type DayDetail,
   dayDetail,
@@ -61,7 +70,7 @@ interface YearCardProps {
 }
 
 type Spot = { row: number; column: number };
-type Tip = { date: string; x: number; y: number };
+type Tip = { date: string; x: number; y: number; below: boolean };
 
 const LEVELS = [0, 1, 2, 3, 4] as const;
 const LEVEL_CLASS = [year.l0, year.l1, year.l2, year.l3, year.l4];
@@ -113,6 +122,7 @@ export function YearCard({
   const { signedIn, days, asked, retry } = useYearActivity(shown);
   const gridRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
 
   const device = useMemo(() => deviceDayLog(readSurahs, ayahCounts), [readSurahs, ayahCounts]);
@@ -179,13 +189,29 @@ export function YearCard({
     setFocus(next);
   }
 
-  // One tooltip for the whole year, placed over the day under the pointer or the focus.
-  function showTip(cell: HTMLElement, date: string) {
+  // One tooltip for the whole year, placed over (or under, for the top two rows) the day under the pointer or focus.
+  function showTip(cell: HTMLElement, date: string, row: number) {
     const map = gridRef.current?.getBoundingClientRect();
     if (!map) return;
     const box = cell.getBoundingClientRect();
-    setTip({ date, x: box.left - map.left + box.width / 2, y: box.top - map.top });
+    const below = row <= 1;
+    setTip({
+      date,
+      x: box.left - map.left + box.width / 2,
+      y: below ? box.bottom - map.top : box.top - map.top,
+      below,
+    });
   }
+
+  useLayoutEffect(() => {
+    const el = tipRef.current;
+    const scroller = scrollRef.current;
+    const map = gridRef.current;
+    if (!tip || !el || !scroller || !map) return;
+    const visibleLeft = scroller.getBoundingClientRect().left - map.getBoundingClientRect().left;
+    const clamped = clampTipX(tip.x, el.offsetWidth, visibleLeft, scroller.clientWidth, 4);
+    el.style.setProperty('--x', `${clamped}px`);
+  }, [tip]);
 
   const long = (iso: string) =>
     dateOf(iso).toLocaleDateString(dateLocale, {
@@ -273,7 +299,7 @@ export function YearCard({
         </div>
       ) : (
         <>
-          <div ref={scrollRef} className={year.scroll}>
+          <div ref={scrollRef} className={year.scroll} data-heat-scroll="">
             <div
               ref={gridRef}
               className={year.map}
@@ -342,12 +368,12 @@ export function YearCard({
                             setSelected((current) => (current === cell.date ? null : cell.date));
                           }}
                           onPointerEnter={(event) => {
-                            if (event.pointerType !== 'touch') showTip(event.currentTarget, cell.date);
+                            if (event.pointerType !== 'touch') showTip(event.currentTarget, cell.date, row);
                           }}
                           onFocus={(event) => {
                             // Keyboard focus only: a tap focuses too, and must not pin the tip open.
                             if (event.currentTarget.matches(':focus-visible'))
-                              showTip(event.currentTarget, cell.date);
+                              showTip(event.currentTarget, cell.date, row);
                           }}
                         />
                       );
@@ -357,7 +383,10 @@ export function YearCard({
               </div>
               {tip ? (
                 <div
+                  ref={tipRef}
                   className={year.tip}
+                  data-heat-tip=""
+                  data-below={tip.below || undefined}
                   aria-hidden="true"
                   style={{ '--x': `${tip.x}px`, '--y': `${tip.y}px` } as CSSProperties}
                 >

@@ -91,23 +91,27 @@
 
 .facts {
   margin: 10px 0 0;
-  color: color-mix(in srgb, var(--on-art) 78%, transparent);
+  color: var(--on-art);
   font-size: var(--text-md);
   line-height: var(--leading-normal);
+  text-shadow: var(--on-art-shadow-strong);
 }
 
 .story {
   max-width: 620px;
   margin: 14px 0 0;
-  color: color-mix(in srgb, var(--on-art) 92%, transparent);
+  color: var(--on-art);
   font-family: var(--font-display);
   font-size: 19px;
   font-style: italic;
   font-weight: var(--weight-light);
   line-height: var(--leading-normal);
+  text-shadow: var(--on-art-shadow-strong);
 }
 
 .actions {
+  --glass-pill-bg-on-art: var(--art-action-bg);
+  --glass-pill-edge-on-art: var(--art-action-edge);
   display: flex;
   /* Four buttons never fit one phone row: wrap into centred rows instead of running off both edges. */
   flex-wrap: wrap;
@@ -116,6 +120,11 @@
   gap: var(--space-3);
   margin-top: var(--space-6);
   text-shadow: none;
+}
+
+.hero .actions .info {
+  color: var(--on-art);
+  text-shadow: var(--on-art-shadow-strong);
 }
 
 .resume {
@@ -140,7 +149,6 @@
 
 @keyframes rise {
   from {
-    opacity: 0;
     transform: translateY(14px);
   }
 }

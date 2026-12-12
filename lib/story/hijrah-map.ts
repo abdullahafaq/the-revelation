@@ -146,15 +146,15 @@ export function mapBox(width: number, stageH: number, narrow: boolean, long = fa
   const padB = narrow ? 16 : 24;
   const captionH = 42;
   // The card above the panel, as on a phone, whenever the panel beside it would get under 360 px.
-  const stacked = (cardW: number, gap: number): MapBox => {
-    const svgH = Math.round(Math.max(220, Math.min(cardW * 0.95, stageH * 0.44)));
+  const stacked = (cardW: number, gap: number, cap: number): MapBox => {
+    const svgH = Math.round(Math.max(220, Math.min(cardW * 0.95, stageH * cap)));
     return { cardW, svgH, panelW: cardW, dir: 'column', gap, padT, padB, scroll: true };
   };
-  if (narrow) return stacked(width - 2 * side, 12);
+  if (narrow) return stacked(width - 2 * side, 12, long ? 0.3 : 0.44);
   const svgH = Math.round(Math.max(300, stageH - padT - padB - captionH));
   const cardW = Math.round(svgH * 0.64);
   const room = width - cardW - 2 * side - ROW_GAP;
-  if (room < MIN_PANEL) return stacked(width - 2 * side, 24);
+  if (room < MIN_PANEL) return stacked(width - 2 * side, 24, 0.44);
   const panelW = Math.min(long ? PANEL_MAX_LONG : PANEL_MAX, room);
   return { cardW, svgH, panelW, dir: 'row', gap: ROW_GAP, padT, padB, scroll: false };
 }
@@ -219,6 +219,9 @@ export function mapView(box: Pick<MapBox, 'cardW' | 'svgH'>, stop: number, shown
   const [seaX, seaY] = HIJRAH_MAP.seaAt;
   const half = SCALE_BAR_LENGTH / 2;
 
+  const frame = { x: vbX + 10 * kk, y: vbY + 10 * kk, w: vbW - 20 * kk, h: vbH - 20 * kk };
+  const thawrCloseToBottom = (frame.y + frame.h - places.th[1]) * sc < 26;
+
   return {
     viewBox: `${f(vbX)} ${f(vbY)} ${f(vbW)} ${f(vbH)}`,
     dashArray: len,
@@ -230,7 +233,7 @@ export function mapView(box: Pick<MapBox, 'cardW' | 'svgH'>, stop: number, shown
     labels: {
       mk: off(places.mk, 10, -8, 'start'),
       md: off(places.md, 10, 5, 'start'),
-      th: off(places.th, -9, 17, 'end'),
+      th: thawrCloseToBottom ? off(places.th, -14, 4, 'end') : off(places.th, -9, 17, 'end'),
       qb: off(places.qb, -9, 14, 'end'),
     },
     scaleBar: {
@@ -243,7 +246,7 @@ export function mapView(box: Pick<MapBox, 'cardW' | 'svgH'>, stop: number, shown
       lx: nax,
       ly: nay + 28 * kk,
     },
-    frame: { x: vbX + 10 * kk, y: vbY + 10 * kk, w: vbW - 20 * kk, h: vbH - 20 * kk },
+    frame,
     seaLabel: { x: seaX, y: seaY, rotate: -72 },
   };
 }

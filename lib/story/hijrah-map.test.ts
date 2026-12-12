@@ -52,6 +52,12 @@ describe('mapBox', () => {
     expect(box.panelW).toBe(390 - 32);
   });
 
+  it('caps a long narrow map at 30% of stage height while keeping the 220 px floor', () => {
+    expect(mapBox(390, 800, true, true).svgH).toBe(240);
+    expect(mapBox(390, 800, true, false).svgH).toBe(340);
+    expect(mapBox(390, 600, true, true).svgH).toBe(220);
+  });
+
   it('keeps the row only while the panel beside the card gets 360 px', () => {
     const box = mapBox(1440, 900, false);
     expect(box.dir).toBe('row');
@@ -86,5 +92,15 @@ describe('mapView', () => {
   it('fits the viewBox to the card', () => {
     const [, , w, h] = mapView(box, 0, 0).viewBox.split(' ').map(Number);
     expect((w ?? 0) / (h ?? 1)).toBeCloseTo(box.cardW / box.svgH, 1);
+  });
+
+  it('keeps the Cave Thawr label baseline above the bottom frame and away from Makkah when near the bottom', () => {
+    for (const candidate of [box, mapBox(390, 800, true, true)]) {
+      const view = mapView(candidate, 1, 1);
+      const frameBottom = view.frame.y + view.frame.h;
+      expect(view.labels.th.y).toBeLessThan(frameBottom);
+      expect(view.labels.th.x).toBeLessThan(view.labels.mk.x);
+      expect(view.labels.th.y).toBeGreaterThan(view.labels.mk.y);
+    }
   });
 });

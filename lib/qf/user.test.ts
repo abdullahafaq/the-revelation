@@ -124,16 +124,56 @@ describe('bookmarks', () => {
     expect(sent[0]?.body).toEqual({ key: 68, type: 'ayah', verseNumber: 4, mushafId: QF_MUSHAF_ID });
   });
 
-  it('removes a bookmark by looking up its id first', async () => {
-    replies = [json(fixture('bookmark')), ok()];
+  it('removes a bookmark by looking up its id, checking its collections, and deleting it', async () => {
+    replies = [json(fixture('bookmark')), ok([]), ok()];
     const { removeBookmark } = await load();
     await removeBookmark('t', '68:4');
     expect(sent[0]?.url.pathname).toBe('/auth/v1/bookmarks/bookmark');
     expect(sent[0]?.url.searchParams.get('key')).toBe('68');
     expect(sent[0]?.url.searchParams.get('verseNumber')).toBe('4');
     expect(sent[0]?.url.searchParams.get('type')).toBe('ayah');
-    expect(sent[1]?.method).toBe('DELETE');
-    expect(sent[1]?.url.pathname).toBe('/auth/v1/bookmarks/bm-3');
+    expect(sent[1]?.url.pathname).toBe('/auth/v1/bookmarks/collections');
+    expect(sent[1]?.url.searchParams.get('includeDefault')).toBe('true');
+    expect(sent[2]?.method).toBe('DELETE');
+    expect(sent[2]?.url.pathname).toBe('/auth/v1/bookmarks/bm-3');
+  });
+
+  it('detaches a bookmark from Favorites and every folder before deleting it', async () => {
+    replies = [json(fixture('bookmark')), ok(['__default__', 'c1']), ok(), ok(), ok()];
+    const { removeBookmark } = await load();
+    await removeBookmark('t', '68:4');
+    expect(sent.map((call) => `${call.method} ${call.url.pathname}`)).toEqual([
+      'GET /auth/v1/bookmarks/bookmark',
+      'GET /auth/v1/bookmarks/collections',
+      'DELETE /auth/v1/collections/__default__/bookmarks',
+      'DELETE /auth/v1/collections/c1/bookmarks',
+      'DELETE /auth/v1/bookmarks/bm-3',
+    ]);
+    expect(sent[2]?.body).toEqual({ key: 68, type: 'ayah', verseNumber: 4, mushafId: QF_MUSHAF_ID });
+    expect(sent[3]?.body).toEqual({ key: 68, type: 'ayah', verseNumber: 4, mushafId: QF_MUSHAF_ID });
+  });
+
+  it('counts a 404 on the final delete as removed when the last detach already dropped it', async () => {
+    replies = [
+      json(fixture('bookmark')),
+      ok(['__default__']),
+      ok(),
+      json({ message: 'not found', success: false }, 404),
+    ];
+    const { removeBookmark } = await load();
+    await expect(removeBookmark('t', '68:4')).resolves.toBeUndefined();
+    expect(sent).toHaveLength(4);
+  });
+
+  it('still deletes a plain bookmark when reading its collections answers 403', async () => {
+    replies = [json(fixture('bookmark')), json({ message: 'forbidden', success: false }, 403), ok()];
+    const { removeBookmark } = await load();
+    await expect(removeBookmark('t', '68:4')).resolves.toBeUndefined();
+    expect(sent.map((call) => `${call.method} ${call.url.pathname}`)).toEqual([
+      'GET /auth/v1/bookmarks/bookmark',
+      'GET /auth/v1/bookmarks/collections',
+      'DELETE /auth/v1/bookmarks/bm-3',
+    ]);
   });
 
   it('counts a missing bookmark as removed', async () => {
@@ -538,10 +578,10 @@ describe('failures', () => {
   });
 
   it('retries a DELETE after a 503, since repeating it is safe', async () => {
-    replies = [json(fixture('bookmark')), json({}, 503), ok()];
+    replies = [json(fixture('bookmark')), ok([]), json({}, 503), ok()];
     const { removeBookmark } = await load();
     await settle(removeBookmark('t', '68:4'));
-    expect(sent.map((call) => call.method)).toEqual(['GET', 'DELETE', 'DELETE']);
+    expect(sent.map((call) => call.method)).toEqual(['GET', 'GET', 'DELETE', 'DELETE']);
   });
 
   it('gives up after three attempts', async () => {

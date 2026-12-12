@@ -205,3 +205,18 @@ export function dayDetail(day: DayActivity | undefined): DayDetail {
   if (day.minutes !== null) return 'minutes';
   return 'youRead';
 }
+
+/** Clamps a centred tooltip's x position so it stays inside the scroller's visible band. */
+export function clampTipX(
+  x: number,
+  tipWidth: number,
+  scrollLeft: number,
+  clientWidth: number,
+  margin = 4,
+): number {
+  const half = tipWidth / 2;
+  const min = scrollLeft + margin + half;
+  const max = scrollLeft + clientWidth - margin - half;
+  if (min > max) return scrollLeft + clientWidth / 2;
+  return Math.max(min, Math.min(max, x));
+}

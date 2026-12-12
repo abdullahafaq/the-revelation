@@ -238,6 +238,25 @@ test("the year's heatmap opens a day with a click and walks the days with the ke
 
   await page.getByRole('button', { name: copy.profile.selectedDayCloseAria }).click();
   await expect(today).toHaveAttribute('aria-selected', 'false');
+
+  // Hovering a top-row day and a first-column day keeps the tooltip fully inside the scroller.
+  const scroller = page.locator('[data-heat-scroll]');
+  const tip = page.locator('[data-heat-tip]');
+  for (const selector of ['[role="gridcell"][data-spot^="0-"]', '[role="gridcell"][data-spot$="-0"]']) {
+    const cell = grid.locator(selector).first();
+    await cell.scrollIntoViewIfNeeded();
+    await cell.hover();
+    await expect(tip).toBeVisible();
+    const sBox = await scroller.boundingBox();
+    const tBox = await tip.boundingBox();
+    expect(sBox).not.toBeNull();
+    expect(tBox).not.toBeNull();
+    if (!sBox || !tBox) continue;
+    expect(tBox.x).toBeGreaterThanOrEqual(sBox.x - 1);
+    expect(tBox.x + tBox.width).toBeLessThanOrEqual(sBox.x + sBox.width + 1);
+    expect(tBox.y).toBeGreaterThanOrEqual(sBox.y - 1);
+    expect(tBox.y + tBox.height).toBeLessThanOrEqual(sBox.y + sBox.height + 1);
+  }
 });
 
 test('Your road switches between Revelation order and Mushaf, remembers the choice, and links Journey in the same order', async ({

@@ -11,3 +11,27 @@
 .scroll:focus-visible {
   outline-offset: calc(-1 * var(--focus-offset) - 2px);
 }
+
+/* A fade alone says there is more below: an arrow here would sit on the ayah. */
+.cue {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: 56px;
+  background: var(--story-scroll-fade);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) ease;
+}
+
+.cue[data-shown] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue {
+    transition: none;
+  }
+}

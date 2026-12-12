@@ -189,7 +189,7 @@ export function Player(props: PlayerProps) {
             onClick={toggleLoopPanel}
           >
             <Icon name="repeat" size={15} />
-            {t.playerLoopLabel}
+            <span className={styles.loopLabel}>{t.playerLoopLabel}</span>
           </button>
           <button
             type="button"

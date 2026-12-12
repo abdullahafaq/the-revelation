@@ -16,6 +16,7 @@
   --story-vignette: var(--story-day-vignette);
   --story-veil-tint: var(--story-day-veil-tint);
   --story-step-shade: var(--story-day-shade);
+  --story-scroll-fade: var(--story-day-scroll-fade);
 }
 
 .story[data-daylight] .stage[data-kind="step"] {

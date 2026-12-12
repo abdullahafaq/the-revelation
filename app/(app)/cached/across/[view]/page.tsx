@@ -59,7 +59,7 @@ export default async function AcrossPage({ params }: Props) {
   return (
     <div className={`${styles.page} ${surahNameFont.variable}`}>
       <JsonLd data={breadcrumb} />
-      <PaintedHero imageKey={across.hero} size="feelings" priority>
+      <PaintedHero imageKey={across.hero} size="feelings" shade="deep" priority>
         <div className={styles.head}>
           <p className={styles.arabic} lang="ar" dir="rtl">
             {copy('across.heroArabic')}

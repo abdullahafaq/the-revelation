@@ -72,7 +72,7 @@ export default async function QuestionsPage({ params }: Props) {
   return (
     <div className={`${styles.page} ${surahNameFont.variable}`}>
       <JsonLd data={breadcrumb} />
-      <PaintedHero imageKey={content.hero} size="feelings" priority>
+      <PaintedHero imageKey={content.hero} size="feelings" shade="deep" priority>
         <div className={styles.head}>
           <p className={styles.arabic} lang="ar" dir="rtl">
             {copy('questions.heroArabic')}

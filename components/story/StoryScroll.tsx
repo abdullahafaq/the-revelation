@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode, useRef } from 'react';
-import { useOverflows } from '@/lib/ui/use-overflows';
+import { useOverflows, useScrollMore } from '@/lib/ui/use-overflows';
 import styles from './StoryScroll.module.css';
 
 interface StoryScrollProps {
@@ -17,9 +17,18 @@ interface StoryScrollProps {
 export function StoryScroll({ className, children }: StoryScrollProps) {
   const ref = useRef<HTMLDivElement>(null);
   const overflows = useOverflows(ref);
+  const more = useScrollMore(ref);
   return (
-    <div ref={ref} className={styles.scroll} tabIndex={overflows ? 0 : undefined}>
-      <div className={className}>{children}</div>
-    </div>
+    <>
+      <div ref={ref} className={styles.scroll} data-story-scroll="" tabIndex={overflows ? 0 : undefined}>
+        <div className={className}>{children}</div>
+      </div>
+      <div
+        className={styles.cue}
+        data-shown={more || undefined}
+        data-story-scroll-cue=""
+        aria-hidden="true"
+      />
+    </>
   );
 }

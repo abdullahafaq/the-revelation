@@ -1,7 +1,8 @@
 'use client';
 
-import { Fragment, type MouseEvent, memo } from 'react';
+import { Fragment, type MouseEvent, memo, type PointerEvent, useLayoutEffect, useRef } from 'react';
 import type { Verse } from '@/lib/qf/types';
+import { tipShift } from '@/lib/reader/tip-shift';
 import styles from './ArabicLine.module.css';
 import { AyahMark } from './AyahMark';
 
@@ -26,6 +27,14 @@ interface ArabicLineProps {
   suppressActiveGlow?: boolean | undefined;
 }
 
+function positionWordTip(word: HTMLElement): void {
+  const tip = word.querySelector<HTMLElement>('[data-word-tip]');
+  if (!tip || tip.offsetWidth === 0) return;
+  const rect = word.getBoundingClientRect();
+  const shift = tipShift(rect.left + rect.width / 2, tip.offsetWidth, window.innerWidth);
+  tip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
+}
+
 /**
  * One ayah in the Uthmani Hafs font, word by word. Words aren't tab stops (a long surah would have
  * thousands); the verse's own play button is the keyboard path. The hover meaning and the
@@ -39,17 +48,31 @@ export const ArabicLine = memo(function ArabicLine({
   wordState,
   suppressActiveGlow,
 }: ArabicLineProps) {
+  const lineRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    if (activeWord === null || suppressActiveGlow) return;
+    const word = lineRef.current?.querySelector<HTMLElement>(`[data-word="${activeWord}"]`);
+    if (word) positionWordTip(word);
+  }, [activeWord, suppressActiveGlow]);
+
   const click = (event: MouseEvent<HTMLElement>) => {
     const word = (event.target as HTMLElement).closest<HTMLElement>('[data-word]');
     if (word) onWord(verse, Number(word.dataset.word));
+  };
+  const pointerOver = (event: PointerEvent<HTMLElement>) => {
+    const word = (event.target as HTMLElement).closest<HTMLElement>('[data-word]');
+    if (word) positionWordTip(word);
   };
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: a pointer shortcut; the verse's play button is the accessible control.
     // biome-ignore lint/a11y/useKeyWithClickEvents: as above, words deliberately aren't focusable.
     <span
+      ref={lineRef}
       className={`${styles.line} notranslate`}
       translate="no"
       onClick={click}
+      onPointerOver={pointerOver}
       data-wbw={wordByWord || undefined}
     >
       {verse.words.map((word) => {
@@ -70,7 +93,7 @@ export const ArabicLine = memo(function ArabicLine({
             >
               {word.text}
               {word.translation && !st?.hidden ? (
-                <span className={styles.tip} aria-hidden="true">
+                <span className={styles.tip} data-word-tip="" aria-hidden="true">
                   {word.translation}
                 </span>
               ) : null}

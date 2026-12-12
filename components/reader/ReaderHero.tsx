@@ -109,7 +109,7 @@ export function ReaderHero(props: ReaderHeroProps) {
               {props.story.label}
             </Button>
           ) : null}
-          <Button variant="link" tone="art" onClick={props.info.onOpen}>
+          <Button variant="link" tone="art" className={styles.info} onClick={props.info.onOpen}>
             {props.info.label}
           </Button>
         </div>
