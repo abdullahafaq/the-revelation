@@ -175,7 +175,7 @@ Redirect URIs registered with QF: `http://localhost:3000/callback` and `https://
 
 ## Deployment
 
-- `pnpm run deploy` = `opennextjs-cloudflare build && opennextjs-cloudflare deploy`, run by the owner from `main`, then `pnpm warm`.
+- `pnpm run deploy` = `opennextjs-cloudflare build && opennextjs-cloudflare deploy`, run by the owner from `main`, then `pnpm warm`. Before it, run `pnpm build`, `pnpm exec next start -p 3217` and `pnpm fonts:check http://localhost:3217`; after it, `pnpm fonts:check` against the live site. It fails if any Quran text isn't in the Hafs font (D-154); `pnpm dev` can't show this, because its CSS loads in a different order.
 - The app is built with webpack (`next build --webpack`), not Turbopack, for the Worker bundle (D-039).
 - Stale pages re-render through OpenNext's memory queue (`open-next.config.ts`, the `WORKER_SELF_REFERENCE` binding); `.github/workflows/warm.yml` visits every page daily (D-023).
 - `quranrevelation.org` is a Workers Custom Domain on the Workers Paid plan (D-040): 30 s of CPU per request instead of the free plan's 10 ms, a 10 MiB Worker, and KV writes billed per million instead of capped at 1,000 a day.
