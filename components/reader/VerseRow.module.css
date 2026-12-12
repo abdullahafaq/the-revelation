@@ -52,6 +52,7 @@
   height: var(--tap);
   padding: 0;
   border: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--reader-icon);
   cursor: pointer;

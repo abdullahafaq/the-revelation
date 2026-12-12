@@ -431,6 +431,7 @@
 }
 
 .link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -440,6 +441,21 @@
   font-weight: var(--weight-medium);
   text-decoration: none;
   text-underline-offset: 3px;
+}
+
+.link::before {
+  position: absolute;
+  inset: -12px -4px;
+  content: "";
+}
+
+/* Keep the two stacked footer links from overlapping across the 12px cardFooter gap. */
+.source .link::before {
+  inset: -12px -4px -5px;
+}
+
+.cardFooter > .link::before {
+  inset: -5px -4px -12px;
 }
 
 @media (hover: hover) {

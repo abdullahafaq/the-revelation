@@ -265,6 +265,47 @@ test.describe('surah reader', () => {
     await sheet.getByRole('button', { name: 'Close' }).click();
     await expect(page.locator('dialog[open]')).toHaveCount(0);
   });
+
+  test('at 390, word meanings on the first word and on a wrapped line stay on screen with no horizontal scroll', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/quran/2');
+    const verse = page.locator('main #ayah-6');
+    await verse.scrollIntoViewIfNeeded();
+    const words = verse.locator('[data-word]');
+    const count = await words.count();
+    expect(count).toBeGreaterThan(3);
+
+    // Find the first word (start of line 1) and the first word whose top sits on a wrapped line.
+    const firstBox = await words.first().boundingBox();
+    expect(firstBox).not.toBeNull();
+    let wrappedIndex = -1;
+    for (let i = 1; i < count; i++) {
+      const box = await words.nth(i).boundingBox();
+      if (box && firstBox && box.y > firstBox.y + firstBox.height / 2) {
+        wrappedIndex = i;
+        break;
+      }
+    }
+    expect(wrappedIndex).toBeGreaterThan(0);
+
+    for (const index of [0, wrappedIndex]) {
+      const word = words.nth(index);
+      await word.hover();
+      const tip = word.locator('[data-word-tip]');
+      await expect(tip).toBeVisible();
+      const tipBox = await tip.boundingBox();
+      expect(tipBox).not.toBeNull();
+      if (!tipBox) continue;
+      expect(tipBox.x).toBeGreaterThanOrEqual(0);
+      expect(tipBox.x + tipBox.width).toBeLessThanOrEqual(390);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    }
+  });
 });
 
 test.describe('Reader deep links', () => {

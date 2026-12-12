@@ -113,6 +113,8 @@
 
 .arabic {
   grid-area: ar;
+  margin-block: -3px;
+  padding-block: 3px;
   overflow: hidden;
   font-family: var(--font-surah-name);
   font-size: var(--text-card-arabic);
