@@ -144,6 +144,10 @@
   text-align: center;
 }
 
+:global(:root:has([data-recite-scene])) .credit {
+  color: var(--on-dark-2);
+}
+
 @media (max-width: 1023px) {
   .row {
     flex-direction: column;

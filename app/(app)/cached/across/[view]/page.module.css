@@ -26,12 +26,14 @@
   font-weight: var(--weight-light);
   line-height: var(--leading-hero);
   letter-spacing: var(--tracking-hero);
+  text-shadow: var(--on-art-shadow-strong);
 }
 
 .lead {
   max-width: var(--feel-lead-max);
   margin: 0;
-  color: var(--on-art-2);
+  color: var(--on-art);
   font-size: var(--feel-lead);
   line-height: var(--leading-relaxed);
+  text-shadow: var(--on-art-shadow-strong);
 }

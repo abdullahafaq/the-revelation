@@ -20,6 +20,10 @@
   --hero-pad: var(--duas-hero-pad);
 }
 
+.hero[data-shade="deep"] {
+  --hero-scrim: var(--hero-scrim-deep);
+}
+
 @media (max-width: 743px) {
   .hero[data-pad="tight"] {
     --hero-pad: var(--space-3);

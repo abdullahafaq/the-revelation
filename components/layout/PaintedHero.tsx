@@ -13,6 +13,8 @@ interface PaintedHeroProps {
   priority?: boolean;
   /** `tight` starts the text just under the nav, for a hero that opens with a row of controls; `snug` sits between it and the default. */
   pad?: 'tight' | 'snug';
+  /** Deeper top-to-bottom scrim for pages with bright daylight paintings. */
+  shade?: 'deep';
 }
 
 function vars(prefix: string, g: HeroGeometry): Record<string, string> {
@@ -26,7 +28,14 @@ function vars(prefix: string, g: HeroGeometry): Record<string, string> {
 }
 
 /** A painting at the top of an app page that fades into the ivory page (DESIGN.md §1). */
-export function PaintedHero({ imageKey, size = 'page', children, priority = false, pad }: PaintedHeroProps) {
+export function PaintedHero({
+  imageKey,
+  size = 'page',
+  children,
+  priority = false,
+  pad,
+  shade,
+}: PaintedHeroProps) {
   const image = getImage(imageKey);
   const style = {
     ...vars('d', heroGeometry(size, 'desktop')),
@@ -34,7 +43,7 @@ export function PaintedHero({ imageKey, size = 'page', children, priority = fals
     ...(image.base ? { '--hero-base': image.base } : {}),
   };
   return (
-    <section className={styles.hero} style={style as CSSProperties} data-pad={pad}>
+    <section className={styles.hero} style={style as CSSProperties} data-pad={pad} data-shade={shade}>
       <div className={styles.paint} aria-hidden="true">
         <picture className={styles.picture}>
           {image.portrait ? <source media="(max-width: 743px)" srcSet={image.portrait} /> : null}

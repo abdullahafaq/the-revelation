@@ -6,8 +6,8 @@ import styles from './ReciteBackdrop.module.css';
 interface ReciteBackdropProps {
   /** Null draws the plain background instead of a painting (the mushaf's Plain choice). */
   image: ReaderImage | null;
-  /** 'center' for orb/start/listening/mushaf, 'left' for Moment-style Found/Summary. */
-  variant?: 'center' | 'left';
+  /** 'start' lifts the veil for the start screen's heading, 'center' for listening/mushaf, 'left' for Moment-style Found/Summary. */
+  variant?: 'center' | 'left' | 'start';
 }
 
 /**

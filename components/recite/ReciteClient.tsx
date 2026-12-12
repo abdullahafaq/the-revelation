@@ -492,7 +492,8 @@ export function ReciteClient({
   });
 
   const sceneImage = activeSurahMeta ? activeSurahMeta.image : defaultScene;
-  const backdropVariant = stage === 'found' || stage === 'summary' ? 'left' : 'center';
+  const backdropVariant =
+    stage === 'found' || stage === 'summary' ? 'left' : stage === 'start' ? 'start' : 'center';
   const sizeLabel = modelTier === 'lite' ? (copy.sizeLite ?? '25 MB') : (copy.sizeFull ?? '68 MB');
   const progressFraction = loadProgress ? Math.max(0.06, Math.min(1, loadProgress.fraction)) : 0.08;
   const progressPercent = Math.round(progressFraction * 100);
