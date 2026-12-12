@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { mapBox } from '@/lib/story/hijrah-map';
+import { isLongPassage } from '@/lib/story/passage';
 import type { StoryClipControls, StoryScreenProps } from '@/lib/story/types';
 import { useStageSize } from '@/lib/story/use-stage-size';
 import { fill } from '@/lib/text/template';
@@ -36,7 +37,8 @@ export function StoryMap({ part, screen, t, narrow, clip, drawnFrom, onDrawn }: 
     return () => window.clearTimeout(timer);
   }, [stop, onDrawn]);
 
-  const box = size ? mapBox(size.width, size.height, narrow) : null;
+  const long = isLongPassage(screen.ayah);
+  const box = size ? mapBox(size.width, size.height, narrow, long) : null;
   const shown = reduced ? stop : drawn;
   return (
     <StoryScroll className={styles.inner}>
@@ -52,6 +54,7 @@ export function StoryMap({ part, screen, t, narrow, clip, drawnFrom, onDrawn }: 
         </figure>
         <article
           className={`${styles.panel} ${entrance.panel}`}
+          data-long={long || undefined}
           style={box ? { width: box.panelW } : undefined}
         >
           <p className={styles.eyebrow}>

@@ -614,6 +614,31 @@
     rgb(6 7 18 / 0) 100%
   );
   --story-vignette-end: 0.6;
+  /* Sunlit parts (D-157): the same shades in a warm near-black, so pale paintings never turn mauve. */
+  --story-step-shade: none;
+  --story-day-dim-bg: #120d08;
+  --story-day-vignette: radial-gradient(
+    64% 58% at 50% 48%,
+    rgb(22 15 9 / 0.72) 0%,
+    rgb(22 15 9 / 0.46) 48%,
+    rgb(22 15 9 / 0) 100%
+  );
+  --story-day-veil-tint: radial-gradient(
+    closest-side,
+    rgb(22 15 9 / 0.5) 0%,
+    rgb(22 15 9 / 0.34) 62%,
+    rgb(22 15 9 / 0) 100%
+  );
+  --story-day-shade: linear-gradient(
+    90deg,
+    rgb(22 15 9 / 0.78) 0,
+    rgb(22 15 9 / 0.75) 380px,
+    rgb(22 15 9 / 0.66) 600px,
+    rgb(22 15 9 / 0.42) 780px,
+    rgb(22 15 9 / 0.18) 940px,
+    rgb(22 15 9 / 0.05) 1080px,
+    rgb(22 15 9 / 0) 1180px
+  );
   --story-scrim-top: linear-gradient(
     180deg,
     rgb(7 8 20 / 0.6) 0%,
@@ -641,6 +666,15 @@
   --story-panel-w-step: 600px;
   --story-panel-w-open: 720px;
   --story-panel-pad: 30px;
+  /* A long passage (9:40, 33:9) on a wide screen: more room across, slightly smaller type. */
+  --story-panel-w-long: 680px;
+  --story-long-pad: 14px 30px;
+  --story-long-gap: 10px;
+  --story-long-heading: 34px;
+  --story-long-body: 17.5px;
+  --story-long-ar: 24px;
+  --story-long-en: 16px;
+  --story-long-bleed: -20px -96px;
   --story-panel-gap: 14px;
   --story-step-pad-b: 24px;
   --story-open-gap: 26px;
@@ -1727,6 +1761,13 @@
     --story-bar-pad-b: 14px;
     --story-pad-x: 16px;
     --story-veil-bleed: -48px -28px;
+    --story-day-shade: linear-gradient(
+      180deg,
+      rgb(22 15 9 / 0.42) 0%,
+      rgb(22 15 9 / 0.58) 14%,
+      rgb(22 15 9 / 0.56) 70%,
+      rgb(22 15 9 / 0.3) 100%
+    );
     --story-panel-pad: 20px;
     --story-step-pad-b: 14px;
     --story-open-gap: 18px;
@@ -1798,6 +1839,7 @@
     --story-glass-bg: var(--navy-700);
     --story-veil-blur: none;
     --story-veil-tint: radial-gradient(closest-side, rgb(8 10 24 / 0.9) 70%, rgb(8 10 24 / 0) 100%);
+    --story-day-veil-tint: radial-gradient(closest-side, rgb(22 15 9 / 0.9) 70%, rgb(22 15 9 / 0) 100%);
     --ambient-panel-bg: rgb(18 18 22);
     --ambient-panel-blur: none;
     --ambient-bar-bg: rgb(18 18 22);

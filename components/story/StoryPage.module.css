@@ -9,6 +9,20 @@
   touch-action: pan-y pinch-zoom;
 }
 
+/* Sunlit paintings (D-157): the navy shades turn mauve over pale sand and sky, so these parts use warm
+   ones, and a step's words sit on a wide side shade instead of an oval. */
+.story[data-daylight] {
+  --story-dim-bg: var(--story-day-dim-bg);
+  --story-vignette: var(--story-day-vignette);
+  --story-veil-tint: var(--story-day-veil-tint);
+  --story-step-shade: var(--story-day-shade);
+}
+
+.story[data-daylight] .stage[data-kind="step"] {
+  --story-veil-tint: none;
+  --story-veil-blur: none;
+}
+
 /* The stage takes focus only so the keys reach it; it is never a tab stop, so it shows no ring. */
 .story:focus-visible {
   outline: none;

@@ -14,6 +14,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Fixed
 
+- **Story mode in Madinah is easier to read (D-157).** The shade behind the words in Parts 5 and 6 is now warm and wide instead of a purple-grey oval, and the long Cave Thawr slide fits on one screen.
 - **The Quran font in Reading view and the duas (D-154).** They now use the same Uthmanic Hafs font as verse by verse, and surah names at the top of each surah are back in their calligraphic font.
 - **The right surah on Today.** "Revise today" named the next surah instead of the one you slipped in, and "Somewhere new" could pick from the wrong Journey chapter and never offered An-Nas.
 - **Story accuracy (D-155).** Corrected the occasions of Al-Mumtahanah, Al-Muddaththir and Ad-Duhaa against the hadiths they cite, removed a weak hadith from Al-Hashr, and said plainly that Ar-Ra'd's date is debated. Stories now agree on Banu al-Mustaliq, Umar's conversion and the order of revelation, and ten more name their hadith. Occasions that rest on tafsir or seerah reports now say so.
