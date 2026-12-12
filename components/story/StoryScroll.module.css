@@ -12,14 +12,16 @@
   outline-offset: calc(-1 * var(--focus-offset) - 2px);
 }
 
-/* A fade alone says there is more below: an arrow here would sit on the ayah. */
+/* Phones only: a soft fade says there is more below (an arrow would sit on the ayah). It runs on under the
+   bar and fades out again, because ending it at the stage's edge draws a dark line across the painting. */
 .cue {
   position: absolute;
   right: 0;
-  bottom: 0;
+  bottom: calc(-1 * var(--story-bar-bottom));
   left: 0;
   z-index: 2;
-  height: 56px;
+  display: none;
+  height: calc(56px + var(--story-bar-bottom));
   background: var(--story-scroll-fade);
   opacity: 0;
   pointer-events: none;
@@ -28,6 +30,12 @@
 
 .cue[data-shown] {
   opacity: 1;
+}
+
+@media (max-width: 743px) {
+  .cue {
+    display: block;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

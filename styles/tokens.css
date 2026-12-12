@@ -665,8 +665,20 @@
     rgb(7 8 20 / 0.4) 50%,
     rgb(7 8 20 / 0) 100%
   );
-  --story-scroll-fade: linear-gradient(0deg, rgb(7 8 20 / 0.72) 0%, rgb(7 8 20 / 0) 100%);
-  --story-day-scroll-fade: linear-gradient(0deg, rgb(22 15 9 / 0.72) 0%, rgb(22 15 9 / 0) 100%);
+  --story-scroll-fade: linear-gradient(
+    180deg,
+    rgb(7 8 20 / 0) 0%,
+    rgb(7 8 20 / 0.6) 40%,
+    rgb(7 8 20 / 0.36) 68%,
+    rgb(7 8 20 / 0) 100%
+  );
+  --story-day-scroll-fade: linear-gradient(
+    180deg,
+    rgb(22 15 9 / 0) 0%,
+    rgb(22 15 9 / 0.6) 40%,
+    rgb(22 15 9 / 0.36) 68%,
+    rgb(22 15 9 / 0) 100%
+  );
   --story-scrim-top-h: 150px;
   --story-scrim-bottom-h: 260px;
   --story-scrim-bottom-final: 0.55;
