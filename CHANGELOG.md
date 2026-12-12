@@ -12,6 +12,9 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 - **The Quran font in Reading view and the duas (D-154).** They now use the same Uthmanic Hafs font as verse by verse, and surah names at the top of each surah are back in their calligraphic font.
 - **The right surah on Today.** "Revise today" named the next surah instead of the one you slipped in, and "Somewhere new" could pick from the wrong Journey chapter and never offered An-Nas.
+- **Story accuracy (D-155).** Corrected the occasions of Al-Mumtahanah, Al-Muddaththir and Ad-Duhaa against the hadiths they cite, removed a weak hadith from Al-Hashr, and said plainly that Ar-Ra'd's date is debated. Stories now agree on Banu al-Mustaliq, Umar's conversion and the order of revelation, and ten more name their hadith. Occasions that rest on tafsir or seerah reports now say so.
+- **One translation at a time.** Choosing another translation now changes verses with footnotes too; they used to stay in Saheeh International.
+- **Clearer story slides (D-155).** A shared source is named once, "No single occasion" isn't said twice, quoted ayahs drop the mushaf's page signs (۞ ۩), and the small text is easier to read.
 
 ## [1.0.0] - 2026-12-11 · Recite, Across the 23 years, and a site ready to submit
 

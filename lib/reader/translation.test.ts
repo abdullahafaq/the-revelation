@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chosenTranslationId } from './translation.ts';
+import { chosenTranslationId, withChosenText } from './translation.ts';
 
 describe('chosenTranslationId', () => {
   const offered = [{ id: 20 }, { id: 85 }];
@@ -14,5 +14,25 @@ describe('chosenTranslationId', () => {
 
   it('falls back to the default for an id the site does not offer', () => {
     expect(chosenTranslationId(offered, 95, 20)).toBe(20);
+  });
+});
+
+describe('withChosenText', () => {
+  const verse = {
+    key: '2:2',
+    translation: 'default',
+    translationSegments: [{ kind: 'text' as const, text: 'default' }],
+  };
+
+  it("replaces the text and drops the default translation's footnote segments", () => {
+    expect(withChosenText(verse, 'chosen')).toEqual({
+      key: '2:2',
+      translation: 'chosen',
+      translationSegments: undefined,
+    });
+  });
+
+  it('leaves a verse without a chosen text as it was', () => {
+    expect(withChosenText(verse, undefined)).toBe(verse);
   });
 });
