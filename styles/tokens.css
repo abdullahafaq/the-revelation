@@ -1374,6 +1374,8 @@
   --nav-h-scrolled: 54px;
   --nav-top: 16px;
   --nav-pad: var(--space-3-5);
+  --nav-tab-h: 40px;
+  --nav-pill-dur: 240ms;
   --nav-top-scrolled: 10px;
   --nav-reserve: 96px;
   /* The site's name centred in the phone bar: the Logo wordmark's size beside a 36 px mark. */
@@ -1445,6 +1447,18 @@
     rgb(26 28 48 / 0.35) 62%,
     rgb(26 28 48 / 0.55) 100%
   );
+
+  /* Discover's own card and menu sizes; the --explore-* set above is shared with /recite. */
+  --discover-card-h: 340px;
+  --discover-card-min: 260px;
+  --discover-line-max: 56ch;
+  --discover-foot-line: rgb(245 239 228 / 0.2);
+  --discover-go: 36px;
+  --discover-go-bg: rgb(245 239 228 / 0.1);
+  --discover-go-edge: inset 0 0 0 1px rgb(245 239 228 / 0.24);
+  --discover-menu-w: 820px;
+  --discover-menu-row: 58px;
+  --discover-menu-gap: var(--space-2);
 
   /* Ambient mode: full-screen calm player over the surah's painting or a dark plain surface. */
   --z-ambient: 60;
@@ -1710,6 +1724,7 @@
     --nav-top: 10px;
     --nav-pad: var(--space-2);
     --nav-reserve: 76px;
+    --discover-card-h: 208px;
     --reader-nav-band: 70px;
     --reader-hero-scrim: linear-gradient(
       180deg,

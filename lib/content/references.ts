@@ -385,6 +385,17 @@ function checkExplore(content: ContentBundle, { error, image }: Pick<Reporters, 
   for (const id of duplicates(content.explore.cards.map((c) => c.id)))
     error(file, `card "${id}" is listed twice`);
   for (const card of content.explore.cards) image(file, card.image);
+
+  const cardIds = new Set(content.explore.cards.map((c) => c.id));
+  const placed = content.explore.categories.flatMap((c) => c.items);
+  for (const id of duplicates(content.explore.categories.map((c) => c.id)))
+    error(file, `category "${id}" is listed twice`);
+  for (const category of content.explore.categories) {
+    for (const id of category.items)
+      if (!cardIds.has(id)) error(file, `category "${category.id}" names card "${id}", which doesn't exist`);
+  }
+  for (const id of duplicates(placed)) error(file, `card "${id}" is in the categories more than once`);
+  for (const id of cardIds) if (!placed.includes(id)) error(file, `card "${id}" is in no category`);
 }
 
 function checkTheyAsk(content: ContentBundle, { error, verse }: Pick<Reporters, 'error' | 'verse'>): void {

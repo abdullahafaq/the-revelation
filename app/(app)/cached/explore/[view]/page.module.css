@@ -32,4 +32,5 @@
   color: var(--on-art-2);
   font-size: var(--feel-lead);
   line-height: var(--leading-relaxed);
+  text-wrap: balance;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ExploreGrid, type ResolvedExploreCard } from '@/components/explore/ExploreGrid';
+import { ExploreGrid, type ResolvedExploreRow } from '@/components/explore/ExploreGrid';
 import { PaintedHero } from '@/components/layout/PaintedHero';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { copy } from '@/lib/content/copy';
@@ -25,7 +25,7 @@ export function generateStaticParams(): { view: string }[] {
 
 export const metadata: Metadata = pageMetadata({
   title: copy('nav.explore'),
-  description: copy('explore.heroLead'),
+  description: copy('explore.metaDescription'),
   path: HIDDEN_PAGES.explore,
 });
 
@@ -33,12 +33,10 @@ export default async function ExplorePage({ params }: Props) {
   if ((await params).view !== HIDDEN_PARAM) notFound();
   const explore = getExplore();
   const site = getSite();
-  const cards: ResolvedExploreCard[] = explore.cards
-    .filter((card) => card.grid !== false)
-    .map((card) => ({
-      ...card,
-      imageEntry: getImage(card.image),
-    }));
+  const rows: ResolvedExploreRow[] = explore.rows.map((row) => ({
+    ...row,
+    cards: row.cards.map((card) => ({ ...card, imageEntry: getImage(card.image) })),
+  }));
   const breadcrumb = breadcrumbJsonLd(site.url, [
     { name: copy('seo.breadcrumbHome'), path: '/' },
     { name: copy('nav.explore'), path: HIDDEN_PAGES.explore },
@@ -47,14 +45,14 @@ export default async function ExplorePage({ params }: Props) {
   return (
     <div className={styles.page}>
       <JsonLd data={breadcrumb} />
-      <PaintedHero imageKey={explore.hero} size="feelings" priority>
+      <PaintedHero imageKey={explore.hero} size="discover" priority>
         <div className={styles.head}>
           <p className={styles.eyebrow}>{copy('explore.eyebrow')}</p>
           <h1 className={styles.title}>{copy('explore.heroTitle')}</h1>
           <p className={styles.lead}>{copy('explore.heroLead')}</p>
         </div>
       </PaintedHero>
-      <ExploreGrid cards={cards} gridAria={copy('explore.gridAria')} />
+      <ExploreGrid rows={rows} />
     </div>
   );
 }

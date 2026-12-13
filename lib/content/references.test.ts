@@ -374,6 +374,18 @@ describe('checkReferences', () => {
     expect(found).toContain('"video.a" points at /video/a.mp4, which isn\'t in public/');
   });
 
+  it('needs every Discover card in exactly one category, and every category entry to be a card', () => {
+    const content = bundle();
+    const [card] = content.explore.cards;
+    if (!card) throw new Error('the fixture needs a Discover card');
+    content.explore.cards.push({ ...card, id: 'loose' });
+    content.explore.categories.push({ id: 'study', title: 'Study', items: [card.id, 'gone'] });
+    const found = messages(content);
+    expect(found).toContain('card "loose" is in no category');
+    expect(found).toContain(`card "${card.id}" is in the categories more than once`);
+    expect(found).toContain('category "study" names card "gone", which doesn\'t exist');
+  });
+
   it('checks what Today picks from', () => {
     const base = bundle();
     const found = messages(

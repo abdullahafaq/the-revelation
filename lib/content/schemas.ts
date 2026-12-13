@@ -494,7 +494,7 @@ export const searchContentSchema = z.strictObject({
 
 export type SearchContent = z.infer<typeof searchContentSchema>;
 
-/** content/explore.json: the /explore hub hero, painted section cards, and navbar dropdown categories. */
+/** content/explore.json: the Discover page (/explore): its hero, its cards, and the rows both the page and the nav menu show. */
 const exploreCardSchema = z.strictObject({
   id,
   href: z.string().startsWith('/'),
@@ -504,8 +504,8 @@ const exploreCardSchema = z.strictObject({
   /** A short gold line at the card's foot, e.g. "16 questions". */
   meta: text,
   description: text,
-  /** When false, shown in the desktop Explore dropdown only, not as a separate grid card. */
-  grid: z.boolean().optional(),
+  /** When true, kept off both the page and the nav menu, for a card whose page isn't ready. */
+  hidden: z.boolean().optional(),
 });
 
 const exploreCategorySchema = z.strictObject({

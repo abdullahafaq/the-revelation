@@ -5,6 +5,8 @@ const SIZES = {
   tall: { desktop: [600, 300], mobile: [520, 240] },
   // Comfort board: the feelings grid, and one feeling (a shorter hero, so its card rises sooner).
   feelings: { desktop: [470, 300], mobile: [440, 240] },
+  // Discover: on a phone, short enough that the first row's heading and two cards show above the tab bar.
+  discover: { desktop: [470, 300], mobile: [264, 200] },
   feeling: { desktop: [430, 300], mobile: [330, 240] },
   // Duas board: one dua's hero is a little shorter than the grid's, which carries the switch.
   dua: { desktop: [430, 300], mobile: [340, 240] },

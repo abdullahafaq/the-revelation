@@ -2,7 +2,7 @@
   "shell": {
     "skipToContent": "Skip to content",
     "mainNavLabel": "Main",
-    "exploreMenuLabel": "Explore navigation",
+    "exploreMenuLabel": "Discover navigation",
     "tabNavLabel": "Sections",
     "footerNavLabel": "Footer"
   },
@@ -10,7 +10,7 @@
     "today": "Today",
     "quran": "Quran",
     "journey": "Journey",
-    "explore": "Explore",
+    "explore": "Discover",
     "feelings": "Feelings",
     "duas": "Duas",
     "they-ask": "They Ask You…",
@@ -21,7 +21,7 @@
     "today": "Today",
     "quran": "Quran",
     "journey": "Journey",
-    "explore": "Explore",
+    "explore": "Discover",
     "feelings": "Feelings",
     "duas": "Duas",
     "they-ask": "They Ask You",
@@ -1005,7 +1005,7 @@
     "mushafStartsNoName": "Starts at Surah {n}",
     "exploreTitle": "Just exploring",
     "exploreSub": "Feelings, duas, questions people asked, and the 23 years.",
-    "exploreStarts": "Starts at Explore",
+    "exploreStarts": "Starts at Discover",
     "signInButton": "Sign in with Quran ID",
     "signInNote": "Optional. Your reading stays on this device unless you sign in.",
     "privacyLink": "Privacy",
@@ -1060,7 +1060,7 @@
     "pageSubToday": "Tonight's juz",
     "pageSubQuran": "All 114 surahs",
     "pageSubJourney": "23 years, in order",
-    "pageSubExplore": "Feelings, Duas, Story mode and They Ask You",
+    "pageSubExplore": "Feelings, duas, questions and the 23-year story",
     "pageSubFeelings": "Ayahs for how you feel",
     "pageSubDuas": "Duas from the Quran",
     "pageSubTheyAsk": "Questions put to the Prophet ﷺ, answered by revelation",
@@ -1200,10 +1200,10 @@
     "settingSub": "Used in the surah reader"
   },
   "explore": {
-    "eyebrow": "EXPLORE",
+    "eyebrow": "DISCOVER",
     "heroTitle": "Ways into the Quran",
-    "heroLead": "Feelings, prophets' duas, the 23-year story, and the questions people brought to the Prophet ﷺ.",
-    "gridAria": "Explore sections"
+    "heroLead": "Feelings, duas, questions and the 23-year story.",
+    "metaDescription": "Ways into the Quran: ayahs for how you feel, duas, the questions Allah asks you, what people asked the Prophet ﷺ, the calls and themes of the 23 years, and Story mode."
   },
   "theyAsk": {
     "eyebrow": "THEY ASK YOU",

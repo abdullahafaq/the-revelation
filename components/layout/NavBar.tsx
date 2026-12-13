@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   useCallback,
   useEffect,
@@ -19,6 +19,7 @@ import { useSearch } from '@/components/search/SearchProvider';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { isNavItemActive } from '@/lib/nav/active';
 import styles from './NavBar.module.css';
+import { NavPill } from './NavPill';
 
 export interface NavItem {
   id: string;
@@ -28,7 +29,7 @@ export interface NavItem {
   children?: readonly string[];
 }
 
-interface ExploreMenuItem {
+interface DiscoverMenuItem {
   id: string;
   href: string;
   title: string;
@@ -36,15 +37,15 @@ interface ExploreMenuItem {
   icon: IconName;
 }
 
-export interface ExploreMenuCategory {
+export interface DiscoverMenuGroup {
   id: string;
   title: string;
-  items: ExploreMenuItem[];
+  items: DiscoverMenuItem[];
 }
 
 interface NavBarProps {
   items: NavItem[];
-  exploreCategories: ExploreMenuCategory[];
+  menuGroups: DiscoverMenuGroup[];
   exploreMenuLabel: string;
   search: { href: string; label: string };
   recite: { href: string; label: string };
@@ -63,7 +64,7 @@ const CLOSE_DELAY_MS = 200;
 
 export function NavBar({
   items,
-  exploreCategories,
+  menuGroups,
   exploreMenuLabel,
   search,
   recite,
@@ -78,6 +79,9 @@ export function NavBar({
   const searchControl = useSearch();
   const [scrolled, setScrolled] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const [hoveredTab, setHoveredTab] = useState<string | null>(null);
+  const [focusedTab, setFocusedTab] = useState<string | null>(null);
+  const [clickedTab, setClickedTab] = useState<string | null>(null);
   const exploreMenuId = useId();
   const exploreWrapRef = useRef<HTMLDivElement>(null);
   const exploreTriggerRef = useRef<HTMLAnchorElement>(null);
@@ -106,16 +110,18 @@ export function NavBar({
   const closeExplore = useCallback(
     (returnFocus = false) => {
       clearTimers();
-      setExploreOpen(false);
+      // Focusing the link opens the menu, so the close has to come after it.
       if (returnFocus) exploreTriggerRef.current?.focus();
+      setExploreOpen(false);
     },
     [clearTimers],
   );
 
-  // Close the dropdown on route change.
+  // Close the dropdown on route change, when the clicked link has become the current one.
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname intentionally triggers closing the menu.
   useEffect(() => {
     closeExplore(false);
+    setClickedTab(null);
   }, [pathname, closeExplore]);
 
   useEffect(() => clearTimers, [clearTimers]);
@@ -180,6 +186,26 @@ export function NavBar({
     searchControl.open(event.currentTarget);
   }
 
+  /** Tells the pill where the pointer, the keyboard focus or a click that is still loading is. */
+  function pillProps(id: string) {
+    return {
+      'data-tab': id,
+      onPointerEnter: (event: PointerEvent) => {
+        if (event.pointerType !== 'touch') setHoveredTab(id);
+      },
+      onPointerLeave: () => setHoveredTab(null),
+      onBlur: () => setFocusedTab(null),
+      onClick: (event: MouseEvent) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (id !== currentTab) setClickedTab(id);
+      },
+    };
+  }
+
+  function handleTabFocus(event: FocusEvent<HTMLAnchorElement>, id: string) {
+    if (event.currentTarget.matches(':focus-visible')) setFocusedTab(id);
+  }
+
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 8);
     update();
@@ -188,6 +214,8 @@ export function NavBar({
   }, []);
 
   const tabs = items.filter((item) => item.id !== PROFILE_ID);
+  const currentTab = tabs.find((item) => isNavItemActive(pathname, item))?.id ?? null;
+  const pillTab = exploreOpen ? EXPLORE_ID : (hoveredTab ?? focusedTab ?? clickedTab ?? currentTab);
   const tabbarItems = items;
   const profile = items.find((item) => item.id === PROFILE_ID);
   const reciteActive = pathname === recite.href || pathname.startsWith(`${recite.href}/`);
@@ -205,11 +233,12 @@ export function NavBar({
           {siteName}
         </span>
         <nav aria-label={mainLabel} className={styles.tabs}>
+          <NavPill target={pillTab} />
           {tabs.map((item) => {
             const current = isNavItemActive(pathname, item);
-            if (item.id === EXPLORE_ID && exploreCategories.length > 0) {
+            if (item.id === EXPLORE_ID && menuGroups.length > 0) {
               return (
-                // biome-ignore lint/a11y/noStaticElementInteractions: hover/blur container around the interactive Explore link and dropdown nav.
+                // biome-ignore lint/a11y/noStaticElementInteractions: hover/blur container around the interactive Discover link and dropdown nav.
                 <div
                   key={item.id}
                   ref={exploreWrapRef}
@@ -222,11 +251,14 @@ export function NavBar({
                     ref={exploreTriggerRef}
                     href={item.href}
                     className={styles.tab}
+                    data-label={item.label}
+                    {...pillProps(item.id)}
                     aria-current={current ? 'page' : undefined}
                     aria-haspopup="true"
                     aria-expanded={exploreOpen}
                     aria-controls={exploreMenuId}
-                    onFocus={() => {
+                    onFocus={(event) => {
+                      handleTabFocus(event, item.id);
                       clearTimers();
                       setExploreOpen(true);
                     }}
@@ -240,34 +272,38 @@ export function NavBar({
                       id={exploreMenuId}
                       aria-label={exploreMenuLabel}
                       className={styles.explorePanel}
-                      style={{ '--cols': exploreCategories.length } as CSSProperties}
                       onKeyDown={handleMenuKeyDown}
                     >
-                      {exploreCategories.map((category) => (
-                        <div key={category.id} className={styles.exploreCol}>
-                          <p className={styles.exploreKicker}>{category.title}</p>
-                          <ul className={styles.exploreList}>
-                            {category.items.map((entry) => (
-                              <li key={entry.id}>
-                                <Link
-                                  href={entry.href}
-                                  className={styles.exploreItem}
-                                  aria-current={pathname === entry.href ? 'page' : undefined}
-                                  onClick={() => closeExplore(false)}
-                                >
-                                  <span className={styles.exploreIcon} aria-hidden="true">
-                                    <Icon name={entry.icon} size={17} />
-                                  </span>
-                                  <span className={styles.exploreText}>
-                                    <span className={styles.exploreTitle}>{entry.title}</span>
-                                    <span className={styles.exploreMeta}>{entry.meta}</span>
-                                  </span>
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
+                      <div className={styles.exploreColumns}>
+                        {menuGroups.map((group) => (
+                          <div key={group.id} className={styles.exploreGroup}>
+                            <p id={`${exploreMenuId}-${group.id}`} className={styles.exploreKicker}>
+                              {group.title}
+                            </p>
+                            <ul
+                              className={styles.exploreList}
+                              aria-labelledby={`${exploreMenuId}-${group.id}`}
+                            >
+                              {group.items.map((entry) => (
+                                <li key={entry.id}>
+                                  <Link
+                                    href={entry.href}
+                                    className={styles.exploreItem}
+                                    aria-current={pathname === entry.href ? 'page' : undefined}
+                                    onClick={() => closeExplore(false)}
+                                  >
+                                    <Icon name={entry.icon} size={21} className={styles.exploreIcon} />
+                                    <span className={styles.exploreText}>
+                                      <span className={styles.exploreTitle}>{entry.title}</span>
+                                      <span className={styles.exploreMeta}>{entry.meta}</span>
+                                    </span>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
                     </nav>
                   ) : null}
                 </div>
@@ -278,6 +314,9 @@ export function NavBar({
                 key={item.id}
                 href={item.href}
                 className={styles.tab}
+                data-label={item.label}
+                {...pillProps(item.id)}
+                onFocus={(event) => handleTabFocus(event, item.id)}
                 aria-current={current ? 'page' : undefined}
               >
                 {item.label}
