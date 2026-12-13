@@ -323,7 +323,7 @@
 
 .word {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: inline-block;
   padding: 0 0.03em;
   border-radius: 4px;
@@ -382,6 +382,18 @@
   line-height: 1;
   cursor: pointer;
   transition: background-color var(--dur-fast) ease;
+}
+
+/* A finger's target around the small marker, reaching into the space between the lines. The words sit a
+   layer above it, so a tap on a word beside the marker is still the word's. */
+.endMarker::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--mushaf-marker-tap));
+  height: max(100%, var(--mushaf-marker-tap));
+  transform: translate(-50%, -50%);
+  content: "";
 }
 
 .endMarker[data-ayah-active],
