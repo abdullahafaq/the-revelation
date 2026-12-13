@@ -1,5 +1,3 @@
-import type { LoadProgress } from '@tilawa/core';
-
 /** What the reader is told while the listener loads: real megabytes, then "Getting ready". */
 export type LoadView =
   | { kind: 'download'; mb: number; totalMb: number; fraction: number }
@@ -7,6 +5,10 @@ export type LoadView =
 
 const MB = 1_000_000;
 
+/**
+ * Only the model counts as the download: it is the size the reader was told. The reference file and the
+ * runtime arrive beside it and finish first.
+ */
 export function downloadView(loaded: number, total: number): LoadView {
   return {
     kind: 'download',
@@ -16,15 +18,9 @@ export function downloadView(loaded: number, total: number): LoadView {
   };
 }
 
-/**
- * The view after one of Tilawa's progress events. Only the model counts as the download: it is the size
- * the reader was told. The reference file and the runtime arrive beside it and finish first.
- */
-export function nextLoadView(prev: LoadView, p: LoadProgress): LoadView {
-  if (p.stage === 'warmup') return { kind: 'ready-soon' };
-  if (p.stage !== 'model') return prev;
-  if (p.fromCache || p.loaded >= p.total) return { kind: 'ready-soon' };
-  const next = downloadView(p.loaded, p.total);
-  // The model arrives in thousands of small pieces; one render per megabyte is enough.
+/** The view after more bytes. The model arrives in thousands of pieces; one render a megabyte is enough. */
+export function nextLoadView(prev: LoadView, loaded: number, total: number): LoadView {
+  if (loaded >= total) return { kind: 'ready-soon' };
+  const next = downloadView(loaded, total);
   return prev.kind === 'download' && next.kind === 'download' && prev.mb === next.mb ? prev : next;
 }

@@ -1,8 +1,9 @@
 'use client';
 
-import type { Tilawa } from '@tilawa/core';
+import type { ModelStorage, Tilawa } from '@tilawa/core';
 import { type ListenerTier, listenerTier, TIER_BYTES } from './device-tier.ts';
 import { downloadView, type LoadView, nextLoadView } from './load-view.ts';
+import { PartialFile, resumableFetch } from './resumable-fetch.ts';
 
 /**
  * The one on-device listener, shared by Recite, Practise and the mushaf for the whole visit (D-169).
@@ -12,8 +13,8 @@ import { downloadView, type LoadView, nextLoadView } from './load-view.ts';
 
 const ORT_BASE = '/ort/1.30.0/';
 const MODEL_CACHE = 'tilawa-models';
-/** No new bytes for this long means the connection is gone: stop and offer Retry. */
-const STALL_MS = 25_000;
+/** New connections bring nothing either for this long: stop and offer Try again. */
+const STALL_MS = 60_000;
 /**
  * The smallest valid ONNX model (one Identity node). Opening it starts the runtime while the real model
  * is still downloading; Tilawa would start it only afterwards.
@@ -42,6 +43,8 @@ const SERVER_SNAPSHOT: ListenerSnapshot = {
 let snapshot: ListenerSnapshot | null = null;
 let loaded: Promise<Tilawa> | null = null;
 let controller: AbortController | null = null;
+/** The model's bytes so far, kept when a download fails or is cancelled, so the next one carries on. */
+const partialModel = new PartialFile();
 const subscribers = new Set<() => void>();
 
 export function getListenerSnapshot(): ListenerSnapshot {
@@ -83,6 +86,7 @@ export async function checkListenerSaved(): Promise<void> {
 /** Fetches the listener's code ahead of the tap (a hover or focus on a mic button). No model. */
 export function warmListenerCode(): void {
   void import('@tilawa/core/web').catch(() => undefined);
+  void import('@tilawa/core').catch(() => undefined);
 }
 
 async function startRuntime(signal: AbortSignal): Promise<void> {
@@ -104,39 +108,66 @@ async function startRuntime(signal: AbortSignal): Promise<void> {
 }
 
 async function createListener(signal: AbortSignal, alive: () => void): Promise<Tilawa> {
-  const { cacheStorage, createTilawa } = await import('@tilawa/core/web');
+  const [
+    { cacheStorage, createTilawa },
+    { DEFAULTS, fetchModel, MODEL_REGISTRY, ModelIntegrityError, withBase },
+  ] = await Promise.all([import('@tilawa/core/web'), import('@tilawa/core')]);
   const cache = cacheStorage(MODEL_CACHE);
   const { tier } = getListenerSnapshot();
-  const [tilawa] = await Promise.all([
-    createTilawa({
-      tier,
-      telemetry: false,
-      threads: 1,
-      wasmPaths: ORT_BASE,
-      signal,
-      storage: {
-        ...cache,
-        // Saving 68 MB takes up to a second, and a full disk makes it fail. Neither should hold up a
-        // reader whose model is already in memory and checked, so it happens behind the warm-up.
-        put: async (key, bytes) => {
-          void cache
-            .put(key, bytes)
-            .then(() => {
-              if (key.includes(`-${tier}-`)) update({ saved: true });
-            })
-            .catch(() => undefined);
-        },
-      },
-      onProgress: (progress) => {
-        const { view } = getListenerSnapshot();
-        const next = nextLoadView(view, progress);
-        if (next !== view) update({ view: next });
-        alive();
-      },
-    }),
-    startRuntime(signal),
-  ]);
-  return tilawa;
+  const isModel = (key: string) => key.includes(`-${tier}-`);
+  const storage: ModelStorage = {
+    ...cache,
+    // Saving 68 MB takes up to a second, and a full disk makes it fail. Neither should hold up a reader
+    // whose model is already in memory and checked, so it happens behind the warm-up.
+    put: async (key, bytes) => {
+      void cache
+        .put(key, bytes)
+        .then(() => {
+          if (isModel(key)) update({ saved: true });
+        })
+        .catch(() => undefined);
+    },
+  };
+
+  // Tilawa's own download and checks (length, SHA-256), over connections that can be replaced midway.
+  const model = fetchModel({
+    tier,
+    registry: withBase(MODEL_REGISTRY, DEFAULTS.assetBase),
+    storage,
+    fetch: resumableFetch(signal, partialModel),
+    onProgress: (loadedBytes, total) => {
+      const { view } = getListenerSnapshot();
+      const next = nextLoadView(view, loadedBytes, total);
+      if (next !== view) update({ view: next });
+      alive();
+    },
+  }).then((fetched) => {
+    update({ view: { kind: 'ready-soon' } });
+    alive();
+    partialModel.clear();
+    return fetched.bytes;
+  });
+  try {
+    const [tilawa] = await Promise.all([
+      createTilawa({
+        tier,
+        telemetry: false,
+        threads: 1,
+        wasmPaths: ORT_BASE,
+        signal,
+        // Tilawa loads its reference file meanwhile, then finds the model as if it had been saved.
+        storage: { ...storage, get: (key) => (isModel(key) ? model : cache.get(key)) },
+      }),
+      startRuntime(signal),
+    ]);
+    return tilawa;
+  } catch (error) {
+    if (!(error instanceof ModelIntegrityError)) throw error;
+    // Bytes that failed their check are no start for another try. Tilawa's error carries no name, and a
+    // production build renames its class, so it is named here for `classifyReciteError`.
+    partialModel.clear();
+    throw Object.assign(new Error(error.message, { cause: error }), { name: 'ModelIntegrityError' });
+  }
 }
 
 /**
@@ -159,7 +190,10 @@ export function loadListener(): Promise<Tilawa> {
   };
 
   const { saved, tier } = getListenerSnapshot();
-  update({ status: 'loading', view: saved ? { kind: 'ready-soon' } : downloadView(0, TIER_BYTES[tier]) });
+  update({
+    status: 'loading',
+    view: saved ? { kind: 'ready-soon' } : downloadView(partialModel.size, TIER_BYTES[tier]),
+  });
   alive();
 
   const load = createListener(abort.signal, alive).then(

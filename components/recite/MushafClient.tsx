@@ -1079,7 +1079,12 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
               </div>
             ) : null}
           </div>
-          <div className={styles.capsule} data-live={live || undefined} role="toolbar" aria-label={copy.mushafMetaTitle}>
+          <div
+            className={styles.capsule}
+            data-live={live || undefined}
+            role="toolbar"
+            aria-label={copy.mushafMetaTitle}
+          >
             {/* Two equal sides around the mic, so the mic sits under the book's spine. */}
             <div className={styles.capSide} data-side="start">
               <Link href="/recite" className={styles.capBtn} aria-label={copy.mushafBackToReciteAria}>
