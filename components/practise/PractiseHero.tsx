@@ -1,57 +1,47 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { ListenerPanel } from '@/components/recite/ListenerPanel';
-import { Icon } from '@/components/ui/Icon';
-import { fill } from '@/lib/text/template';
+import type { MouseEvent } from 'react';
+import { PRACTISE_TABS, type PractiseTab, practiseTabHref } from '@/lib/recite/range';
 import styles from './PractiseHero.module.css';
 import { usePractise } from './practise-context';
 
-/** The page's title with Continue, the listener getting ready, or how the practice went. */
+const LABELS: Record<PractiseTab, string> = {
+  home: 'tabHome',
+  learn: 'tabLearn',
+  recite: 'tabRecite',
+  test: 'tabTest',
+  progress: 'tabProgress',
+};
+
+/** The page's title, its one line, and the five tabs. Each tab is a link, so it can be shared and Back works. */
 export function PractiseHero() {
-  const p = usePractise();
-  const { copy, result } = p;
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const { copy, tab, onTab, bare } = usePractise();
+  if (bare) return null;
 
-  // A result replaces the screen the reciter was on, so a keyboard or screen reader starts at its title.
-  useEffect(() => {
-    if (result) headingRef.current?.focus({ preventScroll: true });
-  }, [result]);
-
-  if (p.phase !== 'idle') {
-    return (
-      <div className={styles.listener}>
-        <h1 className="visually-hidden">{copy.title}</h1>
-        <ListenerPanel
-          phase={p.phase}
-          error={p.error}
-          copy={copy}
-          level={p.level}
-          startAria={copy.startAria ?? ''}
-          idle={null}
-          listening={null}
-          onStart={p.start}
-          onContinue={p.resume}
-          onStop={p.stop}
-          onDismiss={p.dismiss}
-        />
-      </div>
-    );
-  }
+  const open = (event: MouseEvent, to: PractiseTab) => {
+    // A new tab or window is the browser's own business.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onTab(to);
+  };
 
   return (
     <div className={styles.hero}>
-      <p className={styles.eyebrow}>{result ? result.kicker : copy.eyebrow}</p>
-      <h1 ref={headingRef} tabIndex={-1} className={styles.title}>
-        {result ? result.title : copy.title}
-      </h1>
-      {result ? null : <p className={styles.lead}>{copy.lead}</p>}
-      {p.last && !result ? (
-        <button type="button" className={styles.continue} onClick={p.last.start}>
-          <Icon name="mic" size={16} />
-          <span>{fill(copy.continueLast ?? '', { passage: p.last.label })}</span>
-        </button>
-      ) : null}
+      <h1 className={styles.title}>{copy.title}</h1>
+      <p className={styles.lead}>{copy.lead}</p>
+      <nav className={styles.tabs} aria-label={copy.tabsAria}>
+        {PRACTISE_TABS.map((id) => (
+          <a
+            key={id}
+            href={practiseTabHref(id)}
+            className={styles.tab}
+            aria-current={id === tab ? 'page' : undefined}
+            onClick={(event) => open(event, id)}
+          >
+            {copy[LABELS[id]]}
+          </a>
+        ))}
+      </nav>
     </div>
   );
 }

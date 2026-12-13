@@ -9,6 +9,10 @@ export interface PractiseSurah {
   meaning: string;
   versesCount: number;
   place: 'makkah' | 'madinah';
+  /** First and last mushaf page. */
+  pages: readonly [number, number];
+  /** The surah's own painting and one line, for the story card; null where it has no story to watch. */
+  story: { line: string; image: string; focal: string | null } | null;
 }
 
 export interface PractiseData {

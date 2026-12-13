@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePageParam, parsePractiseParams, practiseHref, resumeAyah } from './range.ts';
+import { parsePageParam, parsePractiseParams, practiseHref, practiseTab, resumeAyah } from './range.ts';
 
 const count = (n: number) => (n === 67 ? 30 : n === 112 ? 4 : undefined);
 
@@ -53,5 +53,14 @@ describe('resumeAyah', () => {
   it('starts at the furthest ayah begun in this part, ignoring other surahs', () => {
     expect(resumeAyah(passage, new Set(['67:2', '67:5', '68:7', '67:12'] as const))).toBe(5);
     expect(resumeAyah(passage, new Set())).toBe(2);
+  });
+});
+
+describe('practiseTab', () => {
+  it('opens the tab asked for, Recite for an older link with a passage, and Home otherwise', () => {
+    expect(practiseTab({ tab: 'learn', surah: '67' })).toBe('learn');
+    expect(practiseTab({ surah: '67', from: '3' })).toBe('recite');
+    expect(practiseTab({ page: '604' })).toBe('recite');
+    expect(practiseTab({ tab: 'nonsense' })).toBe('home');
   });
 });

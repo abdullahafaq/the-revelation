@@ -1,22 +1,17 @@
 'use client';
 
 import { createContext, useContext } from 'react';
-import type { RecitationSnapshot } from '@/lib/recite/recitation';
+import type { PractiseTab } from '@/lib/recite/range';
 
-interface PractiseContextValue extends RecitationSnapshot {
+interface PractiseContextValue {
   copy: Record<string, string>;
-  level: number;
-  /** After a practice: the line and the title that say how it went. */
-  result: { kicker: string; title: string } | null;
-  /** The last passage on this device, for Continue. */
-  last: { label: string; start(): void } | null;
-  start(): void;
-  resume(): void;
-  stop(): void;
-  dismiss(): void;
+  tab: PractiseTab;
+  onTab(tab: PractiseTab): void;
+  /** While the listener gets ready and on the end page, a card lies on the painting in the title's place. */
+  bare: boolean;
 }
 
-/** Joins the hero, which the server renders inside the painting, to the practice around it. */
+/** Joins the hero, which the server renders inside the painting, to the page around it. */
 export const PractiseContext = createContext<PractiseContextValue | null>(null);
 
 export function usePractise(): PractiseContextValue {

@@ -1,7 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useState } from 'react';
-import { AaPanel } from '@/components/reader/AaPanel';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import type { ReaderPrefs } from '@/lib/progress/types';
 import type { ReaderCopy } from '@/lib/reader/types';
@@ -10,20 +9,12 @@ import { formatElapsed } from '@/lib/recite/summary';
 import type { ReciteErrorKind } from '@/lib/recite/types';
 import { fill } from '@/lib/text/template';
 import styles from './RecitationBar.module.css';
+import { RecitationCustomise, type Switch } from './RecitationCustomise';
 
-/** The reader's display copy, so the Aa panel here is the Quran page's own. */
+/** The reader's display copy, for the names of its themes. */
 export interface DisplayCopy {
   surah: ReaderCopy['surah'];
   close: string;
-}
-
-export interface BarTool {
-  id: string;
-  icon: IconName;
-  label: string;
-  /** Set on a tool that is on or off; left out for one that just acts. */
-  pressed?: boolean;
-  onClick(): void;
 }
 
 interface RecitationBarProps {
@@ -31,10 +22,13 @@ interface RecitationBarProps {
   copy: Record<string, string>;
   displayCopy: DisplayCopy;
   prefs: ReaderPrefs;
-  previewWord: string;
   onPrefs(patch: Partial<ReaderPrefs>): void;
-  tools?: readonly BarTool[];
-  progress?: ReactNode;
+  /** The one tool this screen adds before Pause (Peek, Hear it). */
+  tool?: { icon: IconName; label: string; onClick(): void } | null;
+  /** Rows Customise has beside the display settings. */
+  switches?: readonly Switch[];
+  /** The ayah being recited, counted from 1. */
+  place: { n: number; total: number };
   elapsedSeconds: number;
   paused: boolean;
   /** Why the microphone didn't come back, if Continue was tried. */
@@ -46,16 +40,19 @@ interface RecitationBarProps {
   onStop(): void;
 }
 
-/** The floating bar under a recitation: progress above, then display, tools, Pause / Continue and Stop. */
+/**
+ * The floating bar under a recitation, built like Ambient's: the place above it and along its top edge, then
+ * one tool, Pause or Continue, Finish and Customise. Everything else is in the Customise sheet.
+ */
 export function RecitationBar({
   title,
   copy,
   displayCopy,
   prefs,
-  previewWord,
   onPrefs,
-  tools = [],
-  progress,
+  tool = null,
+  switches = [],
+  place,
   elapsedSeconds,
   paused,
   error,
@@ -64,96 +61,105 @@ export function RecitationBar({
   onContinue,
   onStop,
 }: RecitationBarProps) {
-  const [aaOpen, setAaOpen] = useState(false);
+  const [customising, setCustomising] = useState(false);
+  const customiseId = useId();
+  const panel = useRef<HTMLElement>(null);
   const time = formatElapsed(elapsedSeconds);
+  const position = fill(copy.barPlace ?? '', place);
 
-  // Escape with the Aa panel open closes only the panel: caught first, so the session's own Escape
-  // (stop reciting) never sees it.
   useEffect(() => {
-    if (!aaOpen) return;
+    if (!customising) return;
+    // Escape closes the sheet alone: caught first, so the session's own Escape (finish) never sees it.
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
       event.preventDefault();
-      setAaOpen(false);
+      setCustomising(false);
+    };
+    const onPress = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (panel.current?.contains(target) || target?.closest(`[aria-controls="${customiseId}"]`)) return;
+      setCustomising(false);
     };
     window.addEventListener('keydown', onKey, { capture: true });
-    return () => window.removeEventListener('keydown', onKey, { capture: true });
-  }, [aaOpen]);
+    window.addEventListener('pointerdown', onPress);
+    return () => {
+      window.removeEventListener('keydown', onKey, { capture: true });
+      window.removeEventListener('pointerdown', onPress);
+    };
+  }, [customising, customiseId]);
 
   return (
     <>
       <div className={styles.dock}>
         {paused && (error || pausedNote) ? (
-          <p className={styles.paused} role={error ? 'alert' : 'status'}>
-            <strong>{copy.pausedTitle}.</strong> {error ? errorText(error, copy).body : pausedNote}
+          <p className={styles.note} role={error ? 'alert' : 'status'}>
+            {error ? errorText(error, copy).body : pausedNote}
           </p>
         ) : null}
-        <div className={styles.bar} data-paused={paused || undefined}>
-          <div className={styles.progress}>
-            {progress}
-            <span
-              role="timer"
-              className={styles.time}
-              aria-label={fill(copy.capsuleElapsedAria ?? '', { time })}
-            >
-              {time}
-            </span>
+        <p className={styles.position}>
+          {paused && pausedNote ? `${copy.barPaused} · ` : null}
+          {position} ·{' '}
+          <span role="timer" aria-label={fill(copy.capsuleElapsedAria ?? '', { time })}>
+            {time}
+          </span>
+        </p>
+        <div className={styles.bar} role="toolbar" aria-label={title}>
+          <div
+            role="progressbar"
+            aria-label={copy.barProgressAria}
+            aria-valuemin={1}
+            aria-valuemax={place.total}
+            aria-valuenow={place.n}
+            aria-valuetext={position}
+            className={styles.progress}
+          >
+            <div className={styles.reached} style={{ transform: `scaleX(${place.n / place.total})` }} />
           </div>
-          <div className={styles.row} role="toolbar" aria-label={title}>
-            <button
-              type="button"
-              className={styles.tool}
-              data-on={aaOpen || undefined}
-              aria-label={displayCopy.surah.readingSettingsAria}
-              aria-expanded={aaOpen}
-              onClick={() => setAaOpen((open) => !open)}
-            >
-              <Icon name="aa" size={18} />
+          {tool ? (
+            <button type="button" className={styles.tool} aria-label={tool.label} onClick={tool.onClick}>
+              <Icon name={tool.icon} size={17} />
+              <span className={styles.word}>{tool.label}</span>
             </button>
-            {tools.map((tool) => (
-              <button
-                key={tool.id}
-                type="button"
-                className={styles.tool}
-                data-on={tool.pressed || undefined}
-                aria-pressed={tool.pressed}
-                aria-label={tool.label}
-                onClick={tool.onClick}
-              >
-                <Icon name={tool.icon} size={18} />
-                <span className={styles.label}>{tool.label}</span>
-              </button>
-            ))}
-            <span className={styles.gap} />
-            {/* One button that changes its job, so keyboard focus stays on it through pause and continue. */}
-            <button
-              type="button"
-              className={styles.pause}
-              data-paused={paused || undefined}
-              aria-label={paused ? copy.continueAria : copy.capsulePause}
-              onClick={paused ? onContinue : onPause}
-            >
-              <Icon name={paused ? 'play' : 'pause'} size={16} />
-              <span className={styles.pauseLabel}>{paused ? copy.pausedContinue : copy.capsulePause}</span>
-            </button>
-            <button type="button" className={styles.stop} onClick={onStop}>
-              {copy.capsuleStop}
-            </button>
-          </div>
+          ) : null}
+          {/* One button that changes its job, so keyboard focus stays on it through pause and continue. */}
+          <button
+            type="button"
+            className={styles.play}
+            aria-label={paused ? copy.continueAria : copy.capsulePause}
+            onClick={paused ? onContinue : onPause}
+          >
+            <Icon name={paused ? 'play' : 'pause'} size={20} />
+          </button>
+          <button type="button" className={styles.tool} aria-label={copy.barFinish} onClick={onStop}>
+            <Icon name="stop" size={17} />
+            <span className={styles.word}>{copy.barFinish}</span>
+          </button>
+          <span className={styles.divider} aria-hidden="true" />
+          <button
+            type="button"
+            className={styles.tool}
+            aria-label={copy.barCustomise}
+            aria-expanded={customising}
+            aria-controls={customiseId}
+            onClick={() => setCustomising((open) => !open)}
+          >
+            <Icon name="sliders" size={17} />
+            <span className={styles.word}>{copy.barCustomise}</span>
+          </button>
         </div>
       </div>
 
-      {aaOpen ? (
-        <AaPanel
-          t={displayCopy.surah}
+      {customising ? (
+        <RecitationCustomise
+          id={customiseId}
+          copy={copy}
+          displayCopy={displayCopy}
           prefs={prefs}
-          previewWord={previewWord}
-          hideMode
-          className={styles.aa}
-          closeLabel={displayCopy.close}
-          onChange={onPrefs}
-          onClose={() => setAaOpen(false)}
+          onPrefs={onPrefs}
+          switches={switches}
+          panelRef={panel}
+          onClose={() => setCustomising(false)}
         />
       ) : null}
     </>

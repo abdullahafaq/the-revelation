@@ -7,7 +7,15 @@ import { type DisplayCopy, RecitationBar } from '@/components/recite/RecitationB
 import { RecitedVerses } from '@/components/recite/RecitedVerses';
 import styles from '@/components/recite/SessionScreen.module.css';
 import { type LearnStep, learnSteps } from '@/lib/recite/learn';
-import { type AyahKey, ayahKey, ayahsOf, type Passage, passageOfAyahs } from '@/lib/recite/passage';
+import {
+  type AyahKey,
+  ayahKey,
+  ayahsOf,
+  countAyahs,
+  type Passage,
+  passageOfAyahs,
+  placeInPassage,
+} from '@/lib/recite/passage';
 import { passageLabel } from '@/lib/recite/passage-label';
 import type { PractisePrefs } from '@/lib/recite/practise-store';
 import type { PractiseData } from '@/lib/recite/practise-types';
@@ -18,7 +26,6 @@ import type { PractiseRun } from '@/lib/recite/use-practise-run';
 import { useSurahVerses } from '@/lib/recite/use-surah-verses';
 import { useFocusedScreen } from '@/lib/ui/use-focused-screen';
 import learn from './LearnSession.module.css';
-import { PassageProgress } from './PassageProgress';
 
 interface LearnSessionProps {
   data: PractiseData;
@@ -27,8 +34,12 @@ interface LearnSessionProps {
   /** Called by the run when the last word of a step has been heard. */
   heard: RefObject<() => void>;
   passage: Passage;
+  /** Verses of the whole passage before this part of it, when Continue picked it up in the middle. */
+  before: number;
   prefs: PractisePrefs;
   onHideTranslation(hide: boolean): void;
+  /** The verse reached, counted through the whole passage, so it can be picked up again. */
+  onPlace(place: number): void;
   /** The ayahs said from memory, when the steps run out or the reader stops. */
   onFinish(learnt: ReadonlySet<AyahKey>): void;
 }
@@ -46,8 +57,10 @@ export function LearnSession({
   run,
   heard,
   passage,
+  before,
   prefs,
   onHideTranslation,
+  onPlace,
   onFinish,
 }: LearnSessionProps) {
   const { copy, surahs } = data;
@@ -135,6 +148,11 @@ export function LearnSession({
   const hiding = step.kind === 'say' && step.prompt !== 'text';
   useEffect(() => setHiding(hiding), [setHiding, hiding]);
 
+  const place = before + (first ? (placeInPassage(passage, last ?? first) ?? 1) : 1);
+  const placed = useRef(onPlace);
+  placed.current = onPlace;
+  useEffect(() => placed.current(place), [place]);
+
   if (!surah || !first) return null;
 
   const heading = listening
@@ -144,7 +162,6 @@ export function LearnSession({
       : { text: copy.learnText, 'first-word': copy.learnFirst, memory: copy.learnMemory }[step.prompt];
   const waiting = !listening && run.phase !== 'listening';
   const playing = audio.status === 'playing' || audio.status === 'loading';
-  const ayahs = ayahsOf(passage).map(ayahKey);
   const nameOf = (n: number) => surahs.find((s) => s.number === n)?.name;
 
   return (
@@ -207,17 +224,10 @@ export function LearnSession({
                     {copy.learnPlayAgain}
                   </button>
                 )
-              ) : (
-                <>
-                  <button type="button" className={learn.action} onClick={hearAgain}>
-                    {copy.learnHear}
-                  </button>
-                  {waiting ? null : (
-                    <button type="button" className={learn.action} onClick={sayAgain}>
-                      {copy.learnAgain}
-                    </button>
-                  )}
-                </>
+              ) : waiting ? null : (
+                <button type="button" className={learn.action} onClick={sayAgain}>
+                  {copy.learnAgain}
+                </button>
               )}
               <button type="button" className={learn.action} onClick={() => goTo(index + 1)}>
                 {copy.learnSkip}
@@ -232,24 +242,19 @@ export function LearnSession({
         copy={copy}
         displayCopy={displayCopy}
         prefs={readerPrefs}
-        previewWord={verses[0]?.words[0]?.text ?? ''}
         onPrefs={display.updatePrefs}
-        tools={[
+        tool={listening ? null : { icon: 'sound', label: copy.toolHear ?? '', onClick: hearAgain }}
+        switches={[
           {
             id: 'translation',
-            icon: 'verbatim',
-            label: copy.toolTranslation ?? '',
-            pressed: !prefs.hideTranslation,
-            onClick: () => onHideTranslation(!prefs.hideTranslation),
+            label: copy.translationRow ?? '',
+            on: copy.rowShown ?? '',
+            off: copy.rowHidden ?? '',
+            value: !prefs.hideTranslation,
+            onChange: (show) => onHideTranslation(!show),
           },
         ]}
-        progress={
-          <PassageProgress
-            copy={copy}
-            finished={ayahs.map((key) => learnt.has(key))}
-            place={ayahs.indexOf(ayahKey(last ?? first)) + 1}
-          />
-        }
+        place={{ n: place, total: before + countAyahs(passage) }}
         elapsedSeconds={run.elapsedSeconds}
         paused={listening ? !playing : waiting}
         error={run.error}

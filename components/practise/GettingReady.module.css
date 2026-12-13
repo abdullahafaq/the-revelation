@@ -1,0 +1,15 @@
+.wait {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 620px);
+  margin: 0 auto;
+}
+
+/* The listener's panel is made for a painting; on ivory it speaks in ink. */
+.card {
+  --on-art: var(--ink);
+  --recite-quiet-bg: var(--chip);
+  --glass-pill-edge-on-art: transparent;
+  --recite-progress-track: var(--chip);
+  padding: var(--space-9) var(--space-6) var(--space-5);
+}

@@ -4,7 +4,7 @@ import { clearWelcomed } from '../onboarding/welcomed.ts';
 import { MUSHAF_BACKDROP_KEY } from '../recite/mushaf-backdrop.ts';
 import { MUSHAF_LAST_PAGE_KEY } from '../recite/mushaf-page-store.ts';
 import { PRACTICE_LOG_KEY } from '../recite/practice-log.ts';
-import { PRACTISE_LAST_KEY, PRACTISE_PREFS_KEY } from '../recite/practise-store.ts';
+import { PRACTISE_DAYS_KEY, PRACTISE_LAST_KEY, PRACTISE_PREFS_KEY } from '../recite/practise-store.ts';
 import { PROGRESS_KEYS } from './keys.ts';
 import type { Goal, Note, ProgressStore, ReaderPrefs, ReadingSession } from './types.ts';
 
@@ -130,6 +130,7 @@ const RECITE_KEYS = [
   PRACTICE_LOG_KEY,
   PRACTISE_LAST_KEY,
   PRACTISE_PREFS_KEY,
+  PRACTISE_DAYS_KEY,
   MUSHAF_LAST_PAGE_KEY,
   MUSHAF_BACKDROP_KEY,
 ];

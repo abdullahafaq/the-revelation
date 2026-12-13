@@ -13,7 +13,8 @@ describe('practiseResult', () => {
     passage,
     finished: keys('111:4', '111:5', '112:1', '112:2'),
     hesitated: keys('111:5', '112:1'),
-    slips: new Map<AyahKey, string>([['112:1', 'omitted_word']]),
+    slips: new Map<AyahKey, string[]>([['112:1', ['omitted_word', 'wrong_word']]]),
+    heard: true,
     elapsedSeconds: 41.6,
   });
 
@@ -36,8 +37,18 @@ describe('practiseResult', () => {
 
   it('splits by surah for the log', () => {
     expect(resultBySurah(result)).toEqual([
-      { surah: 111, clean: true, slipKeys: [], cleanKeys: ['111:4'] },
-      { surah: 112, clean: false, slipKeys: ['112:1'], cleanKeys: ['112:2'] },
+      {
+        surah: 111,
+        clean: true,
+        slipKeys: [],
+        detail: { clean: ['111:4'], paused: ['111:5'], slipped: {} },
+      },
+      {
+        surah: 112,
+        clean: false,
+        slipKeys: ['112:1'],
+        detail: { clean: ['112:2'], paused: [], slipped: { '112:1': { words: 2, skipped: false } } },
+      },
     ]);
   });
 });

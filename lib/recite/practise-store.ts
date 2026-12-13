@@ -1,9 +1,12 @@
 import { z } from 'zod';
-import type { Passage } from './passage.ts';
+import { localDay } from '../profile/overview.ts';
 
-/** On this device only: the last passage practised, and how the reader likes to practise. */
+/** On this device only: the last passage practised, how the reader likes to practise, and the days. */
 export const PRACTISE_LAST_KEY = 'rv:v1:practise-last';
 export const PRACTISE_PREFS_KEY = 'rv:v1:practise-prefs';
+export const PRACTISE_DAYS_KEY = 'rv:v1:practise-days';
+
+export type PractiseMethod = 'memory' | 'learn' | 'test';
 
 const passageSchema = z
   .array(
@@ -15,18 +18,26 @@ const passageSchema = z
   )
   .min(1);
 
+const lastSchema = z.object({
+  passage: passageSchema.readonly(),
+  method: z.enum(['memory', 'learn', 'test']),
+  /** The furthest ayah reached, counted from 1 through the passage. */
+  reached: z.int().positive(),
+  /** Whether it was recited to its end. */
+  done: z.boolean(),
+});
+
+export type LastPractice = z.infer<typeof lastSchema>;
+
 const prefsSchema = z.object({
-  method: z.enum(['memory', 'learn', 'test']).catch('memory'),
   visibility: z.enum(['hide', 'first', 'show']).catch('hide'),
   repeats: z.union([z.literal(1), z.literal(3), z.literal(5)]).catch(3),
   hideTranslation: z.boolean().catch(false),
 });
 
 export type PractisePrefs = z.infer<typeof prefsSchema>;
-export type PractiseMethod = PractisePrefs['method'];
 
 export const DEFAULT_PRACTISE_PREFS: PractisePrefs = {
-  method: 'memory',
   visibility: 'hide',
   repeats: 3,
   hideTranslation: false,
@@ -56,13 +67,17 @@ function write(storage: Storage | null, key: string, value: unknown): void {
   }
 }
 
-export function readLastPassage(storage = browserStorage()): Passage | null {
-  const parsed = passageSchema.safeParse(read(storage, PRACTISE_LAST_KEY));
-  return parsed.success ? parsed.data : null;
+export function readLastPractice(storage = browserStorage()): LastPractice | null {
+  const raw = read(storage, PRACTISE_LAST_KEY);
+  const parsed = lastSchema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  // Before D-170's redesign only the passage was kept.
+  const passage = passageSchema.safeParse(raw);
+  return passage.success ? { passage: passage.data, method: 'memory', reached: 1, done: false } : null;
 }
 
-export function writeLastPassage(passage: Passage, storage = browserStorage()): void {
-  write(storage, PRACTISE_LAST_KEY, passage);
+export function writeLastPractice(last: LastPractice, storage = browserStorage()): void {
+  write(storage, PRACTISE_LAST_KEY, last);
 }
 
 export function readPractisePrefs(storage = browserStorage()): PractisePrefs {
@@ -72,4 +87,40 @@ export function readPractisePrefs(storage = browserStorage()): PractisePrefs {
 
 export function writePractisePrefs(prefs: PractisePrefs, storage = browserStorage()): void {
   write(storage, PRACTISE_PREFS_KEY, prefs);
+}
+
+/** Verses recited on each day practised, by the device's own date. */
+export type PractiseDays = Readonly<Record<string, number>>;
+
+const daysSchema = z.record(z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.int().min(0));
+const DAYS_KEPT = 60;
+
+export function readPractiseDays(storage = browserStorage()): PractiseDays {
+  const parsed = daysSchema.safeParse(read(storage, PRACTISE_DAYS_KEY));
+  return parsed.success ? parsed.data : {};
+}
+
+export function addPractiseDay(verses: number, now = new Date(), storage = browserStorage()): PractiseDays {
+  const days = readPractiseDays(storage);
+  const today = localDay(now);
+  const next = Object.fromEntries(
+    Object.entries({ ...days, [today]: (days[today] ?? 0) + verses })
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-DAYS_KEPT),
+  );
+  write(storage, PRACTISE_DAYS_KEY, next);
+  return next;
+}
+
+/** This week, Monday first: which days were practised, and the verses recited in all. */
+export function practiseWeek(days: PractiseDays, now = new Date()): { practised: boolean[]; verses: number } {
+  const sinceMonday = (now.getDay() + 6) % 7;
+  const week = Array.from(
+    { length: 7 },
+    (_, i) => days[localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - sinceMonday + i))],
+  );
+  return {
+    practised: week.map((verses) => verses !== undefined),
+    verses: week.reduce<number>((sum, verses) => sum + (verses ?? 0), 0),
+  };
 }

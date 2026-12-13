@@ -57,7 +57,7 @@ export default async function PractisePage({
         initialPassage={passage}
         initialPage={passage ? null : parsePageParam(params, MUSHAF_PAGES)}
         hero={
-          <PaintedHero imageKey={getPractiseContent().hero} size="practise" pad="snug" priority>
+          <PaintedHero imageKey={getPractiseContent().hero} size="practise" pad="short" priority>
             <PractiseHero />
           </PaintedHero>
         }

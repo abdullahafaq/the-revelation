@@ -1592,18 +1592,20 @@
   --recite-pill-ring: rgb(217 164 65 / 0.48);
   --recite-pill-solid: var(--gold-400);
   --recite-pill-solid-ink: var(--navy-900);
-  /* Practise toolbar: over the page, under the Aa panel's scrim (24) and level with the nav. */
+  /* Practise toolbar: over the page, level with the nav. */
   --z-recite-capsule: 20;
-  /* Room the Aa panel leaves above the Practise toolbar on desktop. */
-  --recite-aa-gap: 112px;
-  /* The floating bar under a recitation: wide enough that its two rows line up. */
-  --recite-bar-min: 460px;
+  /* The floating bar under a recitation: its gold line's track, and its buttons at rest and on. */
+  --recite-bar-track: rgb(255 253 248 / 0.16);
+  --recite-bar-tool: rgb(255 253 248 / 0.09);
+  --recite-bar-tool-on: rgb(255 253 248 / 0.18);
   --recite-bar-room: 180px;
   /* Room under the microphone for the longest of its states. */
   --recite-words-h: 148px;
   --recite-quiet-bg: rgb(14 16 36 / 0.62);
   /* A chosen passage, surah or method. */
   --practise-chosen: #fbf1da;
+  --practise-story-shade: linear-gradient(90deg, rgb(14 16 36 / 0.88), rgb(14 16 36 / 0.6));
+  --radius-story-card: 20px;
   --recite-pill-shadow: 0 2px 14px rgb(217 164 65 / 0.34);
   --recite-progress-track: rgb(245 239 228 / 0.22);
   --recite-progress-fill: var(--gold-400);

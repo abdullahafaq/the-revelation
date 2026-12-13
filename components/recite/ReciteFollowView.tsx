@@ -1,6 +1,7 @@
 'use client';
 
 import readerStyles from '@/components/reader/Reader.module.css';
+import { surahNameFont } from '@/components/ui/surah-name-font';
 import type { Verse } from '@/lib/qf/types';
 import type { ReciteSessionState } from '@/lib/recite/state';
 import type { ReciteErrorKind, ReciteSurahMeta } from '@/lib/recite/types';
@@ -55,7 +56,7 @@ export function ReciteFollowView({
               <p className={styles.kicker}>{copy.privacyLine}</p>
               <h1 className={styles.title}>{surah.name}</h1>
             </div>
-            <span lang="ar" dir="rtl" className={styles.arabicName}>
+            <span lang="ar" dir="rtl" className={`${surahNameFont.variable} ${styles.arabicName}`}>
               {surah.nameArabic}
             </span>
           </header>
@@ -78,8 +79,11 @@ export function ReciteFollowView({
         copy={copy}
         displayCopy={displayCopy}
         prefs={prefs}
-        previewWord={verses[0]?.words[0]?.text ?? ''}
         onPrefs={updatePrefs}
+        place={{
+          n: session.activeWord?.surah === surah.number ? session.activeWord.ayah : (verses[0]?.number ?? 1),
+          total: surah.versesCount,
+        }}
         elapsedSeconds={elapsedSeconds}
         paused={paused}
         error={error}

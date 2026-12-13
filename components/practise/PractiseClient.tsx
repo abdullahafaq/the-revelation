@@ -1,61 +1,87 @@
 'use client';
 
-import Link from 'next/link';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { DownloadNotice } from '@/components/recite/ListenerOrb';
+import { useSearchParams } from 'next/navigation';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AmbientStory } from '@/components/ambient/AmbientStory';
 import type { DisplayCopy } from '@/components/recite/RecitationBar';
-import { WaitReel } from '@/components/recite/WaitReel';
-import { Icon } from '@/components/ui/Icon';
+import { surahNameFont } from '@/components/ui/surah-name-font';
+import { useToast } from '@/components/ui/Toast';
+import { useSurahStory } from '@/lib/reader/use-surah-story';
 import { learnSteps } from '@/lib/recite/learn';
-import { warmListenerCode } from '@/lib/recite/listener';
 import {
   type AyahKey,
   ayahKey,
   ayahsOf,
   countAyahs,
   isValidPassage,
-  mushafHref,
   type Passage,
   passageOfAyahs,
   pickTestStart,
   sliceAyahs,
 } from '@/lib/recite/passage';
+import { choiceOfPassage, type PassageChoice, passageOfChoice } from '@/lib/recite/passage-choice';
 import { passageLabel } from '@/lib/recite/passage-label';
 import {
-  outstandingSlips,
   type PracticeLog,
   readPracticeLog,
   recordPracticeRun,
+  versesToGoOver,
 } from '@/lib/recite/practice-log';
 import { type PractiseResult, resultBySurah } from '@/lib/recite/practise-result';
 import {
+  addPractiseDay,
   DEFAULT_PRACTISE_PREFS,
+  type LastPractice,
+  type PractiseDays,
+  type PractiseMethod,
   type PractisePrefs,
-  readLastPassage,
+  readLastPractice,
+  readPractiseDays,
   readPractisePrefs,
-  writeLastPassage,
+  writeLastPractice,
   writePractisePrefs,
 } from '@/lib/recite/practise-store';
 import type { PractiseData } from '@/lib/recite/practise-types';
+import { type PractiseTab, practiseTab, practiseTabHref } from '@/lib/recite/range';
+import { usePagePassage } from '@/lib/recite/use-page-passage';
 import { usePractiseRun } from '@/lib/recite/use-practise-run';
 import { useListener } from '@/lib/recite/use-recitation-session';
 import { fill } from '@/lib/text/template';
+import { EndCard, EndPage } from './EndPage';
+import { GettingReady } from './GettingReady';
 import { LearnSession } from './LearnSession';
-import { MethodChoice } from './MethodChoice';
-import { PassageChooser } from './PassageChooser';
+import { PassagePanel } from './PassagePanel';
 import styles from './PractiseClient.module.css';
+import { PractiseHome } from './PractiseHome';
+import { PractiseProgress } from './PractiseProgress';
 import { PractiseSession, type Prompt } from './PractiseSession';
-import { PractiseSummary } from './PractiseSummary';
+import { PractiseSkeleton } from './PractiseSkeleton';
 import { PractiseContext } from './practise-context';
+import { StoryCard } from './StoryCard';
 
 /** The surah chosen until the reader chooses: Al-Mulk, the one many people learn first. */
 const FIRST_SURAH = 67;
 
+const METHOD_OF: Partial<Record<PractiseTab, PractiseMethod>> = {
+  learn: 'learn',
+  recite: 'memory',
+  test: 'test',
+};
+
+/** Where in the whole passage a session began, and whether Home should offer to pick it up again. */
+interface Sitting {
+  passage: Passage;
+  whole: Passage;
+  before: number;
+  method: PractiseMethod;
+  remembered: boolean;
+}
+
 type Screen =
-  | { kind: 'home' }
-  | { kind: 'reciting'; passage: Passage; prompt: Prompt; test: boolean }
-  | { kind: 'learning'; passage: Passage }
-  | { kind: 'result'; result: PractiseResult; test: boolean }
+  | { kind: 'browse' }
+  | ({ kind: 'reciting'; prompt: Prompt } & Sitting)
+  | ({ kind: 'learning' } & Sitting)
+  | { kind: 'result'; result: PractiseResult; method: PractiseMethod; whole: Passage }
   | { kind: 'learnt'; passage: Passage; count: number };
 
 interface PractiseClientProps {
@@ -67,7 +93,7 @@ interface PractiseClientProps {
   hero: ReactNode;
 }
 
-/** /recite/practise: choose a passage and a way to practise it, recite, and see how it went. */
+/** /recite/practise: five tabs, one job each, then the recitation and how it went. */
 export function PractiseClient({
   data,
   displayCopy,
@@ -85,23 +111,43 @@ export function PractiseClient({
   }, [surahs]);
   const label = (passage: Passage) => passageLabel(passage, nameOf, copy);
 
-  const [screen, setScreen] = useState<Screen>({ kind: 'home' });
-  const [chosen, setChosen] = useState<Passage>(
-    () => initialPassage ?? [{ surah: FIRST_SURAH, fromAyah: 1, toAyah: counts.get(FIRST_SURAH) ?? 1 }],
+  const params = useSearchParams();
+  const tab = practiseTab(Object.fromEntries(params));
+  const method = METHOD_OF[tab] ?? 'memory';
+
+  const [screen, setScreen] = useState<Screen>({ kind: 'browse' });
+  const [choice, setChoice] = useState<PassageChoice>(() =>
+    initialPage !== null
+      ? { by: 'page', from: initialPage, to: initialPage }
+      : ((initialPassage && choiceOfPassage(initialPassage, data)) ?? {
+          by: 'surah',
+          surah: FIRST_SURAH,
+          from: 1,
+          to: counts.get(FIRST_SURAH) ?? 1,
+        }),
   );
+  const pages = usePagePassage(choice.by === 'page' ? choice : null, surahs);
+  const chosen = useMemo(() => passageOfChoice(choice, data), [choice, data]) ?? pages.passage;
+
   const [prefs, setPrefs] = useState<PractisePrefs>(DEFAULT_PRACTISE_PREFS);
   const [log, setLog] = useState<PracticeLog>({});
-  const [last, setLast] = useState<Passage | null>(null);
+  const [last, setLast] = useState<LastPractice | null>(null);
+  const [days, setDays] = useState<PractiseDays>({});
+  /** This device's history is known: the server can't have it, so Home waits for it. */
+  const [ready, setReady] = useState(false);
+  const toGoOver = useMemo(() => versesToGoOver(log), [log]);
+  const toGoOverKeys = useMemo(() => new Set<string>(toGoOver.map((v) => v.key)), [toGoOver]);
   const testStart = useRef<number | null>(null);
   const heardStep = useRef<() => void>(() => undefined);
   const { view } = useListener();
 
-  // This device's history and choices, after hydration: the server can't know them.
   useEffect(() => {
     setPrefs(readPractisePrefs());
     setLog(readPracticeLog());
-    const saved = readLastPassage();
-    if (saved && isValidPassage(saved, (s) => counts.get(s))) setLast(saved);
+    setDays(readPractiseDays());
+    const saved = readLastPractice();
+    if (saved && isValidPassage(saved.passage, (s) => counts.get(s))) setLast(saved);
+    setReady(true);
   }, [counts]);
 
   const updatePrefs = (patch: Partial<PractisePrefs>) => {
@@ -121,69 +167,131 @@ export function PractiseClient({
     setScreen(next);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
+  const goTo = (to: PractiseTab) => {
+    if (to !== tab) window.history.pushState(null, '', practiseTabHref(to));
+    setScreen({ kind: 'browse' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  // Back from the end page shows the tab it goes back to, not the end page over it.
+  const shownTab = useRef(tab);
+  useEffect(() => {
+    if (shownTab.current === tab) return;
+    shownTab.current = tab;
+    setScreen((was) => (was.kind === 'result' || was.kind === 'learnt' ? { kind: 'browse' } : was));
+  }, [tab]);
+
+  const remember = useCallback((next: LastPractice) => {
+    writeLastPractice(next);
+    setLast(next);
+  }, []);
+  const notePlace = (place: number) => {
+    if ((screen.kind !== 'reciting' && screen.kind !== 'learning') || !screen.remembered) return;
+    remember({ passage: screen.whole, method: screen.method, reached: place, done: false });
+  };
 
   const finish = async () => {
     if (screen.kind !== 'reciting') return;
     const result = await run.stop();
     let next = log;
-    for (const { surah, clean, slipKeys, cleanKeys } of resultBySurah(result)) {
-      next = recordPracticeRun(surah, clean, undefined, undefined, slipKeys, cleanKeys);
+    for (const { surah, clean, slipKeys, detail } of resultBySurah(result)) {
+      next = recordPracticeRun(surah, clean, undefined, undefined, slipKeys, detail);
     }
     setLog(next);
-    open({ kind: 'result', result, test: screen.test });
+    if (result.finished > 0) setDays(addPractiseDay(result.finished));
+    if (screen.remembered && result.ayahs.at(-1)?.outcome !== 'open') {
+      remember({
+        passage: screen.whole,
+        method: screen.method,
+        reached: countAyahs(screen.whole),
+        done: true,
+      });
+    }
+    open({ kind: 'result', result, method: screen.method, whole: screen.whole });
   };
 
   /** Every start below is called in the tap, and asks for the microphone first (D-125). */
-  const recite = (passage: Passage, prompt: Prompt, test = false) => {
+  const recite = (passage: Passage, rest: Partial<Sitting> = {}) => {
     run.begin(passage);
-    open({ kind: 'reciting', passage, prompt, test });
-  };
-  const remember = (passage: Passage) => {
-    writeLastPassage(passage);
-    setLast(passage);
-    setChosen(passage);
-  };
-  const reciteFromMemory = (passage: Passage) => {
-    recite(passage, {
-      kind: 'visibility',
-      mode: prefs.method === 'memory' ? prefs.visibility : DEFAULT_PRACTISE_PREFS.visibility,
+    open({
+      kind: 'reciting',
+      prompt: { kind: 'visibility', mode: prefs.visibility },
+      passage,
+      whole: passage,
+      before: 0,
+      method: 'memory',
+      remembered: false,
+      ...rest,
     });
   };
-  const test = (passage: Passage) => {
-    const start = pickTestStart(passage, data.testAyahs, testStart.current);
-    const question = sliceAyahs(passage, start, data.testAyahs);
+  const test = (whole: Passage) => {
+    const start = pickTestStart(whole, data.testAyahs, testStart.current);
+    const question = sliceAyahs(whole, start, data.testAyahs);
     const [first] = question;
     if (!first) return;
     testStart.current = start;
-    recite(
-      question,
-      { kind: 'opening', surah: first.surah, ayah: first.fromAyah, words: data.testWordsShown },
-      true,
-    );
+    remember({ passage: whole, method: 'test', reached: 1, done: false });
+    run.begin(question);
+    open({
+      kind: 'reciting',
+      prompt: { kind: 'opening', surah: first.surah, ayah: first.fromAyah, words: data.testWordsShown },
+      passage: question,
+      whole,
+      before: 0,
+      method: 'test',
+      remembered: false,
+    });
   };
-  const learn = (passage: Passage) => {
+  const learn = (passage: Passage, whole: Passage, before: number) => {
     const firstSay = learnSteps(ayahsOf(passage).slice(0, 1)).find((step) => step.kind === 'say');
     if (!firstSay) return;
     run.begin(passageOfAyahs(firstSay.ayahs.map(ayahKey)));
     // The reciter goes first, so the microphone is released again at once: the tap has asked for it.
     run.pause();
-    open({ kind: 'learning', passage });
+    open({ kind: 'learning', passage, whole, before, method: 'learn', remembered: true });
+  };
+  /** Starts a passage, from its first verse or from the one reached last time. */
+  const start = (way: PractiseMethod, whole: Passage, from = 1) => {
+    if (way === 'test') return test(whole);
+    const before = Math.min(from, countAyahs(whole)) - 1;
+    const passage = before > 0 ? sliceAyahs(whole, before, countAyahs(whole) - before) : whole;
+    remember({ passage: whole, method: way, reached: before + 1, done: false });
+    if (way === 'learn') learn(passage, whole, before);
+    else recite(passage, { whole, before, remembered: true });
   };
 
-  const start = (passage: Passage = chosen) => {
-    remember(passage);
-    if (prefs.method === 'learn') learn(passage);
-    else if (prefs.method === 'test') test(passage);
-    else reciteFromMemory(passage);
-  };
-  const home = () => {
+  const browse = () => {
     run.abandon();
-    open({ kind: 'home' });
+    open({ kind: 'browse' });
   };
   const cancel = () => {
     void run.stop();
-    open({ kind: 'home' });
+    open({ kind: 'browse' });
   };
+
+  // The story opens only when tapped, and closing it leaves everything as it was.
+  const { loading: storyLoading, shown: storyShown, open: loadStory, close: closeStory } = useSurahStory();
+  const storyButton = useRef<HTMLElement | null>(null);
+  const toast = useToast();
+  const [announcement, setAnnouncement] = useState('');
+  const story = {
+    loading: storyLoading,
+    open: (surah: number, button: HTMLElement) => {
+      storyButton.current = button;
+      setAnnouncement(fill(copy.storyLoading ?? '', { surah: nameOf(surah) ?? '' }));
+      void loadStory(surah).then((went) => {
+        if (went === 'dropped') return;
+        setAnnouncement('');
+        if (went === 'failed') toast({ message: copy.storyError ?? '' });
+      });
+    },
+  };
+  const leaveStory = () => {
+    closeStory();
+    requestAnimationFrame(() => storyButton.current?.focus({ preventScroll: true }));
+  };
+  const storyCard = (passage: Passage) => (
+    <StoryCard copy={copy} surah={surahs.find((s) => s.number === passage[0]?.surah)} story={story} />
+  );
 
   // Keyboard: Space pauses and continues, Escape stops.
   const keys = useRef<(event: KeyboardEvent) => void>(() => undefined);
@@ -215,10 +323,21 @@ export function PractiseClient({
         run={run}
         heard={heardStep}
         passage={screen.passage}
+        before={screen.before}
         prefs={prefs}
         onHideTranslation={(hideTranslation) => updatePrefs({ hideTranslation })}
+        onPlace={notePlace}
         onFinish={(learnt: ReadonlySet<AyahKey>) => {
           run.abandon();
+          const total = countAyahs(screen.passage);
+          if (learnt.size > 0) setDays(addPractiseDay(learnt.size));
+          if (learnt.size === total)
+            remember({
+              passage: screen.whole,
+              method: 'learn',
+              reached: countAyahs(screen.whole),
+              done: true,
+            });
           open({ kind: 'learnt', passage: screen.passage, count: learnt.size });
         }}
       />
@@ -231,185 +350,152 @@ export function PractiseClient({
         displayCopy={displayCopy}
         run={run}
         passage={screen.passage}
+        before={screen.before}
         prompt={screen.prompt}
         hideTranslation={prefs.hideTranslation}
         onHideTranslation={(hideTranslation) => updatePrefs({ hideTranslation })}
+        onPlace={notePlace}
         onStop={() => void finish()}
       />
     );
   }
 
-  const slips = outstandingSlips(log);
-  const [firstAyah] = ayahsOf(chosen.slice(0, 1));
   const busy = run.phase !== 'idle';
+  const openIn = (to: PractiseTab, passage: Passage) => {
+    const next = choiceOfPassage(passage, data);
+    if (next) setChoice(next);
+    goTo(to);
+  };
 
-  const outcome = (): { kicker: string; title: string } | null => {
-    if (screen.kind === 'learnt') {
-      const total = countAyahs(screen.passage);
-      return {
-        kicker: fill(copy.resultKicker ?? '', { passage: label(screen.passage) }),
-        title:
-          (screen.count === total ? copy.learnDoneTitle : undefined) ??
-          fill(copy.learnDoneSome ?? '', { n: screen.count, total }),
-      };
+  const body = () => {
+    if (busy) {
+      return (
+        <GettingReady
+          data={data}
+          run={run}
+          downloading={view.kind === 'download'}
+          onStart={() => {
+            if (screen.kind === 'learning') learn(screen.passage, screen.whole, screen.before);
+            else if (screen.kind === 'reciting') {
+              run.begin(screen.passage);
+            }
+          }}
+          onStop={cancel}
+          onDismiss={browse}
+        />
+      );
     }
-    if (screen.kind !== 'result') return null;
-    const { result } = screen;
-    const total = result.ayahs.length;
-    return {
-      kicker: fill(copy.resultKicker ?? '', { passage: label(result.passage) }),
-      title:
-        (result.finished === 0 && result.slips.length === 0
-          ? copy.resultNothing
-          : result.clean === total
-            ? copy.resultClean
-            : undefined) ?? fill(copy.resultOutcome ?? '', { n: result.clean, total }),
-    };
+    if (screen.kind === 'result') {
+      const { result, whole } = screen;
+      return (
+        <EndPage
+          result={result}
+          label={label(result.passage)}
+          test={screen.method === 'test'}
+          copy={copy}
+          onPractise={(verses) => recite(passageOfAyahs(verses.map((v) => v.key)))}
+          onAgain={() => (screen.method === 'test' ? test(whole) : recite(result.passage))}
+          onChoose={browse}
+          after={storyCard(result.passage)}
+        />
+      );
+    }
+    if (screen.kind === 'learnt') {
+      const { passage, count } = screen;
+      const total = countAyahs(passage);
+      return (
+        <EndCard
+          kicker={label(passage)}
+          title={
+            (count === total
+              ? copy.learnDoneTitle
+              : count === 0
+                ? copy.learnDoneNone
+                : fill(copy.learnDoneSome ?? '', { n: count, total })) ?? ''
+          }
+          line={count === 0 ? copy.learnDoneNoneLine : undefined}
+          action={{ label: copy.learnRecite ?? '', onClick: () => start('memory', passage) }}
+          choose={{ label: copy.chooseAnother ?? '', onClick: browse }}
+          after={storyCard(passage)}
+        />
+      );
+    }
+    if (tab === 'home') {
+      if (!ready) return <PractiseSkeleton />;
+      return (
+        <PractiseHome
+          data={data}
+          nameOf={nameOf}
+          last={last}
+          toGoOver={toGoOver}
+          days={days}
+          story={story}
+          onContinue={() => {
+            if (last) start(last.method, last.passage, last.done ? 1 : last.reached);
+          }}
+          onStartAgain={() => {
+            if (last) start(last.method, last.passage);
+          }}
+          onPractise={(key) => recite(passageOfAyahs([key]))}
+          onTab={goTo}
+          onBegin={(passage) => openIn('recite', passage)}
+        />
+      );
+    }
+    if (tab === 'progress') {
+      if (!ready) return <PractiseSkeleton />;
+      return (
+        <PractiseProgress
+          data={data}
+          log={log}
+          toGoOver={toGoOverKeys}
+          onOpen={(passage) => openIn('recite', passage)}
+          onBegin={() => goTo('recite')}
+        />
+      );
+    }
+    return (
+      <PassagePanel
+        method={method}
+        data={data}
+        nameOf={nameOf}
+        log={log}
+        toGoOver={toGoOverKeys}
+        choice={choice}
+        onChoose={setChoice}
+        passage={chosen}
+        pages={choice.by === 'page' ? pages : null}
+        prefs={prefs}
+        onPrefs={updatePrefs}
+        story={story}
+        onStart={() => start(method, chosen)}
+      />
+    );
   };
 
   return (
     <PractiseContext
       value={{
         copy,
-        phase: run.phase,
-        error: run.error,
-        level: run.level,
-        result: outcome(),
-        last: last && screen.kind === 'home' ? { label: label(last), start: () => start(last) } : null,
-        start: () => start(),
-        resume: run.resume,
-        stop: cancel,
-        dismiss: home,
+        tab,
+        onTab: goTo,
+        bare: busy || screen.kind === 'result' || screen.kind === 'learnt',
       }}
     >
       {hero}
-      <div className={styles.body}>
-        {busy ? (
-          view.kind === 'download' && data.waitItems.length > 0 ? (
-            <WaitReel items={data.waitItems} copy={data.waitCopy} />
-          ) : null
-        ) : screen.kind === 'result' ? (
-          <PractiseSummary
-            result={screen.result}
-            nameOf={nameOf}
-            copy={copy}
-            againLabel={(screen.test ? copy.anotherTest : copy.practiseAgain) ?? ''}
-            onSlips={() => reciteFromMemory(passageOfAyahs(screen.result.slips.map((slip) => slip.key)))}
-            onAgain={() => (screen.test ? test(chosen) : reciteFromMemory(screen.result.passage))}
-            onChoose={home}
-          />
-        ) : screen.kind === 'learnt' ? (
-          <div className={styles.learnt}>
-            <button
-              type="button"
-              className={styles.start}
-              onPointerEnter={warmListenerCode}
-              onClick={() => recite(screen.passage, { kind: 'visibility', mode: 'hide' })}
-            >
-              <Icon name="mic" size={17} />
-              {copy.methodMemory}
-            </button>
-            <button type="button" className={styles.quiet} onClick={home}>
-              {copy.chooseAnother}
-            </button>
-          </div>
-        ) : (
-          <>
-            {slips.length > 0 ? (
-              <section className={styles.slips} aria-labelledby="practise-slips">
-                <div>
-                  <h2 id="practise-slips" className={styles.heading}>
-                    {copy.slipsTitle}
-                  </h2>
-                  <p className={styles.line}>
-                    {slips.length === 1 ? copy.slipsOne : fill(copy.slipsMany ?? '', { n: slips.length })}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className={styles.slipsStart}
-                  onPointerEnter={warmListenerCode}
-                  onClick={() => reciteFromMemory(passageOfAyahs(slips))}
-                >
-                  {copy.slipsAction}
-                </button>
-              </section>
-            ) : null}
-
-            <section aria-labelledby="practise-choose">
-              <h2 id="practise-choose" className={styles.heading}>
-                {copy.chooseTitle}
-              </h2>
-              <PassageChooser
-                data={data}
-                log={log}
-                passage={chosen}
-                initialPage={initialPage}
-                onChoose={setChosen}
-              />
-              {firstAyah ? (
-                <Link href={mushafHref(firstAyah)} className={styles.toMushaf}>
-                  {fill(copy.passageInMushaf ?? '', { passage: label(chosen) })}
-                  <Icon name="arrow" size={16} />
-                </Link>
-              ) : null}
-            </section>
-
-            <section aria-labelledby="practise-quick">
-              <h2 id="practise-quick" className={styles.heading}>
-                {copy.quickTitle}
-              </h2>
-              <div className={styles.quick}>
-                {data.quickSets.map((set) => (
-                  <button
-                    key={set.id}
-                    type="button"
-                    className={styles.set}
-                    aria-pressed={JSON.stringify(set.passage) === JSON.stringify(chosen)}
-                    onClick={() => setChosen(set.passage)}
-                  >
-                    <span className={styles.setTitle}>{set.title}</span>
-                    <span className={styles.setLine}>{label(set.passage)}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            <section aria-labelledby="practise-how">
-              <h2 id="practise-how" className={styles.heading}>
-                {copy.howTitle}
-              </h2>
-              <MethodChoice copy={copy} testAyahs={data.testAyahs} prefs={prefs} onChange={updatePrefs} />
-            </section>
-
-            <div className={styles.bar}>
-              <div className={styles.summary}>
-                <p className={styles.chosen}>{label(chosen)}</p>
-                <DownloadNotice
-                  copy={copy}
-                  className={styles.notice ?? ''}
-                  otherwise={
-                    countAyahs(chosen) === 1
-                      ? copy.verseCountOne
-                      : fill(copy.verseCount ?? '', { n: countAyahs(chosen) })
-                  }
-                />
-              </div>
-              <button
-                type="button"
-                className={styles.start}
-                disabled={chosen.length === 0}
-                onPointerEnter={warmListenerCode}
-                onFocus={warmListenerCode}
-                onClick={() => start()}
-              >
-                <Icon name="mic" size={17} />
-                {copy.startLabel}
-              </button>
-            </div>
-          </>
-        )}
-      </div>
+      <div className={`${styles.body} ${surahNameFont.variable}`}>{body()}</div>
+      <span className="visually-hidden" aria-live="polite">
+        {announcement}
+      </span>
+      {storyShown ? (
+        <AmbientStory
+          t={displayCopy}
+          story={storyShown}
+          startLabel={copy.storyBack ?? ''}
+          onStart={leaveStory}
+          onClose={leaveStory}
+        />
+      ) : null}
     </PractiseContext>
   );
 }

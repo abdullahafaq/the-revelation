@@ -9,6 +9,8 @@ function surah(number: number, name: string, meaning: string): PractiseSurah {
     nameArabic: '',
     meaning,
     versesCount: 10,
+    pages: [1, 1],
+    story: null,
     place: 'makkah',
   };
 }

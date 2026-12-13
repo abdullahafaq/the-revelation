@@ -2,91 +2,87 @@
   position: fixed;
   z-index: var(--z-recite-capsule);
   right: 0;
-  bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  bottom: 0;
   left: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
-  padding: 0 var(--space-4);
+  padding: var(--space-9) var(--space-3) max(var(--space-6), env(safe-area-inset-bottom));
+  /* The ayahs scroll away under the bar into the page's own paper, so the line above it stays readable. */
+  background: linear-gradient(0deg, var(--reader-bg) 62%, transparent);
   pointer-events: none;
 }
 
-.paused {
-  box-sizing: border-box;
-  max-width: 100%;
+.note,
+.position {
   margin: 0;
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-lg);
-  background: var(--navy-800);
-  box-shadow: var(--ambient-bar-shadow);
-  color: var(--on-dark);
-  font-size: var(--text-base);
+  color: var(--reader-ink);
+  font-size: var(--text-md);
+  text-align: center;
+}
+
+.note {
+  max-width: 46ch;
+  margin-bottom: var(--space-1);
   line-height: var(--leading-snug);
-  pointer-events: auto;
+  text-wrap: balance;
 }
 
-.paused strong {
-  color: var(--gold-300);
-  font-weight: var(--weight-semibold);
-}
-
-.bar {
-  box-sizing: border-box;
-  min-width: min(100%, var(--recite-bar-min));
-  max-width: 100%;
-  padding: var(--space-2) var(--space-2);
-  border-radius: var(--radius-lg);
-  background: var(--navy-800);
-  box-shadow: var(--ambient-bar-highlight), var(--ambient-bar-shadow);
-  color: var(--on-dark);
-  pointer-events: auto;
-}
-
-.progress {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: 28px;
-  padding: 0 var(--space-3);
-}
-
-.time {
-  margin-left: auto;
-  color: var(--on-dark-2);
-  font-size: var(--text-sm);
+.position {
+  margin-bottom: 9px;
+  font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
 }
 
-.row {
+.bar {
+  position: relative;
   display: flex;
+  box-sizing: border-box;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2-5);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3-5);
+  border-radius: var(--radius-pill);
+  background: var(--navy-800);
+  box-shadow: var(--shadow-float);
+  color: var(--ivory-50);
+  pointer-events: auto;
 }
 
-.gap {
-  flex: 1;
-  min-width: var(--space-2);
+/* Along the bar's top edge, between its round ends; how far, not a control. */
+.progress {
+  position: absolute;
+  top: 0;
+  right: 34px;
+  left: 34px;
+  height: var(--ambient-progress-h);
+  overflow: hidden;
+  background: var(--recite-bar-track);
+  pointer-events: none;
 }
 
-.tool,
-.pause,
-.stop {
+.reached {
+  height: 100%;
+  background: var(--gold-500);
+  transform-origin: left;
+  transition: transform var(--dur-medium) var(--ease-out);
+}
+
+.tool {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1-5);
+  gap: 9px;
   min-width: var(--tap);
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
+  height: 46px;
+  padding: 0 var(--space-5);
   border: 0;
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--on-dark);
+  background: var(--recite-bar-tool);
+  color: inherit;
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: 14.5px;
   font-weight: var(--weight-medium);
   white-space: nowrap;
   cursor: pointer;
@@ -95,98 +91,72 @@
     transform var(--dur-fast) ease;
 }
 
-.tool[data-on] {
-  background: var(--ambient-bar-hover);
-  color: var(--gold-300);
+.tool[aria-expanded="true"] {
+  background: var(--recite-bar-tool-on);
 }
 
-.pause,
-.stop {
-  padding: 0 var(--space-4);
-  background: var(--ambient-bar-hover);
-  font-weight: var(--weight-semibold);
+.play {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ivory-200);
+  color: var(--navy-800);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
-/* Gold marks the next thing to do: Stop while reciting, Continue while paused. */
-.pause[data-paused],
-.pause:not([data-paused]) + .stop {
-  background: var(--gold-500);
-  color: var(--on-gold);
+.divider {
+  flex: none;
+  width: 1px;
+  height: 26px;
+  margin: 0 var(--space-0-5);
+  background: var(--recite-bar-tool-on);
 }
 
 .tool:focus-visible,
-.pause:focus-visible,
-.stop:focus-visible {
+.play:focus-visible {
   outline: 2px solid var(--gold-300);
   outline-offset: 2px;
 }
 
 .tool:active,
-.pause:active,
-.stop:active {
+.play:active {
   transform: scale(var(--press-scale));
 }
 
 @media (hover: hover) {
   .tool:hover {
-    background: var(--ambient-bar-hover);
-  }
-}
-
-/* Desktop: the reader's Aa card rises from the bar instead of hanging under the reader bar. */
-@media (min-width: 744px) {
-  .aa.aa {
-    top: auto;
-    right: 0;
-    bottom: calc(max(var(--space-5), env(safe-area-inset-bottom)) + var(--recite-aa-gap));
-    left: 0;
-    max-height: calc(100dvh - var(--nav-reserve) - var(--recite-aa-gap) - var(--space-8));
-    margin-inline: auto;
+    background: var(--recite-bar-tool-on);
   }
 }
 
 @media (max-width: 743px) {
   .dock {
-    bottom: max(var(--space-3), env(safe-area-inset-bottom));
-    padding: 0 var(--space-3);
+    padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
   }
 
   .bar {
-    width: 100%;
+    gap: var(--space-3);
   }
 
   .tool {
+    width: 46px;
     padding: 0;
   }
 
-  .pause,
-  .stop {
-    padding: 0 var(--space-3);
-  }
-
-  .label {
+  .word {
     display: none;
-  }
-
-  /* Paused, the two ways on take a row of their own: Continue is the thing to find. */
-  .bar[data-paused] .row {
-    flex-wrap: wrap;
-  }
-
-  .bar[data-paused] .gap {
-    flex: none;
-    width: 100%;
-    height: 0;
-  }
-
-  .bar[data-paused] .pause,
-  .bar[data-paused] .stop {
-    flex: 1;
   }
 }
 
-@media (max-width: 400px) {
-  .pause:not([data-paused]) .pauseLabel {
-    display: none;
+@media (prefers-reduced-motion: reduce) {
+  .reached {
+    transition: none;
   }
 }

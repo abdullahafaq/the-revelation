@@ -5,6 +5,7 @@
   --fade-a: var(--d-fade-a);
   --fade-b: var(--d-fade-b);
   --hero-pad: var(--space-11);
+  --hero-foot: var(--space-10);
   position: relative;
   isolation: isolate;
   min-height: var(--hero-h);
@@ -20,6 +21,18 @@
   --hero-pad: var(--duas-hero-pad);
 }
 
+.hero[data-pad="short"] {
+  --hero-pad: var(--space-8);
+  --hero-foot: 26px;
+}
+
+@media (max-height: 760px) {
+  .hero[data-pad="short"] {
+    --hero-pad: var(--space-1);
+    --hero-foot: var(--space-4);
+  }
+}
+
 .hero[data-shade="deep"] {
   --hero-scrim: var(--hero-scrim-deep);
 }
@@ -27,6 +40,11 @@
 @media (max-width: 743px) {
   .hero[data-pad="tight"] {
     --hero-pad: var(--space-3);
+  }
+
+  .hero[data-pad="short"] {
+    --hero-pad: var(--space-4);
+    --hero-foot: var(--space-4);
   }
 
   .hero {
@@ -99,6 +117,6 @@
   box-sizing: border-box;
   max-width: calc(var(--content-max) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: calc(var(--nav-reserve) + var(--hero-pad)) var(--gutter) var(--space-10);
+  padding: calc(var(--nav-reserve) + var(--hero-pad)) var(--gutter) var(--hero-foot);
   text-shadow: var(--on-art-shadow);
 }

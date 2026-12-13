@@ -6,20 +6,18 @@
 }
 
 .label {
-  color: var(--ink-2);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  color: var(--ink-muted);
+  font-size: var(--text-md);
 }
 
 .stepper {
   display: grid;
   grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap);
   align-items: center;
-  height: var(--tap);
+  height: 48px;
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: var(--ivory-50);
-  box-shadow: inset 0 0 0 1px var(--hairline);
+  background: var(--ivory-200);
 }
 
 .stepper:focus-within {
@@ -31,10 +29,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: var(--tap);
+  height: 48px;
   border: 0;
   background: transparent;
-  color: var(--ink-2);
+  color: var(--ink);
   cursor: pointer;
 }
 
@@ -56,7 +54,7 @@
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: var(--text-lg);
+  font-size: 16px;
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
   text-align: center;

@@ -11,8 +11,8 @@ interface PaintedHeroProps {
   children: ReactNode;
   /** Load the painting eagerly with high priority: set it for the page's LCP hero. */
   priority?: boolean;
-  /** `tight` starts the text just under the nav, for a hero that opens with a row of controls; `snug` sits between it and the default. */
-  pad?: 'tight' | 'snug';
+  /** `tight` starts the text just under the nav, for a hero that opens with a row of controls; `snug` sits between it and the default; `short` also closes up under the text, for cards that rise onto the painting. */
+  pad?: 'tight' | 'snug' | 'short';
   /** Deeper top-to-bottom scrim for pages with bright daylight paintings. */
   shade?: 'deep';
 }

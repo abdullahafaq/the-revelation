@@ -36,6 +36,21 @@ export function parsePageParam(params: Params, pages: number): number | null {
   return page !== null && page <= pages ? page : null;
 }
 
+export const PRACTISE_TABS = ['home', 'learn', 'recite', 'test', 'progress'] as const;
+export type PractiseTab = (typeof PRACTISE_TABS)[number];
+
+/** The tab in a link. A link with a passage and no tab is an older one, and opens Recite. */
+export function practiseTab(params: Params): PractiseTab {
+  const asked = first(params.tab);
+  return (
+    PRACTISE_TABS.find((tab) => tab === asked) ??
+    (first(params.surah) || first(params.page) ? 'recite' : 'home')
+  );
+}
+
+export const practiseTabHref = (tab: PractiseTab): string =>
+  tab === 'home' ? '/recite/practise' : `/recite/practise?tab=${tab}`;
+
 /** The Practise page for an old `/recite?mode=practise&…` link, keeping only the passage. */
 export function practiseHref(params: Params): string {
   if (positiveInt(params.surah) === null) return '/recite/practise';

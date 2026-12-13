@@ -155,16 +155,17 @@ export function usePractiseRun({ onDone }: { onDone(): void }) {
   };
 
   const result = (elapsedSeconds: number): PractiseResult => {
-    const slips = new Map<AyahKey, string>();
+    const slips = new Map<AyahKey, string[]>();
     for (const slip of stateRef.current.slipsByWord.values()) {
       const key = ayahKey(slip.location);
-      if (!slips.has(key)) slips.set(key, slip.errorClass);
+      slips.set(key, [...(slips.get(key) ?? []), slip.errorClass]);
     }
     return practiseResult({
       passage: passage.current,
       finished: finished.current,
       hesitated: hesitated.current,
       slips,
+      heard: stateRef.current.recitedAyahs.size > 0,
       elapsedSeconds,
     });
   };

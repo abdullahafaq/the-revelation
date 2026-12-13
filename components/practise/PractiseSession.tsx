@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import readerStyles from '@/components/reader/Reader.module.css';
-import { type BarTool, type DisplayCopy, RecitationBar } from '@/components/recite/RecitationBar';
+import { type DisplayCopy, RecitationBar } from '@/components/recite/RecitationBar';
 import { RecitedVerses } from '@/components/recite/RecitedVerses';
 import styles from '@/components/recite/SessionScreen.module.css';
+import { surahNameFont } from '@/components/ui/surah-name-font';
 import type { Verse } from '@/lib/qf/types';
-import { ayahKey, ayahsOf, type Passage, placeInPassage } from '@/lib/recite/passage';
+import { countAyahs, type Passage, placeInPassage } from '@/lib/recite/passage';
 import { passageLabel } from '@/lib/recite/passage-label';
 import type { PractiseData } from '@/lib/recite/practise-types';
 import { isRecitedWord, type ReciteSessionState } from '@/lib/recite/state';
@@ -16,7 +17,6 @@ import type { PractiseRun } from '@/lib/recite/use-practise-run';
 import { useSurahVerses } from '@/lib/recite/use-surah-verses';
 import { fill } from '@/lib/text/template';
 import { useFocusedScreen } from '@/lib/ui/use-focused-screen';
-import { PassageProgress } from './PassageProgress';
 import sessionStyles from './PractiseSession.module.css';
 
 /** What is shown before it is recited. */
@@ -30,9 +30,13 @@ interface PractiseSessionProps {
   displayCopy: DisplayCopy;
   run: PractiseRun;
   passage: Passage;
+  /** Verses of the whole passage before this part of it, when Continue picked it up in the middle. */
+  before: number;
   prompt: Prompt;
   hideTranslation: boolean;
   onHideTranslation(hide: boolean): void;
+  /** The verse reached, counted through the whole passage, so it can be picked up again. */
+  onPlace(place: number): void;
   onStop(): void;
 }
 
@@ -60,9 +64,11 @@ export function PractiseSession({
   displayCopy,
   run,
   passage,
+  before,
   prompt,
   hideTranslation,
   onHideTranslation,
+  onPlace,
   onStop,
 }: PractiseSessionProps) {
   const { copy, surahs } = data;
@@ -133,6 +139,17 @@ export function PractiseSession({
     void wordAudio.current.play().catch(() => undefined);
   };
 
+  // Until the new surah's first word is heard, the reciter is at its start, not at the last one's end.
+  const at = run.session.activeWord?.surah === surahNumber ? run.session.activeWord : null;
+  const place =
+    before +
+    ((at && placeInPassage(passage, at)) ??
+      placeInPassage(passage, { surah: surahNumber ?? 0, ayah: part?.fromAyah ?? 1 }) ??
+      1);
+  const placed = useRef(onPlace);
+  placed.current = onPlace;
+  useEffect(() => placed.current(place), [place]);
+
   if (!surah) return null;
 
   const prompted = (ayah: number, word: number): boolean => {
@@ -141,44 +158,8 @@ export function PractiseSession({
     return prompt.surah === surah.number && prompt.ayah === ayah && word <= prompt.words;
   };
 
-  const ayahs = ayahsOf(passage).map(ayahKey);
-  // Until the new surah's first word is heard, the reciter is at its start, not at the last one's end.
-  const at = run.session.activeWord?.surah === surah.number ? run.session.activeWord : null;
-  const place =
-    (at && placeInPassage(passage, at)) ??
-    placeInPassage(passage, { surah: surah.number, ayah: part?.fromAyah ?? 1 }) ??
-    1;
   const unsaid = nextUnsaid(surah.number, verses, run.session);
   const title = passageLabel(group.parts, nameOf, copy);
-
-  const tools: BarTool[] = [
-    {
-      id: 'hide',
-      icon: shown ? 'eye' : 'eyeOff',
-      label: copy.toolHide ?? '',
-      pressed: !shown,
-      onClick: () => setShown((was) => !was),
-    },
-    ...(shown
-      ? []
-      : [
-          {
-            id: 'peek',
-            icon: 'search' as const,
-            label: copy.toolPeek ?? '',
-            onClick: () => {
-              if (unsaid) run.peek(unsaid);
-            },
-          },
-        ]),
-    {
-      id: 'translation',
-      icon: 'verbatim',
-      label: copy.toolTranslation ?? '',
-      pressed: !hideTranslation,
-      onClick: () => onHideTranslation(!hideTranslation),
-    },
-  ];
 
   return (
     <div className={`${readerStyles.reader} ${styles.shell}`} data-player="true">
@@ -191,7 +172,7 @@ export function PractiseSession({
               </p>
               <h1 className={styles.title}>{title}</h1>
             </div>
-            <span lang="ar" dir="rtl" className={styles.arabicName}>
+            <span lang="ar" dir="rtl" className={`${surahNameFont.variable} ${styles.arabicName}`}>
               {surah.nameArabic}
             </span>
           </header>
@@ -220,12 +201,37 @@ export function PractiseSession({
         copy={copy}
         displayCopy={displayCopy}
         prefs={prefs}
-        previewWord={verses[0]?.words[0]?.text ?? ''}
         onPrefs={updatePrefs}
-        tools={tools}
-        progress={
-          <PassageProgress copy={copy} finished={ayahs.map((key) => run.finished.has(key))} place={place} />
+        tool={
+          shown
+            ? null
+            : {
+                icon: 'search',
+                label: copy.toolPeek ?? '',
+                onClick: () => {
+                  if (unsaid) run.peek(unsaid);
+                },
+              }
         }
+        switches={[
+          {
+            id: 'words',
+            label: copy.wordsRow ?? '',
+            on: copy.rowShown ?? '',
+            off: copy.rowHidden ?? '',
+            value: shown,
+            onChange: setShown,
+          },
+          {
+            id: 'translation',
+            label: copy.translationRow ?? '',
+            on: copy.rowShown ?? '',
+            off: copy.rowHidden ?? '',
+            value: !hideTranslation,
+            onChange: (show) => onHideTranslation(!show),
+          },
+        ]}
+        place={{ n: place, total: before + countAyahs(passage) }}
         elapsedSeconds={run.elapsedSeconds}
         paused={paused}
         error={run.error}
