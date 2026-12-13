@@ -7,13 +7,13 @@
   padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-5) 0;
 }
 
-.exit,
+.button,
 .sleep {
   transition: opacity var(--dur-ambient-controls) var(--ease-out);
 }
 
-/* Dark enough behind its words to read on the brightest painting. */
-.exit {
+/* Dark enough behind their words to read on the brightest painting. */
+.button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -29,7 +29,7 @@
   cursor: pointer;
 }
 
-.exit:hover {
+.button:hover {
   background: var(--ambient-exit-hover);
 }
 
@@ -47,7 +47,7 @@
 }
 
 /* The clock stays when the controls tuck away: it is there to be glanced at. */
-.bar[data-hidden] .exit,
+.bar[data-hidden] .button,
 .bar[data-hidden] .sleep {
   opacity: 0;
   pointer-events: none;
@@ -60,7 +60,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .exit,
+  .button,
   .sleep {
     transition-duration: var(--dur-base);
   }

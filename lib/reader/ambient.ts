@@ -1,6 +1,5 @@
 import type { JourneyMode } from '../journey/layout-types.ts';
 import { PREF_LIMITS } from '../progress/local-store.ts';
-import type { SurahLink } from './types.ts';
 
 /** Sleep timer choices: minutes, the end of the surah, or 0 for Off. */
 export const SLEEP_OPTIONS = [0, 15, 30, 60, 'surah'] as const;
@@ -13,8 +12,8 @@ export type AmbientLoop = (typeof AMBIENT_LOOPS)[number];
 /** Volume fade-out window at the end of a sleep timer, in milliseconds. */
 export const SLEEP_FADE_MS = 10_000;
 
-/** Quiet pause before moving on to the next surah in ambient mode. */
-export const NEXT_SURAH_DELAY_MS = 3000;
+/** Quiet pause before moving on to the next surah in ambient mode: long enough to reach Cancel. */
+export const NEXT_SURAH_DELAY_MS = 5000;
 
 /** Idle window before ambient controls fade away. */
 export const AMBIENT_IDLE_MS = 3000;
@@ -38,14 +37,6 @@ export function nextSurahInOrder(
   const index = revelationOrder.indexOf(surah);
   if (index === -1 || index + 1 >= revelationOrder.length) return null;
   return revelationOrder[index + 1] ?? null;
-}
-
-/** Picks the next surah link already loaded on ReaderData for the reader's chosen road order. */
-export function nextAmbientSurah(
-  order: JourneyMode,
-  neighbours: { nextRevealed: SurahLink | null; nextMushaf: SurahLink | null },
-): SurahLink | null {
-  return order === 'juz' ? neighbours.nextMushaf : neighbours.nextRevealed;
 }
 
 /**

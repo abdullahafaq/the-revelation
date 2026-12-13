@@ -10,7 +10,6 @@ import {
   dayPart,
   formatSleepRemaining,
   markAmbientContinue,
-  nextAmbientSurah,
   nextSurahInOrder,
   SLEEP_FADE_MS,
   sleepFinish,
@@ -38,31 +37,6 @@ describe('nextSurahInOrder', () => {
   it('returns null for out-of-range surahs', () => {
     expect(nextSurahInOrder(0, 'juz', rev)).toBeNull();
     expect(nextSurahInOrder(999, 'rev', rev)).toBeNull();
-  });
-});
-
-describe('nextAmbientSurah', () => {
-  const revLink = {
-    number: 73,
-    name: 'Al-Muzzammil',
-    meaning: 'The Enshrouded One',
-    versesCount: 20,
-    revealed: 3,
-    line: null,
-  };
-  const mushafLink = {
-    number: 69,
-    name: 'Al-Haqqah',
-    meaning: 'The Reality',
-    versesCount: 52,
-    revealed: 78,
-    line: null,
-  };
-
-  it('picks nextRevealed for rev and nextMushaf for juz', () => {
-    expect(nextAmbientSurah('rev', { nextRevealed: revLink, nextMushaf: mushafLink })).toBe(revLink);
-    expect(nextAmbientSurah('juz', { nextRevealed: revLink, nextMushaf: mushafLink })).toBe(mushafLink);
-    expect(nextAmbientSurah('rev', { nextRevealed: null, nextMushaf: mushafLink })).toBeNull();
   });
 });
 

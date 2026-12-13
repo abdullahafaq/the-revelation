@@ -4,6 +4,8 @@ import { type FocusEvent, type PointerEvent, useCallback, useEffect, useId, useR
 import { ShareVerseImageDialog } from '@/components/reader/ShareVerseImageDialog';
 import { Icon } from '@/components/ui/Icon';
 import { ShortcutsDialog } from '@/components/ui/ShortcutsDialog';
+import { planNext } from '@/lib/ambient/up-next';
+import type { UpNextControls } from '@/lib/ambient/use-up-next';
 import type { ReaderPrefs } from '@/lib/progress/types';
 import type { Reciter, Verse } from '@/lib/qf/types';
 import {
@@ -16,22 +18,24 @@ import {
   NEXT_SURAH_DELAY_MS,
 } from '@/lib/reader/ambient';
 import { ambientKeyAction } from '@/lib/reader/keys';
-import type { AmbientCopy, ReaderData, AmbientScene as Scene, SurahLink } from '@/lib/reader/types';
+import type { AmbientCopy, ReaderData, AmbientScene as Scene } from '@/lib/reader/types';
 import type { Ambient } from '@/lib/reader/use-ambient';
 import { useFullscreen } from '@/lib/reader/use-fullscreen';
 import { useIdle } from '@/lib/reader/use-idle';
 import { useMediaSession } from '@/lib/reader/use-media-session';
 import { useNow } from '@/lib/reader/use-now';
 import { useWakeLock } from '@/lib/reader/use-wake-lock';
+import type { SearchChapter } from '@/lib/search/types';
 import { fill } from '@/lib/text/template';
 import { AmbientControls } from './AmbientControls';
 import { AmbientCustomise } from './AmbientCustomise';
-import { AmbientEndCard } from './AmbientEndCard';
+import { AmbientEndCard, type NextSurah } from './AmbientEndCard';
 import { AmbientInfo } from './AmbientInfo';
 import styles from './AmbientPlayer.module.css';
 import { AmbientPrompt } from './AmbientPrompt';
 import { AmbientScene } from './AmbientScene';
 import { AmbientTopBar } from './AmbientTopBar';
+import { AmbientUpNext } from './AmbientUpNext';
 import { AmbientVerse } from './AmbientVerse';
 
 interface AmbientPlayerProps {
@@ -39,11 +43,15 @@ interface AmbientPlayerProps {
   /** The state and the one audio element, from `useAmbient`. */
   ambient: Ambient;
   surah: Pick<ReaderData['surah'], 'number' | 'name' | 'versesCount'>;
-  story: Pick<ReaderData['story'], 'line' | 'behind'>;
+  /** Null when the page hasn't got it; About then asks for it. */
+  story: Pick<ReaderData['story'], 'line' | 'behind'> | null;
   image: ReaderData['image'];
   scenes: readonly Scene[];
   dayScenes: Record<DayPart, string>;
   verses: readonly Verse[];
+  /** The words of this surah couldn't be loaded. */
+  versesFailed: boolean;
+  onRetryVerses(): void;
   prefs: ReaderPrefs;
   onPrefs(patch: Partial<ReaderPrefs>): void;
   reciters: readonly Reciter[];
@@ -51,12 +59,18 @@ interface AmbientPlayerProps {
   reciterId: number;
   bookmarks: ReadonlySet<string>;
   onBookmark(key: string): void;
-  nextSurah: SurahLink | null;
-  onContinueNext(surah: SurahLink): void;
+  upNext: UpNextControls;
+  revelationOrder: readonly number[];
+  /** Every surah's name: search's list, null until it has loaded. */
+  chapters: readonly SearchChapter[] | null;
+  /** Names already on the page, for the next surah before that list is in. */
+  nearby?: readonly NextSurah[];
+  /** Goes on to another surah, already taken off the queue. */
+  onPlaySurah(surah: number): void;
   onExit(): void;
 }
 
-type Panel = 'customise' | 'info';
+type Panel = 'customise' | 'info' | 'up-next';
 type Window = 'share' | 'shortcuts';
 
 const FOCUSABLE = 'button:not(:disabled), select:not(:disabled), input:not(:disabled), [tabindex="0"]';
@@ -70,7 +84,7 @@ const SAME_ESCAPE_MS = 100;
  * `useAmbient`, so the reader and /ambient share it (D-167).
  */
 export function AmbientPlayer(props: AmbientPlayerProps) {
-  const { t, ambient, surah, prefs, onPrefs, scenes, verses, nextSurah, onContinueNext, onExit } = props;
+  const { t, ambient, surah, prefs, onPrefs, scenes, verses, upNext, chapters, onPlaySurah, onExit } = props;
   const s = t.surah;
   const key = `${surah.number}:${ambient.ayah}`;
   const at = verses.findIndex((v) => v.number === ambient.ayah);
@@ -87,15 +101,42 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
   const [overlay, setOverlay] = useState<Window | null>(null);
   const [keyboardIn, setKeyboardIn] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  // The listener pressed Cancel on the "Next" card: rest here until they choose.
+  const [stayed, setStayed] = useState(false);
+  const problem = ambient.failed
+    ? s.playerError
+    : props.versesFailed && verse === null
+      ? s.ambientVersesError
+      : null;
   const { idle, wake, hide } = useIdle(
     keyboardIn ||
       panel !== null ||
       overlay !== null ||
       ambient.ended !== null ||
-      ambient.failed ||
-      ambient.blocked,
+      problem !== null ||
+      ambient.waiting,
   );
   const fullscreen = useFullscreen();
+
+  const linkTo = (n: number): NextSurah =>
+    chapters?.find((c) => c.number === n) ??
+    props.nearby?.find((c) => c.number === n) ?? {
+      number: n,
+      name: fill(s.ambientSurahNumber, { n }),
+      meaning: '',
+      versesCount: 0,
+    };
+  const plan = planNext(upNext.state, surah.number, props.revelationOrder);
+  const nextSurah = plan.next === null ? null : linkTo(plan.next);
+  const counting = ambient.ended === 'next' && plan.auto && !stayed;
+  const nextNumber = plan.next;
+  const playNext = useCallback(() => {
+    if (nextNumber === null) return;
+    upNext.remove(nextNumber);
+    // Queued after itself: the page is already on it.
+    if (nextNumber === surah.number) ambient.start(1);
+    else onPlaySurah(nextNumber);
+  }, [nextNumber, surah.number, ambient.start, upNext.remove, onPlaySurah]);
 
   const autoScene = props.dayScenes[dayPart(useNow().getHours())];
   const paintingOf = (scene: string) => scenes.find((other) => other.id === scene)?.image ?? props.image;
@@ -125,15 +166,24 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
   }, [fullscreen.enter]);
 
   useEffect(() => {
-    if (ambient.ended !== 'next') return;
-    if (!nextSurah) {
-      setAnnouncement(s.ambientEndAnnounce);
-      return;
-    }
-    setAnnouncement(fill(s.ambientNextAnnounce, { surah: nextSurah.name }));
-    const timer = window.setTimeout(() => onContinueNext(nextSurah), NEXT_SURAH_DELAY_MS);
+    if (ambient.ended === null) setStayed(false);
+    // Listening again later starts this surah over, unless another begins first.
+    else upNext.remember({ surah: surah.number, ayah: 1 });
+  }, [ambient.ended, surah.number, upNext.remember]);
+  useEffect(() => {
+    if (ambient.playingKey) upNext.remember({ surah: surah.number, ayah: ambient.ayah });
+  }, [ambient.playingKey, ambient.ayah, surah.number, upNext.remember]);
+
+  const nextName = nextSurah?.name ?? null;
+  useEffect(() => {
+    if (!counting || nextName === null) return;
+    setAnnouncement(fill(s.ambientNextAnnounce, { surah: nextName }));
+    const timer = window.setTimeout(playNext, NEXT_SURAH_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [ambient.ended, nextSurah, onContinueNext, s]);
+  }, [counting, nextName, playNext, s.ambientNextAnnounce]);
+  useEffect(() => {
+    if (ambient.ended === 'next' && nextName === null) setAnnouncement(s.ambientEndAnnounce);
+  }, [ambient.ended, nextName, s.ambientEndAnnounce]);
 
   useEffect(() => {
     if (ambient.sleep.ended > 0) setAnnouncement(s.ambientSleepEnded);
@@ -169,9 +219,15 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     );
   };
 
+  const stay = () => {
+    setStayed(true);
+    setAnnouncement(s.ambientNextCancelled);
+  };
+
   /** Escape (or a phone's back gesture) closes one thing at a time. */
   const back = () => {
     if (panel) setPanel(null);
+    else if (counting) stay();
     else exit();
   };
 
@@ -290,7 +346,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
         }}
       >
         {prefs.ambientBackground === 'painting' ? (
-          <AmbientScene image={image} backdrop={prefs.ambientBackdrop} shade={dim.shade} />
+          <AmbientScene key={image.src} image={image} backdrop={prefs.ambientBackdrop} shade={dim.shade} />
         ) : null}
 
         <AmbientTopBar
@@ -299,6 +355,10 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
           clock={prefs.ambientClock}
           hidden={idle}
           onExit={exit}
+          queued={upNext.state.queue.length}
+          upNextId={`${id}-up-next`}
+          upNextOpen={panel === 'up-next'}
+          onUpNext={() => togglePanel('up-next')}
           onFocus={onFocus}
           onBlur={onBlur}
         />
@@ -308,9 +368,20 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
             <AmbientEndCard
               t={s}
               surahName={surah.name}
-              asleep={ambient.ended === 'stop'}
               next={nextSurah}
-              onNext={onContinueNext}
+              counting={counting}
+              reason={
+                ambient.ended === 'stop'
+                  ? s.ambientSleepEnded
+                  : nextSurah === null
+                    ? s.ambientEndSub
+                    : plan.auto
+                      ? null
+                      : s.ambientAutoplayOffSub
+              }
+              onNext={playNext}
+              onCancel={stay}
+              onAgain={ambient.toggle}
               onExit={exit}
             />
           ) : (
@@ -323,7 +394,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
               translationSize={prefs.translationSize}
               opacity={dim.text}
               label={fill(s.ayahAria, { surah: surah.name, n: ambient.ayah })}
-              loadingText={s.ambientLoading}
+              loadingText={problem === null ? s.ambientLoading : null}
               heading={
                 <div className={styles.heading}>
                   <span>{surah.name}</span>
@@ -342,7 +413,24 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
                   </button>
                 </div>
               }
-              prompt={<AmbientPrompt t={t} ambient={ambient} />}
+              prompt={
+                problem !== null || ambient.waiting ? (
+                  <AmbientPrompt
+                    t={t}
+                    problem={problem}
+                    onPlay={() => {
+                      fullscreen.enter();
+                      ambient.toggle();
+                    }}
+                    onRetry={() => {
+                      if (verse === null) props.onRetryVerses();
+                      if (ambient.failed) ambient.toggle();
+                    }}
+                    nextName={nextName}
+                    onNext={playNext}
+                  />
+                ) : null
+              }
             />
           )}
         </div>
@@ -386,6 +474,20 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
             surah={surah}
             story={props.story}
             ayah={ambient.ayah}
+            onClose={() => setPanel(null)}
+            panelRef={panelRef}
+          />
+        ) : panel === 'up-next' ? (
+          <AmbientUpNext
+            id={`${id}-up-next`}
+            t={s}
+            surah={surah}
+            position={fill(s.ambientPositionAria, { n: ambient.ayah, total: surah.versesCount })}
+            upNext={upNext}
+            revelationOrder={props.revelationOrder}
+            chapters={chapters}
+            nameOf={(n) => linkTo(n).name}
+            onAnnounce={setAnnouncement}
             onClose={() => setPanel(null)}
             panelRef={panelRef}
           />

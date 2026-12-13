@@ -13,12 +13,17 @@ interface AmbientTopBarProps {
   clock: boolean;
   hidden: boolean;
   onExit(): void;
+  queued: number;
+  upNextId: string;
+  upNextOpen: boolean;
+  onUpNext(): void;
   onFocus(event: FocusEvent<HTMLElement>): void;
   onBlur(event: FocusEvent<HTMLElement>): void;
 }
 
-/** Exit, always first in reach, with the sleep timer's time left and the clock across from it. */
-export function AmbientTopBar({ t, sleep, clock, hidden, onExit, onFocus, onBlur }: AmbientTopBarProps) {
+/** Exit, always first in reach; across from it the sleep timer's time left, the clock and Up next. */
+export function AmbientTopBar(props: AmbientTopBarProps) {
+  const { t, sleep, clock, hidden, onExit, onFocus, onBlur } = props;
   const left =
     sleep.option === 'surah'
       ? t.ambientSleepSurah
@@ -29,7 +34,7 @@ export function AmbientTopBar({ t, sleep, clock, hidden, onExit, onFocus, onBlur
     <div className={styles.bar} data-hidden={hidden || undefined}>
       <button
         type="button"
-        className={styles.exit}
+        className={styles.button}
         onClick={onExit}
         onFocus={onFocus}
         onBlur={onBlur}
@@ -41,6 +46,18 @@ export function AmbientTopBar({ t, sleep, clock, hidden, onExit, onFocus, onBlur
       <div className={styles.side}>
         {sleep.running ? <span className={styles.sleep}>{left}</span> : null}
         {clock ? <AmbientClock /> : null}
+        <button
+          type="button"
+          className={styles.button}
+          aria-expanded={props.upNextOpen}
+          aria-controls={props.upNextId}
+          onClick={props.onUpNext}
+          onFocus={onFocus}
+          onBlur={onBlur}
+        >
+          <Icon name="queue" size={16} />
+          {props.queued > 0 ? fill(t.ambientUpNextCount, { n: props.queued }) : t.ambientUpNext}
+        </button>
       </div>
     </div>
   );

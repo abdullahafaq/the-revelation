@@ -2,13 +2,6 @@
   text-align: center;
 }
 
-.kicker {
-  margin: 0 0 var(--space-2);
-  color: var(--gold-300);
-  font-size: var(--text-sm);
-  text-shadow: var(--ambient-text-shadow);
-}
-
 .title {
   margin: 0;
   color: var(--ambient-ink);
@@ -20,7 +13,7 @@
 }
 
 .sub {
-  margin: var(--space-3) 0 var(--space-6);
+  margin: var(--space-3) 0 0;
   color: var(--ambient-tr-ink);
   font-size: var(--text-base);
   line-height: var(--leading-normal);
@@ -43,4 +36,18 @@
 
 .action:hover {
   background: var(--pill-bg-hover);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2-5);
+  margin-top: var(--space-6);
+}
+
+.quiet,
+.quiet:hover {
+  background: var(--ambient-exit-bg);
+  color: var(--ambient-ink);
 }

@@ -139,6 +139,8 @@ export interface ReaderData {
     surahs: number[];
     next: { title: string; year: string } | null;
   };
+  /** All 114 surah numbers in order of revelation, for ambient's Up next. */
+  revelationOrder: readonly number[];
   reportHref: string;
   siteUrl: string;
   reportTemplate: ReportTemplate;

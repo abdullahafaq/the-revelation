@@ -16,7 +16,8 @@ interface AmbientVerseProps {
   /** How bright the words are, 0 to 1 (Brightness). */
   opacity: number;
   label: string;
-  loadingText: string;
+  /** Null once loading has failed and the prompt says so. */
+  loadingText: string | null;
   /** The surah's name above the words. */
   heading: ReactNode;
   /** A play or try-again prompt below them, when one is needed. */
@@ -62,7 +63,7 @@ export function AmbientVerse(props: AmbientVerseProps) {
   useLayoutEffect(() => {
     const outer = stage.current;
     const middle = centre.current;
-    if (!outer || !middle) return;
+    if (!outer || !middle || (!above.current && !below.current)) return;
     const measure = () => {
       const space = (outer.clientHeight - middle.offsetHeight) / 2;
       const fits = (el: HTMLElement | null) => el !== null && el.offsetHeight <= space;
@@ -70,7 +71,7 @@ export function AmbientVerse(props: AmbientVerseProps) {
       setRoom((was) => (was.above === next.above && was.below === next.below ? was : next));
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(() => requestAnimationFrame(measure));
     for (const el of [outer, middle, above.current, below.current]) if (el) observer.observe(el);
     return () => observer.disconnect();
   }, [before?.key, after?.key, verseKey]);
@@ -127,9 +128,9 @@ export function AmbientVerse(props: AmbientVerseProps) {
                 </p>
               ) : null}
             </div>
-          ) : (
+          ) : props.loadingText ? (
             <p className={styles.loading}>{props.loadingText}</p>
-          )}
+          ) : null}
         </section>
         {props.prompt}
         {neighbour(after, 'below')}

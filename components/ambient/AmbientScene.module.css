@@ -5,6 +5,17 @@
   pointer-events: none;
 }
 
+/* A new surah's painting comes in softly over the last one's colour. */
+.scene {
+  animation: ambient-scene var(--dur-ambient-scene) ease both;
+}
+
+@keyframes ambient-scene {
+  from {
+    opacity: 0;
+  }
+}
+
 .breathe {
   position: absolute;
   inset: 0;

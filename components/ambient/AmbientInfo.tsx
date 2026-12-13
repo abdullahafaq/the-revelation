@@ -3,7 +3,7 @@
 import { type Ref, useState } from 'react';
 import type { Tafsir } from '@/lib/qf/types';
 import { coveredRange, isTafsir, sheetUrl } from '@/lib/reader/sheet-data';
-import type { AmbientCopy, ReaderData } from '@/lib/reader/types';
+import type { AmbientCopy, MomentData, ReaderData } from '@/lib/reader/types';
 import { useSheetData } from '@/lib/reader/use-sheet-data';
 import { isMostlyArabic } from '@/lib/text/script';
 import { fill } from '@/lib/text/template';
@@ -14,7 +14,8 @@ interface AmbientInfoProps {
   id: string;
   t: AmbientCopy;
   surah: { number: number; name: string };
-  story: Pick<ReaderData['story'], 'line' | 'behind'>;
+  /** Null when the page hasn't got it: the panel then asks our route for it. */
+  story: Pick<ReaderData['story'], 'line' | 'behind'> | null;
   ayah: number;
   onClose(): void;
   panelRef: Ref<HTMLElement>;
@@ -36,21 +37,7 @@ export function AmbientInfo({ id, t, surah, story, ayah, onClose, panelRef }: Am
       onClose={onClose}
       panelRef={panelRef}
     >
-      {story.behind.length > 0 || story.line ? (
-        <section className={styles.part}>
-          <h3 className={styles.heading}>{s.ambientInfoStory}</h3>
-          {story.behind.length > 0 ? (
-            story.behind.map((paragraph) => (
-              <div key={paragraph.text}>
-                <p className={styles.text}>{paragraph.text}</p>
-                <p className={styles.source}>{fill(s.sourceStory, { source: paragraph.source })}</p>
-              </div>
-            ))
-          ) : (
-            <p className={styles.text}>{story.line}</p>
-          )}
-        </section>
-      ) : null}
+      {story ? <Story t={t} story={story} /> : <FetchedStory key={surah.number} t={t} surah={surah.number} />}
       <section className={styles.part}>
         <h3 className={styles.heading}>{fill(s.ambientInfoTafsir, { key })}</h3>
         {pinned === ayah ? null : (
@@ -64,24 +51,66 @@ export function AmbientInfo({ id, t, surah, story, ayah, onClose, panelRef }: Am
   );
 }
 
+function Story({ t, story }: { t: AmbientCopy; story: NonNullable<AmbientInfoProps['story']> }) {
+  if (story.behind.length === 0 && !story.line) return null;
+  return (
+    <section className={styles.part}>
+      <h3 className={styles.heading}>{t.surah.ambientInfoStory}</h3>
+      {story.behind.map((paragraph) => (
+        <div key={paragraph.text}>
+          <p className={styles.text}>{paragraph.text}</p>
+          <p className={styles.source}>{fill(t.surah.sourceStory, { source: paragraph.source })}</p>
+        </div>
+      ))}
+      {story.behind.length === 0 ? <p className={styles.text}>{story.line}</p> : null}
+    </section>
+  );
+}
+
+function FetchedStory({ t, surah }: { t: AmbientCopy; surah: number }) {
+  const { state, retry } = useSheetData<StoryAnswer>(`/api/recite/story/${surah}`, isStoryAnswer);
+  if (state.status === 'ok')
+    return <Story t={t} story={{ line: null, behind: state.data.data.story.behind }} />;
+  return (
+    <section className={styles.part}>
+      <h3 className={styles.heading}>{t.surah.ambientInfoStory}</h3>
+      {state.status === 'loading' ? <Loading t={t} /> : <Failed t={t} retry={retry} />}
+    </section>
+  );
+}
+
+interface StoryAnswer {
+  data: Pick<MomentData, 'story'>;
+}
+
+function isStoryAnswer(value: unknown): value is StoryAnswer {
+  return Array.isArray((value as StoryAnswer | null)?.data?.story?.behind);
+}
+
+function Loading({ t }: { t: AmbientCopy }) {
+  return (
+    <p className={styles.text} role="status">
+      {t.surah.sheetLoadingAria}
+    </p>
+  );
+}
+
+function Failed({ t, retry }: { t: AmbientCopy; retry(): void }) {
+  return (
+    <div role="status">
+      <p className={styles.text}>{t.surah.sheetError}</p>
+      <button type="button" className={styles.now} onClick={retry}>
+        {t.common.tryAgain}
+      </button>
+    </div>
+  );
+}
+
 function AyahTafsir({ t, surah, ayah }: { t: AmbientCopy; surah: number; ayah: number }) {
   const s = t.surah;
   const { state, retry } = useSheetData<Tafsir>(sheetUrl(surah, ayah, 'tafsir'), isTafsir);
-  if (state.status === 'loading')
-    return (
-      <p className={styles.text} role="status">
-        {s.sheetLoadingAria}
-      </p>
-    );
-  if (state.status === 'error')
-    return (
-      <div role="status">
-        <p className={styles.text}>{s.sheetError}</p>
-        <button type="button" className={styles.now} onClick={retry}>
-          {t.common.tryAgain}
-        </button>
-      </div>
-    );
+  if (state.status === 'loading') return <Loading t={t} />;
+  if (state.status === 'error') return <Failed t={t} retry={retry} />;
   const tafsir = state.data.resourceName || s.tafsirFallbackName;
   const range = coveredRange(state.data.verseKeys);
   return (

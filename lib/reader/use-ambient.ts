@@ -61,16 +61,17 @@ export function useAmbient({ surah, reciterId, ensureLoaded }: Options) {
   // A key from the surah just left must not name an ayah of this one.
   const heard = heardKey?.startsWith(`${surah.number}:`) ? Number(heardKey.split(':')[1]) : null;
   useEffect(() => {
-    if (!open || heard === null) return;
-    setAyah(heard);
-    if (recitation.state === 'playing') setEnded(null);
-  }, [open, heard, recitation.state]);
+    // Only the ayah: clearing "ended" here as well could land after the surah's end and undo it.
+    if (open && heard !== null) setAyah(heard);
+  }, [open, heard]);
   const shown = recitation.state === 'playing' ? (heard ?? ayah) : ayah;
 
   /** Opens at an ayah and starts reciting it. Call it from the tap itself. */
   const start = useCallback(
     (from: number) => {
       recitation.prime();
+      setLoopState('off');
+      recitation.setRepeat('off');
       setAyah(from);
       setEnded(null);
       setOpen(true);
@@ -78,6 +79,17 @@ export function useAmbient({ surah, reciterId, ensureLoaded }: Options) {
       void recitation.playFrom(`${surah.number}:${from}`);
     },
     [recitation, ensureLoaded, surah.number],
+  );
+
+  /** Opens at an ayah without a sound, for a link that should wait for a tap. */
+  const prepare = useCallback(
+    (from: number) => {
+      setAyah(from);
+      setEnded(null);
+      setOpen(true);
+      void ensureLoaded(from);
+    },
+    [ensureLoaded],
   );
 
   /** Closes, and says where it was, so the page can carry on from there. */
@@ -131,13 +143,16 @@ export function useAmbient({ surah, reciterId, ensureLoaded }: Options) {
     playing: active,
     loading: recitation.state === 'loading',
     failed: recitation.state === 'error',
-    /** The browser wants a tap before it will play. */
-    blocked: recitation.blocked,
+    /** Nothing will sound until a tap: the browser asked for one, or nothing has been played yet. */
+    waiting: recitation.blocked || (open && recitation.state === 'off'),
     ended,
     loop,
     speed: recitation.speed,
     sleep,
     start,
+    prepare,
+    /** Call inside the tap that leads to `start`, when `start` itself has to wait for a render. */
+    prime: recitation.prime,
     close,
     step,
     toggle,

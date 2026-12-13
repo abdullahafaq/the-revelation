@@ -36,3 +36,16 @@
 .action:hover {
   background: var(--pill-bg-hover);
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2-5);
+}
+
+.quiet,
+.quiet:hover {
+  background: var(--ambient-exit-bg);
+  color: var(--ambient-ink);
+}

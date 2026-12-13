@@ -4,9 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AmbientPlayer } from '@/components/ambient/AmbientPlayer';
 import { FolderPicker } from '@/components/folders/FolderPicker';
+import { useSearch } from '@/components/search/SearchProvider';
 import { ShortcutsDialog } from '@/components/ui/ShortcutsDialog';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { useToast } from '@/components/ui/Toast';
+import { useUpNext } from '@/lib/ambient/use-up-next';
 import { consumeCoachTip } from '@/lib/onboarding/coach-tip';
 import { DEFAULT_PREFS } from '@/lib/progress/local-store';
 import { useProgress, useSyncStores } from '@/lib/progress/ProgressProvider';
@@ -20,7 +22,7 @@ import {
   tafsirFromHash,
 } from '@/lib/quran/route-params';
 import { parseVerseKey } from '@/lib/quran/verse-key';
-import { consumeAmbientContinue, markAmbientContinue, nextAmbientSurah } from '@/lib/reader/ambient';
+import { consumeAmbientContinue, markAmbientContinue } from '@/lib/reader/ambient';
 import { type BookmarkHome, intentsToReplay, mergeLoaded, withBookmark } from '@/lib/reader/bookmarks';
 import { readerKeyAction } from '@/lib/reader/keys';
 import { chosenReciterId } from '@/lib/reader/reciter';
@@ -273,6 +275,8 @@ export function Reader({ data, t }: ReaderProps) {
   // buttons, highlight and follow-along out of step with what is actually playing (D-094).
   const ambient = useAmbient({ surah, reciterId, ensureLoaded: pages.ensureLoaded });
   const ambientOpen = ambient.open;
+  const upNext = useUpNext();
+  const search = useSearch();
   const playingKey = recitation.state === 'off' ? null : (recitation.current?.verseKey ?? null);
   const activeTitleKey =
     recitation.state === 'playing' ? (recitation.current?.verseKey ?? null) : ambient.playingKey;
@@ -749,15 +753,20 @@ export function Reader({ data, t }: ReaderProps) {
     window.setTimeout(() => setAmbientPinBar(false), 1200);
   };
 
-  const continueAmbientNext = useCallback(
-    (next: { number: number }) => {
-      markAmbientContinue(next.number);
-      router.push(readerHref(next.number));
+  const playAmbientSurah = useCallback(
+    (next: number) => {
+      markAmbientContinue(next);
+      router.push(readerHref(next));
     },
     [router],
   );
-
-  const ambientNextSurah = nextAmbientSurah(prefs.roadOrder, data.neighbours);
+  const { nextMushaf, nextRevealed } = data.neighbours;
+  const nearbySurahs = [nextMushaf, nextRevealed].filter((link) => link !== null);
+  // Up next names every surah; the list is the one search uses.
+  const prefetchChapters = search?.prefetchChapters;
+  useEffect(() => {
+    if (ambientOpen) prefetchChapters?.();
+  }, [ambientOpen, prefetchChapters]);
 
   return (
     <div
@@ -1018,8 +1027,13 @@ export function Reader({ data, t }: ReaderProps) {
           reciterId={reciterId}
           bookmarks={bookmarks}
           onBookmark={actions.bookmark}
-          nextSurah={ambientNextSurah}
-          onContinueNext={continueAmbientNext}
+          versesFailed={pages.status === 'error'}
+          onRetryVerses={() => void pages.ensureLoaded(ambient.ayah)}
+          upNext={upNext}
+          revelationOrder={data.revelationOrder}
+          chapters={search?.chapters ?? null}
+          nearby={nearbySurahs}
+          onPlaySurah={playAmbientSurah}
           onExit={exitAmbient}
         />
       ) : null}
