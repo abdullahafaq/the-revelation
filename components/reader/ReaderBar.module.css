@@ -148,6 +148,13 @@
   }
 }
 
+/* On a small laptop the page line gives its room to the surah's name while the panel is open. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  :global([data-study-panel]) .page {
+    display: none;
+  }
+}
+
 @media (max-width: 743px) {
   .row {
     padding: 0 8px;
