@@ -259,6 +259,7 @@
   }
 
   .progressText,
+  .hideLabel,
   .pauseBtn:not([data-paused]) .pauseLabel {
     display: none;
   }

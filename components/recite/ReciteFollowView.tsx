@@ -438,10 +438,11 @@ export function ReciteFollowView({
               className={styles.capsuleBtn}
               data-on={hiding || undefined}
               aria-pressed={hiding}
+              aria-label={copy.capsuleHide}
               onClick={toggleHiding}
             >
               <Icon name={hiding ? 'eyeOff' : 'eye'} size={16} />
-              <span>{copy.capsuleHide}</span>
+              <span className={styles.hideLabel}>{copy.capsuleHide}</span>
             </button>
           ) : null}
 

@@ -1010,6 +1010,11 @@
     display: inline;
   }
 
+  /* Pause and Stop need the room; the background can wait until the recitation ends. */
+  .capsule[data-live] .backdropBtn {
+    display: none;
+  }
+
   .micCapBtn,
   .stopCapBtn {
     --mushaf-mic-size: 56px;
