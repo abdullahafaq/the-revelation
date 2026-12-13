@@ -107,13 +107,14 @@ export function ReaderBar(props: ReaderBarProps) {
           </button>
           <button
             type="button"
-            className={styles.icon}
+            className={styles.settings}
             data-on={props.aaOpen || undefined}
             onClick={props.onAa}
             aria-label={t.readingSettingsAria}
             aria-expanded={props.aaOpen}
           >
-            <Icon name="aa" size={20} />
+            <Icon name="aa" size={18} />
+            <span className={styles.settingsLabel}>{t.aaButton}</span>
           </button>
         </div>
       </div>
