@@ -1,0 +1,99 @@
+.panel {
+  --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  --scrollbar-thumb-hover: var(--scrollbar-thumb-dark-hover);
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--tap) + var(--space-9));
+  right: var(--space-5);
+  bottom: var(--ambient-dock-h);
+  display: flex;
+  flex-direction: column;
+  width: var(--ambient-side-w);
+  height: fit-content;
+  max-height: calc(100% - var(--ambient-dock-h) - var(--tap) - var(--space-9));
+  margin-top: auto;
+  border: 1px solid var(--ambient-bar-edge);
+  border-radius: var(--radius-lg);
+  background: var(--ambient-sheet-bg);
+  box-shadow: var(--ambient-bar-highlight), var(--ambient-panel-shadow);
+  color: var(--ambient-ink);
+  overflow: hidden;
+  animation: panel-in var(--dur-base) var(--ease-out) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-regular);
+}
+
+.close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ambient-ink);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--ambient-bar-hover);
+}
+
+.body {
+  min-height: 0;
+  padding: 0 var(--space-5) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.body:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(-1 * var(--space-0-5));
+}
+
+@media (max-width: 743px) {
+  .panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: var(--ambient-sheet-max);
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .body {
+    padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

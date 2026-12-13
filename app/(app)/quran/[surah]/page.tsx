@@ -71,6 +71,7 @@ const readerCopy: ReaderCopy = {
     close: copy('onboarding.tipCloseAria'),
   },
   shortcuts: getShortcuts('reader'),
+  ambientShortcuts: getShortcuts('ambient'),
 };
 
 export default async function SurahPage({ params }: Props) {
