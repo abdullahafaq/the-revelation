@@ -154,6 +154,96 @@ test.describe('/ambient', () => {
     await axe(page);
   });
 
+  test('a story opens only when asked for, and Start listening plays its surah', async ({ page }) => {
+    test.slow();
+    await page.goto('/ambient');
+    const story = page.getByRole('dialog', { name: 'The story behind Al-Kawthar' });
+    const sparkle = page.getByRole('button', { name: 'Watch the story of Al-Kawthar' });
+    await expect(async () => {
+      if (!(await story.isVisible())) await sparkle.click({ timeout: 1000 });
+      await expect(story).toBeVisible({ timeout: 4000 });
+    }).toPass();
+    await axe(page);
+
+    // Leaving it plays nothing and goes back to the same button.
+    const before = await page.evaluate(() => window.scrollY);
+    await page.keyboard.press('Escape');
+    await expect(story).toBeHidden();
+    await expect(sparkle).toBeFocused();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+
+    await sparkle.click();
+    await story.getByRole('button', { name: 'Next', exact: true }).click();
+    await story.getByRole('button', { name: 'Next', exact: true }).click();
+    await story.getByRole('button', { name: 'Start listening' }).click();
+    const player = page.getByRole('dialog', { name: /Ambient mode, Al-Kawthar/ });
+    await expect(player).toBeVisible();
+    await expect(story).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(player).toBeHidden();
+    await expect(sparkle).toBeFocused();
+  });
+
+  test('Play and the sets never open a story, and one that cannot load leaves the page alone', async ({
+    page,
+  }) => {
+    test.slow();
+    const asked: string[] = [];
+    await page.route('**/api/recite/story/**', (route) => {
+      asked.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto('/ambient');
+    const player = page.getByRole('dialog', { name: /Ambient mode/ });
+    const start = page.getByRole('region', { name: 'Where to start' }).getByRole('button', { name: /^Play/ });
+    const buttons = [
+      page.getByRole('button', { name: 'Play Al-Kawthar' }),
+      page.getByRole('button', { name: 'Play Short surahs' }),
+      start,
+    ];
+    for (const button of buttons) {
+      await expect(async () => {
+        if (!(await player.isVisible())) await button.click({ timeout: 1000 });
+        await expect(player).toBeVisible({ timeout: 1000 });
+      }).toPass();
+      await expect(page.getByRole('dialog')).toHaveCount(1);
+      await page.keyboard.press('Escape');
+      await expect(player).toBeHidden();
+    }
+    expect(asked).toEqual([]);
+
+    await page.getByRole('button', { name: 'Watch the story of Al-Mulk' }).click();
+    await expect(page.getByText("The story couldn't load")).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('Ambient has its own text size, from 50 to 200 percent', async ({ page }) => {
+    test.slow();
+    await page.goto('/ambient?surah=67');
+    const dialog = page.getByRole('dialog', { name: /Ambient mode, Al-Mulk/ });
+    const arabic = dialog.locator('section p[lang="ar"]').first();
+    await expect(arabic).not.toBeEmpty();
+    await dialog.getByRole('button', { name: 'Customise', exact: true }).click();
+    await dialog.getByRole('tab', { name: 'Reading' }).click();
+    const size = () => arabic.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+    const larger = dialog.getByRole('button', { name: /larger text/ });
+    let last = await size();
+    for (let zoom = 110; zoom <= 200; zoom += 10) {
+      await larger.click();
+      await expect(dialog.getByText(`${zoom}%`, { exact: true })).toBeVisible();
+      const now = await size();
+      expect(now).toBeGreaterThan(last);
+      last = now;
+    }
+    await expect(larger).toBeDisabled();
+    await axe(page);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('rv:v1:prefs') ?? '{}'));
+    expect(saved).toMatchObject({ ambientZoom: 200, arabicSize: 34 });
+    await dialog.getByRole('button', { name: 'Back to 100%' }).click();
+    await expect(dialog.getByText('100%', { exact: true })).toBeVisible();
+  });
+
   test('says so when the words fail, with ways on', async ({ page }) => {
     await page.route('**/api/verses/**', (route) => route.abort());
     await page.goto('/ambient?surah=67');
