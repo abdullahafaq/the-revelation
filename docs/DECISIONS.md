@@ -892,3 +892,13 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 **The Aa button** is a pill with a light gold tint and hairline, full ink, as tall as the mode switch (`--reader-pill-h`), and says "Settings" from 744 px up. On phones it is the same tint as a round icon. Its accessible name stays "Reading settings". Below 900 px the bar drops its page line so the surah's name keeps its room.
 
 **Rejected:** a solid gold button (the bar sits over the text all the time); a badge or a pulse (the reader stays still). **Revisit when:** the bar gains another control.
+
+### D-172 · 2026-12-13 · Discover's pages: actions in reach, dots you can hit, and one question at a time on phones
+
+**Feelings:** on computers the action row is sticky at the bottom of the screen too. Its backdrop shows only while it is stuck; at rest the row sits under the card as before.
+
+**Duas, By need:** the chips fade at the edge while there is more to scroll, and the row brings the active chip into view.
+
+**Across, Calls:** each dot's invisible tap area is 44 px, cut halfway to every neighbour (`tapArea`), so a tap always picks the nearest dot. Where dots are packed on a phone the areas are still small, so a "Chart | List" switch shows the same marks as 44 px rows. Chart is the default.
+
+**They Ask You, phones:** the 16 questions are rows, one open at a time, the first open. Closed answers stay in the HTML, hidden by CSS. Opening a row puts its id in the address; a link with an id opens that row in place instead of moving it to the top. The topic chips are hidden there, since the rows do their job. Computers are unchanged.
