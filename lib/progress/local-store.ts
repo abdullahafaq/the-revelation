@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { parseVerseKey, SURAH_COUNT } from '@/lib/quran/verse-key';
 import { clearWelcomed } from '../onboarding/welcomed.ts';
+import { MUSHAF_BACKDROP_KEY } from '../recite/mushaf-backdrop.ts';
+import { MUSHAF_LAST_PAGE_KEY } from '../recite/mushaf-page-store.ts';
+import { PRACTICE_LOG_KEY } from '../recite/practice-log.ts';
 import { PROGRESS_KEYS } from './keys.ts';
 import type { Goal, Note, ProgressStore, ReaderPrefs, ReadingSession } from './types.ts';
 
@@ -99,9 +102,12 @@ function removeRaw(storage: Storage | null, key: string): boolean {
   }
 }
 
-/** Forgets what this device holds of the reader's progress; sync and account keys stay. */
+/** What Recite keeps on this device, outside the progress store. */
+const RECITE_KEYS = [PRACTICE_LOG_KEY, MUSHAF_LAST_PAGE_KEY, MUSHAF_BACKDROP_KEY];
+
+/** Forgets what this device holds of the reader's progress; sync, account and consent keys stay. */
 export function clearDeviceProgress(storage: Storage | null): void {
-  for (const key of Object.values(PROGRESS_KEYS)) removeRaw(storage, key);
+  for (const key of [...Object.values(PROGRESS_KEYS), ...RECITE_KEYS]) removeRaw(storage, key);
 }
 
 type StorageSource = Storage | null | (() => Storage | null);
