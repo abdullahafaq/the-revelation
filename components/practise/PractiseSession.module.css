@@ -1,0 +1,19 @@
+.next {
+  display: block;
+  min-height: var(--tap);
+  margin: var(--space-6) auto 0;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--reader-chip, var(--chip));
+  color: var(--reader-ink);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.next:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
