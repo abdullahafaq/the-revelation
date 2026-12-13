@@ -1,7 +1,7 @@
 .section {
   position: relative;
   margin-top: -1px;
-  padding: 110px 0 140px;
+  padding: 110px 0 0;
   background: var(--navy-900);
   color: var(--on-dark);
   scroll-margin-top: 0;
@@ -28,6 +28,13 @@
   max-width: calc(var(--content-max) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 0 var(--gutter);
+}
+
+/* The night lifts into the ivory of the section below. */
+.dawn {
+  height: 40svh;
+  margin-top: var(--space-11);
+  background: var(--land-dawn-fade);
 }
 
 .lead {
@@ -76,7 +83,7 @@
 
 @media (max-width: 743px) {
   .section {
-    padding: 72px 0 96px;
+    padding: 72px 0 0;
   }
 
   .glow {

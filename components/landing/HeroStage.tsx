@@ -13,6 +13,7 @@ import {
 } from '@/lib/ui/opening';
 import type { Star } from '@/lib/ui/stars';
 import styles from './Hero.module.css';
+import { StartButton } from './StartButton';
 
 interface Picture {
   src: string;
@@ -25,6 +26,8 @@ export interface HeroStageProps {
   word: Picture & { alt: string };
   bismillah: Picture & { alt: string };
   title: string;
+  pitch: string;
+  begin: { label: string; href: string };
   stars: Star[];
   labels: { scrollCue: string; pause: string; play: string };
   /** Where the scroll cue goes. */
@@ -32,10 +35,15 @@ export interface HeroStageProps {
 }
 
 const SCROLL_SKIP_PX = 4;
+/** Scrolled this faint, the button counts as gone: no focus, no clicks. */
+const GONE_BELOW = 0.05;
+/** How much of the scroll the word block trails by, and how near it may drift to the scroll cue. */
+const PARALLAX = 0.32;
+const CUE_CLEARANCE_PX = 8;
 
 function readOpened(): boolean {
   try {
-    return window.sessionStorage.getItem(OPENED_KEY) === '1';
+    return window.localStorage.getItem(OPENED_KEY) === '1';
   } catch {
     return false;
   }
@@ -43,19 +51,30 @@ function readOpened(): boolean {
 
 function markOpened(): void {
   try {
-    window.sessionStorage.setItem(OPENED_KEY, '1');
+    window.localStorage.setItem(OPENED_KEY, '1');
   } catch {
     // Private mode can refuse storage; the opening then simply plays again next time.
   }
 }
 
 /** The landing hero: dawn painting, الوحي, light rings, and the opening sequence. */
-export function HeroStage({ still, word, bismillah, title, stars, labels, nextId }: HeroStageProps) {
+export function HeroStage({
+  still,
+  word,
+  bismillah,
+  title,
+  pitch,
+  begin,
+  stars,
+  labels,
+  nextId,
+}: HeroStageProps) {
   const [phase, setPhase] = useState(0);
   const [instant, setInstant] = useState(false);
   const paused = useMotionPaused();
   const heroRef = useRef<HTMLElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
+  const cueRef = useRef<HTMLDivElement>(null);
   const dawnRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const phaseRef = useRef(0);
@@ -76,7 +95,7 @@ export function HeroStage({ still, word, bismillah, title, stars, labels, nextId
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // A reload mid-page or a link to #years lands scrolled, with no scroll event to skip on.
+    // A reload mid-page or a link to #inside lands scrolled, with no scroll event to skip on.
     if (reduced || readOpened() || window.scrollY > SCROLL_SKIP_PX) {
       setInstant(true);
       go(OPENING_DONE);
@@ -110,8 +129,15 @@ export function HeroStage({ still, word, bismillah, title, stars, labels, nextId
         const height = heroRef.current?.offsetHeight ?? window.innerHeight;
         if (dawnRef.current) dawnRef.current.style.opacity = String(Math.min(1, y / height));
         if (!reduced && wordRef.current) {
-          wordRef.current.style.transform = `translateY(${(y * 0.32).toFixed(1)}px)`;
-          wordRef.current.style.opacity = String(Math.max(0, 1 - y / (height * 0.6)));
+          const fadeEnd = height * 0.6;
+          const shown = Math.max(0, 1 - y / fadeEnd);
+          // On a short screen the block would slide under the cue, so it trails only as far as the gap.
+          const bottom = wordRef.current.offsetTop + wordRef.current.offsetHeight;
+          const gap = (cueRef.current?.offsetTop ?? height) - bottom - CUE_CLEARANCE_PX;
+          const rate = Math.min(PARALLAX, Math.max(0, gap) / fadeEnd);
+          wordRef.current.style.transform = `translateY(${(y * rate).toFixed(1)}px)`;
+          wordRef.current.style.opacity = String(shown);
+          wordRef.current.toggleAttribute('data-gone', shown < GONE_BELOW);
         }
       });
     };
@@ -206,9 +232,15 @@ export function HeroStage({ still, word, bismillah, title, stars, labels, nextId
         <h1 id="landing-hero" className={styles.title}>
           {title}
         </h1>
+        <p className={styles.pitch}>{pitch}</p>
+        <div className={styles.begin}>
+          <StartButton href={begin.href} iconEnd={<Icon name="arrow" size={16} />}>
+            {begin.label}
+          </StartButton>
+        </div>
       </div>
 
-      <div className={styles.cue}>
+      <div ref={cueRef} className={styles.cue}>
         <a href={`#${nextId}`} className={styles.cueButton} aria-label={labels.scrollCue} onClick={skip}>
           <Icon name="scroll" size={16} />
         </a>

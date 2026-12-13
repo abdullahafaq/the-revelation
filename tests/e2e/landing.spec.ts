@@ -16,21 +16,11 @@ test.describe('landing page', () => {
     expect(results.violations).toEqual([]);
   });
 
-  test('the pinned 23 years has no accessibility violations', async ({ page }) => {
-    await page.goto('/');
-    await page.keyboard.press('Shift');
-    await page.locator('#years').scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollBy(0, window.innerHeight * 2));
-    await expect(page.getByRole('button', { name: /showing/ })).toBeVisible();
-    const results = await new AxeBuilder({ page }).include('#years').analyze();
-    expect(results.violations).toEqual([]);
-  });
-
-  test('any key skips the opening and remembers it for the visit', async ({ page }) => {
+  test('any key skips the opening and remembers it on this device', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Shift');
     await expect(page.locator('[aria-labelledby="landing-hero"]')).toHaveAttribute('data-phase', '9');
-    expect(await page.evaluate((key) => sessionStorage.getItem(key), OPENED)).toBe('1');
+    expect(await page.evaluate((key) => localStorage.getItem(key), OPENED)).toBe('1');
   });
 
   test('reduced motion shows the still with no video', async ({ page }) => {
@@ -51,6 +41,21 @@ test.describe('landing page', () => {
       'aria-pressed',
       'true',
     );
+  });
+
+  test('a saved place turns "Open the app" into a Continue link', async ({ page, isMobile }) => {
+    await page.addInitScript(() => {
+      const session = { surah: 2, ayah: 255, at: '2026-12-13T10:00:00.000Z' };
+      localStorage.setItem('rv:v1:session', JSON.stringify(session));
+    });
+    await page.goto('/');
+    await page.keyboard.press('Shift');
+    if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+    const nav = page.getByRole('navigation', { name: 'Landing' });
+    const resume = nav.getByRole('link', { name: /2:255/ });
+    await expect(resume).toBeVisible();
+    await expect(resume).toHaveAttribute('href', /^\/quran\/2#.*255$/);
+    await expect(nav.getByRole('link', { name: 'Open the app' })).toHaveCount(0);
   });
 
   test('"How it works" goes to what\'s inside', async ({ page, isMobile }) => {
