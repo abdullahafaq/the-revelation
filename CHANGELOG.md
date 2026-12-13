@@ -6,7 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
-- **Practise has its own page (D-170).** `/recite/practise`: choose a passage by surah, juz or mushaf page, across surahs if you like. Recite it from memory, learn it a verse at a time with the reciter, or be tested from anywhere in it. Peek at one word, see your place, and practise just your slips.
+- **Practise has its own page (D-170).** `/recite/practise` in five tabs. Home picks up where you stopped and lists the verses to go over. Learn, Recite and Test work on any surah, juz or mushaf page. Progress shows what you have recited cleanly, on this device. Watch the surah's story whenever you like, and end on a page that says how each verse went.
 - **Pause and Continue while reciting (D-169).** In Practise and the mushaf. Leaving the tab pauses too, with the microphone off, and your place, slips and time are kept.
 - **Ambient mode has its own page (D-168).** At `/ambient`, pick any of the 114 surahs and it plays at once, full screen. Carry on where you stopped, start one of three short sets, or search the full list, with each surah's real length. Queue surahs and a small bar at the foot of the page says how long they take. In the player: go straight to an ayah, leave a pause between ayahs, and choose how it goes on, in mushaf or revelation order.
 - **Watch a surah's story before you listen (D-168).** A gold star on every surah at `/ambient` opens the story of when, where and why it came down, and its last slide starts the recitation. It opens only when you ask. Ambient's text now has its own size, 50% to 200%, and the cards at the top have their paintings back.
@@ -24,7 +24,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Fixed
 
-- **Recite's first download (D-169).** It is quicker to start, shows real megabytes, carries on after a bad connection or a change of tab or page, and is shared by every Recite page. Switching tabs no longer leaves a screen that can't listen.
+- **Recite's first download (D-169).** It now comes from our own site, several times faster, shows real megabytes, carries on after a bad connection or a change of tab or page, and is shared by every Recite page. Switching tabs no longer leaves a screen that can't listen.
 - **Ambient never cuts a word (D-167).** The sleep timer lets the ayah finish as it fades, leaving full screen no longer closes Ambient, and a long ayah shared as a picture shows every line.
 - **Profile on phones and calmer error pages.** All four Profile tabs fit on a phone, the chapter line above the name is gone, a crash of the whole site shows a branded page, and error pages have a "Report this problem" link.
 - **Removing a bookmark on Quran ID (D-158).** Removing a bookmark now detaches it from Favorites and every folder before deleting it, so removed bookmarks stay gone instead of reappearing.
