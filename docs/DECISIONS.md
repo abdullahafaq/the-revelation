@@ -882,3 +882,19 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 **Phones:** the page has its own `discover` hero size, so the first heading and two whole cards show above the tab bar at 390 × 844.
 
 **Rejected:** painting thumbnails in the menu (every painting is 2000 px wide with no small size, and the owner preferred icons); a single menu column (too tall, and taller with every tool); CSS anchor positioning for the pill (WebKit neither glides it nor updates it reliably). **Revisit when:** Ambient's page is built, or a row passes four cards.
+
+### D-167 · 2026-12-13 · The ambient player in small parts, with progress, repeat, speed, About and gentler sleep
+
+**Decision:** `AmbientPlayer` moves to `components/ambient/`, one small component per part, and its state leaves `Reader` for `useAmbient` (`lib/reader/use-ambient.ts`), which knows nothing of the page that hosts it. It still has its own audio element, and closing it still hands over to the reader's player (D-094).
+
+**The bar holds only** previous, play, next, reciter, bookmark, sleep and Customise (the reciter moves into the sheet on phones). A 2px gold line on its top edge and "67:3 · 3 of 30" say where you are, as a `progressbar` for screen readers: it counts ayahs and is not a scrubber. Everything else is in **Customise** (was Display), under Playback (repeat, speed), Look (background, scene, brightness, clock, full screen) and Reading (translation, ayahs around, text size, share).
+
+**Sleep (amends D-093's fade, not its rule):** when the minutes run out, the ayah being recited finishes while its volume fades over at most its last 10 s, then it stops in the gap, so no word is cut. "End of surah" stops after the last ayah. Any pause, cancel or exit puts the volume back to full. Sleep wins over repeat, and repeat over moving on (`afterSurah`). iPhones ignore a page's volume, so there it stops at the end of the ayah without the fade.
+
+**About** (the i by the surah's name) shows the surah's story and the ayah's tafsir from the data and route the reader already uses. It stays on the ayah it was opened for and offers the one now playing, so nothing moves under someone reading.
+
+**Optional and off by default:** Auto scene from the device's clock (`ambientDayScenes` in `content/site.json`; no location), a clock, brightness (black over the painting only; the words dim half as far and the controls not at all), and the ayahs around, shown only when the whole ayah fits.
+
+**Full screen:** leaving it (F, or the browser's Escape) no longer closes ambient. **Touch:** left is the next ayah, right the previous one, a tap shows or hides the controls; `touch-action: pan-y` leaves scrolling a long ayah to the browser. "Clear" loses its dark halo for an even wash and a closer text shadow.
+
+**Share** reuses the verse picture dialog, now with 4:5, 9:16 and 16:9. The picture shrinks its type until every line fits; before, an ayah past seven lines was cut. **Revisit when:** people ask to scrub, or for a second painting set.
