@@ -1,5 +1,5 @@
 {
-  "updated": "11 December 2026",
+  "updated": "13 December 2026",
   "contactEmail": "report@quranrevelation.org",
   "privacy": [
     {
@@ -51,7 +51,7 @@
       "heading": "5. Signing in with Quran ID",
       "paragraphs": [
         "Signing in is optional. Quran ID is an account service provided by Quran Foundation (quran.com). When you sign in, you authenticate with Quran Foundation directly; we never see or handle your password.",
-        "With your permission, the Site asks Quran Foundation for access to your bookmarks and collections, notes, reading sessions and activity days, reading goal and preferences, plus your basic profile (such as your name) to show that you are signed in. We use this access only to show and update that data at your request, for example when you bookmark a verse or open your Profile.",
+        "With your permission, the Site asks Quran Foundation for access to your bookmarks and collections, notes, reading sessions and activity days, reading goal and preferences, plus your basic profile (such as your name) to show that you are signed in. We use this access only to show and update that data at your request, for example when you bookmark a verse or open your Profile. When you're signed in, the ayahs you read and the time you spend reading them are saved to your Quran ID, so they count on Quran.com.",
         "To keep you signed in, the Site sets an encrypted, httpOnly session cookie that holds the access tokens Quran Foundation issues. It lasts up to 30 days, or until you sign out. Your Quran ID data is read from and written to Quran Foundation when you use the Site; we do not keep a separate copy of it on our servers.",
         "Signing out removes the session cookie from your browser. It does not delete your Quran ID account or its data, which are governed by Quran Foundation's own privacy policy and terms. Where Quran Foundation offers it, you can also revoke the Site's access from your Quran ID account."
       ]

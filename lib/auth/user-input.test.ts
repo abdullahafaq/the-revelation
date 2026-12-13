@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { goalBody, noteBody, positionBody, singleVerseKey, verseKey } from './user-input.ts';
+import { ACTIVITY_RANGES_MAX, ACTIVITY_SECONDS_MAX } from '../progress/activity-limits.ts';
+import { activityBody, goalBody, noteBody, positionBody, singleVerseKey, verseKey } from './user-input.ts';
 
 describe('verse keys from the browser', () => {
   it('accepts a verse or a range inside its surah', () => {
@@ -43,6 +44,26 @@ describe('noteBody', () => {
     expect(noteBody.safeParse({ key: '68:4', text: '😀'.repeat(10_000) }).success).toBe(true);
     expect(noteBody.safeParse({ key: '68:4', text: '😀'.repeat(10_001) }).success).toBe(false);
     expect(noteBody.safeParse({ key: '68:4', text: '😀'.repeat(5) }).success).toBe(false);
+  });
+});
+
+describe('activityBody', () => {
+  const ok = (body: unknown) => activityBody.safeParse(body).success;
+
+  it('takes whole seconds up to the cap', () => {
+    for (const seconds of [1, 30, ACTIVITY_SECONDS_MAX]) expect(ok({ seconds, ranges: ['18:1'] })).toBe(true);
+    for (const seconds of [0, -5, 1.5, '30', null, ACTIVITY_SECONDS_MAX + 1])
+      expect(ok({ seconds, ranges: ['18:1'] })).toBe(false);
+  });
+
+  it('takes a few ranges, each inside one real surah', () => {
+    const ranges = (n: number) => Array.from({ length: n }, () => '18:1-10');
+    expect(ok({ seconds: 30, ranges: ranges(ACTIVITY_RANGES_MAX) })).toBe(true);
+    expect(ok({ seconds: 30, ranges: ranges(ACTIVITY_RANGES_MAX + 1) })).toBe(false);
+    expect(ok({ seconds: 30 })).toBe(false);
+    for (const bad of ['115:1', '18:111', '18:100-111', '18:10-1', '18:1-19:2', '18:1-18:10', 'x'])
+      expect(ok({ seconds: 30, ranges: ['18:1', bad] })).toBe(false);
+    expect(ok({ seconds: 30, ranges: [] })).toBe(false);
   });
 });
 

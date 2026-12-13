@@ -75,6 +75,7 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] Journey: the hairline at the road's left start; year ranges in `journey/chapters.json` (Al-Anfal 624)
 - [x] Reader: the goal ring is full when "Today's surah ✓"; "months left" counts from the goal's creation; the real Uthmani Hafs font + word timings
 - [x] Profile: heatmap from QF `activity_day` (D-059; reminders are hidden, D-055)
+- [x] Reading here counts on Quran.com: signed-in ayahs and time go to QF `activity_day` (D-163)
 - [x] Main: the command palette still offers "Turn on Kids mode"; don't port it (Kids mode was removed)
 - [x] Reader (M3): try QF's ornamental surah-name font for surah names and keep whichever looks better than Aref Ruqaa (Aref Ruqaa kept, D-030)
 - [x] Assets the boards use but `Assets/` doesn't have: Story's navy أكملت (the ending screen); drawn as a CSS mask over `--story-ink` from the existing gold artwork, no new file (D-042; the reader's night bismillah does the same, M3)

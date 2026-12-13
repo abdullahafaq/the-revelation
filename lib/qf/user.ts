@@ -47,6 +47,8 @@ interface Call<S extends z.ZodType> {
   body?: unknown;
   /** Only goals and activity days read it: QF needs the user's own day boundaries. */
   timezone?: string;
+  /** False for a write that must never be sent twice, not even after a 429. */
+  retry?: boolean;
   schema: S;
 }
 
@@ -126,7 +128,7 @@ async function call<S extends z.ZodType>(token: string, request: Call<S>): Promi
     // A POST that failed ambiguously (timeout, gateway error) may already have created the thing,
     // and retrying would duplicate it. Only a 429 is known not to have been processed.
     const retry = method === 'POST' ? kind === 'rate_limited' : isRetryable(kind);
-    if (!retry || attempt + 1 >= MAX_ATTEMPTS) throw result.error;
+    if (request.retry === false || !retry || attempt + 1 >= MAX_ATTEMPTS) throw result.error;
     await sleep(result.delayMs ?? backoff(attempt));
   }
 }
@@ -486,6 +488,36 @@ export async function activityDays(
     'after',
   );
   return days;
+}
+
+/**
+ * Credits reading to today on the account, in the reader's zone: no date is sent, so QF picks the
+ * day. Sent once only: QF adds the seconds up, so a repeat could count the same reading twice.
+ * `ranges` are verse keys (`18:1-10`).
+ */
+export async function addReadingActivity(
+  token: string,
+  timezone: string,
+  { seconds, ranges }: { seconds: number; ranges: readonly string[] },
+): Promise<void> {
+  const path = '/activity-days';
+  await call(token, {
+    method: 'POST',
+    path,
+    body: {
+      type: 'QURAN',
+      seconds,
+      ranges: ranges.map((key) => {
+        const range = keyToRange(key);
+        if (!range) throw new QfError('bad_request', path, undefined, 'not a verse key');
+        return range;
+      }),
+      mushafId: QF_MUSHAF_ID,
+    },
+    timezone,
+    retry: false,
+    schema: anyResponse,
+  });
 }
 
 export interface PreferencesView {

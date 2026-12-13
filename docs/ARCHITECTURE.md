@@ -66,7 +66,7 @@ lib/
   auth/                   Quran ID sign-in (server-only): PKCE and sealed cookies (crypto, login, session), token exchange and refresh (tokens, refresh), ID token and JWKS checks, the write rule and safe `next` (request), `withUser` for the user routes, input schemas and body cap
   onboarding/             the welcomed flag and who counts as welcomed (D-102), the landing's useWelcomeHref (D-103), /welcome's keys and Ramadan lead, the coach-tip hand-off, the start names loader (server-only, D-104)
   account/                the client's view of the account: AccountProvider (/me, the flash toast, expiry), SyncProvider, the offer-once rule and sync copy
-  progress/               one interface, two stores: quranIdStore + localStore; keys.ts (the localStorage keys, no zod); sync.ts plans and applies the one-time bring-across; note-limits (Quran ID's 6–10,000 characters)
+  progress/               one interface, two stores: quranIdStore + localStore; keys.ts (the localStorage keys, no zod); sync.ts plans and applies the one-time bring-across; activity-outbox.ts holds reading until the account has it (D-163); note-limits (Quran ID's 6–10,000 characters)
   quran/                  pure helpers: verse keys, revelation order, juz/page maths, Latin/Arabic normaliser (normalise.ts); meta.json (QF chapter + juz metadata snapshot) + meta.ts; the index's loader (load-index.ts, server-only), the juz-name fetch it shares with Journey (load-juz-names.ts) and view logic (index-view.ts)
   search/                 pure query parser (query.ts), surah fuzzy matcher (match.ts), local + word result builders (results.ts), QF ayah filter (qf-results.ts), server chapter loader (load-chapters.ts) and static data helper (static-data.ts)
   season/                 the Hijri date, Ramadan night and the next 1 Ramadan from Intl's islamic-umalqura calendar (no dependency)
@@ -81,7 +81,7 @@ lib/
   security/               response headers (CSP etc.) for next.config.ts; qf-hosts.ts (QF audio hosts: CSP + URL checks)
   text/                   html-to-text (QF HTML → plain paragraphs), entities (the one HTML entity decoder)
   ui/                     pure UI maths: star path, hero fade, progress, sheet gesture, toast queue, the end-of-surah road
-  reader/                 the reader's server loader (load-surah.ts), its client hooks (verse pages, recitation, current verse), keyboard map and pre-paint script
+  reader/                 the reader's server loader (load-surah.ts), its client hooks (verse pages, recitation, current verse, reading activity), which ayahs and seconds count as read (reading-activity.ts, D-163), keyboard map and pre-paint script
   audio/                  recitation timing lookup (verse and word under the playhead)
   goals/                  goal progress maths; qf-goal.ts, our goal as Quran ID's one range goal (D-056)
   profile/                Profile: the server loaders, the tab and hash rules, the Overview's maths (road window, stats, this week, chapters), journal and bookmark helpers, the lazy verse-text loader, and the framework-free goal picker and delete-data controllers
@@ -132,6 +132,8 @@ tests/                    e2e/ (Playwright + axe smoke per page; mock-qf/ is the
 | User API             | base `https://apis.quran.foundation/auth/v1`                                                                                          | headers `x-auth-token: <user's access token>`, `x-client-id`. We call `/bookmarks`, `/bookmarks/bookmark`, `/reading-sessions`, `/notes` (and `/notes/by-verse/{key}`, `/notes/{id}`), `/goals/get-todays-plan` (per type, to find a goal's id), `/goals` (POST), `/goals/{id}` (PUT, DELETE), `/activity-days`, `/preferences` (D-044, D-056) |
 | Word audio (browser) | `https://audio.qurancdn.com/{audio_url}`                                                                                              | public files, no token                                                                                                                                                                                                                                                                                                                         |
 | Fonts (M3)           | `https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2` (QF's `sura_names.woff2` was tried, D-030)  | bundled in `app/fonts/` (D-029) with credit "Quran fonts provided by Quran Foundation" while our developer account is active                                                                                                                                                                                                                   |
+
+`/activity-days` is read for the heatmap (GET) and written to credit the reader's ayahs and time (POST, sent once and never retried, D-163).
 
 `api.quran.com` and `api.qurancdn.com` were deprecated on 1 Dec 2026; never use them. Prelive (`apis-prelive`, `prelive-oauth2`) only serves surahs 1–2 and is not used.
 

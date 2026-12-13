@@ -21,6 +21,14 @@ interface Control {
   expiresIn: number;
   /** Holds each bookmark list answer this long, as read when asked, so a test can race it. */
   delayBookmarksMs: number;
+  /** The status every activity write is refused with; 0 saves it. */
+  failActivity: number;
+}
+
+/** One `POST /activity-days` as it arrived, with the zone it named. */
+interface ActivityWrite {
+  timezone: string;
+  body: Record<string, unknown>;
 }
 
 interface AuthRequest {
@@ -63,6 +71,7 @@ const initialControl = (): Control => ({
   firstName: 'Sara',
   expiresIn: 3600,
   delayBookmarksMs: 0,
+  failActivity: 0,
 });
 
 let control = initialControl();
@@ -73,6 +82,7 @@ let revoked = 0;
 let bookmarks: Bookmark[] = [];
 let notes: Note[] = [];
 let sessions: Session[] = [];
+let activity: ActivityWrite[] = [];
 let goal: StoredGoal | null = null;
 let nextId = 1;
 
@@ -94,6 +104,7 @@ function reset(): void {
   bookmarks = [];
   notes = [];
   sessions = [];
+  activity = [];
   goal = null;
   nextId = 1;
 }
@@ -273,6 +284,38 @@ const encode = (text: string) =>
     .replace(/'/g, '&#39;');
 const startOf = (range: string) => range.split('-')[0] ?? '';
 
+const ACTIVITY_RANGE = /^(\d+):(\d+)-(\d+):(\d+)$/;
+
+/** QF's own rules for a QURAN activity write: every field, at least one second and one range. */
+function isQuranActivity(body: Record<string, unknown>): boolean {
+  return (
+    body.type === 'QURAN' &&
+    Number.isInteger(body.seconds) &&
+    Number(body.seconds) >= 1 &&
+    Number.isInteger(body.mushafId) &&
+    Array.isArray(body.ranges) &&
+    body.ranges.length > 0 &&
+    body.ranges.every((range) => ACTIVITY_RANGE.test(String(range)))
+  );
+}
+
+/** Today, from what was written: each ayah once, the seconds added up. */
+function activityDays() {
+  if (activity.length === 0) return [];
+  const read = new Set<string>();
+  let secondsRead = 0;
+  for (const { body } of activity) {
+    secondsRead += Number(body.seconds);
+    for (const range of body.ranges as string[]) {
+      const [, surah, from, , to] = ACTIVITY_RANGE.exec(range) ?? [];
+      for (let ayah = Number(from); ayah <= Number(to); ayah += 1) read.add(`${surah}:${ayah}`);
+    }
+  }
+  const zone = activity[0]?.timezone || 'UTC';
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(new Date());
+  return [{ id: 'ad-1', date, type: 'QURAN', versesRead: read.size, secondsRead, mushafId: 2 }];
+}
+
 const asBookmark = (b: Bookmark) => ({
   id: b.id,
   type: 'ayah',
@@ -431,7 +474,15 @@ async function userApi(req: IncomingMessage, res: ServerResponse, url: URL): Pro
     return send(res, 200, { success: true, data: {} });
   }
   if (path === '/activity-days' && method === 'GET') {
-    return send(res, 200, { data: [], pagination: { hasNextPage: false } });
+    return send(res, 200, { data: activityDays(), pagination: { hasNextPage: false } });
+  }
+  if (path === '/activity-days' && method === 'POST') {
+    if (control.failActivity > 0)
+      return send(res, control.failActivity, { message: 'Refused', type: 'error', success: false });
+    if (!isQuranActivity(body))
+      return send(res, 422, { message: 'Invalid', type: 'invalid_request', success: false });
+    activity.push({ timezone: String(req.headers['x-timezone'] ?? ''), body });
+    return send(res, 200, { success: true, data: {} });
   }
   if (path === '/preferences' && method === 'GET') {
     return send(res, 200, { success: true, data: {} });
@@ -449,6 +500,7 @@ async function controlEndpoint(req: IncomingMessage, res: ServerResponse): Promi
     if (typeof body.delayBookmarksMs === 'number' && body.delayBookmarksMs >= 0) {
       control.delayBookmarksMs = body.delayBookmarksMs;
     }
+    if (typeof body.failActivity === 'number') control.failActivity = body.failActivity;
     const seeded = body.goal;
     if (seeded === null) goal = null;
     else if (seeded !== undefined && typeof seeded === 'object') {
@@ -461,6 +513,7 @@ async function controlEndpoint(req: IncomingMessage, res: ServerResponse): Promi
     bookmarks: bookmarks.map((b) => `${b.key}:${b.verseNumber}`),
     notes: notes.map((n) => ({ id: n.id, body: n.body, ranges: n.ranges })),
     session: sessions[0] ?? null,
+    activity,
     revoked,
   });
 }
