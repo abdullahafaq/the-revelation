@@ -121,7 +121,7 @@ describe('resumableFetch', () => {
     expect(await download(none, undefined, partial)).toEqual(FILE);
   });
 
-  it('refuses a server that ignores the range, which would corrupt the file', async () => {
+  it('passes over what it holds when the server ignores the range and sends the whole file', async () => {
     let calls = 0;
     const ignoring = (async () => {
       calls++;
@@ -136,7 +136,8 @@ describe('resumableFetch', () => {
         }),
       );
     }) as unknown as typeof fetch;
-    await expect(download(ignoring)).rejects.toThrow('200 resuming');
+    expect(await download(ignoring)).toEqual(FILE);
+    expect(calls).toBe(2);
   });
 
   it('stops at once when the reader cancels', async () => {

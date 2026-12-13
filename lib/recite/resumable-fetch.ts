@@ -1,6 +1,6 @@
 /**
- * A large download that survives a bad connection. tilawa.dev usually sends the model in 4 to 6 seconds,
- * but now and then one connection crawls or stops while a new one is fast again (measured, D-169). So a
+ * A large download that survives a bad connection. Now and then one connection to tilawa.dev crawls or
+ * stops while a new one is fast again (measured, D-169), and a phone changes network. So a
  * connection that stalls, crawls or breaks is dropped, and a new one carries on from the same byte.
  */
 export interface ResumePolicy {
@@ -51,9 +51,10 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export function resumableFetch(
   signal: AbortSignal,
   partial: PartialFile = new PartialFile(),
-  policy: ResumePolicy = POLICY,
+  overrides: Partial<ResumePolicy> = {},
   fetchFn: typeof fetch = (input, init) => fetch(input, init),
 ): (url: string) => Promise<Response> {
+  const policy = { ...POLICY, ...overrides };
   return async (url) => {
     /** Pieces from an earlier try, handed over before any new ones. */
     let replayed = 0;
@@ -64,6 +65,8 @@ export function resumableFetch(
     let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
     let windowStart = 0;
     let windowBytes = 0;
+    /** Bytes of this connection already held, from a host that sends the whole file again. */
+    let skip = 0;
 
     const abandon = () => connection.abort();
     signal.addEventListener('abort', abandon);
@@ -95,8 +98,11 @@ export function resumableFetch(
         complete = true;
         return response;
       }
-      // Anything but the rest of the file would put bytes in the wrong place.
-      if (partial.size > 0 && response.status !== 206) throw new Error(`${response.status} resuming ${url}`);
+      // Anything but the file or the rest of it would put bytes in the wrong place.
+      if (partial.size > 0 && response.status !== 206 && response.status !== 200)
+        throw new Error(`${response.status} resuming ${url}`);
+      // Workers' static assets ignore ranges: the start is read again and passed over.
+      skip = response.status === 200 ? partial.size : 0;
       reader = response.body?.getReader() ?? null;
       windowStart = Date.now();
       windowBytes = 0;
@@ -116,12 +122,16 @@ export function resumableFetch(
           if (!reader) await connect();
           if (complete) return null;
           if (!reader) throw new Error(`No body for ${url}`);
-          const { done, value } = await within(reader.read(), policy.stallMs);
+          const { done, value: sent } = await within(reader.read(), policy.stallMs);
           if (done) return null;
-          empty = 0;
-          partial.add(value);
-          replayed++;
-          windowBytes += value.length;
+          windowBytes += sent.length;
+          const value = sent.subarray(skip);
+          skip -= sent.length - value.length;
+          if (value.length > 0) {
+            empty = 0;
+            partial.add(value);
+            replayed++;
+          }
           const elapsed = Date.now() - windowStart;
           if (elapsed >= policy.windowMs) {
             if (windowBytes / (elapsed / 1000) < policy.slowBytesPerSecond && slowLeft > 0) {
@@ -131,7 +141,7 @@ export function resumableFetch(
             windowStart = Date.now();
             windowBytes = 0;
           }
-          return value;
+          if (value.length > 0) return value;
         } catch (error) {
           signal.throwIfAborted();
           drop();

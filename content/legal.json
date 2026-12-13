@@ -33,7 +33,7 @@
         "the surahs and juz you have read, your reading place and reading goal;",
         "your bookmarks and personal notes, when you are not signed in;",
         "your reading settings, such as text sizes, translation, reciter, word-by-word display, theme and reading order;",
-        "your Recite practice history: the passages you practised, when, and the verses where a slip was confirmed (never any audio);",
+        "your Recite practice history: the passages you practised and how far you reached, the days you practised and how many verses you recited, and the verses you recited cleanly, paused on or slipped on (never any audio);",
         "your last page and background in the Recite mushaf, where you last listened in Ambient mode and what you queued there, and whether you have seen the welcome screen and tips."
       ]
     },
@@ -43,7 +43,7 @@
       "paragraphs": [
         "Recite uses your microphone only after you tap the microphone button and your browser grants permission. You can withdraw that permission at any time in your browser or device settings.",
         "Speech recognition runs entirely on your device, using the open-source Tilawa engine. Your voice is processed in your browser's memory as you speak and is discarded as it goes. We do not record, store, transmit or have access to your recitation.",
-        "The first time you use Recite, your browser downloads the recognition model from tilawa.dev, and stores it in its cache so later sessions start faster. As with any download, the server that delivers the model receives your IP address and standard browser information. No information about you or your recitation is sent with this request."
+        "The first time you use Recite, your browser downloads the recognition model from our own site and stores it in its cache, so later sessions start faster. If our copy can't be reached, your browser downloads it from tilawa.dev instead. As with any download, the server that delivers the model receives your IP address and standard browser information. No information about you or your recitation is sent with this request."
       ]
     },
     {
@@ -76,7 +76,7 @@
         "Cloudflare hosts and delivers the Site. Like any web host, it processes your IP address and request details to serve pages and protect the Site against abuse, and keeps short-lived logs for security and reliability.",
         "Quran Foundation provides the Quran text, translations, tafsir, recitation timings and Quran ID. Most of this is fetched by our servers; recitation audio is streamed to your browser directly from Quran Foundation's audio hosts, which therefore see your IP address.",
         "Google provides analytics, as described in section 6.",
-        "Tilawa provides the on-device recognition model, downloaded as described in section 4."
+        "Tilawa provides the on-device recognition model. Its server, tilawa.dev, delivers it only when our own copy can't be reached, as described in section 4."
       ],
       "after": [
         "Pages that are the same for everyone are cached by our host so they load quickly. These cached pages contain no personal information."

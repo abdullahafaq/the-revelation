@@ -1413,7 +1413,7 @@
     "errorInsecureTitle": "A secure connection is required",
     "errorInsecureBody": "Recite needs HTTPS (or localhost) to listen to your microphone.",
     "errorDownloadTitle": "Couldn't download the on-device listener",
-    "errorDownloadBody": "Check your connection and try again. The model is downloaded once from tilawa.dev.",
+    "errorDownloadBody": "Check your connection and try again. What has arrived so far is kept.",
     "errorIntegrityTitle": "Model check failed",
     "errorIntegrityBody": "The downloaded listener didn't match its checksum. Try downloading it again.",
     "errorUnsupportedTitle": "This browser can't run the listener",

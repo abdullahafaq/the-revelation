@@ -10,6 +10,9 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 
+# the on-device listener's files: 100 MB, written by `pnpm listener:files` (D-169)
+public/listener/
+
 # secrets (never commit)
 .dev.vars
 .dev.vars.*

@@ -2,7 +2,9 @@
 
 import type { ModelStorage, Tilawa } from '@tilawa/core';
 import { type ListenerTier, listenerTier, TIER_BYTES } from './device-tier.ts';
+import { modelParts, referencePath } from './listener-files.ts';
 import { downloadView, type LoadView, nextLoadView } from './load-view.ts';
+import { fetchParts, PartedFile } from './own-download.ts';
 import { PartialFile, resumableFetch } from './resumable-fetch.ts';
 
 /**
@@ -43,8 +45,12 @@ const SERVER_SNAPSHOT: ListenerSnapshot = {
 let snapshot: ListenerSnapshot | null = null;
 let loaded: Promise<Tilawa> | null = null;
 let controller: AbortController | null = null;
-/** The model's bytes so far, kept when a download fails or is cancelled, so the next one carries on. */
-const partialModel = new PartialFile();
+/**
+ * The model's bytes so far, from our own domain and from tilawa.dev behind it (D-169). Kept when a download
+ * fails or is cancelled, so the next one carries on.
+ */
+const ownModel = new PartedFile();
+const tilawaModel = new PartialFile();
 const subscribers = new Set<() => void>();
 
 export function getListenerSnapshot(): ListenerSnapshot {
@@ -107,10 +113,29 @@ async function startRuntime(signal: AbortSignal): Promise<void> {
   await session.release();
 }
 
+/** The same answer, saying how much of it has been read. */
+function counted(response: Response, onBytes: (size: number) => void): Response {
+  if (!response.ok || !response.body) return response;
+  let size = 0;
+  const counter = new TransformStream<Uint8Array, Uint8Array>({
+    transform(piece, stream) {
+      size += piece.length;
+      onBytes(size);
+      stream.enqueue(piece);
+    },
+  });
+  return new Response(response.body.pipeThrough(counter), { status: response.status });
+}
+
+async function sha256(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 async function createListener(signal: AbortSignal, alive: () => void): Promise<Tilawa> {
   const [
     { cacheStorage, createTilawa },
-    { DEFAULTS, fetchModel, MODEL_REGISTRY, ModelIntegrityError, withBase },
+    { DEFAULTS, fetchModel, MODEL_REGISTRY, ModelIntegrityError, REFERENCE, withBase },
   ] = await Promise.all([import('@tilawa/core/web'), import('@tilawa/core')]);
   const cache = cacheStorage(MODEL_CACHE);
   const { tier } = getListenerSnapshot();
@@ -129,24 +154,52 @@ async function createListener(signal: AbortSignal, alive: () => void): Promise<T
     },
   };
 
-  // Tilawa's own download and checks (length, SHA-256), over connections that can be replaced midway.
-  const model = fetchModel({
-    tier,
-    registry: withBase(MODEL_REGISTRY, DEFAULTS.assetBase),
-    storage,
-    fetch: resumableFetch(signal, partialModel),
-    onProgress: (loadedBytes, total) => {
-      const { view } = getListenerSnapshot();
-      const next = nextLoadView(view, loadedBytes, total);
-      if (next !== view) update({ view: next });
-      alive();
-    },
-  }).then((fetched) => {
-    update({ view: { kind: 'ready-soon' } });
+  const registry = withBase(MODEL_REGISTRY, DEFAULTS.assetBase);
+  const entry = registry.tiers.find((t) => t.tier === tier);
+  const onBytes = (loadedBytes: number) => {
+    const { view } = getListenerSnapshot();
+    const next = nextLoadView(view, loadedBytes, TIER_BYTES[tier]);
+    if (next !== view) update({ view: next });
     alive();
-    partialModel.clear();
-    return fetched.bytes;
+  };
+  // Tilawa's own loader and checks (saved copy, length, SHA-256) around whichever host sends the bytes.
+  const fetchFrom = (source: (url: string) => Promise<Response>) =>
+    fetchModel({ tier, registry, storage, fetch: source });
+
+  const fromUs = fetchFrom(() => {
+    if (!entry) throw new Error(`No ${tier} model in Tilawa's registry`);
+    return fetchParts(modelParts(entry), signal, ownModel, onBytes);
   });
+  const model = fromUs
+    .catch((error: unknown) => {
+      signal.throwIfAborted();
+      // Bytes that failed their check are no start for another try.
+      if (error instanceof ModelIntegrityError) ownModel.clear();
+      alive();
+      const resumed = resumableFetch(signal, tilawaModel);
+      return fetchFrom(async (url) => counted(await resumed(url), onBytes));
+    })
+    .then((fetched) => {
+      update({ view: { kind: 'ready-soon' } });
+      alive();
+      ownModel.clear();
+      tilawaModel.clear();
+      return fetched.bytes;
+    });
+
+  /** Tilawa's reference file, from us if it is there and right; null leaves Tilawa to fetch its own. */
+  const reference = async (): Promise<Uint8Array | null> => {
+    try {
+      const response = await fetch(referencePath(REFERENCE), { signal });
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (!response.ok || bytes.length !== REFERENCE.bytes || (await sha256(bytes)) !== REFERENCE.sha256)
+        return null;
+      void cache.put(REFERENCE.path, bytes).catch(() => undefined);
+      return bytes;
+    } catch {
+      return null;
+    }
+  };
   try {
     const [tilawa] = await Promise.all([
       createTilawa({
@@ -155,17 +208,23 @@ async function createListener(signal: AbortSignal, alive: () => void): Promise<T
         threads: 1,
         wasmPaths: ORT_BASE,
         signal,
-        // Tilawa loads its reference file meanwhile, then finds the model as if it had been saved.
-        storage: { ...storage, get: (key) => (isModel(key) ? model : cache.get(key)) },
+        // Tilawa finds both files as if they had been saved.
+        storage: {
+          ...storage,
+          get: async (key) => {
+            if (isModel(key)) return model;
+            return (await cache.get(key)) ?? (key === REFERENCE.path ? reference() : null);
+          },
+        },
       }),
       startRuntime(signal),
     ]);
     return tilawa;
   } catch (error) {
     if (!(error instanceof ModelIntegrityError)) throw error;
-    // Bytes that failed their check are no start for another try. Tilawa's error carries no name, and a
-    // production build renames its class, so it is named here for `classifyReciteError`.
-    partialModel.clear();
+    // Tilawa's error carries no name, and a production build renames its class, so it is named here for
+    // `classifyReciteError`. Bytes that failed their check are no start for another try.
+    tilawaModel.clear();
     throw Object.assign(new Error(error.message, { cause: error }), { name: 'ModelIntegrityError' });
   }
 }
@@ -192,7 +251,9 @@ export function loadListener(): Promise<Tilawa> {
   const { saved, tier } = getListenerSnapshot();
   update({
     status: 'loading',
-    view: saved ? { kind: 'ready-soon' } : downloadView(partialModel.size, TIER_BYTES[tier]),
+    view: saved
+      ? { kind: 'ready-soon' }
+      : downloadView(Math.max(ownModel.size, tilawaModel.size), TIER_BYTES[tier]),
   });
   alive();
 
