@@ -6,6 +6,7 @@ import {
   ambientDim,
   ambientFontFit,
   ambientGesture,
+  ambientZoomScale,
   consumeAmbientContinue,
   dayPart,
   formatSleepRemaining,
@@ -15,7 +16,6 @@ import {
   SLEEP_FADE_MS,
   sleepFinish,
   sleepTimerVolume,
-  stepAmbientTextSize,
 } from './ambient.ts';
 
 describe('nextSurahInOrder', () => {
@@ -81,20 +81,24 @@ describe('ambientFontFit', () => {
   });
 });
 
-describe('stepAmbientTextSize', () => {
-  it('steps both sizes and clamps at PREF_LIMITS', () => {
-    expect(stepAmbientTextSize({ arabicSize: 34, translationSize: 18 }, 1)).toEqual({
-      arabicSize: 36,
-      translationSize: 19,
-    });
-    expect(stepAmbientTextSize({ arabicSize: 26, translationSize: 15 }, -1)).toEqual({
-      arabicSize: 26,
-      translationSize: 15,
-    });
-    expect(stepAmbientTextSize({ arabicSize: 48, translationSize: 26 }, 1)).toEqual({
-      arabicSize: 48,
-      translationSize: 26,
-    });
+describe('ambientZoomScale', () => {
+  const size = { arabicPx: 60, translationPx: 26 };
+  const steps = Array.from({ length: 16 }, (_, i) => 50 + i * 10);
+
+  it('runs from half to double, with 100 as the sizes are', () => {
+    expect(ambientZoomScale(50, size, 2)).toBe(0.5);
+    expect(ambientZoomScale(100, size, 2)).toBe(1);
+    expect(ambientZoomScale(150, size, 2)).toBe(1.5);
+    expect(ambientZoomScale(200, size, 2)).toBe(2);
+  });
+
+  it('stops at a readable size, and where the longest word fits, with every step still changing it', () => {
+    const small = { arabicPx: 26, translationPx: 15 };
+    expect(26 * ambientZoomScale(50, small, 1.6)).toBeGreaterThanOrEqual(18);
+    expect(15 * ambientZoomScale(50, small, 1.6)).toBeGreaterThanOrEqual(12);
+    expect(ambientZoomScale(200, small, 1.6)).toBeCloseTo(1.6);
+    const scales = steps.map((zoom) => ambientZoomScale(zoom, small, 1.6));
+    expect(scales.every((scale, i) => i === 0 || scale > (scales[i - 1] ?? 0))).toBe(true);
   });
 });
 

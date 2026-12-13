@@ -1,8 +1,9 @@
 'use client';
 
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { DEFAULT_PREFS } from '@/lib/progress/local-store';
 import type { Verse } from '@/lib/qf/types';
-import { ambientFontFit, largestFit } from '@/lib/reader/ambient';
+import { ambientFontFit, ambientZoomScale, largestFit } from '@/lib/reader/ambient';
 import styles from './AmbientVerse.module.css';
 
 interface AmbientVerseProps {
@@ -11,8 +12,8 @@ interface AmbientVerseProps {
   before: Verse | null;
   after: Verse | null;
   showTranslation: boolean;
-  arabicSize: number;
-  translationSize: number;
+  /** Ambient's own text size, in percent. */
+  zoom: number;
   /** How bright the words are, 0 to 1 (Brightness). */
   opacity: number;
   label: string;
@@ -27,7 +28,16 @@ interface AmbientVerseProps {
 /** How much of the height a growing ayah may take; less when its neighbours want some. */
 const GROW_ROOM = 0.62;
 const GROW_ROOM_AROUND = 0.42;
-const GROW_MAX = 1.8;
+const GROW_MAX = 1.25;
+/** Twice the size at 100%, when its words are short enough for the line. */
+const ZOOM_MAX = 2;
+
+/** Marks the edges a scrolling ayah goes on past, for the stylesheet to fade. */
+function markEdges(box: HTMLElement): void {
+  const left = box.scrollHeight - box.clientHeight - box.scrollTop;
+  box.toggleAttribute('data-above', box.scrollTop > 1);
+  box.toggleAttribute('data-below', left > 1);
+}
 
 /** The text as shown: QF's words, or the whole ayah when it sent none. */
 const arabicOf = (verse: Verse) =>
@@ -41,13 +51,21 @@ export function AmbientVerse(props: AmbientVerseProps) {
   const { verse, before, after } = props;
   const arabic = verse ? arabicOf(verse) : '';
   const translation = props.showTranslation ? (verse?.translation ?? '') : '';
-  const fit = ambientFontFit(arabic.length, translation.length, props.arabicSize, props.translationSize);
+  const fit = ambientFontFit(
+    arabic.length,
+    translation.length,
+    DEFAULT_PREFS.arabicSize,
+    DEFAULT_PREFS.translationSize,
+  );
 
+  const { zoom } = props;
   const stage = useRef<HTMLDivElement>(null);
   const centre = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLElement>(null);
   const above = useRef<HTMLParagraphElement>(null);
   const below = useRef<HTMLParagraphElement>(null);
+  const arabicRef = useRef<HTMLParagraphElement>(null);
+  const translationRef = useRef<HTMLParagraphElement>(null);
   const [room, setRoom] = useState({ above: false, below: false });
 
   // Where the words come from: the next ayah rises from below, the previous one comes from above.
@@ -64,7 +82,8 @@ export function AmbientVerse(props: AmbientVerseProps) {
     if (verseKey && scroller.current) scroller.current.scrollTop = 0;
   }, [verseKey]);
 
-  // A short ayah grows into the space it has, its translation with it, from the listener's own size.
+  // At 100% a short ayah grows a little into the space it has. Zoom then works on that result, so each
+  // step shows; past the room there is, the ayah scrolls.
   const crowded = before !== null || after !== null;
   const prompted = props.prompt !== null;
   // biome-ignore lint/correctness/useExhaustiveDependencies: new words, sizes or neighbours change what fits.
@@ -74,13 +93,27 @@ export function AmbientVerse(props: AmbientVerseProps) {
     const box = scroller.current;
     if (!outer || !middle || !box) return;
     const grow = () => {
+      middle.style.setProperty('--zoom', '1');
       const room = outer.clientHeight * (crowded ? GROW_ROOM_AROUND : GROW_ROOM);
+      // Never wider than its line either: a long word is never broken to fit.
+      const inLine = () => box.scrollWidth <= box.clientWidth;
       const fits = (scale: number) => {
         middle.style.setProperty('--grow', String(scale));
-        // Never wider than its line either: a long word is never broken to fit.
-        return middle.offsetHeight <= room && box.scrollWidth <= box.clientWidth;
+        return middle.offsetHeight <= room && inLine();
       };
       middle.style.setProperty('--grow', String(largestFit(fits, GROW_MAX)));
+      const px = (el: HTMLElement | null) =>
+        el ? Number.parseFloat(getComputedStyle(el).fontSize) : Number.POSITIVE_INFINITY;
+      const size = { arabicPx: px(arabicRef.current), translationPx: px(translationRef.current) };
+      const largest =
+        zoom > 100
+          ? largestFit((scale) => {
+              middle.style.setProperty('--zoom', String(scale));
+              return inLine();
+            }, ZOOM_MAX)
+          : 1;
+      middle.style.setProperty('--zoom', String(ambientZoomScale(zoom, size, largest)));
+      markEdges(box);
     };
     grow();
     const observer = new ResizeObserver(() => requestAnimationFrame(grow));
@@ -93,7 +126,7 @@ export function AmbientVerse(props: AmbientVerseProps) {
       live = false;
       observer.disconnect();
     };
-  }, [verseKey, translation, props.arabicSize, props.translationSize, crowded, prompted]);
+  }, [verseKey, translation, zoom, crowded, prompted]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: new neighbours are new elements to watch.
   useLayoutEffect(() => {
@@ -154,15 +187,22 @@ export function AmbientVerse(props: AmbientVerseProps) {
           tabIndex={0}
           aria-label={props.label}
           className={styles.scroller}
+          onScroll={(event) => markEdges(event.currentTarget)}
           data-long={fit.long || undefined}
         >
           {verse ? (
             <div key={verse.key} className={styles.ayah}>
-              <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
+              <p
+                ref={arabicRef}
+                lang="ar"
+                dir="rtl"
+                translate="no"
+                className={`${styles.arabic} notranslate`}
+              >
                 {arabic}
               </p>
               {translation ? (
-                <p translate="no" className={`${styles.translation} notranslate`}>
+                <p ref={translationRef} translate="no" className={`${styles.translation} notranslate`}>
                   {translation}
                 </p>
               ) : null}

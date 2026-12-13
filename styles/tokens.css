@@ -1520,6 +1520,8 @@
   --ambient-scrollbar: rgb(245 239 228 / 0.24);
   --ambient-scrollbar-hover: rgb(245 239 228 / 0.4);
   --ambient-around-ink: rgb(245 239 228 / 0.55);
+  /* Where a scrolling ayah goes on past the edge, its line fades instead of being sliced. */
+  --ambient-scroll-fade: 64px;
   --ambient-around-size: clamp(20px, 1.9vw, 27px);
   --ambient-glide: 36px;
   --ambient-faint-ink: rgb(245 239 228 / 0.72);
@@ -1540,10 +1542,31 @@
      the room the queue's floating pill needs under the last row. */
   --ambient-feature-lift: 84px;
   --ambient-feature-ar: clamp(40px, 6vw, 76px);
+  /* The Continue card's painting: a dusky tint so the cream name reads on sand and stars alike, and a
+     long, even fade into the ivory (stops eased, so there is no line where it starts). */
+  --ambient-feature-shade: rgb(26 28 48 / 0.5);
+  --ambient-feature-art-w: 64%;
+  --ambient-feature-fade: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 0.04) 10%,
+    rgb(0 0 0 / 0.16) 20%,
+    rgb(0 0 0 / 0.4) 32%,
+    rgb(0 0 0 / 0.7) 44%,
+    rgb(0 0 0 / 0.92) 56%,
+    rgb(0 0 0) 66%
+  );
+  --ambient-feature-art-h: 128px;
+  --ambient-feature-text-shadow: 0 1px 3px rgb(8 10 24 / 0.4), 0 2px 26px rgb(8 10 24 / 0.5);
+  --ambient-set-h: 184px;
+  --ambient-set-lift: -34%;
+  --ambient-set-glass-rise: linear-gradient(180deg, rgb(0 0 0 / 0) 12%, rgb(0 0 0) 52%);
+  --ambient-set-glass-side: linear-gradient(90deg, rgb(0 0 0) 34%, rgb(0 0 0 / 0.5) 66%, rgb(0 0 0 / 0) 100%);
   --ambient-row-h: 72px;
   --ambient-queue-z: 20;
   --ambient-queue-reserve: 128px;
   --dur-ambient-controls: 280ms;
+  --dur-story-breathe: 800ms;
 
   /* Recite (/recite) & Mushaf (/recite/mushaf): daylight paintings with ambient soft-focus veil, 120px gold orb, physical ivory book. */
   --recite-orb-size: 120px;
@@ -1755,6 +1778,14 @@
     --nav-pad: var(--space-2);
     --nav-reserve: 76px;
     --ambient-feature-lift: 28px;
+    --ambient-feature-fade: linear-gradient(
+      180deg,
+      rgb(0 0 0) 46%,
+      rgb(0 0 0 / 0.86) 58%,
+      rgb(0 0 0 / 0.55) 72%,
+      rgb(0 0 0 / 0.22) 86%,
+      rgb(0 0 0 / 0) 100%
+    );
     --discover-card-h: 208px;
     --reader-nav-band: 70px;
     --reader-hero-scrim: linear-gradient(

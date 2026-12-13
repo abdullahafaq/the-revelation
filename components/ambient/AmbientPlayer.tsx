@@ -400,8 +400,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
               before={prefs.ambientAround ? (verses[at - 1] ?? null) : null}
               after={prefs.ambientAround && at >= 0 ? (verses[at + 1] ?? null) : null}
               showTranslation={prefs.ambientTranslation}
-              arabicSize={prefs.arabicSize}
-              translationSize={prefs.translationSize}
+              zoom={prefs.ambientZoom}
               opacity={dim.text}
               label={fill(s.ayahAria, { surah: surah.name, n: ambient.ayah })}
               loadingText={problem === null ? s.ambientLoading : null}

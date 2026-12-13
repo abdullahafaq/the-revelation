@@ -4,13 +4,7 @@ import { type KeyboardEvent, type Ref, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { PREF_LIMITS } from '@/lib/progress/local-store';
 import type { ReaderPrefs } from '@/lib/progress/types';
-import {
-  AMBIENT_RESTS,
-  type AmbientLoop,
-  type AmbientRest,
-  AUTO_SCENE,
-  stepAmbientTextSize,
-} from '@/lib/reader/ambient';
+import { AMBIENT_RESTS, type AmbientLoop, type AmbientRest, AUTO_SCENE } from '@/lib/reader/ambient';
 import type { AmbientScene, ReaderCopy, ReaderImage } from '@/lib/reader/types';
 import type { Ambient } from '@/lib/reader/use-ambient';
 import { SPEEDS, type Speed } from '@/lib/reader/use-recitation';
@@ -79,9 +73,9 @@ export function AmbientCustomise(props: AmbientCustomiseProps) {
   ];
   // A saved choice that is no longer offered shows the surah's own painting.
   const scene = sceneOptions.find((s) => s.id === prefs.ambientScene) ?? sceneOptions[0];
-  const { arabicSize, translationSize, ambientBrightness } = PREF_LIMITS;
-  const smallest = prefs.arabicSize <= arabicSize.min && prefs.translationSize <= translationSize.min;
-  const largest = prefs.arabicSize >= arabicSize.max && prefs.translationSize >= translationSize.max;
+  const { ambientBrightness, ambientZoom } = PREF_LIMITS;
+  const zoom = prefs.ambientZoom;
+  const largerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <AmbientPanel
@@ -245,21 +239,36 @@ export function AmbientCustomise(props: AmbientCustomiseProps) {
             />
             <div className={styles.row}>
               <span className={styles.label}>{t.ambientTextSizeLabel}</span>
+              {zoom === 100 ? null : (
+                <button
+                  type="button"
+                  className={styles.reset}
+                  onClick={() => {
+                    onPrefs({ ambientZoom: 100 });
+                    // This button goes away with it.
+                    largerRef.current?.focus({ preventScroll: true });
+                  }}
+                >
+                  {t.ambientZoomReset}
+                </button>
+              )}
               <div className={styles.sizes}>
                 <button
                   type="button"
                   className={styles.size}
-                  onClick={() => onPrefs(stepAmbientTextSize(prefs, -1))}
-                  disabled={smallest}
+                  onClick={() => onPrefs({ ambientZoom: zoom - ambientZoom.step })}
+                  disabled={zoom <= ambientZoom.min}
                   aria-label={t.ambientSizeSmallerAria}
                 >
                   {t.ambientSizeSmaller}
                 </button>
+                <output className={styles.zoom}>{fill(t.ambientZoomValue, { n: zoom })}</output>
                 <button
+                  ref={largerRef}
                   type="button"
                   className={styles.size}
-                  onClick={() => onPrefs(stepAmbientTextSize(prefs, 1))}
-                  disabled={largest}
+                  onClick={() => onPrefs({ ambientZoom: zoom + ambientZoom.step })}
+                  disabled={zoom >= ambientZoom.max}
                   aria-label={t.ambientSizeLargerAria}
                 >
                   {t.ambientSizeLarger}

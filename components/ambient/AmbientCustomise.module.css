@@ -34,6 +34,7 @@
 }
 
 .label {
+  white-space: nowrap;
   color: var(--ambient-meta-ink);
   font-size: var(--text-sm);
 }
@@ -104,6 +105,28 @@
   height: var(--tap);
   margin: 0;
   accent-color: var(--gold-300);
+  cursor: pointer;
+}
+
+.zoom {
+  align-self: center;
+  min-width: 5ch;
+  color: var(--ambient-ink);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.reset {
+  min-height: var(--tap);
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gold-300);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
   cursor: pointer;
 }
 

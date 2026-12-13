@@ -170,17 +170,26 @@ export function largestFit(fits: (scale: number) => boolean, max: number): numbe
   return 1 + low / 20;
 }
 
-/** Steps both Arabic and translation text sizes together within PREF_LIMITS. */
-export function stepAmbientTextSize(
-  current: { arabicSize: number; translationSize: number },
-  dir: 1 | -1,
-): { arabicSize: number; translationSize: number } {
-  const ar = PREF_LIMITS.arabicSize;
-  const tr = PREF_LIMITS.translationSize;
-  return {
-    arabicSize: Math.min(ar.max, Math.max(ar.min, current.arabicSize + dir * ar.step)),
-    translationSize: Math.min(tr.max, Math.max(tr.min, current.translationSize + dir * tr.step)),
-  };
+/** The smallest the words get, in px: still readable when someone zooms all the way out. */
+const LEAST_PX = { arabic: 18, translation: 12 };
+
+/**
+ * How much the words grow or shrink for a zoom of 50 to 200 percent, from their sizes at 100. Every
+ * step changes them by the same amount: down to half, or to the smallest readable size if that comes
+ * first, and up to `largest`, where the longest word still fits its line.
+ */
+export function ambientZoomScale(
+  zoom: number,
+  size: { arabicPx: number; translationPx: number },
+  largest: number,
+): number {
+  const { min, max } = PREF_LIMITS.ambientZoom;
+  if (zoom >= 100) return 1 + ((zoom - 100) / (max - 100)) * (largest - 1);
+  const least = Math.min(
+    1,
+    Math.max(min / 100, LEAST_PX.arabic / size.arabicPx, LEAST_PX.translation / size.translationPx),
+  );
+  return 1 - ((100 - zoom) / (100 - min)) * (1 - least);
 }
 
 /** Records a transient handoff so the next surah opens directly in ambient mode. */

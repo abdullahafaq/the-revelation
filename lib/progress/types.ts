@@ -34,6 +34,8 @@ export interface ReaderPrefs {
   ambientAround: boolean;
   /** Ambient's brightness in percent; 100 leaves the painting as it is. */
   ambientBrightness: number;
+  /** Ambient's own text size in percent, apart from the reader's sizes. */
+  ambientZoom: number;
   /** Seconds of silence ambient leaves after each ayah; 0 is off. */
   ambientRest: AmbientRest;
 }

@@ -50,11 +50,38 @@
   outline-offset: var(--focus-offset);
 }
 
+.scroller[data-above],
+.scroller[data-below] {
+  --mask: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0) 0,
+    rgb(0 0 0) var(--fade-top, 0px),
+    rgb(0 0 0) calc(100% - var(--fade-bottom, 0px)),
+    rgb(0 0 0 / 0) 100%
+  );
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+}
+
+.scroller[data-above] {
+  --fade-top: var(--ambient-scroll-fade);
+}
+
+.scroller[data-below] {
+  --fade-bottom: var(--ambient-scroll-fade);
+}
+
+/* The fade would take a ring drawn outside the box with it. */
+.scroller[data-above]:focus-visible,
+.scroller[data-below]:focus-visible {
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+
 .ayah {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-5);
+  gap: calc(var(--space-5) * min(var(--zoom, 1), 1.4));
   animation: ambient-fade var(--dur-ambient-fade) var(--ease-out) both;
 }
 
@@ -85,7 +112,8 @@
   font-family: var(--font-quran);
   font-size: calc(
     (var(--ambient-ar-px, var(--reader-ar-size)) + var(--ambient-ar-boost, 0px)) *
-    var(--grow, 1)
+    var(--grow, 1) *
+    var(--zoom, 1)
   );
   font-weight: var(--weight-regular);
   line-height: var(--leading-quran);
@@ -101,7 +129,8 @@
   /* With the Arabic, at two thirds of its pace, so it stays the quieter line. */
   font-size: calc(
     (var(--ambient-tr-px, var(--reader-tr-size)) + var(--ambient-tr-boost, 0px)) *
-    (1 + (var(--grow, 1) - 1) * 0.66)
+    (1 + (var(--grow, 1) - 1) * 0.66) *
+    var(--zoom, 1)
   );
   font-weight: var(--weight-light);
   line-height: var(--leading-relaxed);
@@ -111,14 +140,16 @@
 .scroller[data-long] .arabic {
   font-size: calc(
     (var(--ambient-ar-px, var(--reader-ar-size)) + var(--ambient-ar-boost-long, 0px)) *
-    var(--grow, 1)
+    var(--grow, 1) *
+    var(--zoom, 1)
   );
 }
 
 .scroller[data-long] .translation {
   font-size: calc(
     (var(--ambient-tr-px, var(--reader-tr-size)) + var(--ambient-tr-boost-long, 0px)) *
-    (1 + (var(--grow, 1) - 1) * 0.66)
+    (1 + (var(--grow, 1) - 1) * 0.66) *
+    var(--zoom, 1)
   );
 }
 
@@ -131,7 +162,8 @@
   padding: var(--space-5) var(--space-4);
   color: var(--ambient-around-ink);
   font-family: var(--font-quran);
-  font-size: var(--ambient-around-size);
+  /* Always the smaller line beside the ayah itself. */
+  font-size: calc(var(--ambient-around-size) * var(--zoom, 1));
   line-height: var(--leading-quran);
   text-shadow: var(--ambient-text-shadow);
   visibility: hidden;
