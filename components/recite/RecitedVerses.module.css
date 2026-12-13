@@ -4,6 +4,8 @@
 
 .list[data-tappable] [data-word] {
   cursor: pointer;
+  /* A hidden word ignores the pointer in the reader; here a tap is how to peek at it. */
+  pointer-events: auto;
 }
 
 /* One gold highlight that glides between words, measured from their boxes. */
