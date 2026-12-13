@@ -905,7 +905,7 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 
 **Passages across surahs:** Tilawa takes one surah at a time, so a passage is a list of parts. When a part's last word is heard, the next session opens with the microphone still on, and one result covers them all. Replaying the last second of sound into the new session was tried and rejected: it caused a false slip.
 
-**The session:** Peek (a tap on a hidden word, or the Peek button, which is also the keyboard's way) shows one word for 2.5 s and counts the verse as hesitated, as does the 4-second hint. While paused, a tap on a word also plays it, straight from QF. A verse counts only once its last word is heard, or the reciter has gone on past it. The practice ends by itself 1.5 s after the last word. The result gives clean, hesitated, slips and time: no score, no red, no sound. "Practise just my slips" repeats the slipped verses and nothing between them.
+**The session:** Peek (a tap on a hidden word, or the Peek button, which is also the keyboard's way) shows one word for 2.5 s and counts the verse as hesitated, as does the 4-second hint. While paused, a tap on a word also plays it, straight from QF. A verse counts as finished only once its last word is heard: going on past it may mean it was skipped. The practice ends by itself 1.5 s after the last word. The result gives clean, hesitated, slips and time: no score, no red, no sound. "Practise just my slips" repeats the slipped verses and nothing between them.
 
 **Your slips** lists every slip of the last 30 days until that verse is recited cleanly (the log's new `clean` map, absent in older logs). The mushaf's dots and Today's card keep D-143's rule of two slips.
 
