@@ -47,7 +47,7 @@ export default async function RecitePage() {
         data={data}
         displayCopy={{ surah: copyGroup('surah'), close: copy('common.close') }}
         hero={
-          <PaintedHero imageKey={RECITE_SCENE} size="recite" pad="snug" priority>
+          <PaintedHero imageKey={RECITE_SCENE} size="recite" pad="short" soft priority>
             <ReciteHero />
           </PaintedHero>
         }

@@ -15,11 +15,24 @@ type Copy = {
   };
   practise: {
     title: string;
-    startLabel: string;
+    tabLearn: string;
+    tabRecite: string;
+    tabTest: string;
+    tabProgress: string;
+    searchJuzLabel: string;
     byJuz: string;
-    byPage: string;
-    methodLearn: string;
+    chooseChange: string;
+    chooseTitle: string;
+    startLearn: string;
+    startRecite: string;
+    startTest: string;
+    resumeContinue: string;
     repeatsLabel: string;
+    progressNone: string;
+    progressSurahs: string;
+    beginTitle: string;
+    storyOpen: string;
+    storyBack: string;
   };
 };
 
@@ -111,14 +124,31 @@ test.describe('recite', () => {
     await expect(page.getByLabel(copy.recite.pickerToLabel, { exact: true })).toHaveValue('4');
 
     await page.getByRole('radio', { name: copy.practise.byJuz }).click();
-    const juz = page.getByRole('button', { name: /30/ });
+    const juz = page.getByRole('option', { name: /30/ });
     await juz.click();
-    await expect(juz).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('radio', { name: copy.practise.methodLearn }).check();
-    await expect(page.getByRole('radiogroup', { name: copy.practise.repeatsLabel })).toBeVisible();
+    await expect(juz).toHaveAttribute('aria-selected', 'true');
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByRole('button', { name: copy.practise.startLabel, exact: true })).toBeInViewport();
+    // Each tab has its own link, its own options and its own Start, and Back returns to the one before.
+    const tabs = page.getByRole('navigation', { name: copy.practise.title });
+    await tabs.getByRole('link', { name: copy.practise.tabLearn, exact: true }).click();
+    await expect(page).toHaveURL(/\?tab=learn$/);
+    await expect(page.getByRole('radiogroup', { name: copy.practise.repeatsLabel })).toBeVisible();
+    await expect(page.getByRole('button', { name: copy.practise.startLearn })).toBeVisible();
+    await tabs.getByRole('link', { name: copy.practise.tabTest, exact: true }).click();
+    await expect(page.getByRole('button', { name: copy.practise.startTest })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('button', { name: copy.practise.startLearn })).toBeVisible();
+
+    // A short laptop and a phone still show Start without scrolling; the phone's list is behind Change.
+    await page.setViewportSize({ width: 1440, height: 645 });
+    await expect(page.getByRole('button', { name: copy.practise.startLearn })).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 360, height: 740 });
+    await expect(page.getByRole('button', { name: copy.practise.startLearn })).toBeInViewport({ ratio: 1 });
+    await page.getByRole('button', { name: new RegExp(`^${copy.practise.chooseChange}`) }).click();
+    const sheet = page.getByRole('dialog', { name: copy.practise.chooseTitle });
+    await expect(sheet.getByRole('combobox', { name: copy.practise.searchJuzLabel })).toBeVisible();
+    await sheet.getByRole('option', { name: /29/ }).click();
+    await expect(sheet).toBeHidden();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -127,6 +157,66 @@ test.describe('recite', () => {
 
     expect(consoleErrors).toEqual([]);
     expect(tilawaRequests).toEqual([]);
+  });
+
+  test('Practise opens on a welcome, then on where you stopped, with progress and a story that returns', async ({
+    page,
+  }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/recite/practise');
+    await expect(page.getByRole('heading', { name: copy.practise.beginTitle })).toBeVisible();
+    await axe(page);
+    await page.goto('/recite/practise?tab=progress');
+    await expect(page.getByText(copy.practise.progressNone)).toBeVisible();
+
+    await page.evaluate(() => {
+      const at = new Date().toISOString();
+      localStorage.setItem(
+        'rv:v1:practise-last',
+        JSON.stringify({
+          passage: [{ surah: 67, fromAyah: 1, toAyah: 30 }],
+          method: 'memory',
+          reached: 12,
+          done: false,
+        }),
+      );
+      localStorage.setItem(
+        'rv:v1:recite-practice-log',
+        JSON.stringify({
+          67: {
+            runs: 1,
+            lastRunAt: at,
+            lastCleanAt: null,
+            slips: [{ key: '67:6', at, words: 1 }],
+            clean: { '67:1': at },
+            pauses: [],
+          },
+        }),
+      );
+    });
+    await page.goto('/recite/practise');
+    await expect(page.getByRole('button', { name: copy.practise.resumeContinue })).toBeVisible();
+    await expect(page.getByRole('button', { name: /67:6/ })).toBeVisible();
+    await axe(page);
+
+    await page
+      .getByRole('navigation', { name: copy.practise.title })
+      .getByRole('link', { name: copy.practise.tabProgress })
+      .click();
+    await expect(page.getByRole('heading', { name: copy.practise.progressSurahs })).toBeVisible();
+    await axe(page);
+    await page.getByRole('button', { name: /^67/ }).click();
+    await expect(page).toHaveURL(/\?tab=recite$/);
+    await expect(page.getByRole('button', { name: copy.practise.startRecite })).toBeVisible();
+
+    // The story opens only when asked for, and Escape comes back to its own button.
+    const card = page.getByRole('button', { name: new RegExp(copy.practise.storyOpen) });
+    await card.click();
+    await expect(page.locator('dialog[open]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(card).toBeFocused();
   });
 
   test('/recite/mushaf?page=3 renders 15 lines, ArrowLeft turns page, and axe is clean at 1440 and 390', async ({

@@ -5,5 +5,5 @@
   max-width: calc(var(--content-max) + 2 * var(--gutter));
   min-height: var(--discover-card-h);
   margin: 0 auto;
-  padding: var(--space-4) var(--gutter) var(--space-12);
+  padding: 0 var(--gutter) var(--space-12);
 }

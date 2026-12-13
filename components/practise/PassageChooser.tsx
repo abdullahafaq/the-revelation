@@ -103,7 +103,8 @@ export function PassageChooser({
     if (!list || !row) return;
     const top = row.offsetTop;
     if (top < list.scrollTop || top + row.offsetHeight > list.scrollTop + list.clientHeight) {
-      list.scrollTop = top - (list.clientHeight - row.offsetHeight) / 2;
+      // Two whole rows above it, so nothing is cut at the top.
+      list.scrollTop = top - 2 * row.offsetHeight;
     }
   };
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when another row is chosen or another list opens.
@@ -133,10 +134,10 @@ export function PassageChooser({
   const words = {
     surah: {
       label: copy.pickerSearchLabel,
-      placeholder: copy.pickerSearchPlaceholder,
+      placeholder: copy.searchNames,
       none: copy.pickerNoMatches,
     },
-    juz: { label: copy.searchJuzLabel, placeholder: copy.searchJuz, none: copy.noJuz },
+    juz: { label: copy.searchJuzLabel, placeholder: copy.searchNames, none: copy.noJuz },
     page: { label: copy.searchPageLabel, placeholder: copy.searchPage, none: copy.noPage },
   }[by];
 

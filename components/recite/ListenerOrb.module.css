@@ -3,8 +3,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 152px;
-  height: 152px;
+  width: calc(var(--recite-orb-size) + 32px);
+  height: calc(var(--recite-orb-size) + 32px);
 }
 
 .orb {

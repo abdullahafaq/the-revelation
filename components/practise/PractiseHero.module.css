@@ -90,6 +90,7 @@
   .tabs {
     width: 100%;
     margin-top: var(--space-5-5);
+    padding: 3px;
   }
 
   /* Five in one row at 360: each as wide as its own word, sharing what is left. */

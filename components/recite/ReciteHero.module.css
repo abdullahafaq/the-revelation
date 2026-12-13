@@ -3,6 +3,7 @@
   flex-direction: column;
   align-items: center;
   color: var(--on-art);
+  margin-top: calc(-1 * var(--space-4));
   text-align: center;
 }
 
@@ -70,5 +71,19 @@
 @media (max-width: 743px) {
   .title {
     margin-bottom: var(--space-4);
+  }
+}
+
+/* A short window gives up the air and some of the microphone, so the doors' names stay in sight. */
+@media (max-height: 760px) {
+  .hero {
+    --recite-orb-size: 92px;
+    --recite-words-h: 64px;
+    margin-top: 0;
+  }
+
+  .title {
+    margin-bottom: var(--space-3);
+    font-size: 36px;
   }
 }

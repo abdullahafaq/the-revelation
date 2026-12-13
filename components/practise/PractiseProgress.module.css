@@ -42,11 +42,13 @@
 }
 
 .by > div {
+  --pill-shadow: var(--shadow-knob);
   display: flex;
 }
 
 .by button {
   flex: 1;
+  min-height: 39px;
 }
 
 .grid {

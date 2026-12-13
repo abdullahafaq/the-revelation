@@ -15,6 +15,8 @@ interface PaintedHeroProps {
   pad?: 'tight' | 'snug' | 'short';
   /** Deeper top-to-bottom scrim for pages with bright daylight paintings. */
   shade?: 'deep';
+  /** Ambient's Soft focus, lighter: the painting melts out of focus behind the words, with no edge and no oval. */
+  soft?: boolean;
 }
 
 function vars(prefix: string, g: HeroGeometry): Record<string, string> {
@@ -35,6 +37,7 @@ export function PaintedHero({
   priority = false,
   pad,
   shade,
+  soft = false,
 }: PaintedHeroProps) {
   const image = getImage(imageKey);
   const style = {
@@ -59,6 +62,7 @@ export function PaintedHero({
             decoding="async"
           />
         </picture>
+        {soft ? <div className={styles.soft} /> : null}
         <div className={styles.scrim} />
         <div className={styles.mist} />
       </div>

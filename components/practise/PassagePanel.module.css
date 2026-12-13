@@ -42,6 +42,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+  min-height: 50px;
 }
 
 .title {
@@ -92,14 +93,16 @@
 }
 
 .segments > div {
+  --pill-shadow: var(--shadow-knob);
   display: flex;
 }
 
 .segments button {
   flex: 1;
+  min-height: 39px;
 }
 
-.start {
+.right .start {
   width: 100%;
   min-height: 54px;
   margin-top: 26px;

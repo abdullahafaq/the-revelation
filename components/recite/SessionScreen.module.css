@@ -1,7 +1,7 @@
 /* A recitation's own screen, on the reader's paper: shared by Keep reciting and every way to practise. */
 .shell {
   min-height: 100svh;
-  padding-top: calc(var(--nav-reserve) + var(--space-5));
+  padding-top: calc(var(--nav-reserve) + var(--space-6));
   /* The floating bar never covers the last thing on the page. */
   padding-bottom: var(--recite-bar-room);
 }
