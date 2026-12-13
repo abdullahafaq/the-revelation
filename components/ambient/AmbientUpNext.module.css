@@ -128,6 +128,11 @@
   font-size: 16px;
 }
 
+/* The ring is drawn around the whole field, so the input never adds a second one. */
+.input:focus-visible {
+  outline: none;
+}
+
 .search .input:focus-visible {
   outline: none;
 }
