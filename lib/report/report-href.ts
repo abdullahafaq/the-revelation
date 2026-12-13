@@ -36,3 +36,52 @@ export function reportHref({ context, url, translation, template }: ReportHrefOp
 
   return `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
+
+interface ErrorReportTemplate {
+  to: string;
+  subject: string;
+  /** Supports `{url}` and `{digest}`; a line with `{digest}` is dropped when the error has none. */
+  body: string;
+}
+
+interface ErrorReportOptions {
+  /** Whatever was thrown: it may not be an `Error`. */
+  error: unknown;
+  /** The page's full address. */
+  address: string;
+  template: ErrorReportTemplate;
+}
+
+/** Next's hash of a server error, which finds it in the logs without saying what it was. */
+function digestOf(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null || !('digest' in error)) return null;
+  return typeof error.digest === 'string' && error.digest ? error.digest : null;
+}
+
+/** The address without its query or hash, which can hold a search or a sign-in code. */
+function pageOf(address: string): string {
+  const url = URL.parse(address);
+  return url ? url.origin + url.pathname : '';
+}
+
+/**
+ * The report link on an error page. It carries the page and the digest only: an error's message or
+ * stack could hold something private.
+ */
+export function errorReportHref({ error, address, template }: ErrorReportOptions): string {
+  const digest = digestOf(error);
+  const body = template.body
+    .split('\n')
+    .filter((line) => digest !== null || !line.includes('{digest}'))
+    .join('\n')
+    .replaceAll('{digest}', () => digest ?? '');
+  return reportHref({
+    url: pageOf(address),
+    template: {
+      to: template.to,
+      subjectWithContext: template.subject,
+      subjectDefault: template.subject,
+      body,
+    },
+  });
+}

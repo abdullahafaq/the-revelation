@@ -329,6 +329,18 @@ export const imagesSchema = z.record(imageKey, imageSchema);
 
 export const copySchema = z.record(z.string(), z.record(z.string(), text));
 
+/** The error pages' own small copy file (lib/content/errors.ts). */
+export const errorsSchema = z.strictObject({
+  siteName: text,
+  report: z.strictObject({
+    label: text,
+    to: z.string().startsWith('mailto:'),
+    subject: text,
+    body: text,
+  }),
+  site: z.strictObject({ title: text, body: text, retry: text, home: text }),
+});
+
 const shortcutItemSchema = z.strictObject({
   keys: z.array(text).min(1),
   labelKey: z.string().regex(/^[a-z][a-zA-Z0-9]*$/, 'a key under "shortcuts" in copy/en.json'),

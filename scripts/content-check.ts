@@ -18,6 +18,7 @@ import {
   chaptersSchema,
   copySchema,
   duasSchema,
+  errorsSchema,
   exploreSchema,
   feelingSchema,
   feelingsIndexSchema,
@@ -98,6 +99,22 @@ load('shortcuts.json', shortcutsSchema);
 load('across.json', acrossSchema);
 load('questions.json', questionsSchema);
 load('legal.json', legalSchema);
+
+// The error pages can't load site.json, so their file repeats these two.
+const errorPages = load('errors.json', errorsSchema);
+if (site && errorPages) {
+  if (errorPages.siteName !== site.name) {
+    problems.push({ level: 'error', file: 'errors.json', message: 'siteName is not the name in site.json' });
+  }
+  const reportLink = site.footerLinks.find((link) => link.id === 'report')?.href;
+  if (reportLink && errorPages.report.to !== reportLink) {
+    problems.push({
+      level: 'error',
+      file: 'errors.json',
+      message: 'report.to is not the report link in site.json',
+    });
+  }
+}
 
 const surahs: ContentBundle['surahs'] = new Map();
 for (let n = 1; n <= SURAH_COUNT; n++) {
