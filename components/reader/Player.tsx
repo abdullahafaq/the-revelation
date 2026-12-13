@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { Reciter } from '@/lib/qf/types';
 import { formatLoopStatus, LOOP_REPEATS, type LoopConfig, type LoopRepeat } from '@/lib/reader/loop';
@@ -37,12 +37,15 @@ const RING = 157.1;
 
 /**
  * Board §5: hidden until something plays, then a bar along the bottom. Scrolling down while it
- * plays tucks it into a small disc; scrolling up brings the bar back.
+ * plays tucks it into a small disc that still plays and pauses; its arrow, or scrolling up, brings
+ * the bar back.
  */
 export function Player(props: PlayerProps) {
   const { t, state, verseKey } = props;
   const playing = state === 'playing' || state === 'loading';
   const [mini, setMini] = useState(false);
+  const disc = useRef<HTMLButtonElement>(null);
+  const focusDisc = useRef(false);
   const [loopOpen, setLoopOpen] = useState(false);
   const currentAyah = Number(verseKey?.split(':')[1]) || 1;
   const [fromAyah, setFromAyah] = useState(currentAyah);
@@ -59,6 +62,18 @@ export function Player(props: PlayerProps) {
       return !open;
     });
   }
+
+  function openFull() {
+    focusDisc.current = true;
+    setMini(false);
+  }
+
+  // The arrow leaves the page with the mini player, so focus moves on to the bar it opened.
+  useEffect(() => {
+    if (mini || !focusDisc.current) return;
+    focusDisc.current = false;
+    disc.current?.focus({ preventScroll: true });
+  }, [mini]);
 
   // Only the reader's own scrolling tucks the bar away, never the page following the recitation.
   useEffect(() => {
@@ -92,24 +107,36 @@ export function Player(props: PlayerProps) {
 
   if (mini) {
     return (
-      <button
-        type="button"
-        className={styles.mini}
-        onClick={() => setMini(false)}
-        aria-label={fill(playing ? t.playerMiniPlayingAria : t.playerMiniPausedAria, { key: verseKey })}
-      >
-        <svg aria-hidden="true" viewBox="0 0 56 56" className={styles.ring}>
-          <circle cx="28" cy="28" r="25" className={styles.track} />
-          <circle
-            cx="28"
-            cy="28"
-            r="25"
-            className={styles.fill}
-            strokeDasharray={`${((pct / 100) * RING).toFixed(1)} ${RING}`}
-          />
-        </svg>
-        <Icon name={toggleIcon} size={16} className={playing ? undefined : styles.nudge} />
-      </button>
+      // biome-ignore lint/a11y/useSemanticElements: two buttons, not a form's fieldset.
+      <div role="group" className={styles.mini} aria-label={t.playerAria}>
+        <button
+          type="button"
+          className={styles.miniToggle}
+          onClick={props.onToggle}
+          aria-label={fill(playing ? t.playerMiniPauseAria : t.playerMiniPlayAria, { key: verseKey })}
+          aria-busy={state === 'loading' || undefined}
+        >
+          <svg aria-hidden="true" viewBox="0 0 56 56" className={styles.ring}>
+            <circle cx="28" cy="28" r="25" className={styles.track} />
+            <circle
+              cx="28"
+              cy="28"
+              r="25"
+              className={styles.fill}
+              strokeDasharray={`${((pct / 100) * RING).toFixed(1)} ${RING}`}
+            />
+          </svg>
+          <Icon name={toggleIcon} size={16} className={playing ? undefined : styles.nudge} />
+        </button>
+        <button
+          type="button"
+          className={styles.miniOpen}
+          onClick={openFull}
+          aria-label={t.playerMiniOpenAria}
+        >
+          <Icon name="up" size={16} />
+        </button>
+      </div>
     );
   }
 
@@ -129,6 +156,7 @@ export function Player(props: PlayerProps) {
             <Icon name="left" size={16} />
           </button>
           <button
+            ref={disc}
             type="button"
             className={styles.disc}
             onClick={props.onToggle}

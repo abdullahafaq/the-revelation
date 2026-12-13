@@ -916,6 +916,10 @@ export function Reader({ data, t }: ReaderProps) {
           closeLabel={t.common.close}
           onChange={(patch) => (patch.mode ? switchMode(patch.mode) : updatePrefs(patch))}
           onClose={() => setAaOpen(false)}
+          onShortcuts={() => {
+            setAaOpen(false);
+            setShortcutsOpen(true);
+          }}
         />
       ) : null}
       <div className={styles.page}>
