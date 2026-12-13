@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import {
   ACROSS_TABS,
   type AcrossTab,
@@ -16,6 +17,7 @@ import {
   sparklinePaths,
   splitByPlace,
   surahMarks,
+  tapArea,
 } from '@/lib/across/model';
 import { HIJRAH, MAKKAH_PERCENT, REVELATION_END, REVELATION_START } from '@/lib/reader/revelation-timeline';
 import { fill } from '@/lib/text/template';
@@ -121,6 +123,23 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
   const surahMap = useMemo(() => buildSurahTimelineMap(surahs), [surahs]);
   const chapterIds = useMemo(() => chapters.map((c) => c.id), [chapters]);
   const insight = useMemo(() => computeCallsInsight(calls, surahMap), [calls, surahMap]);
+
+  const [callsView, setCallsView] = useState<'chart' | 'list'>('chart');
+  // The dots sit at a percent of the timeline, so their distances in pixels need its width.
+  const [track, setTrack] = useState<{ width: number; lane: number; tap: number } | null>(null);
+  const measureTrack = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    const observer = new ResizeObserver(() => {
+      const css = getComputedStyle(node);
+      setTrack({
+        width: node.clientWidth,
+        lane: Number.parseFloat(css.getPropertyValue('--lane-step')),
+        tap: Number.parseFloat(css.getPropertyValue('--tap')),
+      });
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   // Verse preview sheet (Calls dot tap)
   const verseDialogRef = useRef<HTMLDialogElement>(null);
@@ -241,95 +260,179 @@ export function AcrossClient({ t, calls, themes, openings, surahs, chapters }: A
                 believersMadinah: insight.believersMadinah,
               })}
             </p>
-            <p className={styles.hint}>{t.callsHint}</p>
+            <p className={styles.hint}>{callsView === 'chart' ? t.callsHint : t.callsListHint}</p>
+            <div className={styles.viewSwitch}>
+              <SegmentedControl
+                label={t.callsViewAria ?? ''}
+                value={callsView}
+                onChange={(value) => setCallsView(value === 'list' ? 'list' : 'chart')}
+                options={[
+                  { value: 'chart', label: t.callsViewChart ?? '' },
+                  { value: 'list', label: t.callsViewList ?? '' },
+                ]}
+              />
+            </div>
           </header>
 
-          <section
-            className={styles.sheet}
-            aria-label={t.callsTimelineAria}
-            style={{ '--hijrah': `${MAKKAH_PERCENT}%` } as CSSProperties}
-          >
-            <div className={styles.callGrid}>
-              <div className={styles.axisTop} aria-hidden="true">
-                <span className={styles.eraMakkah}>{t.placeMakkah}</span>
-                <span className={styles.eraMadinah}>{t.placeMadinah}</span>
-              </div>
-              <span className={styles.splitHead} aria-hidden="true">
-                {t.placeMakkah} · {t.placeMadinah}
-              </span>
-
+          {callsView === 'list' ? (
+            <section className={styles.sheet} aria-label={t.callsTimelineAria}>
               {calls.map((call) => {
                 const label = t[CALL_LABEL_KEYS[call.id] ?? ''] ?? call.id;
-                const color = CALL_COLORS[call.id] ?? 'var(--gold-500)';
-                const split = splitByPlace(call.keys, surahMap);
-                const total = Math.max(1, split.makkah + split.madinah);
                 return (
-                  <div
-                    key={call.id}
-                    className={styles.callRow}
-                    style={{ '--row-color': color } as CSSProperties}
-                  >
-                    <div className={styles.callMeta}>
-                      <span className={styles.callName}>{label}</span>
-                      <span className={styles.callCount}>
+                  <article key={call.id} className={styles.openingGroup}>
+                    <div className={styles.openingHead}>
+                      <h2 className={styles.openingTitle}>{label}</h2>
+                      <p className={styles.openingCount}>
                         {fill(t.callCount ?? '', { n: call.keys.length })}
-                      </span>
+                      </p>
                     </div>
-                    <div className={styles.track}>
+                    <ul className={styles.markList}>
                       {surahMarks(call.keys, surahMap).map((mark) => {
                         const meta = surahMap.get(mark.surah);
                         if (!meta) return null;
-                        const placeLabel = meta.place === 'makkah' ? t.placeMakkah : t.placeMadinah;
                         const n = mark.keys.length;
                         return (
-                          <button
-                            key={mark.surah}
-                            type="button"
-                            className={styles.dotBtn}
-                            data-size={n >= 5 ? 'l' : n >= 2 ? 'm' : undefined}
-                            style={{ left: `${mark.percent}%`, '--lane': mark.lane } as CSSProperties}
-                            aria-label={fill(t.markAria ?? '', {
-                              call: label,
-                              surah: meta.nameSimple,
-                              n,
-                              place: placeLabel ?? meta.place,
-                            })}
-                            onClick={() => openCallVerse(label, mark.keys)}
-                          >
-                            {n > 1 ? <span className={styles.dotNum}>{n}</span> : null}
-                          </button>
+                          <li key={mark.surah}>
+                            <button
+                              type="button"
+                              className={styles.markRow}
+                              style={
+                                {
+                                  '--row-color': CALL_COLORS[call.id] ?? 'var(--gold-500)',
+                                } as CSSProperties
+                              }
+                              onClick={() => openCallVerse(label, mark.keys)}
+                            >
+                              <span className={styles.markName}>{meta.nameSimple}</span>{' '}
+                              <span className={styles.markPlace}>
+                                {meta.place === 'makkah' ? t.placeMakkah : t.placeMadinah}
+                              </span>{' '}
+                              <span className={styles.markCount}>
+                                {n === 1 ? t.callCountOne : fill(t.callCount ?? '', { n })}
+                              </span>
+                            </button>
+                          </li>
                         );
                       })}
-                    </div>
-                    <div className={styles.split} role="img" aria-label={fill(t.callsSplitAria ?? '', split)}>
-                      <span className={styles.splitBar}>
-                        <span
-                          className={styles.splitMakkah}
-                          style={{ width: `${(split.makkah / total) * 100}%` }}
-                        />
-                        <span
-                          className={styles.splitMadinah}
-                          style={{ width: `${(split.madinah / total) * 100}%` }}
-                        />
-                      </span>
-                      <span className={styles.splitNums}>
-                        <span>{split.makkah}</span>
-                        <span>{split.madinah}</span>
-                      </span>
-                    </div>
-                  </div>
+                    </ul>
+                  </article>
                 );
               })}
-
-              <div className={styles.axisFoot} aria-hidden="true">
-                <span>{REVELATION_START}</span>
-                <span className={styles.hijrahYear}>
-                  {HIJRAH} · {t.hijrah}
+            </section>
+          ) : (
+            <section
+              className={styles.sheet}
+              aria-label={t.callsTimelineAria}
+              style={{ '--hijrah': `${MAKKAH_PERCENT}%` } as CSSProperties}
+            >
+              <div className={styles.callGrid}>
+                <div className={styles.axisTop} aria-hidden="true">
+                  <span className={styles.eraMakkah}>{t.placeMakkah}</span>
+                  <span className={styles.eraMadinah}>{t.placeMadinah}</span>
+                </div>
+                <span className={styles.splitHead} aria-hidden="true">
+                  {t.placeMakkah} · {t.placeMadinah}
                 </span>
-                <span>{REVELATION_END}</span>
+
+                {calls.map((call, row) => {
+                  const label = t[CALL_LABEL_KEYS[call.id] ?? ''] ?? call.id;
+                  const color = CALL_COLORS[call.id] ?? 'var(--gold-500)';
+                  const split = splitByPlace(call.keys, surahMap);
+                  const total = Math.max(1, split.makkah + split.madinah);
+                  const marks = surahMarks(call.keys, surahMap);
+                  const centres = track
+                    ? marks.map((m) => ({ x: (m.percent / 100) * track.width, y: m.lane * track.lane }))
+                    : [];
+                  return (
+                    <div
+                      key={call.id}
+                      className={styles.callRow}
+                      style={{ '--row-color': color } as CSSProperties}
+                    >
+                      <div className={styles.callMeta}>
+                        <span className={styles.callName}>{label}</span>
+                        <span className={styles.callCount}>
+                          {fill(t.callCount ?? '', { n: call.keys.length })}
+                        </span>
+                      </div>
+                      {/* Every row's timeline is the same width, so the first is measured for all. */}
+                      <div className={styles.track} ref={row === 0 ? measureTrack : undefined}>
+                        {marks.map((mark, i) => {
+                          const meta = surahMap.get(mark.surah);
+                          if (!meta) return null;
+                          const placeLabel = meta.place === 'makkah' ? t.placeMakkah : t.placeMadinah;
+                          const n = mark.keys.length;
+                          const centre = centres[i];
+                          const area =
+                            centre && track
+                              ? tapArea(
+                                  centre,
+                                  centres.filter((_, j) => j !== i),
+                                  track.tap,
+                                )
+                              : null;
+                          return (
+                            <button
+                              key={mark.surah}
+                              type="button"
+                              className={styles.dotBtn}
+                              data-size={n >= 5 ? 'l' : n >= 2 ? 'm' : undefined}
+                              style={
+                                {
+                                  left: `${mark.percent}%`,
+                                  '--lane': mark.lane,
+                                  '--tap-area': area
+                                    ? `polygon(${area.map((p) => `${p.x}px ${p.y}px`).join(', ')})`
+                                    : undefined,
+                                } as CSSProperties
+                              }
+                              aria-label={fill(t.markAria ?? '', {
+                                call: label,
+                                surah: meta.nameSimple,
+                                n,
+                                place: placeLabel ?? meta.place,
+                              })}
+                              onClick={() => openCallVerse(label, mark.keys)}
+                            >
+                              {n > 1 ? <span className={styles.dotNum}>{n}</span> : null}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div
+                        className={styles.split}
+                        role="img"
+                        aria-label={fill(t.callsSplitAria ?? '', split)}
+                      >
+                        <span className={styles.splitBar}>
+                          <span
+                            className={styles.splitMakkah}
+                            style={{ width: `${(split.makkah / total) * 100}%` }}
+                          />
+                          <span
+                            className={styles.splitMadinah}
+                            style={{ width: `${(split.madinah / total) * 100}%` }}
+                          />
+                        </span>
+                        <span className={styles.splitNums}>
+                          <span>{split.makkah}</span>
+                          <span>{split.madinah}</span>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                <div className={styles.axisFoot} aria-hidden="true">
+                  <span>{REVELATION_START}</span>
+                  <span className={styles.hijrahYear}>
+                    {HIJRAH} · {t.hijrah}
+                  </span>
+                  <span>{REVELATION_END}</span>
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
         </div>
       )}
 

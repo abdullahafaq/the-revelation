@@ -90,4 +90,14 @@
   .card {
     padding: var(--space-5);
   }
+
+  /* Phones have no chips, and only the first question is open. */
+  .chips,
+  .card:not(:first-child) > :nth-child(n + 3) {
+    display: none;
+  }
+
+  .list {
+    gap: var(--space-2);
+  }
 }

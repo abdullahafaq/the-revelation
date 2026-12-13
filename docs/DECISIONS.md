@@ -930,3 +930,13 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 **Kept on the device** in `rv:v1:ambient`: queue, autoplay, order, and the last surah and ayah listened to. Continue shows only past ayah 1 and before the end. The reader's saved place is never written from ambient. "Delete this device's data" clears it, and the privacy page names it.
 
 **Revisit when:** lengths are wanted for other reciters, or the pause is wanted with the screen locked (browsers stop timers there).
+
+### D-172 · 2026-12-13 · Discover's pages: actions in reach, dots you can hit, and one question at a time on phones
+
+**Feelings:** on computers the action row is sticky at the bottom of the screen too. Its backdrop shows only while it is stuck; at rest the row sits under the card as before.
+
+**Duas, By need:** the chips fade at the edge while there is more to scroll, and the row brings the active chip into view.
+
+**Across, Calls:** each dot's invisible tap area is 44 px, cut halfway to every neighbour (`tapArea`), so a tap always picks the nearest dot. Where dots are packed on a phone the areas are still small, so a "Chart | List" switch shows the same marks as 44 px rows. Chart is the default.
+
+**They Ask You, phones:** the 16 questions are rows, one open at a time, the first open. Closed answers stay in the HTML, hidden by CSS. Opening a row puts its id in the address; a link with an id opens that row in place instead of moving it to the top. The topic chips are hidden there, since the rows do their job. Computers are unchanged.

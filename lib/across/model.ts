@@ -224,3 +224,38 @@ export function surahMarks(
     return { ...m, lane };
   });
 }
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/**
+ * Where a tap belongs to the dot at `at`: the `size` square around it, cut halfway to each other dot,
+ * so neighbouring areas meet and never overlap. Corners are measured from the square's top left.
+ */
+export function tapArea(at: Point, others: readonly Point[], size: number): Point[] {
+  const half = size / 2;
+  let area: Point[] = [
+    { x: -half, y: -half },
+    { x: half, y: -half },
+    { x: half, y: half },
+    { x: -half, y: half },
+  ];
+  for (const other of others) {
+    const dx = other.x - at.x;
+    const dy = other.y - at.y;
+    // Below zero: nearer to this dot than to the other one.
+    const side = (p: Point) => p.x * dx + p.y * dy - (dx * dx + dy * dy) / 2;
+    area = area.flatMap((p, i) => {
+      const next = area[(i + 1) % area.length] ?? p;
+      const a = side(p);
+      const b = side(next);
+      const kept = a <= 0 ? [p] : [];
+      if (a <= 0 === b <= 0) return kept;
+      const t = a / (a - b);
+      return [...kept, { x: p.x + (next.x - p.x) * t, y: p.y + (next.y - p.y) * t }];
+    });
+  }
+  return area.map((p) => ({ x: p.x + half, y: p.y + half }));
+}

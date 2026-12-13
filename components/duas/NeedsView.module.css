@@ -34,11 +34,19 @@
   gap: var(--space-2);
   padding: var(--space-1-5) var(--gutter);
   overflow-x: auto;
+  /* A chip reached by keyboard stops clear of the fade. */
+  scroll-padding-inline: var(--gutter) calc(var(--space-5) + var(--space-1-5));
   scrollbar-width: none;
 }
 
 .chips::-webkit-scrollbar {
   display: none;
+}
+
+/* More to scroll: the row fades at its end, and stops fading once the last chip is reached. */
+.chips[data-more] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-5)), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-5)), transparent 100%);
 }
 
 .chip {

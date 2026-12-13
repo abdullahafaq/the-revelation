@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FeelingsNote } from '@/components/feelings/FeelingsNote';
 import { AyahText } from '@/components/story/AyahText';
 import { PlayAyah } from '@/components/story/PlayAyah';
 import { Divider } from '@/components/ui/Divider';
+import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/components/ui/Toast';
 import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { Verse } from '@/lib/qf/types';
@@ -16,6 +17,7 @@ import type { StoryAyah } from '@/lib/story/types';
 import { useAyahClip } from '@/lib/story/use-ayah-clip';
 import { fill } from '@/lib/text/template';
 import type { TheyAskCopy, TheyAskData, TheyAskVerseItem } from '@/lib/they-ask/types';
+import { useNarrow } from '@/lib/ui/use-narrow';
 import styles from './TheyAskList.module.css';
 
 interface TranslationOption {
@@ -52,7 +54,10 @@ function uniqueVersePages(data: TheyAskData): PageKey[] {
   return pages;
 }
 
-/** Topic chips and single-column cards for /they-ask, with recitation and reader translation preference. */
+/**
+ * Topic chips and single-column cards for /they-ask, with recitation and reader translation preference.
+ * On phones the cards are compact rows, one open at a time; closed answers stay in the page, hidden by CSS.
+ */
 export function TheyAskList({
   data,
   t,
@@ -72,6 +77,10 @@ export function TheyAskList({
   const [retryingKey, setRetryingKey] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [reading, setReading] = useState<string | null>(null);
+  const narrow = useNarrow();
+  const [open, setOpen] = useState<string | null>(data.questions[0]?.id ?? null);
+  /** The row just opened, and where its top was on screen before the row above it closed. */
+  const opened = useRef<{ id: string; top: number } | null>(null);
   const listTop = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLElement>(null);
 
@@ -83,6 +92,34 @@ export function TheyAskList({
       setReading(id);
     }
   }, [data.questions]);
+
+  // On phones a shared link opens its row in place, also when it is followed from this page.
+  useEffect(() => {
+    if (!narrow) return;
+    const openLinked = () => {
+      const id = window.location.hash.slice(1);
+      if (!data.questions.some((q) => q.id === id)) return;
+      opened.current = { id, top: 0 };
+      setOpen(id);
+      // Already open: no render follows, so bring it into view here.
+      document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    };
+    openLinked();
+    window.addEventListener('hashchange', openLinked);
+    return () => window.removeEventListener('hashchange', openLinked);
+  }, [narrow, data.questions]);
+
+  // Closing a row above moves the new one up the page. Put it back where it was tapped before
+  // anything is painted, then bring its heading to rest under the nav.
+  useLayoutEffect(() => {
+    const from = opened.current;
+    opened.current = null;
+    const card = from && from.id === open ? document.getElementById(from.id) : null;
+    if (!from || !card) return;
+    window.scrollBy({ top: card.getBoundingClientRect().top - from.top, behavior: 'instant' });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'start' });
+  }, [open]);
 
   const choose = useCallback(
     (id: string | null) => {
@@ -98,10 +135,11 @@ export function TheyAskList({
   );
 
   const ordered = useMemo(() => {
-    if (!chosen) return data.questions;
+    // Phones have no "All, in order" button to undo it, so there the rows never move.
+    if (!chosen || narrow) return data.questions;
     const first = data.questions.find((q) => q.id === chosen);
     return first ? [first, ...data.questions.filter((q) => q.id !== chosen)] : data.questions;
-  }, [data.questions, chosen]);
+  }, [data.questions, chosen, narrow]);
 
   // The question being read is the one crossing a line a third of the way down the screen; the
   // menu marks it and scrolls to keep it in view, so the menu follows the page as you scroll.
@@ -146,6 +184,20 @@ export function TheyAskList({
     reciterId,
     onError: () => toast({ message: t.surah.playerError }),
   });
+
+  const toggleRow = (id: string) => {
+    // A recitation must not go on from a row whose pause button is out of sight.
+    clip.stop();
+    const next = open === id ? null : id;
+    const card = document.getElementById(id);
+    opened.current = next && card ? { id, top: card.getBoundingClientRect().top } : null;
+    setOpen(next);
+    window.history.replaceState(
+      null,
+      '',
+      next ? `#${next}` : window.location.pathname + window.location.search,
+    );
+  };
 
   useEffect(() => {
     let live = true;
@@ -280,6 +332,7 @@ export function TheyAskList({
                 aria-labelledby={`${q.id}-heading`}
                 className={styles.card}
                 data-current={reading === q.id || undefined}
+                data-open={open === q.id || undefined}
               >
                 <header className={styles.cardHeader}>
                   <div className={styles.metaRow}>
@@ -298,68 +351,81 @@ export function TheyAskList({
                     </span>
                     <span>{fill(t.theyAsk.surahRef ?? '', { surah: q.surahName, number: q.surah })}</span>
                   </p>
+                  {/* Phones only (CSS): the whole heading opens and closes the row. */}
+                  <button
+                    type="button"
+                    className={styles.toggle}
+                    aria-expanded={open === q.id}
+                    aria-controls={`${q.id}-answer`}
+                    aria-labelledby={`${q.id}-heading`}
+                    onClick={() => toggleRow(q.id)}
+                  >
+                    <Icon name="down" size={18} className={styles.toggleIcon} />
+                  </button>
                 </header>
 
-                <div className={styles.verses}>
-                  {q.verses.map((v) => {
-                    const ayah = v.ayah ?? retriedVerses[v.key] ?? null;
-                    const playing = ayah !== null && clip.playing === ayah.key;
-                    const translated = translationMap[v.key];
-                    return (
-                      <div key={v.key} className={styles.verseBlock} data-playing={playing || undefined}>
-                        <div className={styles.verseTop}>
-                          <span className={styles.verseKey}>
-                            {multi ? `${v.surahName} · ${v.key}` : v.key}
-                          </span>
-                          {ayah ? <PlayAyah ayah={ayah} clip={clip} size="end" tone="ink" t={t} /> : null}
-                        </div>
-
-                        {ayah ? (
-                          <AyahText
-                            ayah={ayah}
-                            arabicClassName={styles.arabic}
-                            translationClassName={styles.translation}
-                            translationText={translated}
-                            tone="ivory"
-                          >
-                            <div className={styles.rule} aria-hidden="true">
-                              <Divider />
-                            </div>
-                          </AyahText>
-                        ) : (
-                          <div className={styles.verseError}>
-                            <p className={styles.verseErrorText}>{t.theyAsk.verseError}</p>
-                            <button
-                              type="button"
-                              className={styles.retryButton}
-                              disabled={retryingKey === v.key}
-                              onClick={() => void retryVerse(v)}
-                            >
-                              {t.theyAsk.tryAgain}
-                            </button>
+                <div id={`${q.id}-answer`} className={styles.answer}>
+                  <div className={styles.verses}>
+                    {q.verses.map((v) => {
+                      const ayah = v.ayah ?? retriedVerses[v.key] ?? null;
+                      const playing = ayah !== null && clip.playing === ayah.key;
+                      const translated = translationMap[v.key];
+                      return (
+                        <div key={v.key} className={styles.verseBlock} data-playing={playing || undefined}>
+                          <div className={styles.verseTop}>
+                            <span className={styles.verseKey}>
+                              {multi ? `${v.surahName} · ${v.key}` : v.key}
+                            </span>
+                            {ayah ? <PlayAyah ayah={ayah} clip={clip} size="end" tone="ink" t={t} /> : null}
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
 
-                <div className={styles.story}>
-                  <p className={styles.context}>{q.context}</p>
-                  {q.note ? <p className={styles.note}>{q.note}</p> : null}
-                </div>
+                          {ayah ? (
+                            <AyahText
+                              ayah={ayah}
+                              arabicClassName={styles.arabic}
+                              translationClassName={styles.translation}
+                              translationText={translated}
+                              tone="ivory"
+                            >
+                              <div className={styles.rule} aria-hidden="true">
+                                <Divider />
+                              </div>
+                            </AyahText>
+                          ) : (
+                            <div className={styles.verseError}>
+                              <p className={styles.verseErrorText}>{t.theyAsk.verseError}</p>
+                              <button
+                                type="button"
+                                className={styles.retryButton}
+                                disabled={retryingKey === v.key}
+                                onClick={() => void retryVerse(v)}
+                              >
+                                {t.theyAsk.tryAgain}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
 
-                <footer className={styles.cardFooter}>
-                  <p className={styles.source}>
-                    <span>{fill(t.theyAsk.sourceLine ?? '', { source: q.source })}</span>{' '}
-                    <Link href={tafsirHref(q.surah, q.firstAyah)} className={styles.link}>
-                      {t.theyAsk.readTafsir} <span aria-hidden="true">→</span>
+                  <div className={styles.story}>
+                    <p className={styles.context}>{q.context}</p>
+                    {q.note ? <p className={styles.note}>{q.note}</p> : null}
+                  </div>
+
+                  <footer className={styles.cardFooter}>
+                    <p className={styles.source}>
+                      <span>{fill(t.theyAsk.sourceLine ?? '', { source: q.source })}</span>{' '}
+                      <Link href={tafsirHref(q.surah, q.firstAyah)} className={styles.link}>
+                        {t.theyAsk.readTafsir} <span aria-hidden="true">→</span>
+                      </Link>
+                    </p>
+                    <Link href={readerHref(q.surah, q.firstAyah)} className={styles.link}>
+                      {t.theyAsk.readSurah} <span aria-hidden="true">→</span>
                     </Link>
-                  </p>
-                  <Link href={readerHref(q.surah, q.firstAyah)} className={styles.link}>
-                    {t.theyAsk.readSurah} <span aria-hidden="true">→</span>
-                  </Link>
-                </footer>
+                  </footer>
+                </div>
               </article>
             );
           })}
