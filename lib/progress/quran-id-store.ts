@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import type { SharedGoal } from '@/lib/goals/qf-goal';
+import { localDay } from '../profile/overview.ts';
+import type { ReadingBatch } from '../reader/reading-activity.ts';
+import { NOT_SAVED } from './activity-limits.ts';
+import { createActivityOutbox } from './activity-outbox.ts';
 import { fitsQuranId } from './note-limits.ts';
 import type { Note, ProgressStore, ReaderPrefs, ReadingSession } from './types.ts';
 
@@ -61,6 +65,11 @@ export class FoldersNeedConsent extends Error {
   override name = 'FoldersNeedConsent';
 }
 
+/** Quran ID clearly did not save this write, so sending it again can't count it twice. */
+class NotSaved extends Error {
+  override name = 'NotSaved';
+}
+
 /** Statuses about the session, the write rule or the rate, not the item: the next request fares no better. */
 const NOT_ABOUT_THE_ITEM = new Set([401, 403, 408, 429]);
 
@@ -83,6 +92,11 @@ export interface QuranIdStore extends ProgressStore {
   removeAccountGoal(): Promise<void>;
   /** Quran ID's reading days from `from` to `to` (`YYYY-MM-DD`, in the reader's zone), for the heatmap. */
   getActivityDays(from: string, to: string): Promise<z.output<typeof activityAnswer>['days']>;
+  /**
+   * Credits reading to today on the account (D-163). It never rejects: a batch Quran ID clearly did
+   * not save goes with the next one, and one whose fate is unknown is dropped, never counted twice.
+   */
+  addReading(batch: ReadingBatch): Promise<void>;
   /** Every folder, A to Z; with a verse key, also the folders that verse is in. */
   getFolders(key?: string): Promise<{ folders: Folder[]; member: string[] }>;
   createFolder(name: string): Promise<Folder>;
@@ -133,6 +147,9 @@ export function createQuranIdStore({
   // The reading place still waiting its turn: a newer one takes its slot instead of queueing behind
   // it, so a reader scrolling fast sends one POST for where they stopped, not one per verse.
   let waitingSession: { session: ReadingSession; sent: Promise<void> } | null = null;
+  const outbox = createActivityOutbox(() => localDay(new Date()));
+  // A send still waiting its turn takes whatever is added meanwhile.
+  let readingWaits = false;
   let accountPrefs: Promise<void> | null = null;
   // Chosen here since this store began: a slower answer from the account never undoes them.
   const chosenHere = new Set<keyof ReaderPrefs>();
@@ -174,6 +191,9 @@ export function createQuranIdStore({
         throw new GoalConflict('Quran ID holds a goal that could not be updated');
       }
       const message = `Quran ID request failed (${response.status})`;
+      if (response.status === 429 || (response.status === 503 && (await errorCode(response)) === NOT_SAVED)) {
+        throw new NotSaved(message);
+      }
       throw refusesItem(response.status) ? new QuranIdRefusal(message) : new Error(message);
     }
   }
@@ -287,6 +307,26 @@ export function createQuranIdStore({
     async getActivityDays(from, to) {
       const range = `?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
       return (await call(`/api/user/activity-days${range}`, activityAnswer)).days;
+    },
+    async addReading(batch) {
+      outbox.add(batch);
+      if (readingWaits || !outbox.ready()) return;
+      readingWaits = true;
+      await enqueue(async () => {
+        readingWaits = false;
+        // Offline nothing would leave the device: keep it for when the reader is back.
+        if (globalThis.navigator?.onLine === false) return;
+        const parcel = outbox.take();
+        if (!parcel) return;
+        const { seconds, ranges } = parcel;
+        try {
+          // `keepalive`: the last batch goes as the page closes.
+          const init = { method: 'POST', keepalive: true, ...body({ seconds, ranges }) };
+          await request('/api/user/activity-days', init);
+        } catch (error) {
+          if (error instanceof NotSaved) outbox.putBack(parcel);
+        }
+      });
     },
     // quran.com's reciter and translation fill in what the reader hasn't chosen on this device: an
     // account that only holds quran.com's defaults never overrides a choice made here (D-108).

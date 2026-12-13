@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { GOAL_MONTHS_MAX, GOAL_MONTHS_MIN } from '../goals/qf-goal.ts';
+import { ACTIVITY_RANGES_MAX, ACTIVITY_SECONDS_MAX } from '../progress/activity-limits.ts';
 import { FOLDER_NAME_MAX, NOTE_MAX, NOTE_MIN } from '../progress/note-limits.ts';
 import { getChapterMeta } from '../quran/chapters.ts';
 import { parseVerseKey, verseKeyProblem } from '../quran/verse-key.ts';
@@ -36,6 +37,12 @@ export const noteBody = z.object({ key: verseKey, text: z.string().trim().min(NO
 export const positionBody = z
   .object({ surah: z.int().min(1), ayah: z.int().min(1) })
   .refine(({ surah, ayah }) => ayah <= (ayahCounts.get(surah) ?? 0));
+
+/** Reading to credit to today: active seconds, and the ayahs read, each range inside one real surah. */
+export const activityBody = z.object({
+  seconds: z.int().min(1).max(ACTIVITY_SECONDS_MAX),
+  ranges: z.array(verseKey).min(1).max(ACTIVITY_RANGES_MAX),
+});
 
 /** The shared reading goals Quran ID can hold; a goal of the reader's own stays on the device. */
 export const goalBody = z.discriminatedUnion('kind', [

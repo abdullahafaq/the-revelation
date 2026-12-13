@@ -7,6 +7,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 ### Added
 
 - **Choose the scene in Ambient mode (D-153).** Display → Scene offers the surah's own painting or any of the mushaf's five (Golden day, Morning, Sunrise, Dusk, Night), remembered on this device.
+- **Reading here counts on Quran.com (D-163).** When you're signed in, the ayahs you read and the time you spend are added to your Quran.com calendar and goal.
 
 ### Changed
 

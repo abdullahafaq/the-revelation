@@ -67,3 +67,13 @@ export function isTimeout(cause: unknown): boolean {
 export function isRetryable(kind: QfErrorKind): boolean {
   return kind === 'timeout' || kind === 'network' || kind === 'rate_limited' || kind === 'server';
 }
+
+/** Gateway timeouts (504, and Cloudflare's 522 and 524): QF may have done the work without saying so. */
+const TIMED_OUT = new Set([504, 522, 524]);
+
+/** True only when QF answered that it did not do the write; after a timeout nobody knows. */
+export function wasNotSaved(error: unknown): error is QfError {
+  if (!(error instanceof QfError)) return false;
+  if (error.kind === 'rate_limited') return true;
+  return error.kind === 'server' && !TIMED_OUT.has(error.status ?? 0);
+}

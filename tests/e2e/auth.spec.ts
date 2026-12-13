@@ -36,7 +36,8 @@ const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', impor
     | 'goalRemoveConfirm'
     | 'goalRemoveButton'
     | 'goalKeepButton'
-    | 'goalSavedQuranId',
+    | 'goalSavedQuranId'
+    | 'yearLineOneDay',
     string
   >;
 };
@@ -62,7 +63,13 @@ interface MockGoal {
   duration: number;
 }
 
+interface MockActivity {
+  timezone: string;
+  body: { type: string; seconds: number; ranges: string[]; mushafId: number; date?: string };
+}
+
 interface MockState {
+  activity: MockActivity[];
   bookmarks: string[];
   revoked: number;
   goal: MockGoal | null;
@@ -410,4 +417,134 @@ test('a Favorites bookmark removed in Profile disappears and stays gone after a 
     'true',
   );
   await expect(item).toHaveCount(0);
+});
+
+/** Al-Ikhlas: short enough to read in one visit. */
+const SHORT = { surah: 112, ayahs: 4 };
+/** Longer than an ayah must stay in view to count. */
+const READ_AYAH_MS = 1800;
+/** Room for signing in and several seconds of reading, yet short enough for a hang to fail fast. */
+const READING_TEST_MS = 60_000;
+const STEP_MS = 10_000;
+
+/** Reads a surah as a person would: each ayah in view for a moment, in order. */
+async function read(page: Page, ayahs: number) {
+  for (let ayah = 1; ayah <= ayahs; ayah += 1) {
+    await page.locator(`#ayah-${ayah}`).evaluate((row) => row.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(READ_AYAH_MS);
+  }
+}
+
+/** Scrolling down slides the nav away, so a reader scrolls up a little to reach it. */
+async function leaveForProfile(page: Page) {
+  await page.evaluate(() => window.scrollBy(0, -200));
+  await profileLink(page).click({ timeout: STEP_MS });
+  await page.waitForURL(/\/profile$/, { timeout: STEP_MS });
+}
+
+/** Opens a surah and waits until the reader is ready, as the account or as this device. */
+async function openSurah(page: Page, surah: number) {
+  await page.goto(`/quran/${surah}`);
+  await bookmark(page, `${surah}:1`);
+}
+
+/** Every activity write the browser sent our server, from now on. */
+function activityWrites(page: Page): string[] {
+  const sent: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/user/activity-days' && request.method() === 'POST')
+      sent.push(request.postData() ?? '');
+  });
+  return sent;
+}
+
+test('a signed-in reader reads a short surah, and it reaches the account once', async ({ page, request }) => {
+  test.setTimeout(READING_TEST_MS);
+  await signIn(page);
+  await expect(signOutButton(page)).toBeVisible();
+  const sent = activityWrites(page);
+  await openSurah(page, SHORT.surah);
+  await read(page, SHORT.ayahs);
+  await leaveForProfile(page);
+
+  await expect.poll(async () => (await mockState(request)).activity.length, { timeout: SLOW_MS }).toBe(1);
+  const [write] = (await mockState(request)).activity;
+  expect(write?.body).toEqual({
+    type: 'QURAN',
+    seconds: expect.any(Number),
+    ranges: [`${SHORT.surah}:1-${SHORT.surah}:${SHORT.ayahs}`],
+    mushafId: 2,
+  });
+  expect(write?.body.seconds).toBeGreaterThanOrEqual(Math.floor((READ_AYAH_MS * SHORT.ayahs) / 1000));
+  expect(write?.timezone).toBe(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone));
+  expect(sent).toHaveLength(1);
+
+  // The surah may also be marked read on this device: its ayahs still count once.
+  const line = copy.profile.yearLineOneDay
+    .replace('{ayahs}', String(SHORT.ayahs))
+    .replace('{year}', String(new Date().getFullYear()));
+  await expect(page.getByText(line, { exact: true })).toBeVisible({ timeout: SLOW_MS });
+});
+
+test('closing the page still sends what was read', async ({ page, request }) => {
+  test.setTimeout(READING_TEST_MS);
+  await signIn(page);
+  await expect(signOutButton(page)).toBeVisible();
+  await openSurah(page, SHORT.surah);
+  await read(page, 1);
+  await page.goto('about:blank');
+  await expect.poll(async () => (await mockState(request)).activity.length, { timeout: SLOW_MS }).toBe(1);
+});
+
+test('signed out, reading sends nothing', async ({ page, request }) => {
+  test.setTimeout(READING_TEST_MS);
+  const sent = activityWrites(page);
+  await openSurah(page, SHORT.surah);
+  await read(page, SHORT.ayahs);
+  await leaveForProfile(page);
+  await expect(page.getByRole('link', { name: copy.account.signInButton })).toBeVisible();
+  expect(sent).toEqual([]);
+  expect((await mockState(request)).activity).toEqual([]);
+});
+
+test('a Quran Foundation failure is invisible, and the reading goes with the next send', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(READING_TEST_MS);
+  await control(request, { failActivity: 500 });
+  await signIn(page);
+  await expect(signOutButton(page)).toBeVisible();
+  const errors: Error[] = [];
+  page.on('pageerror', (error) => errors.push(error));
+  await openSurah(page, SHORT.surah);
+  // The bookmark's own toast leaves first, so any other one would be about the failure.
+  await expect(page.getByRole('status').filter({ hasText: /\S/ })).toHaveCount(0, { timeout: SLOW_MS });
+  await read(page, 2);
+
+  const hide = (state: 'hidden' | 'visible') =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  const refused = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/user/activity-days' &&
+      response.request().method() === 'POST',
+  );
+  await hide('hidden');
+  expect((await refused).status()).toBe(503);
+  await hide('visible');
+  await expect(page.getByRole('status').filter({ hasText: /\S/ })).toHaveCount(0);
+  await expect(page.locator('#ayah-1')).toBeVisible();
+  expect((await mockState(request)).activity).toEqual([]);
+
+  await control(request, { failActivity: 0 });
+  await read(page, SHORT.ayahs);
+  await hide('hidden');
+  await expect.poll(async () => (await mockState(request)).activity.length, { timeout: SLOW_MS }).toBe(1);
+  expect((await mockState(request)).activity[0]?.body.ranges).toEqual([
+    `${SHORT.surah}:1-${SHORT.surah}:${SHORT.ayahs}`,
+  ]);
+  expect(errors).toEqual([]);
 });

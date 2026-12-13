@@ -573,3 +573,94 @@ describe('folders', () => {
     expect(onExpired).not.toHaveBeenCalled();
   });
 });
+
+describe('reading activity', () => {
+  const batch = (ayahs: number[], seconds = 10) => ({ surah: 18, seconds, ayahs });
+  const done = () => new Response(null, { status: 204 });
+  const create = (fetch: ReturnType<typeof fakeFetch>['fetch']) =>
+    createQuranIdStore({ local: local(), fetch, onExpired: vi.fn(), timeZone: () => 'Asia/Karachi' });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('sends one batch with the zone, and nothing for time alone', async () => {
+    const { fetch, sent } = fakeFetch(done());
+    const store = create(fetch);
+    await store.addReading(batch([], 5));
+    expect(sent).toHaveLength(0);
+    await store.addReading(batch([1, 2, 3]));
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ url: '/api/user/activity-days', method: 'POST' });
+    expect(sent[0]?.headers.get('x-timezone')).toBe('Asia/Karachi');
+    expect(sent[0]?.body).toEqual({ seconds: 15, ranges: ['18:1-3'] });
+  });
+
+  it('keeps a batch the server clearly did not save for the next send', async () => {
+    const { fetch, sent } = fakeFetch(json({ error: 'not_saved' }, 503), json({}, 429), done());
+    const store = create(fetch);
+    await store.addReading(batch([1]));
+    await store.addReading(batch([2]));
+    await store.addReading(batch([], 4));
+    expect(sent.map((s) => s.body)).toEqual([
+      { seconds: 10, ranges: ['18:1'] },
+      { seconds: 20, ranges: ['18:1-2'] },
+      { seconds: 24, ranges: ['18:1-2'] },
+    ]);
+  });
+
+  it('drops a batch that may have been saved, and one the server refused', async () => {
+    const unknown = [
+      new Error('network'),
+      json({ error: 'upstream' }, 502),
+      json({ error: 'unavailable' }, 503),
+      json({}, 504),
+      json({ error: 'bad_request' }, 400),
+      json({ error: 'needs_consent' }, 403),
+    ];
+    for (const answer of unknown) {
+      const { fetch, sent } = fakeFetch(answer, done());
+      const store = create(fetch);
+      await store.addReading(batch([1]));
+      await store.addReading(batch([2], 3));
+      expect(sent).toHaveLength(2);
+      expect(sent[1]?.body).toEqual({ seconds: 3, ranges: ['18:2'] });
+    }
+  });
+
+  it('waits its turn in the one queue, and takes what was added meanwhile', async () => {
+    const first = deferred();
+    const { fetch, sent } = fakeFetch(() => first.promise, done());
+    const store = create(fetch);
+    const list = store.getBookmarks();
+    const one = store.addReading(batch([1]));
+    const two = store.addReading(batch([2]));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(sent).toHaveLength(1);
+    first.resolve(json({ keys: [] }));
+    await Promise.all([list, one, two]);
+    expect(sent).toHaveLength(2);
+    expect(sent[1]?.body).toEqual({ seconds: 20, ranges: ['18:1-2'] });
+  });
+
+  it('holds the batch while the device is offline', async () => {
+    const { fetch, sent } = fakeFetch(done());
+    const store = create(fetch);
+    vi.stubGlobal('navigator', { onLine: false });
+    await store.addReading(batch([1]));
+    expect(sent).toHaveLength(0);
+    vi.stubGlobal('navigator', { onLine: true });
+    await store.addReading(batch([2]));
+    expect(sent[0]?.body).toEqual({ seconds: 20, ranges: ['18:1-2'] });
+  });
+
+  it('sends nothing more once the session is gone', async () => {
+    const { fetch, sent } = fakeFetch(json({ error: 'signed_out' }, 401));
+    const onExpired = vi.fn();
+    const store = createQuranIdStore({ local: local(), fetch, onExpired });
+    await store.addReading(batch([1]));
+    await store.addReading(batch([2]));
+    expect(onExpired).toHaveBeenCalledOnce();
+    expect(sent).toHaveLength(1);
+  });
+});

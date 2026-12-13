@@ -47,6 +47,7 @@ import type { ReaderCopy, ReaderData } from '@/lib/reader/types';
 import { useChosenTranslation } from '@/lib/reader/use-chosen-translation';
 import { useCurrentVerse } from '@/lib/reader/use-current-verse';
 import { usePlayingTitle } from '@/lib/reader/use-playing-title';
+import { useReadingActivity } from '@/lib/reader/use-reading-activity';
 import { useRecitation } from '@/lib/reader/use-recitation';
 import { useVersePages } from '@/lib/reader/use-verse-pages';
 import { reportHref } from '@/lib/report/report-href';
@@ -170,7 +171,8 @@ export function Reader({ data, t }: ReaderProps) {
         : data,
     [data, chosenTexts, shownTranslationName],
   );
-  const current = useCurrentVerse(list, `${verses.length}:${prefs.mode}:${prefs.readingTab}`);
+  const rows = `${verses.length}:${prefs.mode}:${prefs.readingTab}`;
+  const current = useCurrentVerse(list, rows);
   const [bookmarks, setBookmarks] = useState<ReadonlySet<string>>(new Set());
   // Verses toggled since the store's list started loading, as the reader left them, so a late load
   // keeps them; and a count per verse, so only a verse's latest toggle may settle or undo it.
@@ -268,6 +270,13 @@ export function Reader({ data, t }: ReaderProps) {
     reciterId,
     ensureLoaded: pages.ensureLoaded,
     onError: () => toast({ message: t.surah.playerError }),
+  });
+  useReadingActivity({
+    container: list,
+    rows,
+    surah: surah.number,
+    store: quranId,
+    playing: recitation.state === 'playing',
   });
   // Ambient mode has its own player, so opening and closing it never leaves the reader's verse
   // buttons, highlight and follow-along out of step with what is actually playing (D-094).

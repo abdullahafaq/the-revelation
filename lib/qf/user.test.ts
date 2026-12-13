@@ -393,6 +393,39 @@ describe('goal, activity and preferences', () => {
   });
 });
 
+describe('crediting reading', () => {
+  const batch = { seconds: 42, ranges: ['18:1-10', '18:12'] };
+
+  it('sends exactly what QF asks for, with no date', async () => {
+    replies = [ok()];
+    const { addReadingActivity } = await load();
+    await addReadingActivity('user-token', 'Asia/Karachi', batch);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.method).toBe('POST');
+    expect(sent[0]?.url.pathname).toBe('/auth/v1/activity-days');
+    expect(sent[0]?.url.search).toBe('');
+    expect(sent[0]?.headers.get('x-auth-token')).toBe('user-token');
+    expect(sent[0]?.headers.get('x-timezone')).toBe('Asia/Karachi');
+    expect(sent[0]?.body).toEqual({
+      type: 'QURAN',
+      seconds: 42,
+      ranges: ['18:1-18:10', '18:12-18:12'],
+      mushafId: QF_MUSHAF_ID,
+    });
+  });
+
+  it('is never sent twice, whatever QF answers', async () => {
+    const { addReadingActivity } = await load();
+    const timeout = Object.assign(new Error('late'), { name: 'TimeoutError' });
+    for (const reply of [json({}, 429), json({}, 500), json({}, 504), timeout, new Error('reset')]) {
+      sent.length = 0;
+      replies = [reply, ok()];
+      expect(await settle(addReadingActivity('t', 'UTC', batch))).toBeInstanceOf(Error);
+      expect(sent).toHaveLength(1);
+    }
+  });
+});
+
 describe('the Quran goal', () => {
   const none = () => ok({ hasGoal: false });
   const has = (goalId: string) => ok({ hasGoal: true, goalId });

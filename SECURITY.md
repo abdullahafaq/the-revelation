@@ -32,7 +32,7 @@ Please use GitHub's **private vulnerability reporting** (Security tab → "Repor
 
 ## Quran ID
 
-- **Scopes requested:** `openid offline_access bookmark reading_session goal note activity_day preference`. `offline_access` gives the refresh token, so a reader stays signed in; the rest are the data we read and write for that reader (bookmarks, Continue, notes, and the goal, activity and preference reads). We don't ask for search, collections or sync.
+- **Scopes requested:** `openid offline_access bookmark reading_session goal note activity_day preference`. `offline_access` gives the refresh token, so a reader stays signed in; the rest are the data we read and write for that reader (bookmarks, Continue, notes, the goal, preferences, and activity days: the ayahs read here and the time spent, D-163). We don't ask for search, collections or sync.
 - **Revocation:** signing out revokes the refresh token at QF (best effort, 3 s) and clears our cookie. It doesn't sign the reader out of Quran ID itself.
 - **`rv_flash`** is the one cookie JavaScript can read. It holds `signed-in` or `failed`, lasts 60 s and carries no data; it only tells the page which toast to show.
 - **A QF outage is not a sign-out.** The session is kept while its access token is valid, and a refused refresh leaves the cookie alone, since another tab may hold the rotated token.
