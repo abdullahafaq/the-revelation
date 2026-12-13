@@ -141,9 +141,10 @@
   color: var(--reader-ink);
 }
 
+/* The band runs the full width over the docked panel; only the controls step aside for it. */
 @media (min-width: 1024px) {
-  :global([data-study-panel]) .bar {
-    right: var(--study-panel-w);
+  :global([data-study-panel]) .row {
+    right: var(--study-panel-space);
   }
 }
 

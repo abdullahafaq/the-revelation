@@ -1384,6 +1384,9 @@
   /* The band the reader bar leaves for the site nav above it (board navBand). */
   --reader-nav-band: 76px;
   --study-panel-w: clamp(360px, 32vw, 440px);
+  /* The docked panel is a card of its own: this far from the window's edges. */
+  --study-panel-gap: 16px;
+  --study-panel-space: calc(var(--study-panel-w) + 2 * var(--study-panel-gap));
   --dusk-h: 200px;
   --tap: 44px;
   --focus-ring: 2px solid var(--gold-500);
