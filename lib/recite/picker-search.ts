@@ -1,9 +1,9 @@
 import { matchSurahs } from '@/lib/search/match';
 import { parseQuery } from '@/lib/search/query';
 import type { SearchChapter } from '@/lib/search/types';
-import type { ReciteSurahMeta } from './types';
+import type { PractiseSurah } from './practise-types';
 
-function toSearchChapter(s: ReciteSurahMeta): SearchChapter {
+function toSearchChapter(s: PractiseSurah): SearchChapter {
   return {
     number: s.number,
     name: s.name,
@@ -19,10 +19,10 @@ function toSearchChapter(s: ReciteSurahMeta): SearchChapter {
  * "surah 36", "36:5", "Al yaseen" and "the cave" find the same surahs, in the same order.
  */
 export function searchPickerSurahs(
-  surahs: readonly ReciteSurahMeta[],
+  surahs: readonly PractiseSurah[],
   query: string,
   aliases?: Readonly<Record<string, number>>,
-): readonly ReciteSurahMeta[] {
+): readonly PractiseSurah[] {
   const parsed = parseQuery(query);
   const byNumber = new Map(surahs.map((s) => [s.number, s]));
   const pick = (numbers: readonly number[]) =>

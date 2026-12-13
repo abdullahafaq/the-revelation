@@ -1,22 +1,19 @@
-import type { ReciteMode, VisibilityMode, WordPosition } from './types.ts';
+import type { WordPosition } from './types.ts';
 
-/** Show a gentle 40%-opacity hint if no new position arrives for 4 seconds while words are hidden. */
+/** A silence this long while words are hidden shows the next one faintly. */
 export const STUCK_HINT_MS = 4000;
 
 export interface StuckHintInput {
-  mode: ReciteMode;
-  visibility: VisibilityMode;
+  /** Whether any words are hidden: there is nothing to hint at when all of them show. */
+  hiding: boolean;
   listening: boolean;
-  lastPositionAt: number | null;
+  /** When the listener last heard a word; null before the first, so getting ready is never "stuck". */
+  lastWordAt: number | null;
   now: number;
   expected: WordPosition | null;
 }
 
 export function resolveStuckHint(input: StuckHintInput): WordPosition | null {
-  if (!input.listening) return null;
-  if (input.mode !== 'practise') return null;
-  if (input.visibility === 'show') return null;
-  if (!input.expected || input.lastPositionAt === null) return null;
-  if (input.now - input.lastPositionAt < STUCK_HINT_MS) return null;
-  return input.expected;
+  if (!input.hiding || !input.listening || input.lastWordAt === null) return null;
+  return input.now - input.lastWordAt >= STUCK_HINT_MS ? input.expected : null;
 }

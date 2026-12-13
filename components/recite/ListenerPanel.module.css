@@ -1,16 +1,41 @@
-.wrap {
+.panel {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
+  color: var(--on-art);
+  text-align: center;
+}
+
+/* Tall enough for the longest state (a failure with its reason), so the page never shifts. */
+.words,
+.failure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.words {
+  width: min(100%, 560px);
+  min-height: var(--recite-words-h);
+}
+
+.lead {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-heading);
+  font-variant-numeric: tabular-nums;
 }
 
 .body {
   margin: 0;
-  color: var(--on-art-2);
-  font-size: var(--text-lg);
+  color: var(--on-art);
+  font-size: var(--text-base);
   line-height: var(--leading-snug);
-  text-shadow: var(--on-art-shadow);
+  text-wrap: balance;
 }
 
 .row {
@@ -18,6 +43,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-3);
+  margin-top: var(--space-1);
 }
 
 .primary,
@@ -38,7 +64,7 @@
 }
 
 .quiet {
-  background: var(--glass-pill-bg-on-art);
+  background: var(--recite-quiet-bg);
   box-shadow: inset 0 0 0 1px var(--glass-pill-edge-on-art);
   color: var(--on-art);
 }

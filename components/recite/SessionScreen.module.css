@@ -1,0 +1,48 @@
+/* A recitation's own screen, on the reader's paper: shared by Keep reciting and every way to practise. */
+.shell {
+  min-height: 100svh;
+  padding-top: calc(var(--nav-reserve) + var(--space-5));
+  /* The floating bar never covers the last thing on the page. */
+  padding-bottom: var(--recite-bar-room);
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.kicker {
+  margin: 0 0 var(--space-1);
+  color: var(--reader-gold-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  color: var(--reader-ink);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: var(--weight-light);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-snug);
+}
+
+.arabicName {
+  flex: none;
+  color: var(--reader-ar);
+  font-family: var(--font-quran);
+  font-size: clamp(28px, 3vw, 38px);
+}
+
+/* With the nav away, the phone's whole height is the ayahs'. */
+@media (max-width: 743px) {
+  .shell {
+    padding-top: max(var(--space-5), env(safe-area-inset-top));
+  }
+}

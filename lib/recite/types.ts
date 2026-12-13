@@ -1,6 +1,5 @@
 import type { ReaderImage } from '@/lib/reader/types';
 
-export type ReciteMode = 'find' | 'practise';
 export type VisibilityMode = 'hide' | 'first' | 'show';
 
 export type ReciteErrorKind =
@@ -48,7 +47,6 @@ export interface ReciteSurahMeta {
 
 export interface RecitePageData {
   surahs: ReciteSurahMeta[];
-  defaultScene: ReaderImage;
   practiseScene: ReaderImage;
   mushafScene: ReaderImage;
   copy: Record<string, string>;
@@ -61,26 +59,6 @@ export interface PracticePassage {
   surah: number;
   fromAyah: number;
   toAyah: number;
-}
-
-export interface ReviewVerseDetail {
-  ayah: number;
-  errorClass: string;
-}
-
-export interface PracticeSummary {
-  surah: number;
-  fromAyah: number;
-  toAyah: number;
-  totalAyahs: number;
-  recitedCount: number;
-  cleanCount: number;
-  reviewAyahs: number[];
-  reviewDetails: ReviewVerseDetail[];
-  elapsedSeconds: number;
-  furthestAyah: number;
-  cleanRun: boolean;
-  slipRange: PracticePassage | null;
 }
 
 /** One card in the rotation shown while the listener downloads. */

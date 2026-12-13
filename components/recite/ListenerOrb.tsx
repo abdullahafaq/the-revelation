@@ -18,7 +18,16 @@ export function useLoadLabel(copy: Record<string, string>): string {
 }
 
 /** "First use downloads 68 MB, once", until the listener is saved on this device. */
-export function DownloadNotice({ copy, className }: { copy: Record<string, string>; className?: string }) {
+export function DownloadNotice({
+  copy,
+  className,
+  otherwise = '\u00a0',
+}: {
+  copy: Record<string, string>;
+  className?: string;
+  /** Said instead once there is nothing to download. */
+  otherwise?: string | undefined;
+}) {
   const { saved, status, tier } = useListener();
   const label = useLoadLabel(copy);
   // The line keeps its height while the answer is looked up, so nothing below it moves.
@@ -29,7 +38,7 @@ export function DownloadNotice({ copy, className }: { copy: Record<string, strin
         ? fill(copy.downloadNotice ?? '', {
             size: (tier === 'lite' ? copy.sizeLite : copy.sizeFull) ?? '',
           })
-        : ' ';
+        : otherwise;
   return <p className={className}>{text}</p>;
 }
 

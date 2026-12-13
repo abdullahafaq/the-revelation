@@ -11,11 +11,11 @@ import { ordinal } from '../text/ordinal.ts';
 import { loadReciteWaitItems } from './load-wait-items.ts';
 import type { RecitePageData, ReciteSurahMeta } from './types.ts';
 
-const DEFAULT_RECITE_SCENE = 'scene.quba-morning';
+export const RECITE_SCENE = 'scene.quba-morning';
 const PRACTISE_CARD_SCENE = 'scene.safa-sunrise';
 const MUSHAF_CARD_SCENE = 'scene.madinah-golden';
 
-function toImage(key: string): ReaderImage {
+function toReaderImage(key: string): ReaderImage {
   const image = getImage(key);
   return {
     src: image.src,
@@ -49,7 +49,7 @@ export const loadReciteData = cache(async (): Promise<RecitePageData> => {
     const story = storyByNumber.get(chapter.number);
     const era = (story ? eraById.get(story.chapter) : undefined) ?? defaultEra;
     const rev = revealedAt.get(chapter.number) ?? chapter.revelationOrder;
-    const imageKey = story?.image ?? era?.scene ?? DEFAULT_RECITE_SCENE;
+    const imageKey = story?.image ?? era?.scene ?? RECITE_SCENE;
     return {
       number: chapter.number,
       name: chapter.nameSimple,
@@ -63,15 +63,14 @@ export const loadReciteData = cache(async (): Promise<RecitePageData> => {
       stage: story?.moment?.stage ?? era?.title ?? null,
       line: story?.line ?? null,
       behindFirst: story?.behind?.[0]?.text ?? null,
-      image: toImage(imageKey),
+      image: toReaderImage(imageKey),
     };
   });
 
   return {
     surahs,
-    defaultScene: toImage(DEFAULT_RECITE_SCENE),
-    practiseScene: toImage(PRACTISE_CARD_SCENE),
-    mushafScene: toImage(MUSHAF_CARD_SCENE),
+    practiseScene: toReaderImage(PRACTISE_CARD_SCENE),
+    mushafScene: toReaderImage(MUSHAF_CARD_SCENE),
     copy: copyGroup('recite'),
     waitItems,
     waitCopy: copyGroup('reciteWait'),

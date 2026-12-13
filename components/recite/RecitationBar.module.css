@@ -1,0 +1,192 @@
+.dock {
+  position: fixed;
+  z-index: var(--z-recite-capsule);
+  right: 0;
+  bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  pointer-events: none;
+}
+
+.paused {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--navy-800);
+  box-shadow: var(--ambient-bar-shadow);
+  color: var(--on-dark);
+  font-size: var(--text-base);
+  line-height: var(--leading-snug);
+  pointer-events: auto;
+}
+
+.paused strong {
+  color: var(--gold-300);
+  font-weight: var(--weight-semibold);
+}
+
+.bar {
+  box-sizing: border-box;
+  min-width: min(100%, var(--recite-bar-min));
+  max-width: 100%;
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--navy-800);
+  box-shadow: var(--ambient-bar-highlight), var(--ambient-bar-shadow);
+  color: var(--on-dark);
+  pointer-events: auto;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 28px;
+  padding: 0 var(--space-3);
+}
+
+.time {
+  margin-left: auto;
+  color: var(--on-dark-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.gap {
+  flex: 1;
+  min-width: var(--space-2);
+}
+
+.tool,
+.pause,
+.stop {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--on-dark);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    transform var(--dur-fast) ease;
+}
+
+.tool[data-on] {
+  background: var(--ambient-bar-hover);
+  color: var(--gold-300);
+}
+
+.pause,
+.stop {
+  padding: 0 var(--space-4);
+  background: var(--ambient-bar-hover);
+  font-weight: var(--weight-semibold);
+}
+
+/* Gold marks the next thing to do: Stop while reciting, Continue while paused. */
+.pause[data-paused],
+.pause:not([data-paused]) + .stop {
+  background: var(--gold-500);
+  color: var(--on-gold);
+}
+
+.tool:focus-visible,
+.pause:focus-visible,
+.stop:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 2px;
+}
+
+.tool:active,
+.pause:active,
+.stop:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) {
+  .tool:hover {
+    background: var(--ambient-bar-hover);
+  }
+}
+
+/* Desktop: the reader's Aa card rises from the bar instead of hanging under the reader bar. */
+@media (min-width: 744px) {
+  .aa.aa {
+    top: auto;
+    right: 0;
+    bottom: calc(max(var(--space-5), env(safe-area-inset-bottom)) + var(--recite-aa-gap));
+    left: 0;
+    max-height: calc(100dvh - var(--nav-reserve) - var(--recite-aa-gap) - var(--space-8));
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 743px) {
+  .dock {
+    bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    padding: 0 var(--space-3);
+  }
+
+  .bar {
+    width: 100%;
+  }
+
+  .tool {
+    padding: 0;
+  }
+
+  .pause,
+  .stop {
+    padding: 0 var(--space-3);
+  }
+
+  .label {
+    display: none;
+  }
+
+  /* Paused, the two ways on take a row of their own: Continue is the thing to find. */
+  .bar[data-paused] .row {
+    flex-wrap: wrap;
+  }
+
+  .bar[data-paused] .gap {
+    flex: none;
+    width: 100%;
+    height: 0;
+  }
+
+  .bar[data-paused] .pause,
+  .bar[data-paused] .stop {
+    flex: 1;
+  }
+}
+
+@media (max-width: 400px) {
+  .pause:not([data-paused]) .pauseLabel {
+    display: none;
+  }
+}

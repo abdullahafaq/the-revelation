@@ -1566,7 +1566,15 @@
   /* Practise toolbar: over the page, under the Aa panel's scrim (24) and level with the nav. */
   --z-recite-capsule: 20;
   /* Room the Aa panel leaves above the Practise toolbar on desktop. */
-  --recite-aa-gap: 84px;
+  --recite-aa-gap: 112px;
+  /* The floating bar under a recitation: wide enough that its two rows line up. */
+  --recite-bar-min: 460px;
+  --recite-bar-room: 180px;
+  /* Room under the microphone for the longest of its states. */
+  --recite-words-h: 148px;
+  --recite-quiet-bg: rgb(14 16 36 / 0.62);
+  /* A chosen passage, surah or method. */
+  --practise-chosen: #fbf1da;
   --recite-pill-shadow: 0 2px 14px rgb(217 164 65 / 0.34);
   --recite-progress-track: rgb(245 239 228 / 0.22);
   --recite-progress-fill: var(--gold-400);

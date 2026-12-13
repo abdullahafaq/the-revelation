@@ -1,4 +1,5 @@
 import type { CheckerEvent, EngineEvent, PositionEvent, TrackerState } from '@tilawa/core';
+import { type AyahKey, ayahKey } from './passage.ts';
 import type { ConfirmedSlip, Hypothesis, WordPosition } from './types.ts';
 
 export type WordKey = `${number}:${number}:${number}`;
@@ -25,10 +26,8 @@ export interface ReciteSessionState {
   activeSlips: ReadonlyMap<string, ConfirmedSlip>;
   /** Unresolved confirmed slips indexed by wordKey for fast rendering. */
   slipsByWord: ReadonlyMap<WordKey, ConfirmedSlip>;
-  /** All ayahs that had a confirmed slip that was never resolved. */
-  unresolvedSlipAyahs: ReadonlySet<number>;
-  /** All ayahs where a locked position was observed. */
-  recitedAyahs: ReadonlySet<number>;
+  /** Every ayah heard, by verse key, so two surahs' ayah 1 are never one. */
+  recitedAyahs: ReadonlySet<AyahKey>;
   /** Latest confirmed skipped passage ayah, if any. */
   skippedAyah: number | null;
   /** Latest event timeMs from Tilawa's audio clock. */
@@ -81,7 +80,6 @@ export function initialReciteState(): ReciteSessionState {
     runsTake: 0,
     activeSlips: new Map(),
     slipsByWord: new Map(),
-    unresolvedSlipAyahs: new Set(),
     recitedAyahs: new Set(),
     skippedAyah: null,
     lastPositionTimeMs: null,
@@ -108,20 +106,17 @@ function dedupeHypotheses(event: PositionEvent): Hypothesis[] {
 
 function rebuildSlipsDerived(activeSlips: ReadonlyMap<string, ConfirmedSlip>): {
   slipsByWord: Map<WordKey, ConfirmedSlip>;
-  unresolvedSlipAyahs: Set<number>;
   skippedAyah: number | null;
 } {
   const slipsByWord = new Map<WordKey, ConfirmedSlip>();
-  const unresolvedSlipAyahs = new Set<number>();
   let skippedAyah: number | null = null;
   for (const slip of activeSlips.values()) {
     slipsByWord.set(wordKey(slip.location), slip);
-    unresolvedSlipAyahs.add(slip.location.ayah);
     if (slip.errorClass === 'skipped_passage') {
       skippedAyah = slip.location.ayah;
     }
   }
-  return { slipsByWord, unresolvedSlipAyahs, skippedAyah };
+  return { slipsByWord, skippedAyah };
 }
 
 function applyPosition(state: ReciteSessionState, event: PositionEvent, take: number): ReciteSessionState {
@@ -140,7 +135,9 @@ function applyPosition(state: ReciteSessionState, event: PositionEvent, take: nu
     // Recognition can jump ahead by more than an ayah, so everything in the stretch it heard counts.
     const start = event.observed[0]?.span?.start;
     const first = start && start.surah === top.surah ? Math.min(start.ayah, top.ayah) : top.ayah;
-    for (let ayah = first; ayah <= top.ayah; ayah++) nextRecited.add(ayah);
+    for (let ayah = first; ayah <= top.ayah; ayah++) {
+      nextRecited.add(ayahKey({ surah: top.surah, ayah }));
+    }
     // Clear words within the same ayah up to the observed word so fast recitation doesn't leave gaps.
     const span = event.observed[0]?.span;
     if (span && span.start.surah === top.surah && span.start.ayah === top.ayah) {

@@ -1,41 +1,57 @@
 import { describe, expect, it } from 'vitest';
-import { parseReciteParams } from './range.ts';
+import { parsePageParam, parsePractiseParams, practiseHref, resumeAyah } from './range.ts';
 
-const versesCount = (surah: number) => ({ 1: 7, 67: 30, 93: 11, 112: 4 })[surah];
+const count = (n: number) => (n === 67 ? 30 : n === 112 ? 4 : undefined);
 
-describe('parseReciteParams', () => {
-  it('defaults to find mode with no passage when params are empty', () => {
-    expect(parseReciteParams({}, versesCount)).toEqual({ mode: 'find', passage: null });
+describe('parsePractiseParams', () => {
+  it('reads a passage', () => {
+    expect(parsePractiseParams({ surah: '67', from: '3', to: '9' }, count)).toEqual([
+      { surah: 67, fromAyah: 3, toAyah: 9 },
+    ]);
   });
 
-  it('parses practise mode with surah and from, defaulting to whole surah end', () => {
-    expect(parseReciteParams({ mode: 'practise', surah: '67', from: '5' }, versesCount)).toEqual({
-      mode: 'practise',
-      passage: { surah: 67, fromAyah: 5, toAyah: 30 },
-    });
+  it('runs to the end of the surah without `to`, as the verse menu links do', () => {
+    expect(parsePractiseParams({ surah: '67', from: '3' }, count)).toEqual([
+      { surah: 67, fromAyah: 3, toAyah: 30 },
+    ]);
   });
 
-  it('clamps out-of-bounds verse numbers and swaps inverted ranges', () => {
-    expect(parseReciteParams({ mode: 'practise', surah: '112', from: '3', to: '1' }, versesCount)).toEqual({
-      mode: 'practise',
-      passage: { surah: 112, fromAyah: 3, toAyah: 3 },
-    });
-    expect(parseReciteParams({ mode: 'practise', surah: '112', from: '99', to: '200' }, versesCount)).toEqual(
-      {
-        mode: 'practise',
-        passage: { surah: 112, fromAyah: 4, toAyah: 4 },
-      },
+  it('clamps ayahs to the surah and puts them in order', () => {
+    expect(parsePractiseParams({ surah: '112', from: '3', to: '99' }, count)).toEqual([
+      { surah: 112, fromAyah: 3, toAyah: 4 },
+    ]);
+    expect(parsePractiseParams({ surah: '112', from: '4', to: '2' }, count)).toEqual([
+      { surah: 112, fromAyah: 4, toAyah: 4 },
+    ]);
+  });
+
+  it('is null without a real surah', () => {
+    for (const surah of [undefined, '0', '115', 'x', '-1']) {
+      expect(parsePractiseParams({ surah }, count)).toBeNull();
+    }
+  });
+});
+
+describe('links', () => {
+  it('sends an old Practise link to the same passage on its own page', () => {
+    expect(practiseHref({ mode: 'practise', surah: '67', from: '3', to: '9' })).toBe(
+      '/recite/practise?surah=67&from=3&to=9',
     );
+    expect(practiseHref({ mode: 'practise', surah: '//evil', from: '3' })).toBe('/recite/practise');
+    expect(practiseHref({ mode: 'practise' })).toBe('/recite/practise');
   });
 
-  it('rejects invalid surah numbers', () => {
-    expect(parseReciteParams({ mode: 'practise', surah: '115' }, versesCount)).toEqual({
-      mode: 'practise',
-      passage: null,
-    });
-    expect(parseReciteParams({ mode: 'practise', surah: 'abc' }, versesCount)).toEqual({
-      mode: 'practise',
-      passage: null,
-    });
+  it('reads a mushaf page', () => {
+    expect(parsePageParam({ page: '562' }, 604)).toBe(562);
+    expect(parsePageParam({ page: '605' }, 604)).toBeNull();
+  });
+});
+
+describe('resumeAyah', () => {
+  const passage = { surah: 67, fromAyah: 2, toAyah: 9 };
+
+  it('starts at the furthest ayah begun in this part, ignoring other surahs', () => {
+    expect(resumeAyah(passage, new Set(['67:2', '67:5', '68:7', '67:12'] as const))).toBe(5);
+    expect(resumeAyah(passage, new Set())).toBe(2);
   });
 });

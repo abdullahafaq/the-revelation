@@ -1,0 +1,73 @@
+.list {
+  position: relative;
+}
+
+.list[data-tappable] [data-word] {
+  cursor: pointer;
+}
+
+/* One gold highlight that glides between words, measured from their boxes. */
+.pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--radius-md);
+  background: var(--recite-pill-bg);
+  box-shadow: inset 0 0 0 1px var(--recite-pill-ring);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width, height;
+  transition:
+    transform var(--dur-recite-glide) var(--ease-out),
+    width var(--dur-recite-glide) var(--ease-out),
+    height var(--dur-recite-glide) var(--ease-out),
+    opacity var(--dur-fast) ease;
+}
+
+.pill[data-visible] {
+  opacity: 1;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6) 0;
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6) 0;
+  color: var(--reader-ink);
+}
+
+.error p {
+  margin: 0;
+}
+
+.retry {
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--gold-500);
+  color: var(--on-gold);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.retry:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    transition: none;
+  }
+}
