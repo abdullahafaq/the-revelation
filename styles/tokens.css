@@ -1389,7 +1389,7 @@
   /* The docked panel is a card of its own: this far from the window's edges. */
   --study-panel-gap: 16px;
   --study-panel-space: calc(var(--study-panel-w) + 2 * var(--study-panel-gap));
-  --dusk-h: 200px;
+  --dusk-h: 150px;
   --tap: 44px;
   --focus-ring: 2px solid var(--gold-500);
   --focus-offset: 3px;
@@ -1795,7 +1795,7 @@
       rgb(8 10 24 / 0.1) 82%,
       rgb(8 10 24 / 0) 92%
     );
-    --dusk-h: 150px;
+    --dusk-h: 110px;
     --feel-title: 40px;
     --feel-lead: 16px;
     --feel-cols: 2;

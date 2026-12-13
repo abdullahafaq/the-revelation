@@ -946,3 +946,5 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 Feelings, Duas, Questions, They Ask You, Across and Discover itself had a fixed minimum height for the painted top, so a short title left a large empty band before the content. `PaintedHero fit="words"` drops that minimum: what follows sits 48 px under the text (32 px on a phone), as on the Quran page, however the text wraps. The painting is sized apart from it and fades a little sooner, so dark text on it still reads. The skeletons share the same padding.
 
 Discover's rows have a larger heading with a line on what they hold (`lead` in `content/explore.json`) and a hairline between rows.
+
+**The footer** adds no margin of its own any more, since each page already ends with its space, and its sunset band is 150 px tall (110 px on a phone). Before, about 400 px stood empty between a page's last words and the footer on a computer.

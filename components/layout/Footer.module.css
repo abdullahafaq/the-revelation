@@ -1,6 +1,6 @@
+/* No margin of its own: every page already leaves its space at the bottom. */
 .dusk {
   height: var(--dusk-h);
-  margin-top: var(--space-12);
   background: var(--sunset-app);
 }
 
