@@ -6,6 +6,34 @@
   gap: var(--space-2-5) var(--space-3);
 }
 
+/* On computers the actions stay at the bottom of the screen while the card scrolls under them. The
+   padding is taken back by the margins, so at rest they sit under the card as if they were not sticky. */
+@media (min-width: 744px) {
+  .actions {
+    position: sticky;
+    z-index: 3;
+    bottom: 0;
+    margin: calc(-1 * var(--space-6)) 0 calc(-1 * var(--space-5));
+    padding: var(--space-6) var(--space-4) var(--space-5);
+    --glass-pill-bg: var(--feel-pin-bg);
+    --glass-pill-hover: var(--feel-pin-bg);
+  }
+
+  .actions::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--feel-pin-fade);
+    opacity: 0;
+    content: "";
+    transition: opacity var(--dur-fast) ease;
+  }
+
+  .actions[data-stuck]::before {
+    opacity: 1;
+  }
+}
+
 /* On a phone the actions stay above the tab bar while the card scrolls under them (Comfort board).
    Sticky, not fixed, so at the end of the page they rest under the card instead of over the footer. */
 @media (max-width: 743px) {
@@ -20,5 +48,11 @@
     /* Solid, not glass: text scrolling under the bar must never show through a button. */
     --glass-pill-bg: var(--feel-pin-bg);
     --glass-pill-hover: var(--feel-pin-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions::before {
+    transition: none;
   }
 }
