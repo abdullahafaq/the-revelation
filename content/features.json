@@ -1,0 +1,297 @@
+{
+  "groups": [
+    {
+      "id": "read",
+      "title": "Read",
+      "lead": "The Quran in three orders, with the story beside it.",
+      "items": [
+        {
+          "title": "The Quran",
+          "href": "/quran",
+          "description": "All 114 surahs, with search and filters for Makkan, Madani, short and long."
+        },
+        {
+          "title": "Revelation order",
+          "href": "/quran?order=revelation",
+          "description": "The surahs in the order they came down, from Al-Alaq onwards."
+        },
+        {
+          "title": "By juz",
+          "href": "/quran?order=juz",
+          "description": "The 30 juz, for reading a part at a time."
+        },
+        {
+          "title": "The surah reader",
+          "href": "/quran/67",
+          "description": "Arabic and translation, verse by verse or as one flowing text. Tap any word to hear it."
+        },
+        {
+          "title": "The story behind a surah",
+          "href": "/quran/96#story",
+          "description": "When, where and why a surah came down, with its source."
+        },
+        {
+          "title": "Word by word",
+          "href": "/quran/112",
+          "description": "The meaning under each Arabic word. Turn it on in Settings, inside any surah."
+        },
+        {
+          "title": "Text size and theme",
+          "href": "/quran/55",
+          "description": "Arabic and translation sizes, and an Ivory or Night page, in the reader's Settings."
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "title": "Study an ayah",
+      "lead": "Open any surah, then use the buttons on an ayah.",
+      "items": [
+        {
+          "title": "Tafsir",
+          "href": "/quran/2#tafsir-255",
+          "description": "Ibn Kathir's tafsir beside the ayah you are reading."
+        },
+        {
+          "title": "Lessons and reflections",
+          "href": "/quran/94",
+          "description": "Reviewed posts from QuranReflect on the ayah you are reading."
+        },
+        {
+          "title": "Compare translations",
+          "href": "/quran/103",
+          "description": "Several translations of one ayah together. Choose it from the ayah's menu."
+        },
+        {
+          "title": "Your own notes",
+          "href": "/quran/93#note-5",
+          "description": "Write a private reflection on any ayah."
+        },
+        {
+          "title": "Share as an image",
+          "href": "/quran/94",
+          "description": "Turn an ayah into a picture to send, from the ayah's menu."
+        }
+      ]
+    },
+    {
+      "id": "listen",
+      "title": "Listen",
+      "lead": "Recitation from well-known reciters, word for word.",
+      "items": [
+        {
+          "title": "Play any surah",
+          "href": "/quran/36",
+          "description": "Each word lights up as it is recited. Change the reciter or the speed in the player."
+        },
+        {
+          "title": "Loop a passage",
+          "href": "/quran/78",
+          "description": "Repeat one ayah or a range, as many times as you like."
+        },
+        {
+          "title": "Ambient mode",
+          "href": "/ambient",
+          "description": "One ayah at a time, full screen over a painting, with a queue, sets and a sleep timer."
+        }
+      ]
+    },
+    {
+      "id": "recite",
+      "title": "Recite",
+      "lead": "Your voice stays on your device and is never uploaded.",
+      "items": [
+        {
+          "title": "Find a verse by voice",
+          "href": "/recite",
+          "description": "Recite from anywhere and the Quran finds your place."
+        },
+        {
+          "title": "Practise",
+          "href": "/recite/practise",
+          "description": "Pick up where you stopped, and see the verses worth going over."
+        },
+        {
+          "title": "Learn a passage",
+          "href": "/recite/practise?tab=learn",
+          "description": "Hear a verse, then say it back with a little less help each time."
+        },
+        {
+          "title": "Recite from memory",
+          "href": "/recite/practise?tab=recite",
+          "description": "The words are hidden and appear as you say them."
+        },
+        {
+          "title": "Test yourself",
+          "href": "/recite/practise?tab=test",
+          "description": "See a few words from anywhere in a passage, then carry on."
+        },
+        {
+          "title": "Your progress",
+          "href": "/recite/practise?tab=progress",
+          "description": "The verses you have recited cleanly, by surah and by juz."
+        },
+        {
+          "title": "The mushaf",
+          "href": "/recite/mushaf",
+          "description": "The 604-page Madani mushaf, which turns its pages as you recite."
+        }
+      ]
+    },
+    {
+      "id": "story",
+      "title": "The story of revelation",
+      "lead": "Twenty-three years, from the cave of Hira to the last verses.",
+      "items": [
+        {
+          "title": "Journey",
+          "href": "/journey",
+          "description": "One painted road with all 114 surahs on it, lighting up as you read."
+        },
+        {
+          "title": "Journey by juz",
+          "href": "/journey?order=mushaf",
+          "description": "The same road in mushaf order."
+        },
+        {
+          "title": "Story mode",
+          "href": "/story",
+          "description": "The life of the revelation in six parts, each step with its source."
+        },
+        {
+          "title": "Who the Quran addresses",
+          "href": "/across",
+          "description": "From “O mankind” in Makkah to “O you who believe” in Madinah."
+        },
+        {
+          "title": "Themes over the years",
+          "href": "/across?tab=themes",
+          "description": "Ten words, such as mercy and patience, counted across the years."
+        },
+        {
+          "title": "How surahs begin",
+          "href": "/across?tab=openings",
+          "description": "All 114 surahs, grouped by the way they open."
+        }
+      ]
+    },
+    {
+      "id": "heart",
+      "title": "For the heart",
+      "lead": "Ayahs for the moment you are in.",
+      "items": [
+        {
+          "title": "Feelings",
+          "href": "/feelings",
+          "description": "Ten feelings, each answered with ayahs, their occasion and a dua."
+        },
+        {
+          "title": "Duas",
+          "href": "/duas",
+          "description": "The duas of the Quran, by prophet or by need."
+        },
+        {
+          "title": "Questions Allah asks you",
+          "href": "/questions",
+          "description": "The Quran's direct questions, one at a time, to sit with."
+        },
+        {
+          "title": "They Ask You",
+          "href": "/they-ask",
+          "description": "What people asked the Prophet ﷺ, and how revelation answered."
+        }
+      ]
+    },
+    {
+      "id": "yours",
+      "title": "Your Quran",
+      "lead": "Everything works without an account. Sign in with Quran ID to sync with Quran.com.",
+      "items": [
+        {
+          "title": "Today",
+          "href": "/today",
+          "description": "Today's reading, the season, and the story of the day."
+        },
+        {
+          "title": "Your progress and year",
+          "href": "/profile",
+          "description": "Your road through the surahs and the days you have read."
+        },
+        {
+          "title": "Journal",
+          "href": "/profile#journal",
+          "description": "Every reflection you have written. Only you can see them."
+        },
+        {
+          "title": "Bookmarks and folders",
+          "href": "/profile#bookmarks",
+          "description": "The ayahs you have saved. Folders need a Quran ID."
+        },
+        {
+          "title": "Reading goal",
+          "href": "/profile#goal",
+          "description": "A surah a day, a juz a week, or your own pace. No streaks and no pressure."
+        },
+        {
+          "title": "Settings",
+          "href": "/profile#settings",
+          "description": "Translation, reciter, text sizes and theme, in one place."
+        }
+      ]
+    },
+    {
+      "id": "quick",
+      "title": "Quick ways in",
+      "lead": "Shorter paths for when you know where you are going.",
+      "items": [
+        {
+          "title": "Search",
+          "href": "/search",
+          "description": "Find a surah, a juz, an ayah or a word. Press ⌘K or Ctrl K on any page."
+        },
+        {
+          "title": "Open a verse by its number",
+          "href": "/2:255",
+          "description": "Add it to the address: quranrevelation.org/2:255"
+        },
+        {
+          "title": "Open a surah by name",
+          "href": "/kahf",
+          "description": "quranrevelation.org/kahf"
+        },
+        {
+          "title": "Open a juz",
+          "href": "/juz/30",
+          "description": "quranrevelation.org/juz/30"
+        },
+        {
+          "title": "Open a mushaf page",
+          "href": "/page/602",
+          "description": "quranrevelation.org/page/602"
+        },
+        {
+          "title": "Keyboard shortcuts",
+          "href": "/quran/67",
+          "description": "Press ? in the reader, Ambient or the mushaf to see them all."
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "title": "About the site",
+      "lead": "Where everything comes from.",
+      "items": [
+        {
+          "title": "How we source stories",
+          "href": "/sources",
+          "description": "Where the text, the order and the stories come from."
+        },
+        {
+          "title": "Privacy and Terms",
+          "href": "/privacy",
+          "description": "What stays on your device, and what doesn't."
+        }
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ const RESERVED_ROOTS = new Set<string>([
   'recite',
   'search',
   'sources',
+  'features',
   'privacy',
   'welcome',
   'callback',

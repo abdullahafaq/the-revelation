@@ -4,6 +4,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', import.meta.url), 'utf8')) as {
   sources: Record<'title', string>;
+  features: Record<'title', string>;
   privacy: Record<'title', string>;
   surah: Record<'storySectionWhen' | 'storySectionWhere' | 'storySectionWhy', string>;
 };
@@ -59,9 +60,9 @@ test('a surah page has its title, canonical, JSON-LD and server-rendered story h
   const ogUrl = await page.locator('meta[property="og:url"]').getAttribute('content');
   expect(ogUrl).toMatch(/\/quran\/96$/);
   const ogImage = await page.locator('meta[property="og:image"]').getAttribute('content');
-  expect(ogImage).toMatch(/opengraph-image/);
+  expect(ogImage).toMatch(/og\/surah-96/);
   const twitterImage = await page.locator('meta[name="twitter:image"]').getAttribute('content');
-  expect(twitterImage).toMatch(/twitter-image/);
+  expect(twitterImage).toMatch(/og\/surah-96/);
 
   const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
   const parsed = scripts.flatMap((raw) => {
@@ -82,7 +83,7 @@ test('a surah page has its title, canonical, JSON-LD and server-rendered story h
   ).toBeVisible();
 });
 
-test('/sources and /privacy load with one h1, canonical links and no accessibility violations', async ({
+test('/sources, /features and /privacy load with one h1, canonical links and no accessibility violations', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -90,6 +91,11 @@ test('/sources and /privacy load with one h1, canonical links and no accessibili
   await page.goto('/sources');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.sources.title);
   expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(/\/sources$/);
+  await axe(page);
+
+  await page.goto('/features');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.features.title);
+  expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(/\/features$/);
   await axe(page);
 
   await page.goto('/privacy');

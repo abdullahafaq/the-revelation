@@ -568,6 +568,24 @@ export const exploreSchema = z.strictObject({
   categories: z.array(exploreCategorySchema).min(1),
 });
 
+/** content/features.json: every feature by category, for /features. */
+export const featuresSchema = z.strictObject({
+  groups: z
+    .array(
+      z.strictObject({
+        id,
+        title: text,
+        lead: text,
+        items: z
+          .array(z.strictObject({ title: text, href: z.string().startsWith('/'), description: text }))
+          .min(1),
+      }),
+    )
+    .min(1),
+});
+
+export type FeatureGroup = z.infer<typeof featuresSchema>['groups'][number];
+
 export type ExploreCard = z.infer<typeof exploreCardSchema>;
 export type ExploreContent = z.infer<typeof exploreSchema>;
 

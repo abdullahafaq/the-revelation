@@ -998,3 +998,7 @@ Feelings, Duas, Questions, They Ask You, Across and Discover itself had a fixed 
 Discover's rows have a larger heading with a line on what they hold (`lead` in `content/explore.json`) and a hairline between rows.
 
 **The footer** adds no margin of its own any more, since each page already ends with its space, and its sunset band is 150 px tall (110 px on a phone). Before, about 400 px stood empty between a page's last words and the footer on a computer.
+
+### D-174 · 2026-12-14 · `/features` lists everything, like API docs
+
+The footer's "All features" opens one page of every feature by category (`content/features.json`): a rail of categories, then a row per feature that goes straight to it, to a tab or an open sheet where there is one. Features inside a menu (compare, share as image, shortcuts) open a surah and say where to look. Recite took They Ask You's place in the footer, and is a card under Discover's "For study".

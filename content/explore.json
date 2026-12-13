@@ -47,6 +47,15 @@
       "description": "Direct addresses, recurring themes, and how all 114 surahs open across Makkah and Madinah."
     },
     {
+      "id": "recite",
+      "href": "/recite",
+      "icon": "mic",
+      "image": "scene.thawr-night",
+      "title": "Recite",
+      "meta": "Find · Practise · Mushaf",
+      "description": "Recite aloud and the Quran finds your place, or learn and test a passage from memory."
+    },
+    {
       "id": "story",
       "href": "/story",
       "icon": "star",
@@ -75,8 +84,8 @@
     {
       "id": "study",
       "title": "For study",
-      "lead": "The questions, themes and order behind the revelation.",
-      "items": ["they-ask", "across"]
+      "lead": "The questions and themes behind the revelation, and your own recitation.",
+      "items": ["they-ask", "across", "recite"]
     },
     {
       "id": "quiet",

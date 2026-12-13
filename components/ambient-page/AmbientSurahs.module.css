@@ -54,6 +54,11 @@
   outline: none;
 }
 
+/* The ring is drawn around the whole field, so the input never adds a second one. */
+.input:focus-visible {
+  outline: none;
+}
+
 .input::placeholder {
   color: var(--ink-muted);
 }
