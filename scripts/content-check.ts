@@ -15,6 +15,7 @@ import {
 } from '../lib/content/references.ts';
 import {
   acrossSchema,
+  ambientSchema,
   chaptersSchema,
   copySchema,
   duasSchema,
@@ -36,6 +37,7 @@ import {
   stageSchema,
   storyPartsSchema,
   stretchesSchema,
+  surahLengthsSchema,
   surahSchema,
   theyAskSchema,
   todaySchema,
@@ -98,6 +100,15 @@ const explore = load('explore.json', exploreSchema);
 const theyAsk = load('they-ask.json', theyAskSchema);
 load('shortcuts.json', shortcutsSchema);
 const practise = load('practise.json', practiseContentSchema);
+const ambient = load('ambient.json', ambientSchema);
+const lengths = load('surah-lengths.json', surahLengthsSchema);
+if (lengths && site && lengths.reciterId !== site.quran.defaultReciterId) {
+  problems.push({
+    level: 'error',
+    file: 'surah-lengths.json',
+    message: 'measured for another reciter; run node scripts/surah-lengths.ts',
+  });
+}
 load('across.json', acrossSchema);
 load('questions.json', questionsSchema);
 load('legal.json', legalSchema);
@@ -165,6 +176,24 @@ if (practise && meta.success) {
 }
 if (practise && images && !(practise.hero in images)) {
   problems.push({ level: 'error', file: 'practise.json', message: `no image "${practise.hero}"` });
+}
+if (ambient && images) {
+  const error = (message: string) => problems.push({ level: 'error', file: 'ambient.json', message });
+  if (!(ambient.hero in images)) error(`image "${ambient.hero}" doesn't exist`);
+  // Any surah can be on the Continue card, so a set never uses a painting that belongs to one.
+  const ofSurahs = new Set([
+    ...[...surahs.values()].map((story) => story.image),
+    ...(chapters ?? []).map((chapter) => chapter.scene),
+  ]);
+  const sets = ambient.shelves.map((shelf) => shelf.image);
+  for (const key of sets) {
+    if (ofSurahs.has(key)) error(`image "${key}" is a surah's own painting; a set needs another one`);
+    if (key === ambient.hero || sets.filter((other) => other === key).length > 1)
+      error(`image "${key}" is used twice on the page`);
+  }
+  for (const key of [...ofSurahs, ...sets]) {
+    if (key && !images[key]?.card) error(`image "${key}" needs a small "card" version in images.json`);
+  }
 }
 
 const parsed =

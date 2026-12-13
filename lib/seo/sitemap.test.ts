@@ -19,6 +19,7 @@ describe('buildSitemapEntries', () => {
     expect(urls).toContain('https://quranrevelation.org/journey');
     expect(urls).toContain('https://quranrevelation.org/journey?order=mushaf');
     expect(urls).toContain('https://quranrevelation.org/explore');
+    expect(urls).toContain('https://quranrevelation.org/ambient');
     expect(urls).toContain('https://quranrevelation.org/story');
     expect(urls).toContain('https://quranrevelation.org/feelings');
     expect(urls).toContain('https://quranrevelation.org/feelings/anxious');
@@ -32,8 +33,8 @@ describe('buildSitemapEntries', () => {
     expect(urls).toContain('https://quranrevelation.org/recite/practise');
     expect(urls).toContain('https://quranrevelation.org/sources');
     expect(urls).toContain('https://quranrevelation.org/privacy');
-    // 1 landing + today + quran + 114 surahs + 2 journey + explore + story + feelings + 2 feeling + duas + they-ask + across + questions + 3 recite + sources + privacy = 133
-    expect(entries).toHaveLength(133);
+    // 1 landing + today + quran + 114 surahs + 2 journey + explore + ambient + story + feelings + 2 feeling + duas + they-ask + across + questions + 3 recite + sources + privacy = 134
+    expect(entries).toHaveLength(134);
     expect(entries.every((e) => e.lastModified === date)).toBe(true);
   });
 

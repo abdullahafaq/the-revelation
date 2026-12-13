@@ -37,6 +37,7 @@ export function buildSitemapEntries({
     entry(HIDDEN_PAGES.journey, 0.9),
     entry(orderPath(HIDDEN_PAGES.journey, 'juz'), 0.8),
     entry(HIDDEN_PAGES.explore, 0.8),
+    entry(HIDDEN_PAGES.ambient, 0.8),
     entry(HIDDEN_PAGES.story, 0.8),
     entry(HIDDEN_PAGES.feelings, 0.8),
     ...feelings,

@@ -71,6 +71,13 @@ export const siteSchema = z.strictObject({
       mushafBackdrops: z
         .array(z.strictObject({ id: z.string().regex(/^[a-z]+$/), image: z.string() }))
         .min(1),
+      /** Which of those paintings ambient's "Time of day" scene shows in each part of the day (D-167). */
+      ambientDayScenes: z.strictObject({
+        dawn: z.string(),
+        day: z.string(),
+        sunset: z.string(),
+        night: z.string(),
+      }),
       /** The translations the surah reader offers, the default included (D-086). */
       translations: z
         .array(z.strictObject({ id: z.int().positive(), name: z.string().min(1) }))
@@ -91,6 +98,11 @@ export const siteSchema = z.strictObject({
       /** The verse on quran.com, for the verse menu's "Open on Quran.com"; `{surah}` and `{ayah}` are filled in. */
       quranComVerseUrl: z.url({ protocol: /^https$/ }),
     })
+    .refine(
+      (quran) =>
+        Object.values(quran.ambientDayScenes).every((id) => quran.mushafBackdrops.some((b) => b.id === id)),
+      { message: 'each must be the id of a mushaf backdrop', path: ['ambientDayScenes'] },
+    )
     .refine((quran) => quran.translations.some((t) => t.id === quran.translationId), {
       message: 'the default translation must be in the list',
       path: ['translations'],
@@ -275,6 +287,8 @@ const imageSchema = z.strictObject({
   src: z.string().startsWith('/images/'),
   /** The 9:16 version of a 16:9 scene, for narrow screens. */
   portrait: z.string().startsWith('/images/').optional(),
+  /** A 900px wide version of a 16:9 scene, for small cards. */
+  card: z.string().startsWith('/images/').optional(),
   width: z.int().positive(),
   height: z.int().positive(),
   /** The colour at the top of a painting, shown behind it until it loads so hero text stays readable. */
@@ -348,6 +362,7 @@ const shortcutItemSchema = z.strictObject({
 
 export const shortcutsSchema = z.strictObject({
   reader: z.array(shortcutItemSchema).min(1),
+  ambient: z.array(shortcutItemSchema).min(1),
   mushaf: z.array(shortcutItemSchema).min(1),
 });
 
@@ -504,6 +519,27 @@ export const practiseContentSchema = z.strictObject({
 });
 
 export type PractiseContent = z.infer<typeof practiseContentSchema>;
+
+/** content/surah-lengths.json: seconds per surah for one reciter, written by scripts/surah-lengths.ts. A surah that couldn't be read is absent. */
+export const surahLengthsSchema = z.strictObject({
+  reciterId: z.int().positive(),
+  measured: z.iso.date(),
+  seconds: z.record(z.string().regex(/^\d{1,3}$/), z.int().positive()),
+});
+
+/** content/ambient.json: the /ambient page's hero, first suggestion and shelves. `status` marks wording still to be reviewed. */
+export const ambientSchema = z.strictObject({
+  status,
+  hero: imageKey,
+  /** The surah offered to someone who has not listened here yet. */
+  suggested: surahNumber,
+  shelves: z
+    .array(z.strictObject({ id, title: text, image: imageKey, surahs: z.array(surahNumber).min(1).max(8) }))
+    .min(1)
+    .max(3),
+});
+
+export type AmbientContent = z.infer<typeof ambientSchema>;
 
 /** content/explore.json: the Discover page (/explore): its hero, its cards, and the rows both the page and the nav menu show. */
 const exploreCardSchema = z.strictObject({

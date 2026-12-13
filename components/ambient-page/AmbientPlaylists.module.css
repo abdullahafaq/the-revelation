@@ -1,0 +1,181 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Discover's card: the painting fills it, and the words sit on dusky glass over its lower part. */
+.card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  min-height: var(--ambient-set-h);
+  padding: var(--space-5) var(--space-5);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--navy-700);
+  box-shadow: var(--explore-card-shadow);
+  color: var(--on-art);
+  transition: box-shadow var(--dur-base) var(--ease-out);
+}
+
+.card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--explore-glass);
+  -webkit-backdrop-filter: var(--explore-glass-blur);
+  backdrop-filter: var(--explore-glass-blur);
+  -webkit-mask-image: var(--ambient-set-glass-rise);
+  mask-image: var(--ambient-set-glass-rise);
+  content: "";
+}
+
+/* The hairline, over the painting. */
+.card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--explore-card-edge);
+  content: "";
+  pointer-events: none;
+}
+
+/* Lifted, so the horizon shows above the glass rather than only sky. */
+.image {
+  position: absolute;
+  z-index: -2;
+  top: var(--ambient-set-lift);
+  left: 0;
+  width: 100%;
+  height: calc(100% - var(--ambient-set-lift));
+  object-fit: cover;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-snug);
+  text-shadow: var(--welcome-text-shadow);
+}
+
+.names {
+  margin: var(--space-1) 0 var(--space-1-5);
+  color: var(--on-art-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  text-shadow: var(--welcome-text-shadow);
+}
+
+.names span {
+  white-space: nowrap;
+}
+
+.meta {
+  margin: 0;
+  color: var(--gold-300);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.play {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--tap) + var(--space-1));
+  height: calc(var(--tap) + var(--space-1));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  cursor: pointer;
+}
+
+/* The whole card plays. */
+.play::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  content: "";
+}
+
+.play:focus-visible {
+  outline: none;
+}
+
+/* The card clips what is outside it, so its ring is drawn on the card. */
+.card:has(.play:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    box-shadow: var(--explore-card-shadow-hover);
+  }
+
+  .card:hover .play {
+    background: var(--pill-bg-hover);
+  }
+}
+
+@media (max-width: 899px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    /* One height for all three, whatever their names. */
+    grid-auto-rows: 1fr;
+    gap: var(--space-2-5);
+  }
+
+  .card {
+    align-items: center;
+    min-height: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  .play::after {
+    border-radius: var(--radius-md);
+  }
+
+  .card::before {
+    -webkit-mask-image: var(--ambient-set-glass-side);
+    mask-image: var(--ambient-set-glass-side);
+  }
+
+  .title {
+    font-size: var(--text-lg);
+  }
+
+  .names {
+    margin: var(--space-0-5) 0 var(--space-1);
+  }
+}
+
+/* Without blur, a denser tint keeps the words readable. */
+@media (prefers-reduced-transparency: reduce) {
+  .card::before {
+    background: var(--navy-700);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

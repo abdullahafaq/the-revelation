@@ -28,9 +28,11 @@ interface AaPanelProps {
   closeLabel: string;
   onChange(patch: Partial<ReaderPrefs>): void;
   onClose(): void;
+  /** Opens the host's keyboard shortcuts; the link is left out where the host has none. */
+  onShortcuts?: (() => void) | undefined;
 }
 
-/** Board §7: Arabic and translation size, translation, reciter, word by word and the Ivory | Night theme. */
+/** Board §7, with the settings readers look for first at the top (D-166). */
 export function AaPanel({
   t,
   prefs,
@@ -44,6 +46,7 @@ export function AaPanel({
   closeLabel,
   onChange,
   onClose,
+  onShortcuts,
 }: AaPanelProps) {
   const panel = useRef<HTMLElement>(null);
 
@@ -55,7 +58,7 @@ export function AaPanel({
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const first = [
       ...(panel.current?.querySelectorAll<HTMLElement>(
-        'input, select, [role="radio"][aria-checked="true"]',
+        'input, select, [role="switch"], [role="radio"][aria-checked="true"]',
       ) ?? []),
     ].find((el) => el.getClientRects().length > 0);
     first?.focus();
@@ -102,6 +105,34 @@ export function AaPanel({
             />
           </div>
         )}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={prefs.wordByWord}
+          className={styles.switch}
+          onClick={() => onChange({ wordByWord: !prefs.wordByWord })}
+        >
+          <span className={styles.switchText}>
+            {t.aaWordByWord}
+            <span className={styles.note}>{t.aaWordByWordNote}</span>
+          </span>
+          <span className={styles.track} aria-hidden="true">
+            <span className={styles.knob} />
+          </span>
+        </button>
+        <div className={styles.field}>
+          <span className={styles.label}>{t.aaTheme}</span>
+          <ReaderSegmented
+            stretch
+            label={t.aaTheme}
+            value={prefs.theme}
+            onChange={(theme) => onChange({ theme })}
+            options={[
+              { value: 'ivory', label: t.aaThemeIvory },
+              { value: 'night', label: t.aaThemeNight },
+            ]}
+          />
+        </div>
         <div className={styles.field}>
           <label htmlFor="aa-ar" className={styles.label}>
             {t.aaArabicSize}
@@ -169,34 +200,11 @@ export function AaPanel({
             </select>
           </label>
         ) : null}
-        <button
-          type="button"
-          role="switch"
-          aria-checked={prefs.wordByWord}
-          className={styles.switch}
-          onClick={() => onChange({ wordByWord: !prefs.wordByWord })}
-        >
-          <span className={styles.switchText}>
-            {t.aaWordByWord}
-            <span className={styles.note}>{t.aaWordByWordNote}</span>
-          </span>
-          <span className={styles.track} aria-hidden="true">
-            <span className={styles.knob} />
-          </span>
-        </button>
-        <div className={styles.field}>
-          <span className={styles.label}>{t.aaTheme}</span>
-          <ReaderSegmented
-            stretch
-            label={t.aaTheme}
-            value={prefs.theme}
-            onChange={(theme) => onChange({ theme })}
-            options={[
-              { value: 'ivory', label: t.aaThemeIvory },
-              { value: 'night', label: t.aaThemeNight },
-            ]}
-          />
-        </div>
+        {onShortcuts ? (
+          <button type="button" className={styles.shortcuts} onClick={onShortcuts}>
+            {t.aaShortcuts}
+          </button>
+        ) : null}
       </section>
     </>
   );

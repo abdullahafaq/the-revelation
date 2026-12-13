@@ -68,7 +68,9 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [ ] Recite: decide whether to serve Tilawa's two models from our own domain. tilawa.dev is sometimes very slow (D-169)
 - [x] v1 features (D-129 to D-150): report by email, `notranslate` on Quran text, cross-tab single audio player, playing tab title, mushaf wake lock, per-surah resume, keyboard shortcuts `?` dialog, calm motion polish, Explore desktop dropdown, "Coming soon on iPhone" landing section, Across the 23 years (`/across`), Questions Allah asks you (`/questions`), Compare translations, inline footnotes, on-device slip history & mushaf margin dots, ayah-range Looper, 308 short links, 114 per-surah OG images, Share verse as image, Revise today, Somewhere new, and Revealed around the same time
 - [x] Discover (`/explore`, was Explore): three labelled rows and a matching nav menu from one list (D-165)
-- [ ] Ambient mode page: its Discover card is written but `hidden` until the owner says what goes in it (D-165)
+- [x] Ambient mode page at `/ambient`, with Up next and autoplay in the player (D-168)
+- [ ] Ambient: the owner reviews the set titles, picks and paintings in `content/ambient.json` (`status: draft`)
+- [ ] Ambient: try autoplay to the next surah, the lock screen and full screen on a real iPhone and Android phone
 - [ ] ✂ Wrapped
 - [ ] Full pass: axe, keyboard, mobile 390, reduced motion, Lighthouse
 - [ ] README screenshots + GIF, the demo video (≤ 4 min), release notes

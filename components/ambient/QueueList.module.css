@@ -1,0 +1,54 @@
+/* Colours come from around it: dark in the player, ivory on the page. */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--tap) + var(--space-2));
+}
+
+.row + .row {
+  border-top: 1px solid color-mix(in srgb, currentcolor 12%, transparent);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-base);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icon:hover {
+  background: color-mix(in srgb, currentcolor 10%, transparent);
+}
+
+.icon[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.icon:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}

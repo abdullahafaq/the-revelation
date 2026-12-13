@@ -883,6 +883,54 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 
 **Rejected:** painting thumbnails in the menu (every painting is 2000 px wide with no small size, and the owner preferred icons); a single menu column (too tall, and taller with every tool); CSS anchor positioning for the pill (WebKit neither glides it nor updates it reliably). **Revisit when:** Ambient's page is built, or a row passes four cards.
 
+### D-166 · 2026-12-13 · The reader's controls do what they show: a round player that plays, and Aa named Settings
+
+**The round player** showed a pause icon but only opened the full player. It now plays and pauses, with its progress ring, and a separate arrow in the same capsule opens the full player and moves focus to its play button. Both are at least 44 px. It sits above the tab bar, the safe area and clear of the docked panel.
+
+**Aa's order** is Mode (phones only), Word by word, Theme, Arabic size, Translation size, Translation, Reciter: the settings readers look for first show on a 390 × 844 phone without scrolling. Focus still lands on the first setting. Recite's Practise view uses the same panel and order. A quiet "Keyboard shortcuts" link at the bottom opens the reader's dialog; it is hidden where the device has no mouse or trackpad, and left out in Practise, whose host passes no `onShortcuts`.
+
+**The Aa button** is a pill with a light gold tint and hairline, full ink, as tall as the mode switch (`--reader-pill-h`), and says "Settings" from 744 px up. On phones it is the same tint as a round icon. Its accessible name stays "Reading settings". Below 900 px the bar drops its page line so the surah's name keeps its room.
+
+**Rejected:** a solid gold button (the bar sits over the text all the time); a badge or a pulse (the reader stays still). **Revisit when:** the bar gains another control.
+
+### D-167 · 2026-12-13 · The ambient player in small parts, with progress, repeat, speed, About and gentler sleep
+
+**Decision:** `AmbientPlayer` moves to `components/ambient/`, one small component per part, and its state leaves `Reader` for `useAmbient` (`lib/reader/use-ambient.ts`), which knows nothing of the page that hosts it. It still has its own audio element, and closing it still hands over to the reader's player (D-094).
+
+**The bar holds only** previous, play, next, reciter, bookmark, sleep and Customise (the reciter moves into the sheet on phones). A 2px gold line on its top edge and "67:3 · 3 of 30" say where you are, as a `progressbar` for screen readers: it counts ayahs and is not a scrubber. Everything else is in **Customise** (was Display), under Playback (repeat, speed), Look (background, scene, brightness, clock, full screen) and Reading (translation, ayahs around, text size, share).
+
+**Sleep (amends D-093's fade, not its rule):** when the minutes run out, the ayah being recited finishes while its volume fades over at most its last 10 s, then it stops in the gap, so no word is cut. "End of surah" stops after the last ayah. Any pause, cancel or exit puts the volume back to full. Sleep wins over repeat, and repeat over moving on (`afterSurah`). iPhones ignore a page's volume, so there it stops at the end of the ayah without the fade.
+
+**About** (the i by the surah's name) shows the surah's story and the ayah's tafsir from the data and route the reader already uses. It stays on the ayah it was opened for and offers the one now playing, so nothing moves under someone reading.
+
+**Optional and off by default:** Auto scene from the device's clock (`ambientDayScenes` in `content/site.json`; no location), a clock, brightness (black over the painting only; the words dim half as far and the controls not at all), and the ayahs around, shown only when the whole ayah fits.
+
+**Full screen:** leaving it (F, or the browser's Escape) no longer closes ambient. **Touch:** left is the next ayah, right the previous one, a tap shows or hides the controls; `touch-action: pan-y` leaves scrolling a long ayah to the browser. "Clear" loses its dark halo for an even wash and a closer text shadow.
+
+**Share** reuses the verse picture dialog, now with 4:5, 9:16 and 16:9. The picture shrinks its type until every line fits; before, an ayah past seven lines was cut. **Revisit when:** people ask to scrub, or for a second painting set.
+
+### D-168 · 2026-12-13 · `/ambient`: pick a surah and it plays in place, with Up next
+
+**Decision:** a page at `/ambient` (hidden-route pattern, D-036). Paintings belong to **the top only**: the starry header, a feature card (Continue listening, or the suggested surah) that is ivory on the left and the surah's own painting on the right, and one row of three sets in Discover's card look. Below them all 114 surahs are plain ivory rows of one height with search, order and a filter (All, Under 10 min, Makkah, Madinah). The owner found the first version, with twelve painted cards and a thumbnail on every row, overloaded, and the second, with the header's painting alone, a little bland. The sets' paintings are in `content/ambient.json`; the content check refuses one that is the header's or belongs to a surah, so none can ever match the Continue card. These cards use 900px versions (`card` in `images.json`, 20 to 40 KB), never the full paintings.
+
+**Lengths are measured, never guessed.** `scripts/surah-lengths.ts` reads each surah through our `/api/audio` route for the default reciter and saves whole seconds in `content/surah-lengths.json`. It uses the end of the last ayah, not Quran Foundation's `duration`, which is 11 s short of the recording for surah 14. A surah that can't be read shows no length, and a total with a hole in it isn't shown. "About 33 min left" comes from the recording that was playing, saved with the place. The content check fails if the default reciter changes without measuring again.
+
+**The player lives on the page** and changes surah in place with one `<audio>` element, which the first tap primes (`prime()`), so the next surah can start by itself where a page change would need a new tap, full screen holds, and Exit returns to the same row and scroll position. The reader still moves to the next surah's own page (D-092); if a phone refuses to start there, a Play button shows. `/ambient?surah=67` opens ready and waits for a tap. Failed words or audio say so and offer Try again and the next surah.
+
+**Up next** (`lib/ambient/up-next.ts`, pure and tested) plays the listener's queue first, then the next surah in mushaf order, or revelation order by choice. This replaces D-092's use of `roadOrder`. Starting a set puts the rest of it ahead of the queue and keeps the queue. Autoplay off stops after the queue on a calm end card; a queued surah still plays, since it was asked for by name. Sleep wins over repeat, and both win over autoplay. The "Next" card lasts 5 s so its Cancel can be reached. On the page a floating pill says what is queued, plays it, and opens a sheet to change it.
+
+**Pause between ayahs** (Off, 2 s, 5 s; off by default) stops in the real silence: after the ayah's last word and before the next one's first, which often begins a little ahead of Quran Foundation's ayah edge (`ayahStopMs`). If the page is late noticing, it skips that pause rather than stop inside a word. The sleep timer uses the same point. A recording whose timings don't fit it (D-033) plays straight on.
+
+**The story is always optional.** A gold sparkle on every row, "Watch the story" on the feature card and at the top of the player's About panel open the reader's own slides (`Moment`, D-124's route). Play, Continue, the sets, the queue and autoplay never do, and there is no setting for it. From the page the last slide says "Start listening", a tap that also lets an iPhone play; Skip and Escape go back to the same button and play nothing. In the player the recitation waits, then carries on from the same ayah only if it was playing. Pressing Play drops a story still loading.
+
+**Ambient has its own text size** (`ambientZoom`, 50 to 200% in steps of 10), apart from the reader's, so neither changes the other. An ayah's size at 100% is worked out first and the zoom applied to that, so every press shows; past the room there is, the ayah scrolls and its edge fades. The smallest is half, or 18px Arabic and 12px translation if that comes first; the largest is double, or less where the longest word would no longer fit its line.
+
+**The player's look (amends D-167):** a short ayah grows up to 1.25 times its size at 100% (1.8 looked zoomed in), its translation at two thirds of that pace, and sits a little below the middle; a long one still scrolls. Each control is as wide as its own words: the reciter's select lies unseen over its name, and Sleep is a button with a menu. Customise has three tabs so nothing scrolls, and on a computer the words move over when a side panel is open. "18:12 · 12 of 110" opens Go to ayah. Focus rings show for the keyboard only.
+
+**Kept on the device** in `rv:v1:ambient`: queue, autoplay, order, and the last surah and ayah listened to. Continue shows only past ayah 1 and before the end. The reader's saved place is never written from ambient. "Delete this device's data" clears it, and the privacy page names it.
+
+**Revisit when:** lengths are wanted for other reciters, or the pause is wanted with the screen locked (browsers stop timers there).
+
 ### D-169 · 2026-12-13 · One shared listener for the visit; a pause keeps the session
 
 **Decision:** the on-device listener lives in `lib/recite/listener.ts`, outside any component: one download, one loaded model, for Recite, Practise and the mushaf. Changing page or tab never cancels or drops it; only the Cancel button stops a download. `Recitation` (`lib/recite/recitation.ts`) runs one recitation from Start to Stop, and `useRecitationSession` gives it to a page.

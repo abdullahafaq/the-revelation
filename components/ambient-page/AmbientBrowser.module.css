@@ -1,0 +1,28 @@
+.body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  box-sizing: border-box;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: calc(-1 * var(--ambient-feature-lift)) auto 0;
+  padding: 0 var(--gutter) var(--space-12);
+}
+
+/* The last row can always be scrolled clear of the queue's pill. */
+.body[data-queue] {
+  padding-bottom: var(--ambient-queue-reserve);
+}
+
+/* The list is the next thing on the page, not one more card. */
+.body > section:last-of-type {
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 743px) {
+  .body {
+    gap: var(--space-4);
+    padding-bottom: var(--space-10);
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readerKeyAction } from './keys.ts';
+import { ambientKeyAction, readerKeyAction } from './keys.ts';
 
 const press = (
   key: string,
@@ -61,5 +61,37 @@ describe('readerKeyAction', () => {
     expect(press('t', undefined, { ctrlKey: true })).toBeNull();
     expect(press('ArrowLeft', undefined, { altKey: true })).toBeNull();
     expect(press(' ', undefined, { ctrlKey: true })).toBeNull();
+  });
+});
+
+describe('ambientKeyAction', () => {
+  const press = (key: string, tagName: string | null = null) =>
+    ambientKeyAction({
+      key,
+      target: tagName ? { tagName, isContentEditable: false } : null,
+      metaKey: false,
+      ctrlKey: false,
+      altKey: false,
+    });
+
+  it('maps its keys in either case', () => {
+    expect(['t', 'T', 'b', 'l', 'f', 'i', '?', ' ', 'ArrowRight', 'ArrowLeft'].map((k) => press(k))).toEqual([
+      'translation',
+      'translation',
+      'bookmark',
+      'loop',
+      'fullscreen',
+      'info',
+      'help',
+      'toggle',
+      'next',
+      'prev',
+    ]);
+  });
+
+  it('leaves a focused control its own keys', () => {
+    expect(press(' ', 'BUTTON')).toBeNull();
+    expect(press('ArrowRight', 'INPUT')).toBeNull();
+    expect(press('b', 'SELECT')).toBeNull();
   });
 });

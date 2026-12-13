@@ -16,10 +16,10 @@ export interface ShortcutsDialogData {
   items: ShortcutEntry[];
 }
 
-export function getShortcuts(scope: 'reader' | 'mushaf'): ShortcutsDialogData {
+export function getShortcuts(scope: 'reader' | 'ambient' | 'mushaf'): ShortcutsDialogData {
   return {
     kicker: copy('shortcuts.kicker'),
-    title: scope === 'reader' ? copy('shortcuts.readerTitle') : copy('shortcuts.mushafTitle'),
+    title: pageCopy('shortcuts', `${scope}Title`),
     closeAria: copy('shortcuts.closeAria'),
     items: parsed[scope].map((item) => ({
       keys: item.keys,

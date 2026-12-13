@@ -153,18 +153,15 @@
   border-radius: var(--radius-xs);
 }
 
+/* One capsule holding both buttons, clear of the tab bar (or the home indicator once that is away). */
 .mini {
   position: fixed;
   z-index: 15;
-  right: 28px;
-  bottom: calc(var(--reader-player-bottom, 0px) + 16px);
+  right: calc(28px + env(safe-area-inset-right));
+  bottom: calc(max(var(--reader-player-bottom, 0px), env(safe-area-inset-bottom)) + 16px);
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--reader-player);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
@@ -172,11 +169,44 @@
     inset 0 0 0 1px var(--reader-hair),
     var(--reader-mini-shadow);
   color: var(--reader-ink);
-  cursor: pointer;
   animation: pop 320ms var(--ease-overshoot) both;
+  transition: bottom var(--dur-medium) var(--ease-out);
 }
 
-.mini:active {
+.miniToggle,
+.miniOpen {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--reader-mini);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.miniToggle {
+  width: var(--reader-mini);
+}
+
+.miniOpen {
+  width: var(--tap);
+  color: var(--reader-muted);
+}
+
+.miniToggle:hover,
+.miniOpen:hover {
+  color: var(--reader-gold-ink);
+}
+
+.miniToggle:active,
+.miniOpen:active {
   transform: scale(var(--press-scale));
 }
 
@@ -243,7 +273,7 @@
   }
 
   .mini {
-    right: 16px;
+    right: calc(16px + env(safe-area-inset-right));
   }
 }
 

@@ -1,0 +1,117 @@
+.overlay {
+  position: fixed;
+  z-index: var(--z-ambient);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ambient-plain-bg);
+  color: var(--ambient-ink);
+  overflow: hidden;
+  outline: none;
+}
+
+/* Quiet scrollbars: gold is for what is chosen or playing. */
+.overlay,
+.overlay * {
+  --scrollbar-thumb: var(--ambient-scrollbar);
+  --scrollbar-thumb-hover: var(--ambient-scrollbar-hover);
+}
+
+.overlay::backdrop {
+  background: transparent;
+}
+
+.overlay[data-backdrop="clear"][data-bg="painting"] {
+  --ambient-text-shadow: var(--ambient-text-shadow-clear);
+}
+
+.overlay[data-idle] {
+  cursor: none;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: var(--space-4) var(--space-5);
+  /* Sideways is ours (next and previous ayah); up and down stays the browser's. */
+  touch-action: pan-y;
+}
+
+.heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-2);
+  color: var(--ambient-meta-ink);
+  font-size: var(--text-md);
+  text-shadow: var(--ambient-text-shadow);
+}
+
+.info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  /* Keeps the name itself centred, with the button beside it. */
+  margin-right: calc(-1 * var(--tap));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity var(--dur-ambient-controls) var(--ease-out);
+}
+
+.info svg {
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.5));
+}
+
+.info:hover,
+.info[aria-expanded="true"] {
+  color: var(--gold-300);
+}
+
+.info[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay[data-keyboard] button:focus-visible,
+.overlay[data-keyboard] input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Select and typed-in fields count as focus-visible after a click too; only the keyboard earns a ring. */
+.overlay:not([data-keyboard]) :focus-visible {
+  outline: none;
+}
+
+/* On a computer a side panel never lies over the words: they move to the space that is left. */
+@media (min-width: 744px) and (max-width: 1799px) {
+  .overlay[data-side] .stage {
+    padding-right: calc(var(--ambient-side-w) + var(--space-9));
+  }
+}
+
+@media (max-width: 743px) {
+  .stage {
+    padding: var(--space-3);
+  }
+}

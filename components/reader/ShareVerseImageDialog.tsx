@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { Verse } from '@/lib/qf/types';
-import { drawVerseShareCard } from '@/lib/reader/share-card';
+import { drawVerseShareCard, SHARE_SIZES, type ShareSize } from '@/lib/reader/share-card';
 import type { ReaderCopy } from '@/lib/reader/types';
 import styles from './ShareVerseImageDialog.module.css';
 
@@ -25,6 +25,7 @@ export function ShareVerseImageDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
+  const [size, setSize] = useState<ShareSize>('4:5');
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -38,6 +39,7 @@ export function ShareVerseImageDialog({
     let cancelled = false;
     setReady(false);
     void drawVerseShareCard(canvasRef.current, {
+      size,
       arabic: verse.text,
       translation: verse.translation,
       surahName,
@@ -50,7 +52,7 @@ export function ShareVerseImageDialog({
     return () => {
       cancelled = true;
     };
-  }, [verse, surahName, sceneSrc, t.shareCardDomain]);
+  }, [verse, surahName, sceneSrc, size, t.shareCardDomain]);
 
   async function shareOrDownload() {
     const canvas = canvasRef.current;
@@ -96,8 +98,21 @@ export function ShareVerseImageDialog({
         </button>
       </div>
       <div className={styles.body}>
-        <canvas ref={canvasRef} className={styles.canvas} />
+        <canvas ref={canvasRef} className={styles.canvas} style={{ aspectRatio: size.replace(':', ' / ') }} />
         <div className={styles.actions}>
+          <fieldset className={styles.sizes} aria-label={t.shareCardSizeAria}>
+            {(Object.keys(SHARE_SIZES) as ShareSize[]).map((option) => (
+              <button
+                key={option}
+                type="button"
+                className={styles.size}
+                aria-pressed={option === size}
+                onClick={() => setSize(option)}
+              >
+                {option}
+              </button>
+            ))}
+          </fieldset>
           <button
             type="button"
             className={styles.actionBtn}

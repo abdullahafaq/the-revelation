@@ -1383,6 +1383,8 @@
   --tabbar-h: 64px;
   --tabbar-reserve: 92px;
   --reader-bar-h: 56px;
+  --reader-pill-h: 36px;
+  --reader-mini: 56px;
   /* The band the reader bar leaves for the site nav above it (board navBand). */
   --reader-nav-band: 76px;
   --study-panel-w: clamp(360px, 32vw, 440px);
@@ -1487,8 +1489,8 @@
   /* A low shade so the player reads over bright foregrounds. */
   --ambient-floor: linear-gradient(180deg, rgb(0 0 0 / 0) 62%, rgb(0 0 0 / 0.45) 100%);
   --ambient-panel-bg: rgb(14 14 20 / 0.86);
-  /* The Display sheet sits over the words, so it's near-solid (D-153). */
-  --ambient-sheet-bg: rgb(14 14 20 / 0.96);
+  /* Customise and About sit over the words, so they are solid (D-153, D-167). */
+  --ambient-sheet-bg: rgb(14 14 20);
   --ambient-panel-edge: rgb(255 255 255 / 0.12);
   --ambient-panel-shadow: 0 28px 64px -24px rgb(0 0 0 / 0.6);
   --ambient-panel-blur: blur(24px) saturate(140%);
@@ -1498,22 +1500,73 @@
   --ambient-tr-boost: clamp(2px, 0.35vw, 5px);
   --ambient-ar-boost-long: clamp(2px, 0.4vw, 6px);
   --ambient-tr-boost-long: clamp(1px, 0.2vw, 3px);
-  --ambient-bar-bg: rgb(16 16 22 / 0.56);
+  --ambient-bar-bg: rgb(16 16 22 / 0.68);
   --ambient-bar-edge: rgb(255 255 255 / 0.12);
   --ambient-bar-highlight: inset 0 1px 0 rgb(255 255 255 / 0.1);
   --ambient-bar-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
   --ambient-bar-hover: rgb(255 255 255 / 0.1);
   --ambient-bar-active: rgb(255 255 255 / 0.16);
   --ambient-chip-bg: rgb(255 255 255 / 0.07);
-  --ambient-plain-bar-bg: rgb(255 255 255 / 0.06);
+  --ambient-plain-bar-bg: rgb(20 20 24);
+  /* Exit reads at 10:1 even over pure white. */
+  --ambient-exit-bg: rgb(12 12 18 / 0.82);
+  --ambient-exit-hover: rgb(12 12 18 / 0.94);
+  --ambient-progress-h: 2px;
+  /* What the bar and its line of text take at the bottom; the side panels stop above it. */
+  --ambient-dock-h: 130px;
+  --ambient-panel-top: 68px;
+  --ambient-side-w: 384px;
+  --ambient-sheet-max: 72dvh;
+  --ambient-scrollbar: rgb(245 239 228 / 0.24);
+  --ambient-scrollbar-hover: rgb(245 239 228 / 0.4);
+  --ambient-around-ink: rgb(245 239 228 / 0.55);
+  /* Where a scrolling ayah goes on past the edge, its line fades instead of being sliced. */
+  --ambient-scroll-fade: 64px;
+  --ambient-around-size: clamp(20px, 1.9vw, 27px);
+  --ambient-glide: 36px;
+  --ambient-faint-ink: rgb(245 239 228 / 0.72);
   --ambient-ink: var(--ivory-200);
   --ambient-tr-ink: rgb(245 239 228 / 0.92);
   --ambient-meta-ink: rgb(245 239 228 / 0.95);
   --ambient-text-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 24px rgb(0 0 0 / 0.45);
+  /* "Clear" has no veil behind the words: an even, light wash and a closer shadow carry them instead. */
+  --ambient-clear-dim: rgb(8 8 12 / 0.4);
+  --ambient-text-shadow-clear:
+    0 0 2px rgb(0 0 0 / 0.75), 0 1px 8px rgb(0 0 0 / 0.7), 0 0 26px rgb(0 0 0 / 0.7);
   --ambient-breathe-scale: 1.04;
   --dur-ambient-breathe: 14s;
   --dur-ambient-fade: 380ms;
+  --dur-ambient-glide: 620ms;
+  --dur-ambient-scene: 700ms;
+  /* /ambient: how far the first card rises into the header, its Arabic name, a row's one height, and
+     the room the queue's floating pill needs under the last row. */
+  --ambient-feature-lift: 84px;
+  --ambient-feature-ar: clamp(40px, 6vw, 76px);
+  /* The Continue card's painting: a dusky tint so the cream name reads on sand and stars alike, and a
+     long, even fade into the ivory (stops eased, so there is no line where it starts). */
+  --ambient-feature-shade: rgb(26 28 48 / 0.5);
+  --ambient-feature-art-w: 64%;
+  --ambient-feature-fade: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 0.04) 10%,
+    rgb(0 0 0 / 0.16) 20%,
+    rgb(0 0 0 / 0.4) 32%,
+    rgb(0 0 0 / 0.7) 44%,
+    rgb(0 0 0 / 0.92) 56%,
+    rgb(0 0 0) 66%
+  );
+  --ambient-feature-art-h: 128px;
+  --ambient-feature-text-shadow: 0 1px 3px rgb(8 10 24 / 0.4), 0 2px 26px rgb(8 10 24 / 0.5);
+  --ambient-set-h: 184px;
+  --ambient-set-lift: -34%;
+  --ambient-set-glass-rise: linear-gradient(180deg, rgb(0 0 0 / 0) 12%, rgb(0 0 0) 52%);
+  --ambient-set-glass-side: linear-gradient(90deg, rgb(0 0 0) 34%, rgb(0 0 0 / 0.5) 66%, rgb(0 0 0 / 0) 100%);
+  --ambient-row-h: 72px;
+  --ambient-queue-z: 20;
+  --ambient-queue-reserve: 128px;
   --dur-ambient-controls: 280ms;
+  --dur-story-breathe: 800ms;
 
   /* Recite (/recite) & Mushaf (/recite/mushaf): daylight paintings with ambient soft-focus veil, 120px gold orb, physical ivory book. */
   --recite-orb-size: 120px;
@@ -1716,6 +1769,15 @@
     --nav-pad: var(--space-2);
     --nav-reserve: 76px;
     --mushaf-around-h: 176px;
+    --ambient-feature-lift: 28px;
+    --ambient-feature-fade: linear-gradient(
+      180deg,
+      rgb(0 0 0) 46%,
+      rgb(0 0 0 / 0.86) 58%,
+      rgb(0 0 0 / 0.55) 72%,
+      rgb(0 0 0 / 0.22) 86%,
+      rgb(0 0 0 / 0) 100%
+    );
     --discover-card-h: 208px;
     --reader-nav-band: 70px;
     --reader-hero-scrim: linear-gradient(

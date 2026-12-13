@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { copy, copyGroup } from '../content/copy.ts';
+import { copy } from '../content/copy.ts';
 import { getImage } from '../content/images.ts';
 import { getChapters as getJourneyChapters } from '../content/journey.ts';
 import { getRevelationOrder, neighbours } from '../content/revelation-order.ts';
@@ -8,35 +8,13 @@ import { buildReportHref, getReportTemplate, getSite, getTextIssueReportTemplate
 import { getSurahStories, getSurahStory } from '../content/surahs.ts';
 import { getChapterInfo, getChapters, getVerse, getVersesPage } from '../qf/content.ts';
 import type { Chapter } from '../qf/types.ts';
+import { ambientScenes, toReaderImage } from './ambient-scenes.ts';
 import { getShownReciters } from './load-reciters.ts';
-import type { AroundSurah, ReaderData, ReaderImage, SurahLink } from './types.ts';
+import type { AroundSurah, ReaderData, SurahLink } from './types.ts';
 
 const BISMILLAH_IMAGE = 'calligraphy.bismillah';
 /** The bismillah's English line is QF's translation of its first occurrence, never our text. */
 const BISMILLAH_KEY = '1:1';
-
-/** The mushaf's paintings, offered in ambient mode too, with the mushaf's own labels (D-153). */
-function ambientScenes(): ReaderData['ambientScenes'] {
-  const labels: Record<string, string | undefined> = copyGroup('recite');
-  return getSite().quran.mushafBackdrops.map(({ id, image }) => ({
-    id,
-    label: labels[`backdrop${id[0]?.toUpperCase() ?? ''}${id.slice(1)}`] ?? id,
-    image: toImage(image),
-  }));
-}
-
-function toImage(key: string): ReaderImage {
-  const image = getImage(key);
-  return {
-    src: image.src,
-    portrait: image.portrait ?? null,
-    width: image.width,
-    height: image.height,
-    alt: image.alt,
-    focal: image.focal ?? null,
-    base: image.base ?? null,
-  };
-}
 
 /**
  * Everything the reader needs for one surah. Wrapped in React's cache so generateMetadata and the
@@ -121,6 +99,7 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
     defaultReciterId: site.quran.defaultReciterId,
     calmReciterIds: site.quran.calmReciters,
     ambientScenes: ambientScenes(),
+    ambientDayScenes: site.quran.ambientDayScenes,
     translationName: copy('footer.defaultTranslation'),
     translations: site.quran.translations,
     defaultTranslationId: site.quran.translationId,
@@ -146,7 +125,7 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
         : null,
       prompt: story?.moment?.prompt ?? null,
     },
-    image: toImage(story?.image ?? era.scene),
+    image: toReaderImage(story?.image ?? era.scene),
     bismillah: {
       src: bismillah.src,
       width: bismillah.width,
@@ -172,6 +151,7 @@ export const loadSurah = cache(async (n: number): Promise<ReaderData> => {
         ? { title: nextEra.title, year: nextEra.years.split(/[–-]/)[0]?.trim() ?? nextEra.years }
         : null,
     },
+    revelationOrder: order,
     reportHref: buildReportHref({ context: chapter.nameSimple, path: `/quran/${chapter.number}` }),
     siteUrl: site.url,
     reportTemplate: getReportTemplate(),

@@ -13,6 +13,7 @@ test('the hidden routes are not public URLs', async ({ request }) => {
     '/cached/feelings/all',
     '/cached/duas/all',
     '/cached/explore/all',
+    '/cached/ambient/all',
     '/cached/they-ask/all',
     '/cached/profile/all',
   ]) {
@@ -35,6 +36,7 @@ test('/quran, /today, /journey, /story, /feelings, /duas and /profile are served
     '/feelings',
     '/duas',
     '/explore',
+    '/ambient',
     '/they-ask',
     '/profile',
   ]) {

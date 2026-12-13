@@ -1,0 +1,214 @@
+.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-7) var(--space-8);
+  border-radius: var(--radius-lg);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+}
+
+/* Its place is kept, and its words wait until this device says whether it is "Continue". */
+.card > * {
+  opacity: 0;
+  transition: opacity var(--dur-base) ease;
+}
+
+.card[data-ready] > * {
+  opacity: 1;
+}
+
+.art {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--ambient-feature-art-w);
+  -webkit-mask-image: var(--ambient-feature-fade);
+  mask-image: var(--ambient-feature-fade);
+}
+
+.art::after {
+  position: absolute;
+  inset: 0;
+  background: var(--ambient-feature-shade);
+  content: "";
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.words {
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--gold-700);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.title {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-heading);
+}
+
+.meta {
+  margin: var(--space-2) 0 var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.story {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  min-height: calc(var(--tap) + var(--space-1));
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-base);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.story svg {
+  flex: none;
+  color: var(--gold-600);
+}
+
+.story:hover {
+  background: var(--chip);
+}
+
+.story:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+
+.story[data-loading] svg {
+  animation: story-breathe var(--dur-story-breathe) ease-in-out infinite alternate;
+}
+
+@keyframes story-breathe {
+  to {
+    opacity: 0.25;
+    transform: scale(0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story[data-loading] svg {
+    opacity: 0.45;
+    animation: none;
+  }
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: calc(var(--tap) + var(--space-1));
+  padding: 0 var(--space-7);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--navy-700);
+  color: var(--on-dark);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.play:hover {
+  background: var(--navy-600);
+}
+
+.play:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.arabic {
+  flex: none;
+  margin: 0;
+  color: var(--on-art);
+  text-shadow: var(--ambient-feature-text-shadow);
+  font-family: var(--font-surah-name);
+  font-size: var(--ambient-feature-ar);
+  line-height: var(--leading-snug);
+}
+
+@media (max-width: 743px) {
+  /* The painting lies across the top with the Arabic name on it, and fades down into the words. */
+  .card {
+    padding: calc(var(--ambient-feature-art-h) - var(--space-2)) var(--space-5) var(--space-5);
+  }
+
+  .art {
+    bottom: auto;
+    width: 100%;
+    height: var(--ambient-feature-art-h);
+  }
+
+  .words {
+    flex: 1;
+  }
+
+  .title {
+    font-size: var(--text-3xl);
+  }
+
+  .arabic {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-5);
+  }
+
+  .meta {
+    margin-bottom: var(--space-4);
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+  }
+
+  .play {
+    flex: 1;
+    min-width: 0;
+    padding: 0 var(--space-4);
+  }
+
+  .story {
+    flex: none;
+    padding: 0 var(--space-2);
+    font-size: var(--text-md);
+  }
+}

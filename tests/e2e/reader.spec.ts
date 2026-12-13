@@ -71,6 +71,62 @@ test.describe('surah reader', () => {
     await expect(page.locator('#ayah-3')).toHaveAttribute('data-audio', /playing|paused/);
   });
 
+  test('the round player plays and pauses, and its arrow opens the full player', async ({ page }) => {
+    await silenceAudio(page);
+    await page.goto('/quran/68');
+    await page.getByRole('button', { name: 'Play 68:3', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Audio player' })).toBeVisible();
+    // The reader's own scroll down tucks the bar away; the page following the recitation never does.
+    await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { deltaY: 40 })));
+    const round = page.getByRole('group', { name: 'Audio player' });
+    await round.getByRole('button', { name: /^Pause 68:/ }).click();
+    await expect(round.getByRole('button', { name: /^Play 68:/ })).toBeVisible();
+    await round.getByRole('button', { name: /^Play 68:/ }).click();
+    await expect(round.getByRole('button', { name: /^Pause 68:/ })).toBeVisible();
+    for (const button of await round.getByRole('button').all()) {
+      const box = await button.boundingBox();
+      expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    }
+    await axe(page);
+
+    await round.getByRole('button', { name: 'Open the full player' }).click();
+    const full = page.getByRole('region', { name: 'Audio player' });
+    // Either name: the silent clip may have run out during the axe pass.
+    await expect(full.getByRole('button', { name: /^(Play|Pause)$/ })).toBeFocused();
+    await expect(round).toHaveCount(0);
+  });
+
+  test('Aa opens on its first setting, with word by word and theme in view', async ({ page, isMobile }) => {
+    await page.goto('/quran/68');
+    // The streamed page swaps its skeleton for the verses; scrolling before that loses the element.
+    await expect(page.locator('[data-ayah]')).toHaveCount(50);
+    await page.locator('#ayah-4').scrollIntoViewIfNeeded();
+    const opener = page.getByRole('button', { name: 'Reading settings' });
+    await opener.click();
+    const settings = page.getByRole('dialog', { name: 'Reading settings' });
+    const wordByWord = settings.getByRole('switch');
+    // The mode switch is in the panel on phones only; computers have it in the bar.
+    await expect(
+      isMobile ? settings.getByRole('radio', { checked: true }).first() : wordByWord,
+    ).toBeFocused();
+    await expect(wordByWord).toBeInViewport({ ratio: 1 });
+    await expect(settings.getByRole('radiogroup', { name: 'Theme' })).toBeInViewport({ ratio: 1 });
+
+    const link = settings.getByRole('button', { name: 'Keyboard shortcuts' });
+    if (isMobile) {
+      await expect(link).toBeHidden();
+      return;
+    }
+    await link.click();
+    const shortcuts = page.getByRole('dialog', { name: 'Reader shortcuts' });
+    await expect(shortcuts).toBeVisible();
+    await expect(settings).toHaveCount(0);
+    await axe(page);
+    await page.keyboard.press('Escape');
+    await expect(shortcuts).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+
   test('B bookmarks the verse in view, and it is still there after a reload', async ({ page }) => {
     await page.goto('/quran/68');
     const saved = page.getByRole('button', { name: 'Remove bookmark from 68:1', exact: true });
@@ -413,11 +469,12 @@ test.describe('Ambient mode', () => {
       // The controls tuck away after 3 s without input (the axe scan takes longer); a mouse move brings them back.
       const wake = () => page.mouse.move(viewport.width / 2, viewport.height / 2 + 7);
 
-      // The Display options: switch to Plain and back, try a backdrop, hide and show the translation.
+      // Customise: switch to Plain and back, try a backdrop, hide and show the translation.
       await wake();
-      const displayBtn = dialog.getByRole('button', { name: 'Display options' });
+      const displayBtn = dialog.getByRole('button', { name: 'Customise', exact: true });
       await displayBtn.click();
       await expect(displayBtn).toHaveAttribute('aria-expanded', 'true');
+      await dialog.getByRole('tab', { name: 'Look' }).click();
       const plainBtn = dialog.getByRole('button', { name: 'Plain', exact: true });
       const paintingBtn = dialog.getByRole('button', { name: 'Painting', exact: true });
       await plainBtn.click();
@@ -430,6 +487,7 @@ test.describe('Ambient mode', () => {
       await expect(dialog.locator('img')).toBeVisible();
       await dialog.getByRole('button', { name: 'Blurred', exact: true }).click();
       await expect(dialog).toHaveAttribute('data-backdrop', 'blur');
+      await dialog.getByRole('tab', { name: 'Reading' }).click();
       await dialog.getByRole('button', { name: 'Hide', exact: true }).click();
       await expect(dialog.locator('p[lang="ar"] + p')).toHaveCount(0);
       await dialog.getByRole('button', { name: 'Show', exact: true }).click();
@@ -451,6 +509,25 @@ test.describe('Ambient mode', () => {
       await page.keyboard.press('Tab');
       await expect(dialog.getByRole('button', { name: 'Exit ambient mode' })).toBeFocused();
 
+      // The place in the surah is there for a screen reader too.
+      await expect(dialog.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'Ayah 2 of 52');
+
+      // About opens over the player, and Escape closes it before it leaves ambient.
+      await page.keyboard.press('i');
+      const about = dialog.getByRole('region', { name: 'About Al-Qalam' });
+      await expect(about).toBeVisible();
+      await expect(about.getByRole('heading', { name: 'Tafsir · 68:2' })).toBeVisible();
+      await axe(page);
+      await page.keyboard.press('Escape');
+      await expect(about).toHaveCount(0);
+
+      // B bookmarks the ayah, and the button says so.
+      await page.keyboard.press('b');
+      await expect(dialog.getByRole('button', { name: 'Remove bookmark from 68:2' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
       await expect(ambientBtn).toBeFocused();
@@ -463,4 +540,41 @@ test.describe('Ambient mode', () => {
       await expect(page.getByRole('region', { name: 'Audio player' })).toContainText('68:1');
     });
   }
+
+  test('a swipe moves an ayah and a tap shows or hides the controls', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'touch only');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await silenceAudio(page);
+    await page.goto('/quran/67');
+    await page.getByRole('button', { name: 'Ambient mode', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: /Ambient mode/ });
+    await dialog.getByRole('button', { name: 'Pause' }).click();
+    const place = dialog.getByRole('progressbar');
+    const swipe = (from: number, to: number) =>
+      dialog.evaluate(
+        (el, [x1, x2]) => {
+          const at = (type: string, clientX: number | undefined) =>
+            el.dispatchEvent(
+              new PointerEvent(type, {
+                bubbles: true,
+                pointerType: 'touch',
+                clientX: clientX ?? 0,
+                clientY: 200,
+              }),
+            );
+          at('pointerdown', x1);
+          at('pointerup', x2);
+        },
+        [from, to],
+      );
+    await swipe(300, 120);
+    await expect(place).toHaveAttribute('aria-valuenow', '2');
+    await swipe(120, 300);
+    await expect(place).toHaveAttribute('aria-valuenow', '1');
+
+    await page.touchscreen.tap(195, 150);
+    const toggled = await dialog.getAttribute('data-idle');
+    await page.touchscreen.tap(195, 150);
+    await expect.poll(() => dialog.getAttribute('data-idle')).not.toBe(toggled);
+  });
 });

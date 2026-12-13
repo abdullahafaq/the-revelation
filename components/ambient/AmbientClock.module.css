@@ -1,0 +1,6 @@
+.clock {
+  color: var(--ambient-faint-ink);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--ambient-text-shadow);
+}

@@ -4,6 +4,7 @@ import type en from '@/content/copy/en.json';
 import type { ShortcutsDialogData } from '../content/shortcuts.ts';
 import type { ChapterInfo, Reciter, VersePage } from '../qf/types.ts';
 import type { ReportTemplate } from '../report/report-href.ts';
+import type { DayPart } from './ambient.ts';
 
 type Copy = typeof en;
 
@@ -18,7 +19,11 @@ export interface ReaderCopy {
   /** The one-time tip after a /welcome start (D-101): only these few lines, not the whole welcome copy. */
   coachTip: { label: string; text: string; study: string; close: string };
   shortcuts: ShortcutsDialogData;
+  ambientShortcuts: ShortcutsDialogData;
 }
+
+/** The part of it the ambient player uses, so a page without the reader can host it. */
+export type AmbientCopy = Pick<ReaderCopy, 'surah' | 'common' | 'toasts' | 'ambientShortcuts'>;
 
 export interface ReaderImage {
   src: string;
@@ -77,6 +82,13 @@ export interface MomentData {
   image: ReaderImage;
 }
 
+/** A painting ambient mode offers instead of the surah's own (D-153). */
+export interface AmbientScene {
+  id: string;
+  label: string;
+  image: ReaderImage;
+}
+
 export interface ReaderData {
   surah: {
     number: number;
@@ -95,7 +107,9 @@ export interface ReaderData {
   /** Reciter ids marked "Calm" inside ambient mode only. */
   calmReciterIds: number[];
   /** Paintings ambient mode can use instead of the surah's own (the mushaf's set, D-153). */
-  ambientScenes: { id: string; label: string; image: ReaderImage }[];
+  ambientScenes: AmbientScene[];
+  /** Which of them the "Time of day" scene shows in each part of the day. */
+  ambientDayScenes: Record<DayPart, string>;
   /** The default translation's name, shown while it is the one on the page. */
   translationName: string;
   /** The translations the reader offers (D-086), and the default among them. */
@@ -125,6 +139,8 @@ export interface ReaderData {
     surahs: number[];
     next: { title: string; year: string } | null;
   };
+  /** All 114 surah numbers in order of revelation, for ambient's Up next. */
+  revelationOrder: readonly number[];
   reportHref: string;
   siteUrl: string;
   reportTemplate: ReportTemplate;
