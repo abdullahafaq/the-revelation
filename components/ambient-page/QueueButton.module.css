@@ -1,0 +1,46 @@
+.button {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.button[data-tone="art"] {
+  background: var(--ambient-exit-bg);
+  box-shadow: var(--discover-go-edge);
+  color: var(--on-art);
+}
+
+.button:hover {
+  background: var(--chip);
+}
+
+.button[data-tone="art"]:hover {
+  background: var(--ambient-exit-hover);
+}
+
+.button[aria-pressed="true"],
+.button[aria-pressed="true"]:hover {
+  background: var(--gold-300);
+  box-shadow: none;
+  color: var(--on-gold);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}

@@ -1,0 +1,234 @@
+'use client';
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AmbientPlayer } from '@/components/ambient/AmbientPlayer';
+import { surahNameFont } from '@/components/ui/surah-name-font';
+import { surahFromSearch } from '@/lib/ambient/browse';
+import type { AmbientPageCopy, AmbientPageData } from '@/lib/ambient/types';
+import { useBookmarkSet } from '@/lib/ambient/use-bookmark-set';
+import { useSurahVerses } from '@/lib/ambient/use-surah-verses';
+import { useUpNext } from '@/lib/ambient/use-up-next';
+import { DEFAULT_PREFS } from '@/lib/progress/local-store';
+import { useProgress } from '@/lib/progress/ProgressProvider';
+import type { ReaderPrefs } from '@/lib/progress/types';
+import { chosenReciterId } from '@/lib/reader/reciter';
+import { chosenTranslationId, withChosenText } from '@/lib/reader/translation';
+import type { AmbientCopy } from '@/lib/reader/types';
+import { useAmbient } from '@/lib/reader/use-ambient';
+import { useChosenTranslation } from '@/lib/reader/use-chosen-translation';
+import { usePlayingTitle } from '@/lib/reader/use-playing-title';
+import type { SearchChapter } from '@/lib/search/types';
+import { fill } from '@/lib/text/template';
+import styles from './AmbientBrowser.module.css';
+import { AmbientFeature } from './AmbientFeature';
+import { AmbientShelf } from './AmbientShelf';
+import { AmbientSurahs } from './AmbientSurahs';
+
+interface AmbientBrowserProps {
+  data: AmbientPageData;
+  t: AmbientPageCopy;
+  player: AmbientCopy;
+}
+
+/** What the page last asked the player for. A new object each time, so the same surah can start again. */
+interface Request {
+  surah: number;
+  ayah: number;
+  /** False for a link straight to a surah: it opens ready and waits for a tap. */
+  play: boolean;
+}
+
+/**
+ * /ambient below its hero: pick a surah and it plays at once in the ambient player, which lives here
+ * and changes surah in place with one audio element. That way the next surah may start by itself on
+ * iPhone, full screen holds, and Exit comes back to the same card and scroll position (D-168).
+ * Nothing here touches the reader's saved place.
+ */
+export function AmbientBrowser({ data, t, player }: AmbientBrowserProps) {
+  const store = useProgress();
+  const upNext = useUpNext();
+  const { bookmarks, toggle: toggleBookmark } = useBookmarkSet(store);
+  const [prefs, setPrefs] = useState<ReaderPrefs>(DEFAULT_PREFS);
+  const [request, setRequest] = useState<Request | null>(null);
+  const [announcement, setAnnouncement] = useState('');
+  /** The button that opened the player, for the focus on the way back. */
+  const opener = useRef<HTMLElement | null>(null);
+
+  const byNumber = useMemo(() => new Map(data.surahs.map((s) => [s.number, s])), [data.surahs]);
+  const surah = byNumber.get(request?.surah ?? data.suggested) ?? data.surahs[0];
+  if (!surah) throw new Error('/ambient has no surahs');
+
+  useEffect(() => {
+    let live = true;
+    void store.getPrefs().then((saved) => {
+      if (live) setPrefs(saved);
+    });
+    return () => {
+      live = false;
+    };
+  }, [store]);
+  const updatePrefs = useCallback(
+    (patch: Partial<ReaderPrefs>) => {
+      setPrefs((was) => ({ ...was, ...patch }));
+      void store.setPrefs(patch).then(setPrefs);
+    },
+    [store],
+  );
+
+  const translationId = chosenTranslationId(
+    data.translations,
+    prefs.translationId,
+    data.defaultTranslationId,
+  );
+  // The chosen translation's page must arrive with its ayahs, so it is fetched beside them (D-086).
+  const translationPage = useRef<(page: number) => Promise<void>>(() => Promise.resolve());
+  const pages = useSurahVerses(
+    surah.number,
+    useCallback((page: number) => translationPage.current(page), []),
+  );
+  const verseKeys = useMemo(() => pages.verses.map((v) => v.key), [pages.verses]);
+  const chosen = useChosenTranslation({
+    surah: surah.number,
+    translationId: translationId === data.defaultTranslationId ? null : translationId,
+    verseKeys,
+    bismillah: false,
+  });
+  translationPage.current = chosen.loadPage;
+  const { texts } = chosen;
+  const verses = useMemo(
+    () => (texts ? pages.verses.map((v) => withChosenText(v, texts[v.key])) : pages.verses),
+    [pages.verses, texts],
+  );
+
+  const reciterId = chosenReciterId(data.reciters, prefs.reciterId, data.defaultReciterId);
+  const ambient = useAmbient({ surah, reciterId, ensureLoaded: pages.ensureLoaded });
+  const latest = useRef(ambient);
+  latest.current = ambient;
+  usePlayingTitle({
+    active: ambient.playingKey !== null,
+    surah: surah.name,
+    verseKey: ambient.playingKey,
+    template: player.surah.playingTabTitle,
+  });
+
+  // The player's surah is set by the render the request causes, so it starts right after that one.
+  useLayoutEffect(() => {
+    if (!request) return;
+    if (request.play) latest.current.start(request.ayah);
+    else latest.current.prepare(request.ayah);
+  }, [request]);
+
+  const play = useCallback((n: number, ayah = 1) => {
+    if (!latest.current.open)
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Still inside the tap: this is what lets the one element play now and, later, by itself.
+    latest.current.prime();
+    latest.current.pause();
+    setRequest({ surah: n, ayah, play: true });
+  }, []);
+
+  useEffect(() => {
+    const asked = surahFromSearch(window.location.search);
+    if (asked !== null) setRequest({ surah: asked, ayah: 1, play: false });
+  }, []);
+
+  const exit = () => {
+    ambient.close();
+    // A reload after leaving the player should show the page, not open it again.
+    if (window.location.search)
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    requestAnimationFrame(() => {
+      const target = opener.current?.isConnected
+        ? opener.current
+        : document.querySelector<HTMLElement>(`[data-play="${surah.number}"]`);
+      target?.focus({ preventScroll: opener.current !== null });
+    });
+  };
+
+  const queued = useMemo(() => new Set(upNext.state.queue), [upNext.state.queue]);
+  const toggleQueue = useCallback(
+    (n: number) => {
+      const name = byNumber.get(n)?.name ?? '';
+      const added = queued.has(n);
+      if (added) upNext.remove(n);
+      else upNext.add(n);
+      setAnnouncement(fill(added ? t.announceRemoved : t.announceAdded, { surah: name }));
+    },
+    [byNumber, queued, upNext.add, upNext.remove, t],
+  );
+  const chapters = useMemo(
+    (): SearchChapter[] => data.surahs.map((s) => ({ ...s, arabic: s.nameArabic })),
+    [data.surahs],
+  );
+
+  const heard = upNext.heard ? byNumber.get(upNext.heard.surah) : undefined;
+  const feature = heard ?? byNumber.get(data.suggested) ?? surah;
+  const imageOf = (n: number) => data.images[byNumber.get(n)?.image ?? 0] ?? data.images[0];
+  const featureImage = imageOf(feature.number);
+  const surahImage = imageOf(surah.number);
+
+  return (
+    <div className={`${styles.body} ${surahNameFont.variable}`}>
+      {featureImage ? (
+        <AmbientFeature
+          t={t}
+          surah={feature}
+          image={featureImage}
+          ayah={heard ? (upNext.heard?.ayah ?? 1) : null}
+          ready={upNext.ready}
+          onPlay={play}
+        />
+      ) : null}
+      {data.shelves.map((shelf) => (
+        <AmbientShelf
+          key={shelf.id}
+          id={shelf.id}
+          title={shelf.title}
+          surahs={shelf.surahs.flatMap((n) => byNumber.get(n) ?? [])}
+          images={data.images}
+          t={t}
+          queued={queued}
+          onPlay={play}
+          onQueue={toggleQueue}
+        />
+      ))}
+      <AmbientSurahs
+        surahs={data.surahs}
+        images={data.images}
+        t={t}
+        queued={queued}
+        onPlay={play}
+        onQueue={toggleQueue}
+      />
+      <span className="visually-hidden" aria-live="polite">
+        {announcement}
+      </span>
+      {ambient.open && surahImage ? (
+        <AmbientPlayer
+          t={player}
+          ambient={ambient}
+          surah={surah}
+          story={null}
+          image={surahImage}
+          scenes={data.scenes}
+          dayScenes={data.dayScenes}
+          verses={verses}
+          versesFailed={pages.failed}
+          onRetryVerses={() => void pages.ensureLoaded(ambient.ayah)}
+          prefs={prefs}
+          onPrefs={updatePrefs}
+          reciters={data.reciters}
+          calmReciterIds={data.calmReciterIds}
+          reciterId={reciterId}
+          bookmarks={bookmarks}
+          onBookmark={toggleBookmark}
+          upNext={upNext}
+          revelationOrder={data.revelationOrder}
+          chapters={chapters}
+          onPlaySurah={play}
+          onExit={exit}
+        />
+      ) : null}
+    </div>
+  );
+}

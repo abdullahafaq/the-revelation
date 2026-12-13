@@ -61,9 +61,8 @@
       "icon": "ambient",
       "image": "scene.ramadan-night",
       "title": "Ambient mode",
-      "meta": "Sound and stillness",
-      "description": "A quiet screen for listening, resting and letting the words settle.",
-      "hidden": true
+      "meta": "All 114 surahs",
+      "description": "Pick a surah and listen, full screen over a painting, one ayah at a time."
     }
   ],
   "categories": [

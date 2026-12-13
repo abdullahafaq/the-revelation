@@ -1,0 +1,149 @@
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2);
+  padding-right: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  transition: box-shadow var(--dur-base) ease;
+}
+
+.row:has(.cover:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.thumb {
+  position: relative;
+  flex: none;
+  width: var(--ambient-thumb-w);
+  height: var(--ambient-thumb-h);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--navy-700);
+}
+
+.thumb picture {
+  display: contents;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.glyph {
+  position: absolute;
+  right: var(--space-1-5);
+  bottom: var(--space-1-5);
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: 50%;
+  background: var(--ambient-exit-bg);
+  color: var(--on-art);
+}
+
+.number {
+  flex: none;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1-5);
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.cover {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  text-align: start;
+  cursor: pointer;
+}
+
+/* The whole row plays; only the + sits above it. */
+.cover::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+}
+
+.cover:focus-visible {
+  outline: none;
+}
+
+.meta {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.added {
+  color: var(--gold-700);
+  font-weight: var(--weight-medium);
+}
+
+.arabic {
+  flex: none;
+  font-family: var(--font-surah-name);
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+@media (max-width: 743px) {
+  .row {
+    padding: var(--space-2) 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .row:hover {
+    box-shadow: none;
+  }
+
+  .glyph {
+    display: none;
+  }
+
+  .thumb {
+    width: var(--ambient-thumb-w-m);
+    height: var(--ambient-thumb-h-m);
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "status": "draft",
+  "hero": "scene.ramadan-night",
+  "suggested": 67,
+  "shelves": [
+    { "id": "short", "title": "Short surahs", "surahs": [93, 97, 108, 112] },
+    { "id": "evening", "title": "For the evening", "surahs": [32, 36, 55, 73] },
+    { "id": "longer", "title": "Longer listening", "surahs": [12, 18, 19, 20] }
+  ]
+}

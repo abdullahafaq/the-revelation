@@ -507,6 +507,20 @@ export const searchContentSchema = z.strictObject({
 
 export type SearchContent = z.infer<typeof searchContentSchema>;
 
+/** content/ambient.json: the /ambient page's hero, first suggestion and shelves. `status` marks wording still to be reviewed. */
+export const ambientSchema = z.strictObject({
+  status,
+  hero: imageKey,
+  /** The surah offered to someone who has not listened here yet. */
+  suggested: surahNumber,
+  shelves: z
+    .array(z.strictObject({ id, title: text, surahs: z.array(surahNumber).min(1).max(8) }))
+    .min(1)
+    .max(3),
+});
+
+export type AmbientContent = z.infer<typeof ambientSchema>;
+
 /** content/explore.json: the Discover page (/explore): its hero, its cards, and the rows both the page and the nav menu show. */
 const exploreCardSchema = z.strictObject({
   id,

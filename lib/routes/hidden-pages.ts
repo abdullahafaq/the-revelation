@@ -17,6 +17,7 @@ export const HIDDEN_PAGES = {
   feelings: '/feelings',
   duas: '/duas',
   explore: '/explore',
+  ambient: '/ambient',
   'they-ask': '/they-ask',
   across: '/across',
   questions: '/questions',

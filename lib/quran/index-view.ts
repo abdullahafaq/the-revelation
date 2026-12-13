@@ -66,12 +66,16 @@ export type IndexView = {
   | { kind: 'juz'; total: number; tonight: number | null; cards: JuzCard[] }
 );
 
-const SHORT_BELOW = 30;
+/** A surah with fewer ayahs than this is "Short", here and on /ambient. */
+export const SHORT_BELOW = 30;
 const LONG_FROM = 100;
 const MIN_PCT = 4;
 const MAX_RANGES_SHOWN = 3;
 
-function matchesQuery(surah: IndexSurah, query: string): boolean {
+export function matchesQuery(
+  surah: Pick<IndexSurah, 'number' | 'name' | 'nameArabic' | 'meaning'>,
+  query: string,
+): boolean {
   const trimmed = query.trim();
   if (trimmed === '') return true;
   if (String(surah.number) === latinDigits(trimmed)) return true;

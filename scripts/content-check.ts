@@ -15,6 +15,7 @@ import {
 } from '../lib/content/references.ts';
 import {
   acrossSchema,
+  ambientSchema,
   chaptersSchema,
   copySchema,
   duasSchema,
@@ -96,6 +97,10 @@ const search = load('search.json', searchContentSchema);
 const explore = load('explore.json', exploreSchema);
 const theyAsk = load('they-ask.json', theyAskSchema);
 load('shortcuts.json', shortcutsSchema);
+const ambient = load('ambient.json', ambientSchema);
+if (ambient && images && !(ambient.hero in images)) {
+  problems.push({ level: 'error', file: 'ambient.json', message: `image "${ambient.hero}" doesn't exist` });
+}
 load('across.json', acrossSchema);
 load('questions.json', questionsSchema);
 load('legal.json', legalSchema);
