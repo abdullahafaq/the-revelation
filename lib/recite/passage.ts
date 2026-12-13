@@ -18,6 +18,9 @@ type VersesCount = (surah: number) => number | undefined;
 
 export const ayahKey = ({ surah, ayah }: AyahRef): AyahKey => `${surah}:${ayah}`;
 
+/** The mushaf, open on the page this ayah is on. */
+export const mushafHref = (ref: AyahRef): string => `/recite/mushaf?ayah=${ayahKey(ref)}`;
+
 export function parseAyahKey(key: string): AyahRef | null {
   const match = /^(\d{1,3}):(\d{1,3})$/.exec(key);
   return match ? { surah: Number(match[1]), ayah: Number(match[2]) } : null;

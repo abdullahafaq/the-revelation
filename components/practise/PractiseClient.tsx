@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { DownloadNotice } from '@/components/recite/ListenerOrb';
 import type { DisplayCopy } from '@/components/recite/RecitationBar';
@@ -13,6 +14,7 @@ import {
   ayahsOf,
   countAyahs,
   isValidPassage,
+  mushafHref,
   type Passage,
   passageOfAyahs,
   pickTestStart,
@@ -238,6 +240,7 @@ export function PractiseClient({
   }
 
   const slips = outstandingSlips(log);
+  const [firstAyah] = ayahsOf(chosen.slice(0, 1));
   const busy = run.phase !== 'idle';
 
   const outcome = (): { kicker: string; title: string } | null => {
@@ -344,6 +347,12 @@ export function PractiseClient({
                 initialPage={initialPage}
                 onChoose={setChosen}
               />
+              {firstAyah ? (
+                <Link href={mushafHref(firstAyah)} className={styles.toMushaf}>
+                  {fill(copy.passageInMushaf ?? '', { passage: label(chosen) })}
+                  <Icon name="arrow" size={16} />
+                </Link>
+              ) : null}
             </section>
 
             <section aria-labelledby="practise-quick">

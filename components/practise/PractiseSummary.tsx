@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { useAccount } from '@/lib/account/AccountProvider';
 import { useProgress } from '@/lib/progress/ProgressProvider';
+import { mushafHref } from '@/lib/recite/passage';
 import type { PractiseResult } from '@/lib/recite/practise-result';
 import { formatElapsed, formatSlipReason } from '@/lib/recite/summary';
 import { fill } from '@/lib/text/template';
@@ -34,6 +36,7 @@ export function PractiseSummary({
   const progress = useProgress();
   const [saved, setSaved] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const { slips } = result;
+  const [first] = result.ayahs;
 
   const stats = [
     { value: result.clean, label: copy.statClean },
@@ -113,6 +116,11 @@ export function PractiseSummary({
             <Icon name={saved === 'saved' ? 'check' : 'bookmark'} size={16} />
             {saved === 'saved' ? copy.summarySavedQuranId : copy.summarySaveQuranId}
           </button>
+        ) : null}
+        {first ? (
+          <Link href={mushafHref(first)} className={styles.quiet}>
+            {copy.openInMushaf}
+          </Link>
         ) : null}
         <button type="button" className={styles.quiet} onClick={onChoose}>
           {copy.chooseAnother}
