@@ -425,6 +425,8 @@ async function userApi(req: IncomingMessage, res: ServerResponse, url: URL): Pro
   }
   const byVerse = /^\/notes\/by-verse\/([^/]+)$/.exec(path)?.[1];
   if (byVerse && method === 'GET') {
+    // As QF does since December 2026: the verse belongs in the path alone.
+    if (q.has('verseKey')) return send(res, 422, { message: 'Validation Error', success: false });
     const verseKey = decodeURIComponent(byVerse);
     const mine = notes.filter((n) => n.ranges.some((r) => startOf(r) === verseKey));
     return send(res, 200, paginate(mine, q.get('cursor'), size));

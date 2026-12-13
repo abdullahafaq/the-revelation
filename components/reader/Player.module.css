@@ -215,12 +215,8 @@
 }
 
 @media (min-width: 1024px) {
-  :global([data-study-panel]) .player {
-    right: var(--study-panel-w);
-  }
-
   :global([data-study-panel]) .mini {
-    right: calc(var(--study-panel-w) + 28px);
+    right: calc(var(--study-panel-space) + 12px);
   }
 }
 

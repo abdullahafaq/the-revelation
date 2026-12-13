@@ -23,16 +23,20 @@
   opacity: 1;
 }
 
+/* Docked, the panel is a card between the site nav and the player, so it never covers either. The
+   dialog around it only leaves room for the shadow and lets clicks through. */
 .dialog[data-docked] {
-  inset: 0 0 0 auto;
-  z-index: 22;
-  width: var(--study-panel-w);
+  inset: calc(var(--nav-reserve) - var(--study-panel-gap)) 0 var(--reader-player-h, 0px) auto;
+  /* Over the reader bar's band, under the site nav. */
+  z-index: 19;
+  width: var(--study-panel-space);
   max-width: 100%;
-  height: 100%;
+  height: auto;
+  overflow: visible;
   pointer-events: none;
 }
 
-.dialog[data-docked][data-phase="open"] {
+.dialog[data-docked][data-phase="open"] .panel {
   pointer-events: auto;
 }
 
@@ -60,8 +64,11 @@
 }
 
 .dialog[data-docked] .side {
-  width: 100%;
-  border-left: 1px solid var(--hairline);
+  inset: var(--study-panel-gap);
+  width: auto;
+  max-width: none;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
 }
 
 .bottom {

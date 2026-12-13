@@ -1,5 +1,6 @@
 .reader {
   --skeleton-base: var(--reader-skel);
+  --reader-list-max: 820px;
   position: relative;
   overflow-x: clip;
   background: var(--reader-bg);
@@ -18,13 +19,32 @@
 }
 
 .list {
-  max-width: 820px;
+  max-width: var(--reader-list-max);
   margin: 0 auto;
 }
 
 @media (min-width: 1024px) {
+  /* The surah's title and its verses stay in the middle of the page together, and move left only as
+     far as clearing the panel takes: nothing on a wide screen. */
+  .reader[data-study-panel] {
+    --panel-clear: clamp(
+      0px,
+      var(--reader-list-max) +
+      2 *
+      var(--study-panel-space) +
+      2 *
+      var(--space-6) -
+      100vw,
+      var(--study-panel-space)
+    );
+  }
+
   .reader[data-study-panel] .page {
-    padding-right: calc(40px + var(--study-panel-w));
+    padding-right: calc(40px + var(--panel-clear));
+  }
+
+  .reader[data-player] {
+    --reader-player-h: 64px;
   }
 }
 

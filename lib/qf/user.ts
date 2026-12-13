@@ -311,11 +311,11 @@ async function exactNotes(token: string, key: string): Promise<RawNote[]> {
   const wanted = keyToRange(key);
   if (!range || !wanted) throw new QfError('bad_request', '/notes/by-verse', undefined, 'not a verse key');
   const verseKey = `${range.surah}:${range.from}`;
-  // The spec declares verseKey as a query parameter although the route has it in the path.
+  // The spec also lists verseKey as a query parameter, but QF answers 422 when it is sent there as
+  // well; quran.com sends the path alone.
   // QF answers 404 for a verse with no notes; that is "none yet", not a failure.
   const page = await callOrMissing(token, {
     path: `/notes/by-verse/${verseKey}`,
-    query: { verseKey },
     schema: notesPage,
   });
   return (page?.data ?? [])

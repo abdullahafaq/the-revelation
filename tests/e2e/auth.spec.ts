@@ -20,7 +20,14 @@ const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', impor
     string
   >;
   nav: { profile: string };
-  surah: { bookmarkAyahAria: string; removeBookmarkAyahAria: string };
+  surah: Record<
+    | 'bookmarkAyahAria'
+    | 'removeBookmarkAyahAria'
+    | 'reflectionSaveButton'
+    | 'reflectionSavedButton'
+    | 'reflectionSaveNote',
+    string
+  >;
   profile: Record<
     | 'tabBookmarks'
     | 'tabSettings'
@@ -70,6 +77,7 @@ interface MockActivity {
 
 interface MockState {
   activity: MockActivity[];
+  notes: { id: string; body: string; ranges: string[] }[];
   bookmarks: string[];
   revoked: number;
   goal: MockGoal | null;
@@ -547,4 +555,23 @@ test('a Quran Foundation failure is invisible, and the reading goes with the nex
     `${SHORT.surah}:1-${SHORT.surah}:${SHORT.ayahs}`,
   ]);
   expect(errors).toEqual([]);
+});
+
+test('a reflection is saved to Quran ID, says so, and is there after a reload', async ({ page, request }) => {
+  await signIn(page);
+  await expect(signOutButton(page)).toBeVisible();
+  await page.goto(`/quran/${SHORT.surah}#note-1`);
+  const box = page.locator('#reader-note');
+  await box.fill('He is One, and that is enough.', { timeout: SLOW_MS });
+  await page.getByRole('button', { name: copy.surah.reflectionSaveButton, exact: true }).click();
+  const saved = page.getByRole('button', { name: copy.surah.reflectionSavedButton, exact: true });
+  await expect(saved).toBeVisible();
+  await expect(page.locator('#reader-note-status')).toHaveText(copy.surah.reflectionSaveNote);
+  expect((await mockState(request)).notes).toHaveLength(1);
+
+  await page.reload();
+  await expect(box).toHaveValue('He is One, and that is enough.', { timeout: SLOW_MS });
+  await expect(saved).toBeVisible();
+  await box.fill('He is One, and that is enough for me.');
+  await expect(saved).toHaveCount(0);
 });

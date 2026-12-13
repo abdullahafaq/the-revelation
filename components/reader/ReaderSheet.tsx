@@ -529,8 +529,9 @@ const REVEAL_FRAMES = 60;
 
 function Note({ verseKey, t, reveal }: { verseKey: string; t: ReaderCopy; reveal: boolean }) {
   const store = useProgress();
-  const toast = useToast();
   const [text, setText] = useState('');
+  // The words as the journal holds them: the box is saved for as long as it still says the same.
+  const [kept, setKept] = useState('');
   const [load, setLoad] = useState<NoteLoad>('loading');
   // The skeleton is only for the first read; see noteBox.
   const [settledOnce, setSettledOnce] = useState(false);
@@ -551,6 +552,7 @@ function Note({ verseKey, t, reveal }: { verseKey: string; t: ReaderCopy; reveal
     store.getNote(verseKey).then(
       (note) => {
         if (reads.current !== id) return;
+        setKept(note?.text.trim() ?? '');
         if (!typed.current) setText(note?.text ?? '');
         setLoad('ready');
         setSettledOnce(true);
@@ -570,7 +572,11 @@ function Note({ verseKey, t, reveal }: { verseKey: string; t: ReaderCopy; reveal
     };
   }, [readNote]);
 
+  const words = text.trim();
+  const saved = words !== '' && words === kept;
+
   const save = async () => {
+    if (saved || saving) return;
     const issue = noteProblem(text);
     if (issue) {
       setProblem(issue === 'empty' ? s.reflectionEmpty : s.reflectionTooShort);
@@ -579,11 +585,11 @@ function Note({ verseKey, t, reveal }: { verseKey: string; t: ReaderCopy; reveal
     setProblem(null);
     setSaving(true);
     try {
-      await store.saveNote(verseKey, text.trim());
-      toast({ message: t.toasts.savedToJournal });
+      await store.saveNote(verseKey, words);
+      setKept(words);
     } catch {
       // Not saved: the text stays in the box, so the reader can try again.
-      setProblem(t.common.errorTitle);
+      setProblem(s.reflectionSaveFailed);
     } finally {
       setSaving(false);
     }
@@ -643,10 +649,10 @@ function Note({ verseKey, t, reveal }: { verseKey: string; t: ReaderCopy; reveal
       <div className={styles.saveRow}>
         <span
           id="reader-note-status"
-          className={message ? styles.saveProblem : styles.saveNote}
+          className={message || saved ? styles.saveProblem : styles.saveNote}
           aria-live="polite"
         >
-          {message ?? s.reflectionSaveNote}
+          {message ?? (saved ? s.reflectionSaveNote : s.reflectionPrivate)}
         </span>
         {failed ? (
           <Button variant="primary" size="sm" onClick={readNote}>
@@ -659,8 +665,10 @@ function Note({ verseKey, t, reveal }: { verseKey: string; t: ReaderCopy; reveal
             onClick={() => void save()}
             loading={saving}
             disabled={load !== 'ready'}
+            icon={saved ? <Icon name="check" size={15} /> : undefined}
+            className={saved ? `${styles.save} ${styles.saved}` : styles.save}
           >
-            {s.reflectionSaveButton}
+            {saved ? s.reflectionSavedButton : s.reflectionSaveButton}
           </Button>
         )}
       </div>

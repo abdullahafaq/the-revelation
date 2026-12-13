@@ -32,6 +32,8 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 - **Last story details.** Ar-Rum explains its place in the order, Al-Mutaffifin is set in Madinah, An-Nasr is dated around 632 as the last surah revealed, and Al-Falaq and Al-'Adiyat no longer repeat their heading.
 - **Clearer story slides (D-155).** A shared source is named once, "No single occasion" isn't said twice, quoted ayahs drop the mushaf's page signs (۞ ۩), and the small text is easier to read.
 - **One clear next step on Today (D-160).** When you stopped inside today's reading, its button now continues from that ayah and the second Continue card is gone. "Revise today" moved to the top with a "Not today" button, "Somewhere new" moved up under the reading, and a reader with no goal sees "Pick your pace". "Delete this device's data" now clears your Recite practice history and mushaf page and background too.
+- **Reflections save to Quran ID again (D-164).** Quran Foundation had started refusing the request that loads a note, so signed-in readers could neither read nor save one. Save now turns gold and says "Saved", and the box no longer says so before anything is saved.
+- **The side panel stays out of the way (D-164).** On a computer it is now a card below the menu, so it never covers your profile, and the verses stay near the middle of the page while it is open.
 
 ## [1.0.0] - 2026-12-11 · Recite, Across the 23 years, and a site ready to submit
 
