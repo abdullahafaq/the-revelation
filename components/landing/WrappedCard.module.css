@@ -5,8 +5,16 @@
 .stage {
   display: flex;
   flex: 1;
-  align-items: flex-end;
-  justify-content: center;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.example {
+  color: color-mix(in srgb, var(--on-dark) 76%, transparent);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
 }
 
 .phone {

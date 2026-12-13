@@ -5,9 +5,11 @@ interface ErrorStateProps {
   body: string;
   retryLabel?: string;
   onRetry?(): void;
+  /** A quiet link under the button, for a page's own error. */
+  report?: { href: string; label: string };
 }
 
-export function ErrorState({ title, body, retryLabel, onRetry }: ErrorStateProps) {
+export function ErrorState({ title, body, retryLabel, onRetry, report }: ErrorStateProps) {
   return (
     <div className={styles.card} role="alert">
       <span className={styles.rule} aria-hidden="true" />
@@ -17,6 +19,11 @@ export function ErrorState({ title, body, retryLabel, onRetry }: ErrorStateProps
         <button type="button" className={styles.retry} onClick={onRetry}>
           {retryLabel}
         </button>
+      ) : null}
+      {report ? (
+        <a href={report.href} className={styles.report}>
+          {report.label}
+        </a>
       ) : null}
     </div>
   );

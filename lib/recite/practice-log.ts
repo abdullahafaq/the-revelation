@@ -21,6 +21,10 @@ const practiceLogSchema = z.record(z.string(), surahPracticeSchema);
 type SurahPracticeRecord = z.infer<typeof surahPracticeSchema>;
 export type PracticeLog = Record<number, SurahPracticeRecord>;
 
+/** What "often" means for the Revise card: this many slips on one ayah within this many days. */
+export const SLIP_MIN_COUNT = 2;
+export const SLIP_DAYS = 30;
+
 const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -96,7 +100,11 @@ export function recordPracticeRun(
  */
 export function frequentSlips(
   log: PracticeLog,
-  { minCount = 2, days = 30, nowMs = Date.now() }: { minCount?: number; days?: number; nowMs?: number } = {},
+  {
+    minCount = SLIP_MIN_COUNT,
+    days = SLIP_DAYS,
+    nowMs = Date.now(),
+  }: { minCount?: number; days?: number; nowMs?: number } = {},
 ): Map<string, number> {
   const cutoff = nowMs - days * DAY_MS;
   const counts = new Map<string, number>();

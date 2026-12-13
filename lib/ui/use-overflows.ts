@@ -19,14 +19,24 @@ export function useOverflows(ref: RefObject<HTMLElement | null>): boolean {
   return overflows;
 }
 
-/** True while more than `threshold` px of scrollable content sits below the visible fold. */
-export function useScrollMore(ref: RefObject<HTMLElement | null>, threshold = 24): boolean {
+/** True while more than `threshold` px of scrollable content sits past the visible edge: below it, or to its right for `x`. */
+export function useScrollMore(
+  ref: RefObject<HTMLElement | null>,
+  threshold = 24,
+  axis: 'x' | 'y' = 'y',
+): boolean {
   const [more, setMore] = useState(false);
 
   useEffect(() => {
     const box = ref.current;
     if (!box) return;
-    const check = () => setMore(box.scrollHeight - box.scrollTop - box.clientHeight > threshold);
+    const check = () => {
+      const left =
+        axis === 'x'
+          ? box.scrollWidth - box.scrollLeft - box.clientWidth
+          : box.scrollHeight - box.scrollTop - box.clientHeight;
+      setMore(left > threshold);
+    };
     check();
     box.addEventListener('scroll', check, { passive: true });
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
@@ -36,7 +46,7 @@ export function useScrollMore(ref: RefObject<HTMLElement | null>, threshold = 24
       box.removeEventListener('scroll', check);
       observer?.disconnect();
     };
-  }, [ref, threshold]);
+  }, [ref, threshold, axis]);
 
   return more;
 }

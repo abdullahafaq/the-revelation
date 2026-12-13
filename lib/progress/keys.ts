@@ -12,4 +12,6 @@ export const PROGRESS_KEYS = {
   juz: 'rv:v1:juz',
   moments: 'rv:v1:moments',
   surahPositions: 'rv:v1:positions',
+  /** The local day "Not today" was pressed on Today's Revise card. */
+  reviseHidden: 'rv:v1:revisehidden',
 } as const;

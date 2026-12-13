@@ -2,6 +2,12 @@
 
 import { PageError } from '@/components/layout/PageError';
 
-export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  return <PageError onRetry={reset} />;
+export default function ErrorPage({
+  error,
+  retry,
+}: {
+  error: Error & { digest?: string };
+  retry: () => void;
+}) {
+  return <PageError error={error} onRetry={retry} />;
 }

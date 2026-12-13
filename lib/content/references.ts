@@ -307,11 +307,6 @@ function checkLanding(content: ContentBundle, { error, image, verse }: Reporters
     image(file, slide.image);
     label(slide.line);
   }
-  for (const stat of landing.stats) label(stat.label);
-  for (const stop of landing.years) image(file, stop.image);
-  const years = landing.years.map((stop) => stop.year);
-  if (years.some((year, i) => i > 0 && year <= (years[i - 1] ?? 0)))
-    error(file, 'years must go up, stop by stop');
   if (landing.ramadan.tonight > landing.ramadan.nights) error(file, 'ramadan.tonight is past the last night');
 }
 

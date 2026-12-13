@@ -11,7 +11,7 @@ const STAR_COUNT = 80;
 
 /** The hero's data, and the LCP preload for the still painting. */
 export function Hero({ nextId }: { nextId: string }) {
-  const { hero } = getLanding();
+  const { hero, links } = getLanding();
   const still = getImage(hero.still);
   const word = getImage(hero.word);
   const bismillah = getImage(hero.bismillah);
@@ -29,6 +29,8 @@ export function Hero({ nextId }: { nextId: string }) {
       word={{ src: word.src, width: word.width, height: word.height, alt: word.alt }}
       bismillah={{ src: bismillah.src, width: bismillah.width, height: bismillah.height, alt: bismillah.alt }}
       title={copy('landing.heroTitle')}
+      pitch={copy('landing.heroPitch')}
+      begin={{ label: copy('landing.beginReadingButton'), href: links.beginReading }}
       stars={makeStars(STAR_COUNT, STAR_SEED)}
       labels={{
         scrollCue: copy('landing.scrollCueAria'),

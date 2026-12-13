@@ -329,6 +329,18 @@ export const imagesSchema = z.record(imageKey, imageSchema);
 
 export const copySchema = z.record(z.string(), z.record(z.string(), text));
 
+/** The error pages' own small copy file (lib/content/errors.ts). */
+export const errorsSchema = z.strictObject({
+  siteName: text,
+  report: z.strictObject({
+    label: text,
+    to: z.string().startsWith('mailto:'),
+    subject: text,
+    body: text,
+  }),
+  site: z.strictObject({ title: text, body: text, retry: text, home: text }),
+});
+
 const shortcutItemSchema = z.strictObject({
   keys: z.array(text).min(1),
   labelKey: z.string().regex(/^[a-z][a-zA-Z0-9]*$/, 'a key under "shortcuts" in copy/en.json'),
@@ -428,22 +440,6 @@ export const landingSchema = z.strictObject({
   /** Feeling slugs, in chip order; each card shows the feeling's first ayah. */
   feelings: z.array(id).min(1).max(6),
   wrapped: z.array(z.strictObject({ value: text, line: copyKey, image: imageKey })).length(3),
-  /** The 23 years: five stops, in order, each over one painting. */
-  years: z
-    .array(
-      z.strictObject({
-        year: z.int().min(600).max(640),
-        title: text,
-        place: text,
-        text,
-        image: imageKey,
-        position: objectPosition,
-        mobilePosition: objectPosition,
-        side: z.enum(['left', 'right']),
-      }),
-    )
-    .length(5),
-  stats: z.array(z.strictObject({ value: z.int().nonnegative(), label: copyKey })).length(4),
   everyDay: z.strictObject({ surah: surahNumber, minutes: z.int().positive() }),
   ramadan: z.strictObject({ nights: z.int().positive(), tonight: z.int().positive() }),
   iphone: z.strictObject({ image: imageKey }),

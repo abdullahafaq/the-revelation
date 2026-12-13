@@ -12,12 +12,10 @@ interface ReadingCardProps {
   /** Spans both rows beside Continue and Journey; one row when there is no Continue card. */
   tall: boolean;
   storyLabel: string;
-  startLabel: string;
-  changeGoalLabel: string;
 }
 
 /** Today's reading (board §2, the tall bento card). `null` while progress loads: same shape, no text. */
-export function ReadingCard({ view, tall, storyLabel, startLabel, changeGoalLabel }: ReadingCardProps) {
+export function ReadingCard({ view, tall, storyLabel }: ReadingCardProps) {
   return (
     <TodayCard
       labelledBy={view ? 'rd-h' : undefined}
@@ -59,11 +57,11 @@ export function ReadingCard({ view, tall, storyLabel, startLabel, changeGoalLabe
       <div className={styles.actions}>
         {view ? (
           <>
-            <Button href={view.startHref} iconEnd={<Icon name="arrow" size={16} />}>
-              {startLabel}
+            <Button href={view.start.href} iconEnd={<Icon name="arrow" size={16} />}>
+              {view.start.label}
             </Button>
             <Button variant="link" href={profileHref('goal')} className={styles.changeGoal}>
-              {changeGoalLabel}
+              {view.goalLink}
             </Button>
           </>
         ) : (

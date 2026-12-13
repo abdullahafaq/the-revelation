@@ -1,4 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { ACCOUNT_SEEN_KEY } from '../account/seen.ts';
+import { CONSENT_KEY } from '../consent/consent.ts';
+import { MUSHAF_BACKDROP_KEY } from '../recite/mushaf-backdrop.ts';
+import { MUSHAF_LAST_PAGE_KEY } from '../recite/mushaf-page-store.ts';
+import { PRACTICE_LOG_KEY } from '../recite/practice-log.ts';
 import { PROGRESS_KEYS } from './keys.ts';
 import {
   clearDeviceProgress,
@@ -7,6 +12,7 @@ import {
   forgetDevice,
   PREF_LIMITS,
 } from './local-store.ts';
+import { SYNC_OFFERED_PREFIX } from './sync.ts';
 import type { ReaderTheme } from './types.ts';
 
 class FakeStorage implements Storage {
@@ -382,6 +388,15 @@ describe('clearDeviceProgress', () => {
     storage.setItem('rv:v1:account:seen', '1');
     clearDeviceProgress(storage);
     expect([...storage.data.keys()].sort()).toEqual(['rv:v1:account:seen', 'rv:v1:sync:x']);
+  });
+
+  it("removes Recite's history and mushaf choices, and keeps sync, account and consent", () => {
+    const storage = new FakeStorage();
+    const kept = [`${SYNC_OFFERED_PREFIX}x`, ACCOUNT_SEEN_KEY, CONSENT_KEY];
+    for (const key of [PRACTICE_LOG_KEY, MUSHAF_LAST_PAGE_KEY, MUSHAF_BACKDROP_KEY, ...kept])
+      storage.setItem(key, '1');
+    clearDeviceProgress(storage);
+    expect([...storage.data.keys()]).toEqual(kept);
   });
 
   it('does nothing without storage', () => {

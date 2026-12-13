@@ -191,6 +191,52 @@ test.describe('Today', () => {
     }
   });
 
+  test('inside the reading for today, one button continues it and there is no Continue card', async ({
+    page,
+  }) => {
+    await seed(page, {
+      'rv:v1:read': { 1: '2026-12-08T10:00:00.000Z' },
+      'rv:v1:session': { surah: 2, ayah: 40, at: '2026-12-08T10:00:00.000Z' },
+    });
+    await page.goto('/today');
+    const card = page.locator('section[aria-labelledby="rd-h"]');
+    await expect(card.getByRole('link', { name: /^Continue from .+ 40$/ })).toHaveAttribute(
+      'href',
+      '/quran/2#ayah-40',
+    );
+    await expect(card.getByRole('link', { name: 'Pick your pace' })).toHaveAttribute('href', '/profile#goal');
+    await expect(page.locator('section[aria-labelledby="cr-h"]')).toHaveCount(0);
+  });
+
+  test('Revise today sits above the reading from the first paint, and "Not today" hides it for the day', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: at('2026-12-08T20:30:00') });
+    const slip = { key: '112:3', at: '2026-12-08T10:00:00.000Z' };
+    await seed(page, {
+      'rv:v1:recite-practice-log': {
+        112: { runs: 2, lastRunAt: slip.at, lastCleanAt: null, slips: [slip, slip] },
+      },
+    });
+    await page.goto('/today');
+    const revise = page.getByRole('region', { name: 'Revise today' });
+    const reading = page.locator('section[aria-labelledby="rd-h"]');
+    await expect(reading).toBeVisible();
+    const top = async (box: typeof revise) => (await box.boundingBox())?.y ?? Number.NaN;
+    expect(await top(revise)).toBeLessThan(await top(reading));
+    await axe(page);
+    const dismiss = revise.getByRole('button', { name: 'Not today' });
+    expect((await dismiss.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await dismiss.click();
+    await expect(revise).toHaveCount(0);
+    await page.reload();
+    await expect(reading).toBeVisible();
+    await expect(revise).toHaveCount(0);
+    await page.clock.setSystemTime(at('2026-12-09T08:00:00'));
+    await page.reload();
+    await expect(revise).toBeVisible();
+  });
+
   test('a very long note is clamped and nothing overflows sideways', async ({ page }) => {
     await seed(page, {
       'rv:v1:notes': {

@@ -1,0 +1,15 @@
+{
+  "siteName": "The Revelation",
+  "report": {
+    "label": "Report this problem",
+    "to": "mailto:report@quranrevelation.org",
+    "subject": "Report: a page didn't load",
+    "body": "What were you doing when it happened:\n\nPage: {url}\nError code: {digest}"
+  },
+  "site": {
+    "title": "Something went wrong",
+    "body": "The site couldn't load just now. Please try again in a moment.",
+    "retry": "Try again",
+    "home": "Go home"
+  }
+}
