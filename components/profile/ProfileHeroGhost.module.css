@@ -1,7 +1,3 @@
-.kicker {
-  height: var(--text-md);
-}
-
 .name {
   width: var(--profile-skeleton-name-w);
   height: var(--profile-name);

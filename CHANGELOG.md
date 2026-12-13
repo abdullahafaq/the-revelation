@@ -14,6 +14,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Fixed
 
+- **Profile on phones and calmer error pages.** All four Profile tabs fit on a phone, the chapter line above the name is gone, a crash of the whole site shows a branded page, and error pages have a "Report this problem" link.
 - **Removing a bookmark on Quran ID (D-158).** Removing a bookmark now detaches it from Favorites and every folder before deleting it, so removed bookmarks stay gone instead of reappearing.
 - **Readable folder buttons and unclipped heatmap tooltips.** The folder Create button now uses dark ink on gold when active and muted ink on chip grey when disabled; the heatmap tooltip flips below the top two rows and stays inside the scroller near the edges.
 - **Text contrast on bright paintings (D-158).** Strengthened scoped shades, soft veils and text shadows on surah heroes, Across, Questions, Recite's start screen, Ambient mode, Journey labels and mobile chapter headers, and Story mode labels without altering night scenes.

@@ -1,4 +1,4 @@
-/* Profile board, hero: the badge, then the kicker / name / line stack, and the sign button on the
+/* Profile board, hero: the badge, then the name / line stack, and the sign button on the
    right, all standing on the painting's lower edge. */
 
 .row {
@@ -21,14 +21,6 @@
   gap: var(--space-1-5);
   /* The board's 200 px, but never wider than the row (a phone zoomed to 200 % is narrower). */
   min-width: min(var(--profile-hero-text-min), 100%);
-}
-
-.kicker {
-  min-height: calc(var(--text-md) * 1.5);
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-medium);
-  color: var(--on-art-2);
 }
 
 .name {

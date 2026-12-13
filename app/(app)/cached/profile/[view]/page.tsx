@@ -81,8 +81,6 @@ export default async function Page({ params }: Props) {
             copy={{
               guestName: profile.guestName,
               badgeAria: profile.badgeAria,
-              bannerKickerInChapter: profile.bannerKickerInChapter,
-              bannerKickerComplete: profile.bannerKickerComplete,
               signedInLine: profile.signedInLine,
               signedOutLine: profile.signedOutLine,
               signInButton: profile.signInButton,
@@ -91,7 +89,6 @@ export default async function Page({ params }: Props) {
             signOutCopy={{ toastSignedOut: account.toastSignedOut, signOutFailed: account.signOutFailed }}
             signInHref={signInHref}
             quranIdArt={buttonArt('brand.quran-id-button-dark')}
-            chapters={chapters}
           />
         </PaintedHero>
       }

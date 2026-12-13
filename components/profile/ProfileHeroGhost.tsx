@@ -10,7 +10,6 @@ export function ProfileHeroGhost() {
   return (
     <>
       <div className={hero.text} aria-hidden="true">
-        <Skeleton shape="text" width="16ch" className={styles.kicker} />
         <Skeleton shape="text" className={styles.name} />
         <Skeleton shape="text" className={styles.line} />
       </div>

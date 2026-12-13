@@ -1,5 +1,5 @@
 /* Profile board, tabs: a frosted segmented control that sticks under the nav; on a phone, a row of
-   chips that scrolls sideways. 44 px tall, taller than the board's 38, for the touch target. */
+   chips across the full width. 44 px tall, taller than the board's 38, for the touch target. */
 
 .sentinel {
   height: 0;
@@ -89,15 +89,26 @@
 @media (max-width: 743px) {
   .list {
     display: flex;
+    gap: var(--space-1);
     background: transparent;
     box-shadow: none;
   }
 
+  /* Each chip is as wide as its label, then they share what is left. They never shrink, so a reader's
+     larger text scrolls sideways instead of being cut. */
   .tab {
+    flex: 1 0 auto;
+    padding: 0 var(--space-1);
     background: var(--chip);
   }
 
   .tab[aria-selected="true"] {
     background: var(--ivory-50);
+  }
+}
+
+@media (max-width: 359px) {
+  .tab {
+    font-size: var(--text-sm);
   }
 }
