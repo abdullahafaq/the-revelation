@@ -1,0 +1,62 @@
+.filters {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 743px) {
+  /* Full bleed. The row's own padding leaves room for the chips' 44px tap area and focus ring,
+     which the scroller would clip; the negative margin gives that room back to the layout. */
+  .filters {
+    --chip-room: var(--space-1-5);
+    --chip-fade: var(--space-5);
+    --chip-pad: var(--space-3-5);
+    margin: calc(-1 * var(--chip-room)) calc(-1 * var(--gutter));
+  }
+
+  .scroller {
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* A chip reached by keyboard stops clear of the fade. */
+    scroll-padding-inline: var(--gutter) calc(var(--chip-fade) + var(--chip-room));
+  }
+
+  .scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scroller[data-more] {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--chip-fade)), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 calc(100% - var(--chip-fade)), transparent 100%);
+  }
+
+  .chips {
+    flex-wrap: nowrap;
+    gap: var(--space-1-5);
+    box-sizing: border-box;
+    width: max-content;
+    padding: var(--chip-room) var(--gutter);
+  }
+
+  /* The row now sits on the painting, so the outlined pills need a ground of their own. */
+  .chips > button {
+    flex: none;
+    padding: 0 var(--chip-pad);
+    background: var(--glass-ivory-hi);
+  }
+}
+
+/* The padding follows the screen so the edge cuts through the fifth chip ("Read") on 360 to 390px phones,
+   never a gap: 253px is the row up to that cut without the nine paddings before it. */
+@media (min-width: 340px) and (max-width: 743px) {
+  .filters {
+    --chip-pad: clamp(var(--space-3), (100vw - 253px) / 9, var(--space-4));
+  }
+}

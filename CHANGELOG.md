@@ -10,6 +10,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Changed
 
+- **A shorter top on the Quran list for phones.** The search bar sits just under the title, the filters are one row that scrolls sideways, and the count shows only when you search or filter, so the first surah is on screen sooner.
 - **New iPhone pictures on the landing page (D-156).** They show the planned iOS design, with its own tab bar, instead of the website in a phone frame.
 
 ### Fixed
