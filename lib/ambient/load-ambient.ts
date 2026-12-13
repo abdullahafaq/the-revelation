@@ -1,5 +1,6 @@
 import 'server-only';
 import { getAmbientContent, getSurahSeconds } from '../content/ambient.ts';
+import { getImage } from '../content/images.ts';
 import { getChapters as getJourneyChapters } from '../content/journey.ts';
 import { getRevelationOrder } from '../content/revelation-order.ts';
 import { getSite } from '../content/site.ts';
@@ -7,7 +8,13 @@ import { getSurahStories } from '../content/surahs.ts';
 import { getChapters } from '../qf/content.ts';
 import { ambientScenes, toReaderImage } from '../reader/ambient-scenes.ts';
 import { getShownReciters } from '../reader/load-reciters.ts';
-import type { AmbientPageData } from './types.ts';
+import type { AmbientPageData, CardPainting } from './types.ts';
+
+/** A painting's small version; the content check makes sure there is one. */
+function cardPainting(key: string): CardPainting {
+  const image = getImage(key);
+  return { src: image.card ?? image.src, focal: image.focal ?? null };
+}
 
 /** Everything /ambient draws; a failure at Quran Foundation throws, and the page's error state answers it. */
 export async function loadAmbientPage(): Promise<AmbientPageData> {
@@ -42,8 +49,9 @@ export async function loadAmbientPage(): Promise<AmbientPageData> {
       image: keys.indexOf(paintingOf(c.number)),
     })),
     images: keys.map(toReaderImage),
+    cards: keys.map(cardPainting),
     suggested,
-    shelves,
+    shelves: shelves.map(({ image, ...shelf }) => ({ ...shelf, painting: cardPainting(image) })),
     revelationOrder: order,
     reciters,
     defaultReciterId: quran.defaultReciterId,

@@ -41,7 +41,7 @@
 }
 
 .card {
-  height: 132px;
+  height: var(--ambient-set-h);
   border-radius: var(--radius-md);
 }
 

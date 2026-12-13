@@ -287,6 +287,8 @@ const imageSchema = z.strictObject({
   src: z.string().startsWith('/images/'),
   /** The 9:16 version of a 16:9 scene, for narrow screens. */
   portrait: z.string().startsWith('/images/').optional(),
+  /** A 900px wide version of a 16:9 scene, for small cards. */
+  card: z.string().startsWith('/images/').optional(),
   width: z.int().positive(),
   height: z.int().positive(),
   /** The colour at the top of a painting, shown behind it until it loads so hero text stays readable. */
@@ -521,7 +523,7 @@ export const ambientSchema = z.strictObject({
   /** The surah offered to someone who has not listened here yet. */
   suggested: surahNumber,
   shelves: z
-    .array(z.strictObject({ id, title: text, surahs: z.array(surahNumber).min(1).max(8) }))
+    .array(z.strictObject({ id, title: text, image: imageKey, surahs: z.array(surahNumber).min(1).max(8) }))
     .min(1)
     .max(3),
 });
