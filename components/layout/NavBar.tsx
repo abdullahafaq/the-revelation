@@ -242,7 +242,7 @@ export function NavBar({
                       className={styles.explorePanel}
                       onKeyDown={handleMenuKeyDown}
                     >
-                      <div className={styles.exploreScroll}>
+                      <div className={styles.exploreColumns}>
                         {menuGroups.map((group) => (
                           <div key={group.id} className={styles.exploreGroup}>
                             <p id={`${exploreMenuId}-${group.id}`} className={styles.exploreKicker}>
@@ -260,7 +260,7 @@ export function NavBar({
                                     aria-current={pathname === entry.href ? 'page' : undefined}
                                     onClick={() => closeExplore(false)}
                                   >
-                                    <Icon name={entry.icon} size={22} className={styles.exploreIcon} />
+                                    <Icon name={entry.icon} size={21} className={styles.exploreIcon} />
                                     <span className={styles.exploreText}>
                                       <span className={styles.exploreTitle}>{entry.title}</span>
                                       <span className={styles.exploreMeta}>{entry.meta}</span>

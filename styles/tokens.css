@@ -1374,6 +1374,7 @@
   --nav-h-scrolled: 54px;
   --nav-top: 16px;
   --nav-pad: var(--space-3-5);
+  --nav-tab-h: 40px;
   --nav-top-scrolled: 10px;
   --nav-reserve: 96px;
   /* The site's name centred in the phone bar: the Logo wordmark's size beside a 36 px mark. */
@@ -1454,9 +1455,9 @@
   --discover-go: 36px;
   --discover-go-bg: rgb(245 239 228 / 0.1);
   --discover-go-edge: inset 0 0 0 1px rgb(245 239 228 / 0.24);
-  --discover-menu-w: 460px;
-  --discover-menu-label-w: 156px;
-  --discover-menu-row: 56px;
+  --discover-menu-w: 820px;
+  --discover-menu-row: 58px;
+  --discover-menu-gap: var(--space-2);
 
   /* Ambient mode: full-screen calm player over the surah's painting or a dark plain surface. */
   --z-ambient: 60;
