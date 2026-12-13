@@ -226,6 +226,9 @@ describe('notes', () => {
       id: 'n-1',
       note: { key: '2:255', text: 'x<y', updatedAt: '2023-01-22T07:28:13.023Z' },
     });
+    // QF refuses the read (422) when the verse is sent as a query parameter as well.
+    expect(sent[0]?.url.pathname).toBe('/auth/v1/notes/by-verse/2:255');
+    expect(sent[0]?.url.search).toBe('');
   });
 
   it('is null when no note covers exactly that verse', async () => {
