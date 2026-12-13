@@ -189,7 +189,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
           description: 'Desc.',
         },
       ],
-      categories: [{ id: 'heart', title: 'Heart', items: ['feelings'] }],
+      categories: [{ id: 'heart', title: 'Heart', lead: 'l', items: ['feelings'] }],
     },
     theyAsk: {
       questions: [
@@ -380,7 +380,7 @@ describe('checkReferences', () => {
     const [card] = content.explore.cards;
     if (!card) throw new Error('the fixture needs a Discover card');
     content.explore.cards.push({ ...card, id: 'loose' });
-    content.explore.categories.push({ id: 'study', title: 'Study', items: [card.id, 'gone'] });
+    content.explore.categories.push({ id: 'study', title: 'Study', lead: 'l', items: [card.id, 'gone'] });
     const found = messages(content);
     expect(found).toContain('card "loose" is in no category');
     expect(found).toContain(`card "${card.id}" is in the categories more than once`);

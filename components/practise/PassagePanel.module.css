@@ -83,7 +83,7 @@
   margin-top: var(--space-4);
 }
 
-.options {
+.right .options {
   margin-top: var(--space-5-5);
   line-height: 1.5;
 }
@@ -162,7 +162,7 @@
     align-items: center;
   }
 
-  .options {
+  .right .options {
     margin-top: var(--space-4-5);
   }
 

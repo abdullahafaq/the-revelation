@@ -17,6 +17,8 @@ interface PaintedHeroProps {
   shade?: 'deep';
   /** Ambient's Soft focus, lighter: the painting melts out of focus behind the words, with no edge and no oval. */
   soft?: boolean;
+  /** `words` drops the size's minimum height, so the page starts right under the text; the painting keeps its size. */
+  fit?: 'words';
 }
 
 function vars(prefix: string, g: HeroGeometry): Record<string, string> {
@@ -38,6 +40,7 @@ export function PaintedHero({
   pad,
   shade,
   soft = false,
+  fit,
 }: PaintedHeroProps) {
   const image = getImage(imageKey);
   const style = {
@@ -46,7 +49,13 @@ export function PaintedHero({
     ...(image.base ? { '--hero-base': image.base } : {}),
   };
   return (
-    <section className={styles.hero} style={style as CSSProperties} data-pad={pad} data-shade={shade}>
+    <section
+      className={styles.hero}
+      style={style as CSSProperties}
+      data-pad={pad}
+      data-shade={shade}
+      data-fit={fit}
+    >
       <div className={styles.paint} aria-hidden="true">
         <picture className={styles.picture}>
           {image.portrait ? <source media="(max-width: 743px)" srcSet={image.portrait} /> : null}

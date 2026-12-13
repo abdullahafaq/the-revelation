@@ -6,7 +6,7 @@
   gap: var(--space-10);
   box-sizing: border-box;
   max-width: calc(var(--content-max) + 2 * var(--gutter));
-  margin: calc(-1 * var(--duas-overlap)) auto 0;
+  margin: 0 auto;
   padding: 0 var(--gutter) var(--space-10);
 }
 

@@ -558,6 +558,7 @@ const exploreCardSchema = z.strictObject({
 const exploreCategorySchema = z.strictObject({
   id,
   title: text,
+  lead: text,
   items: z.array(id).min(1),
 });
 

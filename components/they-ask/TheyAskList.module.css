@@ -6,7 +6,7 @@
   gap: var(--space-7);
   box-sizing: border-box;
   max-width: calc(var(--reading-max) + 2 * var(--gutter));
-  margin: calc(-1 * var(--space-7)) auto 0;
+  margin: 0 auto;
   padding: 0 var(--gutter) var(--space-12);
 }
 
@@ -315,6 +315,16 @@
   color: var(--gold-500);
 }
 
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.toggle {
+  display: none;
+}
+
 .verses {
   display: flex;
   flex-direction: column;
@@ -466,7 +476,6 @@
 
 @media (max-width: 743px) {
   .body {
-    margin-top: calc(-1 * var(--space-5));
     padding-bottom: var(--space-10);
   }
 
@@ -482,32 +491,73 @@
     padding: var(--space-4);
   }
 
-  /* Sixteen wrapped chips filled a whole phone screen before the first card; one row that scrolls sideways keeps the cards in view. */
+  /* Sixteen full cards ran to some thirty screens, so on phones each is a row that opens when tapped.
+     The rows do the job of the topic chips. */
   .topics {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: var(--space-1) var(--gutter);
-    overflow-x: auto;
-    scroll-padding-inline: var(--gutter);
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-
-  .topics::-webkit-scrollbar {
     display: none;
   }
 
-  .topics .chip {
-    flex: none;
-    scroll-snap-align: start;
+  .list {
+    gap: var(--space-2);
+    /* TheyAskList keeps the opened row in place itself. */
+    overflow-anchor: none;
+  }
+
+  .card[data-current] {
+    border-color: var(--hairline);
+    box-shadow: var(--shadow-card);
+  }
+
+  .card:not([data-open]) {
+    padding: var(--space-3-5) var(--space-5);
+  }
+
+  .card:not([data-open]) :is(.answer, .asker, .place) {
+    display: none;
+  }
+
+  .card:not([data-open]) .question {
+    font-size: var(--text-lg);
+  }
+
+  .cardHeader {
+    position: relative;
+    padding-inline-end: var(--space-8);
+  }
+
+  .toggle {
+    position: absolute;
+    inset: calc(-1 * var(--space-3-5)) calc(-1 * var(--space-5));
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--gold-700);
+    cursor: pointer;
+  }
+
+  .toggle:focus-visible {
+    outline: 2px solid var(--gold-500);
+    outline-offset: -2px;
+  }
+
+  .toggleIcon {
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .card[data-open] .toggleIcon {
+    transform: rotate(180deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .chip,
   .retryButton,
-  .verseBlock {
+  .verseBlock,
+  .toggleIcon {
     transition: none;
   }
 
@@ -522,6 +572,7 @@
 @media (min-width: 1100px) {
   .body {
     column-gap: 0;
+    margin-bottom: var(--space-12);
     padding: 0;
     overflow: clip;
     border: 1px solid var(--hairline);

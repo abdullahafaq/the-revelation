@@ -980,3 +980,21 @@ The hero is short, so both doors show on a laptop and the first one clears a pho
 **Links:** "Practise this page" in Go to (and on the bar from 1280 px) and "Practise from here" on an ayah open Practise's Recite tab with that passage; "Open in the mushaf" under the chosen passage goes back (`/recite/mushaf?ayah=67:3`, whose page comes from QF).
 
 **Why:** the bar was covered by the tab bar's space and its icons had no names. **Revisit when:** the iPhone app has its own mushaf.
+
+### D-172 · 2026-12-13 · Discover's pages: actions in reach, dots you can hit, and one question at a time on phones
+
+**Feelings:** on computers the action row is sticky at the bottom of the screen too. Its backdrop shows only while it is stuck; at rest the row sits under the card as before.
+
+**Duas, By need:** the chips fade at the edge while there is more to scroll, and the row brings the active chip into view.
+
+**Across, Calls:** each dot's invisible tap area is 44 px, cut halfway to every neighbour (`tapArea`), so a tap always picks the nearest dot. Where dots are packed on a phone the areas are still small, so a "Chart | List" switch shows the same marks as 44 px rows. Chart is the default.
+
+**They Ask You, phones:** the 16 questions are rows, one open at a time, the first open. Closed answers stay in the HTML, hidden by CSS. Opening a row puts its id in the address; a link with an id opens that row in place instead of moving it to the top. The topic chips are hidden there, since the rows do their job. Computers are unchanged.
+
+### D-173 · 2026-12-14 · Discover's pages start right under their words
+
+Feelings, Duas, Questions, They Ask You, Across and Discover itself had a fixed minimum height for the painted top, so a short title left a large empty band before the content. `PaintedHero fit="words"` drops that minimum: what follows sits 48 px under the text (32 px on a phone), as on the Quran page, however the text wraps. The painting is sized apart from it and fades a little sooner, so dark text on it still reads. The skeletons share the same padding.
+
+Discover's rows have a larger heading with a line on what they hold (`lead` in `content/explore.json`) and a hairline between rows.
+
+**The footer** adds no margin of its own any more, since each page already ends with its space, and its sunset band is 150 px tall (110 px on a phone). Before, about 400 px stood empty between a page's last words and the footer on a computer.

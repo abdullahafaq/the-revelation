@@ -13,8 +13,8 @@ describe('exploreRows', () => {
       hero: 'scene.a',
       cards: [card('a'), card('b'), card('c', true), card('d', true)],
       categories: [
-        { id: 'one', title: 'One', items: ['b', 'c', 'a'] },
-        { id: 'two', title: 'Two', items: ['d'] },
+        { id: 'one', title: 'One', lead: 'l', items: ['b', 'c', 'a'] },
+        { id: 'two', title: 'Two', lead: 'l', items: ['d'] },
       ],
     });
     expect(rows.map((row) => [row.id, row.cards.map((c) => c.id)])).toEqual([['one', ['b', 'a']]]);

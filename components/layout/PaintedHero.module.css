@@ -42,6 +42,11 @@
   }
 }
 
+/* As tall as its words: what follows sits the same distance under them on every page. */
+.hero[data-fit="words"] {
+  min-height: 0;
+}
+
 .hero[data-shade="deep"] {
   --hero-scrim: var(--hero-scrim-deep);
 }
@@ -63,6 +68,10 @@
     --fade-a: var(--m-fade-a);
     --fade-b: var(--m-fade-b);
     --hero-pad: var(--space-8);
+  }
+
+  .hero[data-fit="words"] {
+    --hero-foot: var(--space-8);
   }
 }
 

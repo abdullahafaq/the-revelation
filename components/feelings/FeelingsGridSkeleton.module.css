@@ -7,9 +7,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  box-sizing: border-box;
-  height: var(--hero-d);
-  padding: calc(var(--nav-reserve) + var(--space-11)) var(--gutter) 0;
+  padding: calc(var(--nav-reserve) + var(--space-11)) var(--gutter) var(--space-10);
 }
 
 .title {
@@ -25,7 +23,7 @@
 .body {
   box-sizing: border-box;
   max-width: calc(var(--content-max) + 2 * var(--gutter));
-  margin: calc(-1 * var(--feel-grid-overlap)) auto 0;
+  margin: 0 auto;
   padding: 0 var(--gutter);
 }
 
@@ -42,7 +40,7 @@
 
 @media (max-width: 743px) {
   .hero {
-    height: var(--hero-m);
     padding-top: calc(var(--nav-reserve) + var(--space-8));
+    padding-bottom: var(--space-8);
   }
 }

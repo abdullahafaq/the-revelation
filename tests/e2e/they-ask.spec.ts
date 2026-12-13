@@ -51,4 +51,30 @@ test.describe('they-ask', () => {
     await expect(tafsirTab).toBeVisible({ timeout: 20_000 });
     await expect(tafsirTab).toHaveAttribute('aria-selected', 'true');
   });
+
+  test('on a phone one question is open at a time, and a link opens its own', async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/they-ask');
+    const cards = page.locator('main article');
+    const toggles = cards.locator('button[aria-controls]');
+    await expect(toggles.first()).toHaveAttribute('aria-expanded', 'true');
+
+    await toggles.nth(3).click();
+    await expect(toggles.nth(3)).toHaveAttribute('aria-expanded', 'true');
+    await expect(cards.locator('button[aria-expanded="true"]')).toHaveCount(1);
+    await expect(cards.nth(3).getByRole('heading')).toBeInViewport();
+    await expect(cards.nth(3).locator('[lang="ar"]').first()).toBeVisible();
+    await expect(cards.first().locator('[lang="ar"]').first()).toBeHidden();
+    await axe(page);
+
+    const linked = theyAsk.questions[8]?.id;
+    await page.goto('/explore');
+    await page.goto(`/they-ask#${linked}`);
+    await expect(page.locator(`article[id="${linked}"] button[aria-controls]`)).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await expect(page.locator(`article[id="${linked}"]`).getByRole('heading')).toBeInViewport();
+  });
 });

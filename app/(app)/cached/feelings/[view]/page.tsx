@@ -33,7 +33,7 @@ export default async function FeelingsPage({ params }: Props) {
   const feelings = buildFeelingSummaries(await getFeelings());
   return (
     <div className={`${styles.page} ${surahNameFont.variable}`}>
-      <PaintedHero imageKey={getSite().heroes.feelings} size="feelings" priority>
+      <PaintedHero imageKey={getSite().heroes.feelings} size="feelings" fit="words" priority>
         <div className={styles.head}>
           <p className={styles.eyebrow}>{copy('feelings.eyebrow')}</p>
           <h1 className={styles.title}>{copy('feelings.heroTitle')}</h1>

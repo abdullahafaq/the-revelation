@@ -4,7 +4,7 @@
   z-index: 1;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-6) var(--gutter) var(--space-12);
+  padding: 0 var(--gutter) var(--space-12);
 }
 
 .bar {
@@ -196,6 +196,7 @@
 
 /* Makkah and Madinah as two soft fields with one gold Hijrah line between them. */
 .track {
+  --lane-step: 20px;
   position: relative;
   background: linear-gradient(
     to right,
@@ -241,7 +242,7 @@
   color: var(--ivory-50);
   cursor: pointer;
   --mark: 16px;
-  transform: translateY(calc(var(--lane, 0) * 20px));
+  transform: translateY(calc(var(--lane, 0) * var(--lane-step)));
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
@@ -253,12 +254,28 @@
   --mark: 28px;
 }
 
-/* A bigger invisible hit area, so every mark is easy to tap. */
+/* A finger-sized invisible area round every mark. Where marks are close, `--tap-area` cuts it halfway
+   to each neighbour. The area alone takes taps, so a tap always picks the nearest mark. */
+.dotBtn {
+  pointer-events: none;
+}
+
 .dotBtn::before {
   position: absolute;
-  inset: -6px;
-  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  width: var(--tap);
+  height: var(--tap);
+  margin: calc(var(--tap) / -2) 0 0 calc(var(--tap) / -2);
+  clip-path: var(--tap-area, circle(50%));
   content: "";
+  pointer-events: auto;
+}
+
+/* The mark grows when pointed at; its tap area does not, or it would reach over its neighbours. */
+.dotBtn:hover::before,
+.dotBtn:focus-visible::before {
+  transform: scale(calc(1 / 1.18));
 }
 
 .dotNum {
@@ -271,12 +288,82 @@
 .dotBtn:hover,
 .dotBtn:focus-visible {
   z-index: 2;
-  transform: translateY(calc(var(--lane, 0) * 20px)) scale(1.18);
+  transform: translateY(calc(var(--lane, 0) * var(--lane-step))) scale(1.18);
 }
 
 .dotBtn:focus-visible {
   outline: 2px solid var(--gold-500);
   outline-offset: 2px;
+}
+
+/* Calls as a list: the same marks as rows, in the order they were revealed. */
+.viewSwitch {
+  margin-top: var(--space-2);
+}
+
+.markList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.markList li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+.markRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.markRow::before {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--row-color);
+  content: "";
+}
+
+@media (hover: hover) {
+  .markRow:hover {
+    background: var(--ivory-100);
+  }
+}
+
+.markRow:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: -2px;
+}
+
+.markName {
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.markPlace,
+.markCount {
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}
+
+.markCount {
+  min-width: 4.5em;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
 }
 
 .keyPicker {
@@ -673,6 +760,7 @@
   }
 
   .track {
+    --lane-step: 16px;
     border-top: 0;
     min-height: 72px;
   }
@@ -704,7 +792,6 @@
   /* Narrow timeline: smaller marks, tighter lanes. */
   .dotBtn {
     --mark: 13px;
-    transform: translateY(calc(var(--lane, 0) * 16px));
   }
 
   .dotBtn[data-size="m"] {
@@ -727,6 +814,7 @@
 
   .themeCard,
   .tile,
+  .markRow,
   .dotBtn {
     transition: none;
   }

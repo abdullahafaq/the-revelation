@@ -115,7 +115,7 @@
   white-space: nowrap;
 }
 
-.device {
+.list .device {
   margin-top: var(--space-4);
   font-size: var(--text-sm);
   text-align: center;
