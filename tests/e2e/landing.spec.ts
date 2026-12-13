@@ -58,6 +58,25 @@ test.describe('landing page', () => {
     await expect(nav.getByRole('link', { name: 'Open the app' })).toHaveCount(0);
   });
 
+  test('a device last seen signed in keeps "Open the app", even when the session has ended', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.addInitScript(() => {
+      const session = { surah: 2, ayah: 255, at: '2026-12-13T10:00:00.000Z' };
+      localStorage.setItem('rv:v1:session', JSON.stringify(session));
+      localStorage.setItem('rv:v1:account:seen', 'in');
+    });
+    await page.goto('/');
+    // This browser has no session, so the answer clears the flag; the link must not change with it.
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('rv:v1:account:seen'))).toBe('out');
+    await page.keyboard.press('Shift');
+    if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+    const nav = page.getByRole('navigation', { name: 'Landing' });
+    await expect(nav.getByRole('link', { name: 'Open the app' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: /2:255/ })).toHaveCount(0);
+  });
+
   test('"How it works" goes to what\'s inside', async ({ page, isMobile }) => {
     await page.goto('/');
     await page.keyboard.press('Shift');
