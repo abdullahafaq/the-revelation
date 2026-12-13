@@ -137,6 +137,12 @@ export function PractisePicker({
   };
 
   const handleSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // A search field spends the first Escape on clearing its text, so the dialog never hears it.
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+      return;
+    }
     if (filtered.length === 0) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
