@@ -6,6 +6,9 @@ import { AccountBadge } from '@/components/account/AccountBadge';
 import { Icon } from '@/components/ui/Icon';
 import { useAccount } from '@/lib/account/AccountProvider';
 import { useWelcomeHref } from '@/lib/onboarding/use-welcome-href';
+import { useSavedPlace } from '@/lib/progress/use-saved-place';
+import { readerHref } from '@/lib/quran/route-params';
+import { fill } from '@/lib/text/template';
 import { HERO_ID, NAV_PHASE, skipOpening, useOpeningPhase } from '@/lib/ui/opening';
 import styles from './LandingNav.module.css';
 
@@ -18,6 +21,8 @@ interface LandingNavProps {
   links: {
     howItWorks: string;
     openApp: { label: string; href: string };
+    /** What "Open the app" becomes on a device with a saved place. Names in mushaf order, empty while QF is down. */
+    resume: { template: string; surahNames: readonly string[] };
     signIn: { label: string; href: string } | null;
     /** Where Sign in points once the reader is signed in: their profile, shown as their initials. */
     profile: { label: string; href: string };
@@ -90,6 +95,16 @@ export function LandingNav({ logo, logoLabel, navLabel, menuLabel, insideId, lin
 
   const signedIn = status === 'signed-in';
   const openAppHref = useWelcomeHref(links.openApp.href);
+  const place = useSavedPlace();
+  const placeName = place ? links.resume.surahNames[place.surah - 1] : undefined;
+  const app = place
+    ? {
+        label: fill(links.resume.template, {
+          place: [placeName, `${place.surah}:${place.ayah}`].filter(Boolean).join(' '),
+        }),
+        href: readerHref(place.surah, place.ayah),
+      }
+    : { label: links.openApp.label, href: openAppHref };
   // Sign-in is an API route that redirects to Quran ID, so a plain link, not client navigation.
   const signInLink = (signIn: { label: string; href: string }, off = false) => (
     <a href={signIn.href} className={styles.link} data-off={off || undefined}>
@@ -130,8 +145,8 @@ export function LandingNav({ logo, logoLabel, navLabel, menuLabel, insideId, lin
           </Link>
         </span>
       )}
-      <Link href={openAppHref} className={styles.link}>
-        {links.openApp.label} <span aria-hidden="true">↗</span>
+      <Link href={app.href} className={styles.link}>
+        {app.label} <span aria-hidden="true">→</span>
       </Link>
     </>
   );

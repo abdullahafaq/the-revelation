@@ -10,6 +10,9 @@
   --word-cy: calc(var(--hero-h) * 0.31);
   --title-gap: 26px;
   --title-size: var(--text-2xl);
+  --pitch-size: var(--text-lg);
+  --begin-gap: var(--space-5);
+  --pitch-measure: 46ch;
   --cue-bottom: 30px;
   --bismillah-w: 190px;
 
@@ -28,8 +31,25 @@
     --word-cy: calc(var(--hero-h) * 0.36);
     --title-gap: 18px;
     --title-size: var(--text-xl);
+    --pitch-size: var(--text-base);
+    --begin-gap: var(--space-4);
     --cue-bottom: 22px;
     --bismillah-w: 150px;
+  }
+}
+
+/* Short screens: the pitch takes one line, and the block sits tighter, clear of the scroll cue. */
+@media (min-width: 744px) and (max-height: 719px) {
+  .hero {
+    --title-gap: 18px;
+    --pitch-measure: 72ch;
+  }
+}
+
+@media (max-width: 743px) and (max-height: 640px) {
+  .hero {
+    --word-cy: calc(var(--hero-h) * 0.31);
+    --title-gap: 12px;
   }
 }
 
@@ -277,6 +297,29 @@
   text-shadow: var(--land-text-shadow);
 }
 
+.pitch {
+  box-sizing: border-box;
+  max-width: calc(var(--pitch-measure) + 2 * var(--gutter));
+  margin-top: var(--space-2);
+  padding: 0 var(--gutter);
+  color: var(--on-dark);
+  font-size: var(--pitch-size);
+  line-height: var(--leading-normal);
+  text-shadow: var(--land-text-shadow);
+  text-wrap: balance;
+}
+
+/* The word block lets clicks through to the painting; the button takes its own back. */
+.begin {
+  margin-top: var(--begin-gap);
+  pointer-events: auto;
+}
+
+/* Scrolled away with the word, the button can't be reached while it can't be seen. */
+.wordBlock[data-gone] .begin {
+  visibility: hidden;
+}
+
 .cue {
   position: absolute;
   right: 0;
@@ -399,11 +442,15 @@
   visibility: visible;
 }
 
-.hero:not([data-phase="5"], [data-phase="9"]) .title {
+.hero:not([data-phase="5"], [data-phase="9"]) :is(.title, .pitch, .begin) {
   opacity: 0;
 }
 
-.hero[data-phase="5"] .title {
+.hero:not([data-phase="5"], [data-phase="9"]) .begin {
+  visibility: hidden;
+}
+
+.hero[data-phase="5"] :is(.title, .pitch, .begin) {
   animation: tag-in 900ms var(--ease-out) both;
 }
 
@@ -449,11 +496,11 @@
     opacity: 0;
   }
 
-  .hero[data-phase][id] :is(.sky, .horizon, .word, .halo, .title, .cue) {
+  .hero[data-phase][id] :is(.sky, .horizon, .word, .halo, .title, .pitch, .begin, .cue) {
     opacity: 1;
   }
 
-  .hero[data-phase][id] .ripple {
+  .hero[data-phase][id] :is(.ripple, .begin) {
     visibility: visible;
   }
 
@@ -467,7 +514,7 @@
     opacity: 0;
   }
 
-  .hero[data-phase][id] :is(.sky, .word, .halo, .title, .cue) {
+  .hero[data-phase][id] :is(.sky, .word, .halo, .title, .pitch, .begin, .cue) {
     opacity: 1;
     animation: none;
   }
@@ -478,6 +525,10 @@
 
   .hero[data-phase][id] .ripple {
     visibility: hidden;
+  }
+
+  .hero[data-phase][id] .begin {
+    visibility: visible;
   }
 
   .pause {

@@ -83,6 +83,7 @@
   text-decoration-color: color-mix(in srgb, var(--on-dark) 40%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 6px;
+  white-space: nowrap;
   transition: text-decoration-color var(--dur-base) ease;
 }
 

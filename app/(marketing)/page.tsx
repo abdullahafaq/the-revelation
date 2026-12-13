@@ -6,7 +6,6 @@ import { Hero } from '@/components/landing/Hero';
 import { Inside } from '@/components/landing/Inside';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 import { LandingNav } from '@/components/landing/LandingNav';
-import { TwentyThreeYears } from '@/components/landing/TwentyThreeYears';
 import { Logo } from '@/components/layout/Logo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { copy, pageCopy } from '@/lib/content/copy';
@@ -16,7 +15,7 @@ import { getLanding } from '@/lib/content/landing';
 import { getRevelationOrder } from '@/lib/content/revelation-order';
 import { buildReportHref, getSite } from '@/lib/content/site';
 import { getSurahStory } from '@/lib/content/surahs';
-import { getChapter, getVerse } from '@/lib/qf/content';
+import { getChapter, getChapters, getVerse } from '@/lib/qf/content';
 import { QfError } from '@/lib/qf/errors';
 import { getChapterMeta } from '@/lib/quran/chapters';
 import { parseVerseKey } from '@/lib/quran/verse-key';
@@ -38,7 +37,6 @@ export const metadata: Metadata = pageMetadata({
 
 const IDS = {
   inside: 'inside',
-  years: 'years',
   allYear: 'all-year',
   trust: 'trust',
   iphone: 'iphone',
@@ -78,13 +76,16 @@ export default async function LandingPage() {
   const feelingsAll = await getFeelings();
   const feelings = landing.feelings.flatMap((slug) => feelingsAll.filter((f) => f.slug === slug));
 
-  const [story, readerVerse, readerChapter, everyDayChapter, feelingVerses] = await Promise.all([
-    getSurahStory(landing.story.surah),
-    sample(getVerse(landing.reader.verse, { translationId })),
-    readerKey ? sample(getChapter(readerKey.surah)) : null,
-    sample(getChapter(landing.everyDay.surah)),
-    Promise.all(feelings.map((f) => sample(getVerse(f.steps[0]?.verses ?? '', { translationId })))),
-  ]);
+  const [story, readerVerse, readerChapter, everyDayChapter, chapterNames, feelingVerses] = await Promise.all(
+    [
+      getSurahStory(landing.story.surah),
+      sample(getVerse(landing.reader.verse, { translationId })),
+      readerKey ? sample(getChapter(readerKey.surah)) : null,
+      sample(getChapter(landing.everyDay.surah)),
+      sample(getChapters()),
+      Promise.all(feelings.map((f) => sample(getVerse(f.steps[0]?.verses ?? '', { translationId })))),
+    ],
+  );
 
   const chapters = getChapterMeta();
   const revelationOrder = getRevelationOrder();
@@ -107,6 +108,10 @@ export default async function LandingPage() {
         links={{
           howItWorks: copy('landing.navHowItWorks'),
           openApp: { label: copy('landing.navOpenApp'), href: landing.links.openApp },
+          resume: {
+            template: copy('landing.navContinue'),
+            surahNames: chapterNames?.map((chapter) => chapter.nameSimple) ?? [],
+          },
           signIn: signInHref ? { label: copy('landing.navSignIn'), href: signInHref } : null,
           profile: { label: pageCopy('nav', 'profile'), href: profileHref },
         }}
@@ -115,18 +120,16 @@ export default async function LandingPage() {
         <Hero nextId={IDS.inside} />
         <Inside
           id={IDS.inside}
-          yearsId={IDS.years}
           copy={{
             eyebrow: copy('landing.insideEyebrow'),
             heading: copy('landing.insideHeading'),
             emphasis: copy('landing.insideHeadingEmphasis'),
             lead: copy('landing.insideLead'),
-            begin: copy('landing.beginReadingButton'),
-            seeHow: copy('landing.seeHowItWorksButton'),
+            walk: copy('landing.walkYearsButton'),
             signInNote: copy('landing.signInNote'),
             signedInNote: copy('account.signedInLine'),
           }}
-          beginHref={landing.links.beginReading}
+          walkHref={landing.links.walkYears}
           signInHref={signInHref}
           story={{
             title: copy('landing.storyCardTitle'),
@@ -210,34 +213,13 @@ export default async function LandingPage() {
           wrapped={{
             title: copy('landing.wrappedCardTitle'),
             line: copy('landing.wrappedCardLine'),
+            example: copy('landing.wrappedExample'),
             slides: landing.wrapped.map((slide) => ({
               value: slide.value,
               line: pageCopy('landing', slide.line, { prayer: slide.value }),
               image: picture(slide.image),
             })),
           }}
-        />
-        <TwentyThreeYears
-          id={IDS.years}
-          heading={copy('landing.yearsEyebrow')}
-          timelineLabel={copy('landing.yearsTimelineAria')}
-          stops={landing.years.map((stop) => ({
-            ...stop,
-            image: picture(stop.image),
-            markLabel: copy('landing.yearsMarkAria', {
-              year: String(stop.year),
-              place: stop.place,
-              title: stop.title,
-            }),
-            markLabelCurrent: copy('landing.yearsMarkAriaCurrent', {
-              year: String(stop.year),
-              place: stop.place,
-              title: stop.title,
-            }),
-          }))}
-          stats={landing.stats.map((stat) => ({ value: stat.value, label: pageCopy('landing', stat.label) }))}
-          statsSummary={copy('landing.statsSummary')}
-          walk={{ label: copy('landing.walkYearsButton'), href: landing.links.walkYears }}
         />
         <AllYear
           id={IDS.allYear}

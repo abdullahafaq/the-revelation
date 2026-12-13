@@ -23,6 +23,11 @@
   gap: var(--space-6);
 }
 
+/* The Revise card is coming: hold its space here too, so the cards don't drop when the page swaps in. */
+:global(html[data-today-revise]) .bento {
+  margin-top: calc(var(--today-revise-min) + var(--space-6));
+}
+
 .reading {
   grid-column: span 7;
   grid-row: span 2;

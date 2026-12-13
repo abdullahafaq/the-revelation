@@ -351,7 +351,6 @@
   --land-wahy-halo: radial-gradient(circle, rgb(255 200 140 / 0.22) 0%, rgb(255 200 140 / 0) 65%);
   --land-wahy-shadow: drop-shadow(0 0 22px rgb(255 214 160 / 0.25));
   --land-text-shadow: 0 1px 10px rgb(5 6 15 / 0.9), 0 2px 28px rgb(5 6 15 / 0.85);
-  --land-caption-shadow: 0 2px 24px rgb(5 6 15 / 0.65);
   /* DESIGN.md §1 (gold only) over the board's blue glow; navy with a breath of gold instead. */
   --land-bento-glow: radial-gradient(
     closest-side,
@@ -376,43 +375,16 @@
   --land-menu-shadow: inset 0 0 0 1px rgb(245 239 228 / 0.12), 0 24px 50px -20px rgb(0 0 0 / 0.8);
   --land-nav-solid: rgb(11 13 30 / 0.72);
   --land-phone-shade: linear-gradient(180deg, rgb(10 11 26 / 0.35), rgb(10 11 26 / 0.8));
-  --land-years-shade-left:
-    radial-gradient(80% 70% at 0% 100%, rgb(8 9 22 / 0.78) 0%, rgb(8 9 22 / 0.35) 45%, rgb(8 9 22 / 0) 75%),
-    linear-gradient(0deg, rgb(8 9 22 / 0.55) 0%, rgb(8 9 22 / 0) 30%);
-  --land-years-shade-right:
-    radial-gradient(80% 70% at 100% 100%, rgb(8 9 22 / 0.78) 0%, rgb(8 9 22 / 0.35) 45%, rgb(8 9 22 / 0) 75%),
-    linear-gradient(0deg, rgb(8 9 22 / 0.55) 0%, rgb(8 9 22 / 0) 30%);
-  --land-years-caption-scrim: linear-gradient(
-    0deg,
-    rgb(8 9 22 / 0.6) 0%,
-    rgb(8 9 22 / 0.35) 35%,
-    rgb(8 9 22 / 0) 60%
-  );
-  --land-years-top: linear-gradient(
+  /* Night into ivory, where What's inside meets the light sections. */
+  --land-dawn-fade: linear-gradient(
     180deg,
     var(--navy-900) 0%,
-    rgb(11 13 30 / 0.85) 30%,
-    rgb(11 13 30 / 0) 100%
-  );
-  --land-dissolve: linear-gradient(
-    180deg,
-    rgb(245 239 228 / 0) 0%,
-    rgb(245 239 228 / 0.75) 45%,
-    var(--ivory-200) 70%
-  );
-  --land-stack-shade: linear-gradient(
-    180deg,
-    var(--navy-900) 0%,
-    rgb(11 13 30 / 0.15) 20%,
-    rgb(11 13 30 / 0.05) 45%,
-    rgb(11 13 30 / 0.8) 85%,
-    var(--navy-900) 100%
-  );
-  --land-stack-fade: linear-gradient(
-    180deg,
-    var(--navy-900) 0%,
-    var(--navy-500) 30%,
-    #b98363 62%,
+    #15162d 14%,
+    var(--navy-500) 28%,
+    #574860 42%,
+    #8f7272 56%,
+    #c3a48f 70%,
+    #e3d2bd 84%,
     var(--ivory-200) 100%
   );
   --land-foot-top: linear-gradient(180deg, var(--navy-900) 0%, rgb(11 13 30 / 0) 100%);
@@ -426,8 +398,6 @@
   --land-light-card: inset 0 0 0 1px rgb(27 26 46 / 0.06), 0 30px 60px -40px rgb(60 40 10 / 0.4);
   --land-navy-card: 0 30px 60px -40px rgb(18 20 43 / 0.8);
   --land-phone: 0 24px 40px -20px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(245 239 228 / 0.14);
-  --land-timeline-glow: 0 0 10px rgb(217 164 65 / 0.7);
-  --land-dot-glow: 0 0 0 6px rgb(226 178 87 / 0.18), 0 0 16px rgb(226 178 87 / 0.7);
   --land-road-shadow: rgb(25 18 10 / 0.45);
   --land-road-sand: rgb(228 208 170 / 0.5);
   --land-road-halo: rgb(255 214 150 / 0.35);
@@ -440,7 +410,6 @@
   --land-ease-thread: cubic-bezier(0.5, 0, 0.2, 1);
   --land-ease-ripple: cubic-bezier(0.2, 0.6, 0.3, 1);
   --z-landing-content: 1;
-  --z-landing-fade: 3;
   --z-landing-nav: 10;
   --z-skip: 30;
   /* Above toasts (50), below ambient (60) (D-130). */
@@ -579,6 +548,7 @@
   --today-story-min: 420px;
   --today-story-pad: 44px;
   --today-season-min: 280px;
+  --today-revise-min: 98px;
   --today-card-pad: 32px;
   --today-section-gap: 64px;
   --today-hero-gap: 64px;
@@ -1809,6 +1779,7 @@
     --today-story-min: 400px;
     --today-story-pad: 24px;
     --today-season-min: 300px;
+    --today-revise-min: 158px;
     --today-card-pad: 24px;
     --today-section-gap: 48px;
     --today-hero-gap: 56px;

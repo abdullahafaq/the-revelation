@@ -1,16 +1,19 @@
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { getToday } from '../content/today.ts';
+import { PROGRESS_KEYS } from '../progress/keys.ts';
+import { PRACTICE_LOG_KEY } from '../recite/practice-log.ts';
 import { todayClock } from './period.ts';
 import { TODAY_PREPAINT_SCRIPT } from './prepaint-script.ts';
 import { parsePreview } from './preview.ts';
 
-function run(path: string, search: string, date: Date) {
+function run(path: string, search: string, date: Date, stored: Record<string, string> = {}) {
   const attributes = new Map<string, string>();
   const RealDate = Date;
   runInNewContext(TODAY_PREPAINT_SCRIPT, {
     location: { pathname: path, search },
     URLSearchParams,
+    localStorage: { getItem: (key: string) => stored[key] ?? null },
     Date: class extends RealDate {
       constructor() {
         super(date.getTime());
@@ -54,5 +57,24 @@ describe('TODAY_PREPAINT_SCRIPT', () => {
     expect(run('/quran', '', new Date()).size).toBe(0);
     expect(run('/today/x', '', new Date()).size).toBe(0);
     expect(run('/today/', '', new Date()).size).toBe(2);
+  });
+
+  it("holds the Revise card's space only when the card will show", () => {
+    const now = new Date(2026, 11, 8, 9);
+    const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000).toISOString();
+    const log = (...slips: { key: string; at: string }[]) => ({
+      [PRACTICE_LOG_KEY]: JSON.stringify({
+        112: { runs: 1, lastRunAt: daysAgo(0), lastCleanAt: null, slips },
+      }),
+    });
+    const held = (stored: Record<string, string>) => run('/today', '', now, stored).has('data-today-revise');
+    const twice = log({ key: '112:3', at: daysAgo(1) }, { key: '112:3', at: daysAgo(2) });
+    expect(held(twice)).toBe(true);
+    expect(held({ ...twice, [PROGRESS_KEYS.reviseHidden]: '2026-12-08' })).toBe(false);
+    expect(held({ ...twice, [PROGRESS_KEYS.reviseHidden]: '2026-12-07' })).toBe(true);
+    expect(held(log({ key: '112:3', at: daysAgo(1) }, { key: '112:2', at: daysAgo(1) }))).toBe(false);
+    expect(held(log({ key: '112:3', at: daysAgo(1) }, { key: '112:3', at: daysAgo(40) }))).toBe(false);
+    expect(held({ [PRACTICE_LOG_KEY]: '{not json' })).toBe(false);
+    expect(held({})).toBe(false);
   });
 });
