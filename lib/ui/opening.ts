@@ -3,22 +3,23 @@
 import { useSyncExternalStore } from 'react';
 
 // The landing opening (decision 20 in the owner's notebook; Landing board): phase changes at
-// these times. The nav appears at 'tagline'; 'done' is the resting state.
+// these times. The nav appears with the thread of light (3), the title, pitch and button at 5; 9 is the
+// resting state.
 export const OPENING_STEPS = [
-  { at: 120, phase: 1 },
-  { at: 700, phase: 2 },
-  { at: 2100, phase: 3 },
-  { at: 2900, phase: 4 },
-  { at: 3700, phase: 5 },
-  { at: 4300, phase: 9 },
+  { at: 60, phase: 1 },
+  { at: 300, phase: 2 },
+  { at: 900, phase: 3 },
+  { at: 1300, phase: 4 },
+  { at: 1600, phase: 5 },
+  { at: 2500, phase: 9 },
 ] as const;
 
 export const OPENING_DONE = 9;
-/** The nav fades in with the tagline. */
-export const NAV_PHASE = 5;
+/** The nav fades in early, before the word, so the way in is never held back. */
+export const NAV_PHASE = 3;
 /** The hero's id; the nav measures it to know when it has scrolled past. */
 export const HERO_ID = 'landing-hero-section';
-/** A repeat visit in the same tab starts at rest. */
+/** In localStorage: the opening plays once per device, and later visits start at rest. */
 export const OPENED_KEY = 'rv-land-opened';
 
 let phase = 0;

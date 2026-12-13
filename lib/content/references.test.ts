@@ -20,17 +20,6 @@ const landing = (): Landing => ({
   reader: { verse: '96:1' },
   feelings: ['sad'],
   wrapped: Array.from({ length: 3 }, () => ({ value: '1', line: 'stat', image: 'scene.a' })),
-  years: [610, 613, 622, 624, 632].map((year) => ({
-    year,
-    title: 't',
-    place: 'p',
-    text: 't',
-    image: 'scene.a',
-    position: '50% 50%',
-    mobilePosition: '50% 50%',
-    side: 'left' as const,
-  })),
-  stats: Array.from({ length: 4 }, () => ({ value: 1, label: 'stat' })),
   everyDay: { surah: 93, minutes: 3 },
   ramadan: { nights: 30, tonight: 12 },
   iphone: { image: 'scene.a' },
@@ -373,12 +362,10 @@ describe('checkReferences', () => {
     const content = bundle();
     content.landing.feelings.push('lost');
     content.landing.wrapped[0] = { value: '1', line: 'missing', image: 'scene.a' };
-    content.landing.years[1] = { ...content.landing.years[1], year: 600 } as Landing['years'][number];
     content.surahs.set(96, surah(96));
     const found = messages(content);
     expect(found).toContain('feeling "lost" has no feelings/lost.json');
     expect(found).toContain('"missing" needs a label at landing.missing in copy/en.json');
-    expect(found).toContain('years must go up, stop by stop');
     expect(found).toContain('story surah 96 needs a "moment" in its surah file');
   });
 
