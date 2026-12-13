@@ -26,10 +26,11 @@
     "explore": "Discover",
     "feelings": "Feelings",
     "duas": "Duas",
-    "they-ask": "They Ask You",
+    "recite": "Recite",
     "sources": "How we source stories",
     "report": "Report an error",
     "privacy": "Privacy and Terms",
+    "features": "All features",
     "backToTop": "Back to top",
     "credit": "Quran text and translation from Quran Foundation · Translation: {translation}{recitation} · Revelation order: Tanzil",
     "fontsCredit": "Quran fonts provided by Quran Foundation",
@@ -1229,6 +1230,14 @@
     "surahDescriptionNoLine": "{era} surah, revealed {ordinal}.",
     "breadcrumbHome": "Home",
     "shareImageAlt": "The Revelation — the gold eight-pointed star with the Arabic calligraphy الوحي, softly haloed over the hills near Makkah at sunrise."
+  },
+  "features": {
+    "metaTitle": "All features",
+    "metaDescription": "Everything you can do on The Revelation, by category, with a link to each: reading, study, listening, reciting, the story of revelation and more.",
+    "eyebrow": "Guide",
+    "title": "All features",
+    "lead": "Everything you can do here, with a link straight to it.",
+    "railAria": "Feature categories"
   },
   "sources": {
     "metaTitle": "How we source stories",

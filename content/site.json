@@ -61,8 +61,8 @@
       "href": "/duas"
     },
     {
-      "id": "they-ask",
-      "href": "/they-ask"
+      "id": "recite",
+      "href": "/recite"
     },
     {
       "id": "sources",
@@ -75,6 +75,10 @@
     {
       "id": "privacy",
       "href": "/privacy"
+    },
+    {
+      "id": "features",
+      "href": "/features"
     }
   ],
   "heroes": {

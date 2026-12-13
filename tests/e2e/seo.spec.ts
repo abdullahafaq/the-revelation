@@ -4,6 +4,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 const copy = JSON.parse(readFileSync(new URL('../../content/copy/en.json', import.meta.url), 'utf8')) as {
   sources: Record<'title', string>;
+  features: Record<'title', string>;
   privacy: Record<'title', string>;
   surah: Record<'storySectionWhen' | 'storySectionWhere' | 'storySectionWhy', string>;
 };
@@ -82,7 +83,7 @@ test('a surah page has its title, canonical, JSON-LD and server-rendered story h
   ).toBeVisible();
 });
 
-test('/sources and /privacy load with one h1, canonical links and no accessibility violations', async ({
+test('/sources, /features and /privacy load with one h1, canonical links and no accessibility violations', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -90,6 +91,11 @@ test('/sources and /privacy load with one h1, canonical links and no accessibili
   await page.goto('/sources');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.sources.title);
   expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(/\/sources$/);
+  await axe(page);
+
+  await page.goto('/features');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.features.title);
+  expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(/\/features$/);
   await axe(page);
 
   await page.goto('/privacy');

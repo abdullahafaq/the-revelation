@@ -48,6 +48,7 @@ export function buildSitemapEntries({
     entry('/recite', 0.8),
     entry('/recite/practise', 0.7),
     entry('/recite/mushaf', 0.7),
+    entry('/features', 0.6),
     entry('/sources', 0.5),
     entry('/privacy', 0.4),
   ];
