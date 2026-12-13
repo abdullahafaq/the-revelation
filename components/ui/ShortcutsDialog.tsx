@@ -17,16 +17,25 @@ interface ShortcutsDialogProps {
  */
 export function ShortcutsDialog({ open, onClose, data }: ShortcutsDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
   const headingId = useId();
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (open && !el.open) {
+      openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       el.showModal();
     } else if (!open && el.open) {
       el.close();
     }
+  }, [open]);
+
+  // Unmounting an open dialog skips the browser's own focus return, so it is done here.
+  useEffect(() => {
+    if (!open) return;
+    const opener = openerRef.current;
+    return () => opener?.focus({ preventScroll: true });
   }, [open]);
 
   if (!open) return null;

@@ -883,6 +883,16 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 
 **Rejected:** painting thumbnails in the menu (every painting is 2000 px wide with no small size, and the owner preferred icons); a single menu column (too tall, and taller with every tool); CSS anchor positioning for the pill (WebKit neither glides it nor updates it reliably). **Revisit when:** Ambient's page is built, or a row passes four cards.
 
+### D-166 · 2026-12-13 · The reader's controls do what they show: a round player that plays, and Aa named Settings
+
+**The round player** showed a pause icon but only opened the full player. It now plays and pauses, with its progress ring, and a separate arrow in the same capsule opens the full player and moves focus to its play button. Both are at least 44 px. It sits above the tab bar, the safe area and clear of the docked panel.
+
+**Aa's order** is Mode (phones only), Word by word, Theme, Arabic size, Translation size, Translation, Reciter: the settings readers look for first show on a 390 × 844 phone without scrolling. Focus still lands on the first setting. Recite's Practise view uses the same panel and order. A quiet "Keyboard shortcuts" link at the bottom opens the reader's dialog; it is hidden where the device has no mouse or trackpad, and left out in Practise, whose host passes no `onShortcuts`.
+
+**The Aa button** is a pill with a light gold tint and hairline, full ink, as tall as the mode switch (`--reader-pill-h`), and says "Settings" from 744 px up. On phones it is the same tint as a round icon. Its accessible name stays "Reading settings". Below 900 px the bar drops its page line so the surah's name keeps its room.
+
+**Rejected:** a solid gold button (the bar sits over the text all the time); a badge or a pulse (the reader stays still). **Revisit when:** the bar gains another control.
+
 ### D-167 · 2026-12-13 · The ambient player in small parts, with progress, repeat, speed, About and gentler sleep
 
 **Decision:** `AmbientPlayer` moves to `components/ambient/`, one small component per part, and its state leaves `Reader` for `useAmbient` (`lib/reader/use-ambient.ts`), which knows nothing of the page that hosts it. It still has its own audio element, and closing it still hands over to the reader's player (D-094).

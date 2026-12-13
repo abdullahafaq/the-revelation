@@ -1383,6 +1383,8 @@
   --tabbar-h: 64px;
   --tabbar-reserve: 92px;
   --reader-bar-h: 56px;
+  --reader-pill-h: 36px;
+  --reader-mini: 56px;
   /* The band the reader bar leaves for the site nav above it (board navBand). */
   --reader-nav-band: 76px;
   --study-panel-w: clamp(360px, 32vw, 440px);
