@@ -10,6 +10,7 @@ import { buildIndexView, type IndexFilters } from '@/lib/quran/index-view';
 import { seasonFor } from '@/lib/season/hijri';
 import { fill } from '@/lib/text/template';
 import { ChapterHeading } from './ChapterHeading';
+import { FilterScroller } from './FilterScroller';
 import { IndexToolbar } from './IndexToolbar';
 import { JuzTile } from './JuzTile';
 import styles from './QuranIndex.module.css';
@@ -132,6 +133,9 @@ export function QuranIndex({ data, t, ordersHref }: QuranIndexProps) {
       : view.total === 1
         ? q.countSurahOne
         : fill(q.countSurahs, { n: view.total });
+  // Phones hide the plain total, which the hero already says; search and filters don't change the juz list.
+  const plainTotal =
+    view.kind === 'juz' ? view.tonight === null : query.trim() === '' && Object.keys(filters).length === 0;
 
   return (
     <div className={`${styles.body} ${surahNameFont.variable}`}>
@@ -147,8 +151,7 @@ export function QuranIndex({ data, t, ordersHref }: QuranIndexProps) {
 
       <div className={styles.filterRow}>
         {view.kind === 'surahs' ? (
-          <fieldset className={styles.chips}>
-            <legend className="visually-hidden">{q.filtersAria}</legend>
+          <FilterScroller label={q.filtersAria}>
             {chips.map((chip) => (
               <Chip
                 key={`${chip.key}-${chip.value}`}
@@ -159,9 +162,9 @@ export function QuranIndex({ data, t, ordersHref }: QuranIndexProps) {
                 {chip.label}
               </Chip>
             ))}
-          </fieldset>
+          </FilterScroller>
         ) : null}
-        <p role="status" className={styles.count}>
+        <p role="status" className={styles.count} data-plain={plainTotal || undefined}>
           {countText}
         </p>
       </div>

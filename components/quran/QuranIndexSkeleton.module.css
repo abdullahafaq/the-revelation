@@ -29,6 +29,11 @@
   height: 64px;
 }
 
+/* Phones only. Under .body so it beats Skeleton's own display and height whatever the stylesheet order. */
+.body .filters {
+  display: none;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -47,7 +52,9 @@
   }
 
   .body {
-    margin-top: calc(-1 * var(--space-11) + var(--space-2));
+    gap: var(--space-3-5);
+    /* As in QuranIndex.module.css, less the one gap its zero-height sentinel takes above the toolbar. */
+    margin-top: calc(var(--text-display) - var(--space-12) - var(--space-11) - var(--space-1-5));
   }
 
   .grid {
@@ -56,8 +63,14 @@
   }
 
   .toolbar {
-    height: 112px;
+    height: 118px;
     border-radius: var(--radius-toolbar);
+  }
+
+  .body .filters {
+    display: block;
+    width: 100%;
+    height: 38px;
   }
 
   .card {

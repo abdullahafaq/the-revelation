@@ -14,6 +14,7 @@ export function QuranIndexSkeleton({ label }: { label: string }) {
       </div>
       <div className={styles.body}>
         <Skeleton shape="pill" className={styles.toolbar} />
+        <Skeleton shape="pill" className={styles.filters} />
         <div className={styles.grid}>
           {Array.from({ length: CARDS }, (_, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: identical placeholders with no identity.
