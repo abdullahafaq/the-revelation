@@ -868,3 +868,15 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 **The docked panel** (1024 px and up) is a card from under the site nav to the bottom of the window, or to the player while one shows, 16 px from the edges, instead of a full-height column. The column covered the nav's Profile button at the top of the page. `--panel-clear` in `Reader.module.css` moves the surah's title and verses left together, only as far as clearing the card takes: 0 px from about 1812 px, 186 px at 1440 (it was 220).
 
 **Rejected:** hiding the panel over the surah's painting (opening it from there would do nothing); letting it grow when the nav slides away (a large panel resizing on every change of scroll direction). **Revisit when:** readers ask to resize or pin the panel.
+
+### D-165 · 2026-12-13 · Explore is now Discover: three labelled rows, and a menu from the same list
+
+**Decision:** the page at `/explore` is called **Discover** everywhere a reader sees its name; the URL, ids and file names stay. `categories` in `content/explore.json` is the one source for the page's rows and the desktop menu: For the heart, For study, For quiet moments. The content check fails if a card is in no category or in two, or if a category names a missing card. Cards share their row's full width however many there are, and all have one height (`--discover-card-h`), so a new card is only a JSON edit. This replaces D-137's Quran / Heart / Practise groups, `grid: false` and the wide Recite card: Recite's door is the mic in the top bar.
+
+**`hidden: true`** keeps a card off the page and the menu. Ambient mode's card ships hidden, because `/ambient` doesn't exist yet: no "Coming soon" and no dead link.
+
+**The menu** is one column of equal rows with the group's name at the left, on solid ivory, with gold line icons and no tiles behind them. Hover is ivory, the current page is gold. Escape from inside the menu now closes it; before, returning focus to the link opened it again.
+
+**Phones:** the page has its own `discover` hero size, so the first heading and two whole cards show above the tab bar at 390 × 844.
+
+**Rejected:** painting thumbnails in the menu (every painting is 2000 px wide with no small size, and the owner preferred icons); three menu columns (uneven groups leave holes). **Revisit when:** Ambient's page is built, or a row passes four cards.
