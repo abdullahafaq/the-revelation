@@ -8,6 +8,8 @@
   --fade: 66.3%;
   position: relative;
   height: var(--intro-h);
+  /* Set by Reader.module.css while the docked panel is open. */
+  padding-right: var(--panel-clear, 0px);
 }
 
 .art {
