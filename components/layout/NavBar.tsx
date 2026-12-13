@@ -6,6 +6,7 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   useCallback,
   useEffect,
@@ -18,6 +19,7 @@ import { useSearch } from '@/components/search/SearchProvider';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { isNavItemActive } from '@/lib/nav/active';
 import styles from './NavBar.module.css';
+import { NavPill } from './NavPill';
 
 export interface NavItem {
   id: string;
@@ -77,6 +79,9 @@ export function NavBar({
   const searchControl = useSearch();
   const [scrolled, setScrolled] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const [hoveredTab, setHoveredTab] = useState<string | null>(null);
+  const [focusedTab, setFocusedTab] = useState<string | null>(null);
+  const [clickedTab, setClickedTab] = useState<string | null>(null);
   const exploreMenuId = useId();
   const exploreWrapRef = useRef<HTMLDivElement>(null);
   const exploreTriggerRef = useRef<HTMLAnchorElement>(null);
@@ -112,10 +117,11 @@ export function NavBar({
     [clearTimers],
   );
 
-  // Close the dropdown on route change.
+  // Close the dropdown on route change, when the clicked link has become the current one.
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname intentionally triggers closing the menu.
   useEffect(() => {
     closeExplore(false);
+    setClickedTab(null);
   }, [pathname, closeExplore]);
 
   useEffect(() => clearTimers, [clearTimers]);
@@ -180,6 +186,26 @@ export function NavBar({
     searchControl.open(event.currentTarget);
   }
 
+  /** Tells the pill where the pointer, the keyboard focus or a click that is still loading is. */
+  function pillProps(id: string) {
+    return {
+      'data-tab': id,
+      onPointerEnter: (event: PointerEvent) => {
+        if (event.pointerType !== 'touch') setHoveredTab(id);
+      },
+      onPointerLeave: () => setHoveredTab(null),
+      onBlur: () => setFocusedTab(null),
+      onClick: (event: MouseEvent) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (id !== currentTab) setClickedTab(id);
+      },
+    };
+  }
+
+  function handleTabFocus(event: FocusEvent<HTMLAnchorElement>, id: string) {
+    if (event.currentTarget.matches(':focus-visible')) setFocusedTab(id);
+  }
+
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 8);
     update();
@@ -188,6 +214,8 @@ export function NavBar({
   }, []);
 
   const tabs = items.filter((item) => item.id !== PROFILE_ID);
+  const currentTab = tabs.find((item) => isNavItemActive(pathname, item))?.id ?? null;
+  const pillTab = exploreOpen ? EXPLORE_ID : (hoveredTab ?? focusedTab ?? clickedTab ?? currentTab);
   const tabbarItems = items;
   const profile = items.find((item) => item.id === PROFILE_ID);
   const reciteActive = pathname === recite.href || pathname.startsWith(`${recite.href}/`);
@@ -205,6 +233,7 @@ export function NavBar({
           {siteName}
         </span>
         <nav aria-label={mainLabel} className={styles.tabs}>
+          <NavPill target={pillTab} />
           {tabs.map((item) => {
             const current = isNavItemActive(pathname, item);
             if (item.id === EXPLORE_ID && menuGroups.length > 0) {
@@ -222,11 +251,14 @@ export function NavBar({
                     ref={exploreTriggerRef}
                     href={item.href}
                     className={styles.tab}
+                    data-label={item.label}
+                    {...pillProps(item.id)}
                     aria-current={current ? 'page' : undefined}
                     aria-haspopup="true"
                     aria-expanded={exploreOpen}
                     aria-controls={exploreMenuId}
-                    onFocus={() => {
+                    onFocus={(event) => {
+                      handleTabFocus(event, item.id);
                       clearTimers();
                       setExploreOpen(true);
                     }}
@@ -282,6 +314,9 @@ export function NavBar({
                 key={item.id}
                 href={item.href}
                 className={styles.tab}
+                data-label={item.label}
+                {...pillProps(item.id)}
+                onFocus={(event) => handleTabFocus(event, item.id)}
                 aria-current={current ? 'page' : undefined}
               >
                 {item.label}

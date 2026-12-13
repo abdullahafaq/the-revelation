@@ -1375,6 +1375,7 @@
   --nav-top: 16px;
   --nav-pad: var(--space-3-5);
   --nav-tab-h: 40px;
+  --nav-pill-dur: 240ms;
   --nav-top-scrolled: 10px;
   --nav-reserve: 96px;
   /* The site's name centred in the phone bar: the Logo wordmark's size beside a 36 px mark. */

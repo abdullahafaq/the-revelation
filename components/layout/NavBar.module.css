@@ -76,27 +76,73 @@
   gap: var(--space-1);
 }
 
+/* One pill for all four links, placed by NavPill. It lies behind the words, over the bar's glass. */
+.pill {
+  position: absolute;
+  z-index: -1;
+  top: calc((100% - var(--nav-tab-h)) / 2);
+  left: 0;
+  height: var(--nav-tab-h);
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  opacity: 0;
+  transform: translateX(var(--x, 0));
+  pointer-events: none;
+}
+
+.pill[data-on] {
+  opacity: 1;
+}
+
+.pill[data-motion="fade"] {
+  transition: opacity var(--nav-pill-dur) var(--ease-out);
+}
+
+.pill[data-motion="slide"] {
+  transition:
+    opacity var(--nav-pill-dur) var(--ease-out),
+    transform var(--nav-pill-dur) var(--ease-out),
+    width var(--nav-pill-dur) var(--ease-out);
+}
+
 .tab {
+  position: relative;
   display: inline-flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
   height: var(--nav-tab-h);
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   color: var(--ink-2);
   font-size: var(--text-base);
   font-weight: var(--weight-medium);
+  text-align: center;
   text-decoration: none;
   transition:
-    background-color var(--dur-base) ease,
     color var(--dur-base) ease,
     transform var(--dur-fast) ease;
 }
 
-@media (hover: hover) {
-  .tab:hover {
-    background: var(--chip);
-    color: var(--ink);
-  }
+/* Reaches over the gap to the next link, so the pill never turns back halfway between two. */
+.tab::before {
+  position: absolute;
+  inset: 0 calc(-1 * var(--space-0-5));
+  content: "";
+}
+
+/* Holds the semibold width at all times, so a link's neighbours stay put when it becomes current. */
+.tab::after {
+  height: 0;
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  content: attr(data-label) / "";
+  visibility: hidden;
+}
+
+.tab:hover,
+.tab:focus-visible,
+.tab[aria-expanded="true"] {
+  color: var(--ink);
 }
 
 .tab:active {
@@ -104,9 +150,14 @@
 }
 
 .tab[aria-current="page"] {
-  background: var(--chip);
   color: var(--ink);
   font-weight: var(--weight-semibold);
+}
+
+/* Before the page's script runs, so the first paint is already right. */
+.pill:not([data-motion]) ~ .tab[aria-current="page"],
+.pill:not([data-motion]) ~ .exploreWrap > .tab[aria-current="page"] {
+  background: var(--chip);
 }
 
 .search,
@@ -438,6 +489,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pill[data-motion] {
+    transition: none;
+  }
+
   .explorePanel {
     animation-name: explore-fade;
   }
