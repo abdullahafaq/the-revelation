@@ -29,10 +29,11 @@ describe('buildSitemapEntries', () => {
     expect(urls).toContain('https://quranrevelation.org/questions');
     expect(urls).toContain('https://quranrevelation.org/recite');
     expect(urls).toContain('https://quranrevelation.org/recite/mushaf');
+    expect(urls).toContain('https://quranrevelation.org/recite/practise');
     expect(urls).toContain('https://quranrevelation.org/sources');
     expect(urls).toContain('https://quranrevelation.org/privacy');
-    // 1 landing + today + quran + 114 surahs + 2 journey + explore + story + feelings + 2 feeling + duas + they-ask + across + questions + 2 recite + sources + privacy = 132
-    expect(entries).toHaveLength(132);
+    // 1 landing + today + quran + 114 surahs + 2 journey + explore + story + feelings + 2 feeling + duas + they-ask + across + questions + 3 recite + sources + privacy = 133
+    expect(entries).toHaveLength(133);
     expect(entries.every((e) => e.lastModified === date)).toBe(true);
   });
 

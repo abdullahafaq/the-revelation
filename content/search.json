@@ -50,6 +50,7 @@
     { "id": "duas", "href": "/duas", "subKey": "pageSubDuas" },
     { "id": "they-ask", "href": "/they-ask", "subKey": "pageSubTheyAsk" },
     { "id": "recite", "href": "/recite", "subKey": "pageSubRecite" },
+    { "id": "practise", "href": "/recite/practise", "subKey": "pageSubPractise" },
     { "id": "profile", "href": "/profile", "subKey": "pageSubProfile" }
   ],
   "shortcuts": [
@@ -59,17 +60,15 @@
       "href": "/recite",
       "titleKey": "reciteTitle",
       "subKey": "reciteSub",
-      "keywords": [
-        "recite",
-        "hifz",
-        "memorise",
-        "memorize",
-        "practise",
-        "practice",
-        "microphone",
-        "mic",
-        "voice"
-      ]
+      "keywords": ["recite", "microphone", "mic", "voice"]
+    },
+    {
+      "id": "practise",
+      "badge": "🎙",
+      "href": "/recite/practise",
+      "titleKey": "practiseTitle",
+      "subKey": "practiseSub",
+      "keywords": ["hifz", "memorise", "memorize", "practise", "practice", "test me"]
     },
     {
       "id": "journal",
