@@ -24,16 +24,21 @@ export const DEFAULT_PREFS: ReaderPrefs = {
   ambientBackdrop: 'veil',
   ambientScene: 'surah',
   ambientTranslation: true,
+  ambientClock: false,
+  ambientAround: false,
+  ambientBrightness: 100,
 };
 
 /** The sizes a reader can pick, in px: the reader's Aa panel and Profile's Settings both offer these. */
 export const PREF_LIMITS = {
   arabicSize: { min: 26, max: 48, step: 2 },
   translationSize: { min: 15, max: 26, step: 1 },
+  ambientBrightness: { min: 30, max: 100, step: 5 },
 } as const;
 
 const ARABIC_SIZE = PREF_LIMITS.arabicSize;
 const TRANSLATION_SIZE = PREF_LIMITS.translationSize;
+const BRIGHTNESS = PREF_LIMITS.ambientBrightness;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -66,6 +71,13 @@ const prefsSchema = z.object({
   ambientBackdrop: z.enum(['veil', 'blur', 'clear']).catch(DEFAULT_PREFS.ambientBackdrop),
   ambientScene: z.string().max(40).catch(DEFAULT_PREFS.ambientScene),
   ambientTranslation: z.boolean().catch(DEFAULT_PREFS.ambientTranslation),
+  ambientClock: z.boolean().catch(DEFAULT_PREFS.ambientClock),
+  ambientAround: z.boolean().catch(DEFAULT_PREFS.ambientAround),
+  ambientBrightness: z
+    .number()
+    .finite()
+    .catch(DEFAULT_PREFS.ambientBrightness)
+    .transform((n) => clamp(Math.round(n), BRIGHTNESS.min, BRIGHTNESS.max)),
 });
 
 const verseKey = z.string().refine((key) => parseVerseKey(key) !== null);

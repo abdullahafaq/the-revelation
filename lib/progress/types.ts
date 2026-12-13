@@ -1,7 +1,7 @@
 import type { JourneyMode } from '../journey/layout-types.ts';
 
 export type ReaderTheme = 'ivory' | 'night';
-export type AmbientBackground = 'painting' | 'plain';
+type AmbientBackground = 'painting' | 'plain';
 /** How the painting sits behind ambient's words: a soft blurred veil, blurred all over, or untouched. */
 export type AmbientBackdrop = 'veil' | 'blur' | 'clear';
 
@@ -23,10 +23,16 @@ export interface ReaderPrefs {
   /** Ambient mode backdrop: the surah's painting or a calm dark plain surface. */
   ambientBackground: AmbientBackground;
   ambientBackdrop: AmbientBackdrop;
-  /** Which painting ambient shows: 'surah' for the surah's own, else a mushaf backdrop id (D-153). */
+  /** Which painting ambient shows: 'surah' for the surah's own, 'auto' for the time of day, else a mushaf backdrop id (D-153, D-167). */
   ambientScene: string;
   /** Whether ambient shows the translation under the Arabic. */
   ambientTranslation: boolean;
+  /** Whether ambient shows the time in a corner. */
+  ambientClock: boolean;
+  /** Whether ambient shows the ayahs before and after, when they fit whole. */
+  ambientAround: boolean;
+  /** Ambient's brightness in percent; 100 leaves the painting as it is. */
+  ambientBrightness: number;
 }
 
 export interface ReadingSession {

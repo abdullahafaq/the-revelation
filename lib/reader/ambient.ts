@@ -2,9 +2,13 @@ import type { JourneyMode } from '../journey/layout-types.ts';
 import { PREF_LIMITS } from '../progress/local-store.ts';
 import type { SurahLink } from './types.ts';
 
-/** Sleep timer durations in minutes; 0 means Off. */
-export const SLEEP_OPTIONS = [0, 15, 30, 60] as const;
+/** Sleep timer choices: minutes, the end of the surah, or 0 for Off. */
+export const SLEEP_OPTIONS = [0, 15, 30, 60, 'surah'] as const;
 export type SleepOption = (typeof SLEEP_OPTIONS)[number];
+
+/** What repeats: nothing, the ayah being recited, or the whole surah. */
+export const AMBIENT_LOOPS = ['off', 'ayah', 'surah'] as const;
+export type AmbientLoop = (typeof AMBIENT_LOOPS)[number];
 
 /** Volume fade-out window at the end of a sleep timer, in milliseconds. */
 export const SLEEP_FADE_MS = 10_000;
@@ -52,6 +56,63 @@ export function sleepTimerVolume(remainingMs: number, fadeMs = SLEEP_FADE_MS): n
   if (remainingMs <= 0) return 0;
   if (fadeMs <= 0 || remainingMs >= fadeMs) return 1;
   return Math.round((remainingMs / fadeMs) * 1000) / 1000;
+}
+
+/** Close enough to an ayah's end to stop: the fade has already taken the sound to nothing. */
+const AYAH_DONE_MS = 160;
+
+/**
+ * Once the timer has run out, the ayah being recited finishes while its sound fades. `lastLeftMs`
+ * is the previous reading: more time left than before means the ayah ended and another began.
+ */
+export function sleepFinish(
+  leftMs: number,
+  lastLeftMs: number,
+  fadeMs: number,
+): { done: boolean; volume: number } {
+  if (leftMs <= AYAH_DONE_MS || leftMs > lastLeftMs + AYAH_DONE_MS) return { done: true, volume: 0 };
+  return { done: false, volume: sleepTimerVolume(leftMs, fadeMs) };
+}
+
+/** What follows when the recitation reaches the end of the surah. Sleep wins over loop, loop over moving on. */
+export function afterSurah(sleep: SleepOption, loop: AmbientLoop): 'stop' | 'repeat' | 'next' {
+  if (sleep === 'surah') return 'stop';
+  return loop === 'off' ? 'next' : 'repeat';
+}
+
+export type DayPart = 'dawn' | 'day' | 'sunset' | 'night';
+
+/** The part of the day by the device's clock alone, for the Auto scene; no location is asked for. */
+export function dayPart(hour: number): DayPart {
+  if (hour >= 4 && hour < 7) return 'dawn';
+  if (hour >= 7 && hour < 17) return 'day';
+  if (hour >= 17 && hour < 20) return 'sunset';
+  return 'night';
+}
+
+/** The Scene choice that follows the clock, beside 'surah' and the painting ids. */
+export const AUTO_SCENE = 'auto';
+
+/** From the brightness choice (percent): how much black goes over the painting, and the words' opacity. */
+export function ambientDim(brightness: number): { shade: number; text: number } {
+  const level = Math.min(1, Math.max(0, brightness / 100));
+  const shade = Math.round((1 - level) * 100) / 100;
+  // The words dim half as far as the painting, so they always gain on it and stay readable.
+  return { shade, text: 1 - shade / 2 };
+}
+
+const SWIPE_MIN_PX = 48;
+const TAP_MAX_PX = 10;
+const TAP_MAX_MS = 400;
+
+/**
+ * A finger lifted after moving `dx`, `dy`: left is the next ayah, right the previous one, and a
+ * still, short touch is a tap. Anything mostly vertical is left to scrolling.
+ */
+export function ambientGesture(dx: number, dy: number, ms: number): 'next' | 'prev' | 'tap' | null {
+  if (Math.abs(dx) <= TAP_MAX_PX && Math.abs(dy) <= TAP_MAX_PX) return ms <= TAP_MAX_MS ? 'tap' : null;
+  if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return null;
+  return dx < 0 ? 'next' : 'prev';
 }
 
 /** Formats remaining sleep timer milliseconds as `m:ss`. */

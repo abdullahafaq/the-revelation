@@ -2,13 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { getRevelationOrder } from '@/lib/content/revelation-order';
 import { PREF_LIMITS } from '@/lib/progress/local-store';
 import {
+  afterSurah,
+  ambientDim,
   ambientFontFit,
+  ambientGesture,
   consumeAmbientContinue,
+  dayPart,
   formatSleepRemaining,
   markAmbientContinue,
   nextAmbientSurah,
   nextSurahInOrder,
   SLEEP_FADE_MS,
+  sleepFinish,
   sleepTimerVolume,
   stepAmbientTextSize,
 } from './ambient.ts';
@@ -140,5 +145,69 @@ describe('ambient continuation handoff', () => {
 
     markAmbientContinue(68, fakeStorage);
     expect(consumeAmbientContinue(68, Date.now() + 60_000, fakeStorage)).toBe(false);
+  });
+});
+
+describe('sleepFinish', () => {
+  it('fades with the time the ayah has left and is done at its end', () => {
+    expect(sleepFinish(10_000, 10_000, 10_000)).toEqual({ done: false, volume: 1 });
+    expect(sleepFinish(5000, 5060, 10_000)).toEqual({ done: false, volume: 0.5 });
+    expect(sleepFinish(100, 160, 10_000).done).toBe(true);
+  });
+
+  it('is done when a new ayah has begun (more time left than before), but not on timer jitter', () => {
+    expect(sleepFinish(7000, 120, 10_000).done).toBe(true);
+    expect(sleepFinish(5010, 5000, 10_000).done).toBe(false);
+  });
+
+  it('starts from full volume when the last ayah is shorter than the fade', () => {
+    expect(sleepFinish(3000, 3000, 3000).volume).toBe(1);
+  });
+});
+
+describe('afterSurah', () => {
+  it('lets sleep win over loop, and loop over moving on', () => {
+    expect(afterSurah('surah', 'surah')).toBe('stop');
+    expect(afterSurah(15, 'surah')).toBe('repeat');
+    expect(afterSurah(0, 'ayah')).toBe('repeat');
+    expect(afterSurah(0, 'off')).toBe('next');
+  });
+});
+
+describe('dayPart', () => {
+  it('splits the day by the clock', () => {
+    expect([0, 3, 4, 6, 7, 16, 17, 19, 20, 23].map(dayPart)).toEqual([
+      'night',
+      'night',
+      'dawn',
+      'dawn',
+      'day',
+      'day',
+      'sunset',
+      'sunset',
+      'night',
+      'night',
+    ]);
+  });
+});
+
+describe('ambientGesture', () => {
+  it('reads swipes left and right, and a still short touch as a tap', () => {
+    expect(ambientGesture(-80, 10, 200)).toBe('next');
+    expect(ambientGesture(80, -10, 200)).toBe('prev');
+    expect(ambientGesture(2, 3, 120)).toBe('tap');
+  });
+
+  it('leaves scrolling, short drags and long presses alone', () => {
+    expect(ambientGesture(-60, 90, 200)).toBeNull();
+    expect(ambientGesture(-30, 0, 200)).toBeNull();
+    expect(ambientGesture(0, 0, 900)).toBeNull();
+  });
+});
+
+describe('ambientDim', () => {
+  it('dims the words less than the painting', () => {
+    expect(ambientDim(100)).toEqual({ shade: 0, text: 1 });
+    expect(ambientDim(30)).toEqual({ shade: 0.7, text: 0.65 });
   });
 });

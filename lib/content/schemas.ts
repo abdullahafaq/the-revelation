@@ -71,6 +71,13 @@ export const siteSchema = z.strictObject({
       mushafBackdrops: z
         .array(z.strictObject({ id: z.string().regex(/^[a-z]+$/), image: z.string() }))
         .min(1),
+      /** Which of those paintings ambient's "Time of day" scene shows in each part of the day (D-167). */
+      ambientDayScenes: z.strictObject({
+        dawn: z.string(),
+        day: z.string(),
+        sunset: z.string(),
+        night: z.string(),
+      }),
       /** The translations the surah reader offers, the default included (D-086). */
       translations: z
         .array(z.strictObject({ id: z.int().positive(), name: z.string().min(1) }))
@@ -91,6 +98,11 @@ export const siteSchema = z.strictObject({
       /** The verse on quran.com, for the verse menu's "Open on Quran.com"; `{surah}` and `{ayah}` are filled in. */
       quranComVerseUrl: z.url({ protocol: /^https$/ }),
     })
+    .refine(
+      (quran) =>
+        Object.values(quran.ambientDayScenes).every((id) => quran.mushafBackdrops.some((b) => b.id === id)),
+      { message: 'each must be the id of a mushaf backdrop', path: ['ambientDayScenes'] },
+    )
     .refine((quran) => quran.translations.some((t) => t.id === quran.translationId), {
       message: 'the default translation must be in the list',
       path: ['translations'],
@@ -348,6 +360,7 @@ const shortcutItemSchema = z.strictObject({
 
 export const shortcutsSchema = z.strictObject({
   reader: z.array(shortcutItemSchema).min(1),
+  ambient: z.array(shortcutItemSchema).min(1),
   mushaf: z.array(shortcutItemSchema).min(1),
 });
 

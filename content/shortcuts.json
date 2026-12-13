@@ -9,6 +9,18 @@
     { "keys": ["?"], "labelKey": "openHelp" },
     { "keys": ["Esc"], "labelKey": "close" }
   ],
+  "ambient": [
+    { "keys": ["Space"], "labelKey": "readerToggle" },
+    { "keys": ["→"], "labelKey": "readerNext" },
+    { "keys": ["←"], "labelKey": "readerPrev" },
+    { "keys": ["T"], "labelKey": "ambientTranslation" },
+    { "keys": ["B"], "labelKey": "readerBookmark" },
+    { "keys": ["L"], "labelKey": "ambientLoop" },
+    { "keys": ["F"], "labelKey": "ambientFullscreen" },
+    { "keys": ["I"], "labelKey": "ambientInfo" },
+    { "keys": ["?"], "labelKey": "openHelp" },
+    { "keys": ["Esc"], "labelKey": "ambientClose" }
+  ],
   "mushaf": [
     { "keys": ["←"], "labelKey": "mushafNext" },
     { "keys": ["→"], "labelKey": "mushafPrev" },
