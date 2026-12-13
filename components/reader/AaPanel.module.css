@@ -170,6 +170,33 @@
   left: 21px;
 }
 
+.shortcuts {
+  align-self: flex-start;
+  min-height: var(--tap);
+  margin-block: -8px -12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--reader-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-decoration-color: var(--reader-gold-line);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.shortcuts:hover {
+  color: var(--reader-ink);
+}
+
+/* No mouse or trackpad means no keyboard either, near enough. */
+@media not all and (any-pointer: fine) {
+  .shortcuts {
+    display: none;
+  }
+}
+
 .narrow {
   display: none;
 }
