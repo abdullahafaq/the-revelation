@@ -98,6 +98,62 @@ test.describe('/ambient', () => {
     await expect(panel.getByRole('listitem')).toHaveText(['Yusuf']);
   });
 
+  test('a set plays before the listener’s own queue, which the page can edit', async ({ page }) => {
+    test.slow();
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('rv:v1:ambient'))
+        localStorage.setItem('rv:v1:ambient', JSON.stringify({ queue: [36, 18] }));
+    });
+    await page.goto('/ambient');
+    const bar = page.getByRole('region', { name: 'Your queue' });
+    await expect(bar).toContainText('2 surahs queued');
+    await bar.getByRole('button', { name: /Edit the queue/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Your queue' });
+    await expect(sheet.getByRole('listitem')).toHaveText(['Ya-Sin', 'Al-Kahf']);
+    await axe(page);
+    await sheet.getByRole('button', { name: 'Remove Al-Kahf from the queue' }).click();
+    await expect(sheet.getByRole('listitem')).toHaveText(['Ya-Sin']);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+
+    await page.getByRole('button', { name: 'Play Short surahs' }).click();
+    const player = page.getByRole('dialog', { name: /Ambient mode/ });
+    await player.getByRole('button', { name: /^Up next/ }).click();
+    await expect(player.getByRole('region', { name: 'Up next' }).getByRole('listitem').last()).toHaveText(
+      'Ya-Sin',
+    );
+  });
+
+  test('Go to ayah, the sleep menu and Customise’s tabs work by keyboard', async ({ page }) => {
+    test.slow();
+    await page.goto('/ambient?surah=67');
+    const dialog = page.getByRole('dialog', { name: /Ambient mode, Al-Mulk/ });
+    const place = dialog.getByRole('progressbar');
+    await dialog.getByRole('button', { name: /Go to ayah/ }).press('Enter');
+    await axe(page);
+    await dialog.getByRole('textbox', { name: /Ayah/ }).fill('99');
+    await page.keyboard.press('Enter');
+    // There is no ayah 99: nothing moves and the panel stays.
+    await expect(place).toHaveAttribute('aria-valuenow', '1');
+    await dialog.getByRole('textbox', { name: /Ayah/ }).fill('20');
+    await page.keyboard.press('Enter');
+    await expect(place).toHaveAttribute('aria-valuenow', '20');
+
+    await dialog.getByRole('button', { name: 'Sleep timer' }).press('Enter');
+    await expect(dialog.getByRole('menuitemradio', { name: 'Off' })).toBeFocused();
+    await axe(page);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('button', { name: /Sleep timer, 1[45]:\d\d left/ })).toBeVisible();
+
+    await dialog.getByRole('button', { name: 'Customise', exact: true }).press('Enter');
+    await dialog.getByRole('tab', { name: 'Playback' }).press('ArrowRight');
+    await expect(dialog.getByRole('tab', { name: 'Look' })).toHaveAttribute('aria-selected', 'true');
+    // The arrow chose a tab and left the ayah alone.
+    await expect(place).toHaveAttribute('aria-valuenow', '20');
+    await axe(page);
+  });
+
   test('says so when the words fail, with ways on', async ({ page }) => {
     await page.route('**/api/verses/**', (route) => route.abort());
     await page.goto('/ambient?surah=67');

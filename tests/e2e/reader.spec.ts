@@ -474,6 +474,7 @@ test.describe('Ambient mode', () => {
       const displayBtn = dialog.getByRole('button', { name: 'Customise', exact: true });
       await displayBtn.click();
       await expect(displayBtn).toHaveAttribute('aria-expanded', 'true');
+      await dialog.getByRole('tab', { name: 'Look' }).click();
       const plainBtn = dialog.getByRole('button', { name: 'Plain', exact: true });
       const paintingBtn = dialog.getByRole('button', { name: 'Painting', exact: true });
       await plainBtn.click();
@@ -486,6 +487,7 @@ test.describe('Ambient mode', () => {
       await expect(dialog.locator('img')).toBeVisible();
       await dialog.getByRole('button', { name: 'Blurred', exact: true }).click();
       await expect(dialog).toHaveAttribute('data-backdrop', 'blur');
+      await dialog.getByRole('tab', { name: 'Reading' }).click();
       await dialog.getByRole('button', { name: 'Hide', exact: true }).click();
       await expect(dialog.locator('p[lang="ar"] + p')).toHaveCount(0);
       await dialog.getByRole('button', { name: 'Show', exact: true }).click();
