@@ -896,3 +896,19 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 **Honest progress:** "31 of 68 MB" counts the model's real bytes, then "Getting ready…" with no percentage. A download that new connections can't bring, or a minute without a byte, offers Try again. `listenerTier()` mirrors Tilawa's `tier: 'auto'` and is passed to it, so the size shown is always the size that downloads: a narrow window on a computer used to say 25 MB and download 68. Tilawa's length and SHA-256 checks are unchanged.
 
 **Why:** `disposeAll()` on a hidden tab aborted the download and left the reciting screen with a dead listener until a reload. **Revisit when:** Tilawa can pause a session, or run its model in a worker.
+
+### D-170 · 2026-12-13 · Practise is its own page, and Recite looks like the rest of the site
+
+**Recite:** the painting sits at the top and fades into ivory (`PaintedHero`), with the title and the gold microphone in it. Idle, downloading, listening, paused and failed share one box under the microphone (`ListenerPanel`), so nothing moves between them. The found verse is an ivory card that names its surah. The two doors use Discover's own card styles. The full-page painting and its veil now belong to the mushaf alone. This replaces D-115's and D-117's Recite layout and the Practise pop-up.
+
+**`/recite/practise`:** Continue (the last passage on this device), Your slips, a passage by surah, juz or page, quick sets, how to practise, and a Start bar that stays in reach. Old links (`/recite?mode=practise&surah=…&from=…&to=…`) redirect to the same passage. Juz ranges are QF's (`lib/quran/meta.json`); `content/juz.json` gives only the names, whose ayahs sit a few places off QF's division for some juz. A page's first and last ayah come from `/api/mushaf/{page}`.
+
+**Passages across surahs:** Tilawa takes one surah at a time, so a passage is a list of parts. When a part's last word is heard, the next session opens with the microphone still on, and one result covers them all. Replaying the last second of sound into the new session was tried and rejected: it caused a false slip.
+
+**The session:** Peek (a tap on a hidden word, or the Peek button, which is also the keyboard's way) shows one word for 2.5 s and counts the verse as hesitated, as does the 4-second hint. While paused, a tap on a word also plays it, straight from QF. A verse counts only once its last word is heard, or the reciter has gone on past it. The practice ends by itself 1.5 s after the last word. The result gives clean, hesitated, slips and time: no score, no red, no sound. "Practise just my slips" repeats the slipped verses and nothing between them.
+
+**Your slips** lists every slip of the last 30 days until that verse is recited cleanly (the log's new `clean` map, absent in older logs). The mushaf's dots and Today's card keep D-143's rule of two slips.
+
+**Learn:** the reciter says a verse 1, 3 or 5 times with the microphone off; then the reader says it with the words, from the first word, and from memory; every second verse is then joined to the one before. Each verse's turn starts with a tap, because a phone opens the microphone only on one (D-125). Learn is not written to the practice log: a slip while learning is not a slip from memory. **Test me** asks for five verses from a random place, never the same place twice running.
+
+**Revisit when:** readers ask to practise on a schedule (spaced repetition).

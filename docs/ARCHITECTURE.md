@@ -37,6 +37,7 @@ app/                      routes only: thin, compose components, no logic
     cached/duas/[view]/   the duas, served as /duas the same way; one dua is `/duas#<id>`, shown client-side (D-047)
   (welcome)/              /welcome, full screen like (story): no nav or footer, the same providers, its own loading.tsx and error.tsx; static, revalidated hourly for two QF surah names (D-101, D-104)
   (search)/               /search no-JS fallback: shares (app)'s shell without loading.tsx so complete HTML streams without JS (D-065)
+  recite/                 Recite, Practise (`practise/`) and the mushaf (`mushaf/`): dynamic, because links carry a passage or a page (D-170)
   callback/route.ts       Quran ID OAuth redirect (the exact URI registered with QF)
   api/auth/{login,logout,me}/route.ts   sign in, sign out (revokes), who is signed in (refreshes early)
   api/user/{bookmarks,reading-session,notes,notes/all,goal,activity-days,preferences}/route.ts   proxies to the QF User API through withUser (validated with zod, D-044)
@@ -59,6 +60,8 @@ components/
   duas/                   Duas: DuasSession (view, the open dua from the fragment, recitation, saved duas), the hero and its switch, the prophets' timeline, the by-need chips and sections, one dua's header, reading card and actions, skeleton (D-047)
   journey/                Journey: JourneyPage (the client island), the chrome that needs no geometry, in the first HTML (JourneyHeader, ChapterPanel, OverviewStrip, OrderSwitch), the sideways road (RoadSvg, RoadStops, Signpost, StopCard, RoadHint, JourneyBackdrop), the mobile road (MobileRoad, MobileChapterHead, ChapterChip), MeasureProbes, skeleton
   story/                  Story: StoryPage (the client island), the opener, steps, key ayah and ending screens, the Hijrah map (StoryMap, StoryMapSvg), the painted backdrop, top bar and footer, skeleton
+  recite/                 Recite: ReciteClient and its hero, the microphone with its states (ListenerOrb, ListenerPanel), the recited ayahs and their bar (RecitedVerses, RecitationBar), the mushaf book (D-169, D-170)
+  practise/               Practise: PractiseClient (home, session, result), the passage chooser, PractiseSession, LearnSession, PractiseSummary (D-170)
   search/                 Search: SearchProvider (⌘K, /, focus restore, chapter prefetch) and SearchPalette (native top-layer dialog, combobox/listbox, QF word search)
 lib/
   qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers), user (the User API: bookmarks, reading session, notes, goal, activity days, preferences), user-schemas (raw User API shapes); __fixtures__/ (redacted, D-025)
@@ -72,6 +75,7 @@ lib/
   season/                 the Hijri date, Ramadan night and the next 1 Ramadan from Intl's islamic-umalqura calendar (no dependency)
   routes/                 hidden-pages.ts: the pages served through hidden cached routes (quran, today, journey, story, feelings, duas, profile), shared by next.config, proxy and warm (D-037, D-041, D-042, D-055)
   story/                  Story: the server loader (load-story.ts) and data builder, the 5:3 clause match, the Hijrah map's stages, navigation (the URL's part and step, where Close goes), the pure ayah-clip controller and its hook
+  recite/                 the shared listener and its resumable download (listener.ts, resumable-fetch.ts), one recitation with pause (recitation.ts, microphone.ts), passages across surahs (passage.ts), a practice run and its result (use-practise-run.ts, practise-result.ts), Learn's steps (learn.ts), the on-device practice log, the mushaf's page maths (D-169, D-170)
   feelings/               Feelings: the server loader, the pure view builder, the step and swipe rules, the proxy's slug check (D-046)
   duas/                   Duas: the server loader, the pure view builder and "next dua" order, the fragment parser and navigation, the need scroll-spy, the saved-duas hook (D-047)
   journey/                Journey: the server loader (load-journey.ts) and data builder; pure maths for the road (layout-desk/-mobile, road-shape, strip, label widths, progress, groups, juz, scenes, card placement, view, physics, input) and the road model both roads draw from (road-model.ts); the client hooks (motion, gestures, controls, arrival, mobile road, stop card, order, stage size)

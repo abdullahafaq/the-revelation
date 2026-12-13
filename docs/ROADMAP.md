@@ -64,6 +64,8 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] Explore hub (`/explore`, 5-tab phone nav, D-096) and They Ask You… (`/they-ask`, `#tafsir-N` deep link, D-097)
 - [x] Onboarding (✂ down to one screen): `/welcome`, three starts, the reader's one-time tip (D-101 to D-104)
 - [x] Recite (`/recite` and `/recite/mushaf`, D-110 to D-115): on-device Find a verse with its story, Practise (hifz) with hidden words and gentle slip marking, and 604-page Madani mushaf book that turns pages as you recite
+- [x] Recite, second pass (D-169, D-170): one listener for the visit, pause and continue, a download that resumes; `/recite` in the site's painted-hero look; `/recite/practise` with passages by surah, juz or page, From memory, Learn and Test me
+- [ ] Recite: decide whether to serve Tilawa's two models from our own domain. tilawa.dev is sometimes very slow (D-169)
 - [x] v1 features (D-129 to D-150): report by email, `notranslate` on Quran text, cross-tab single audio player, playing tab title, mushaf wake lock, per-surah resume, keyboard shortcuts `?` dialog, calm motion polish, Explore desktop dropdown, "Coming soon on iPhone" landing section, Across the 23 years (`/across`), Questions Allah asks you (`/questions`), Compare translations, inline footnotes, on-device slip history & mushaf margin dots, ayah-range Looper, 308 short links, 114 per-surah OG images, Share verse as image, Revise today, Somewhere new, and Revealed around the same time
 - [x] Discover (`/explore`, was Explore): three labelled rows and a matching nav menu from one list (D-165)
 - [ ] Ambient mode page: its Discover card is written but `hidden` until the owner says what goes in it (D-165)
