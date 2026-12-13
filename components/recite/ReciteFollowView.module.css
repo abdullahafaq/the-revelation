@@ -115,9 +115,30 @@
   bottom: max(var(--space-5), env(safe-area-inset-bottom));
   left: 0;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
   padding: 0 var(--space-4);
   pointer-events: none;
+}
+
+.pausedNote {
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--navy-800);
+  box-shadow: var(--ambient-bar-shadow);
+  box-sizing: border-box;
+  color: var(--ambient-ink);
+  font-size: var(--text-base);
+  line-height: var(--leading-snug);
+  pointer-events: auto;
+}
+
+.pausedNote strong {
+  color: var(--gold-300);
+  font-weight: var(--weight-semibold);
 }
 
 .capsule {
@@ -127,9 +148,7 @@
   padding: 6px 8px;
   border: 1px solid var(--ambient-bar-edge);
   border-radius: var(--radius-pill);
-  background: var(--ambient-bar-bg);
-  -webkit-backdrop-filter: var(--ambient-panel-blur);
-  backdrop-filter: var(--ambient-panel-blur);
+  background: var(--navy-800);
   box-shadow: var(--ambient-bar-highlight), var(--ambient-bar-shadow);
   color: var(--ambient-ink);
   pointer-events: auto;
@@ -194,16 +213,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+.pauseBtn,
 .stopBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-1-5);
+  min-width: var(--tap);
   min-height: var(--tap);
   padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--gold-500);
-  color: var(--on-gold);
+  background: var(--ambient-bar-hover);
+  color: var(--ambient-ink);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
@@ -211,13 +233,22 @@
   transition: transform var(--dur-fast) ease;
 }
 
+/* Gold marks the next thing to do: Stop while reciting, Continue while paused. */
+.pauseBtn[data-paused],
+.pauseBtn:not([data-paused]) + .stopBtn {
+  background: var(--gold-500);
+  color: var(--on-gold);
+}
+
 .capsuleBtn:focus-visible,
+.pauseBtn:focus-visible,
 .stopBtn:focus-visible {
   outline: 2px solid var(--gold-300);
   outline-offset: 2px;
 }
 
 .capsuleBtn:active,
+.pauseBtn:active,
 .stopBtn:active {
   transform: scale(var(--press-scale));
 }
@@ -227,7 +258,8 @@
     bottom: calc(var(--tabbar-h) + var(--space-3-5));
   }
 
-  .progressText {
+  .progressText,
+  .pauseBtn:not([data-paused]) .pauseLabel {
     display: none;
   }
 }

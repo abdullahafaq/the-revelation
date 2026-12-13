@@ -45,3 +45,12 @@ export function parseReciteParams(
     passage: { surah, fromAyah, toAyah },
   };
 }
+
+/** Where a reopened session starts: the furthest ayah begun, since it may have been cut short. */
+export function resumeAyah(passage: PracticePassage, recitedAyahs: Iterable<number>): number {
+  let furthest = passage.fromAyah;
+  for (const ayah of recitedAyahs) {
+    if (ayah > furthest && ayah <= passage.toAyah) furthest = ayah;
+  }
+  return furthest;
+}

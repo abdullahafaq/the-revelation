@@ -1,6 +1,6 @@
 'use client';
 
-import type { LoadProgress, Microphone, Tilawa, TilawaSession } from '@tilawa/core';
+import type { EngineEvent } from '@tilawa/core';
 import Link from 'next/link';
 import {
   type CSSProperties,
@@ -22,6 +22,8 @@ import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { Verse, VersePage } from '@/lib/qf/types';
 import type { MomentData } from '@/lib/reader/types';
 import { useWakeLock } from '@/lib/reader/use-wake-lock';
+import { errorText } from '@/lib/recite/error-text';
+import { warmListenerCode } from '@/lib/recite/listener';
 import type { MushafShellData } from '@/lib/recite/load-mushaf-data';
 import { PLAIN_BACKDROP, readMushafBackdrop, saveMushafBackdrop } from '@/lib/recite/mushaf-backdrop';
 import {
@@ -43,16 +45,10 @@ import {
 } from '@/lib/recite/mushaf-spread';
 import { frequentSlips, readPracticeLog, recordPracticeRun } from '@/lib/recite/practice-log';
 import { initialReciteState, type ReciteSessionState, reduceReciteEvent } from '@/lib/recite/state';
-import {
-  classifyReciteError,
-  estimateModelTier,
-  initTilawa,
-  isBrowserSupported,
-  prepareMicrophone,
-} from '@/lib/recite/tilawa-client';
-import type { ReciteErrorKind } from '@/lib/recite/types';
+import { useListener, useRecitationSession } from '@/lib/recite/use-recitation-session';
 import { fill } from '@/lib/text/template';
 import { MODAL_OPEN } from '@/lib/ui/modal';
+import { DownloadNotice, useLoadLabel } from './ListenerOrb';
 import styles from './MushafClient.module.css';
 import { MushafPageSheet } from './MushafPageSheet';
 import { ReciteBackdrop } from './ReciteBackdrop';
@@ -130,14 +126,10 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
   const [jumpPageInput, setJumpPageInput] = useState(String(initialPage ?? 1));
   const [selectedAyah, setSelectedAyah] = useState<{ key: string; surah: number; ayah: number } | null>(null);
   const [bookmarks, setBookmarks] = useState<ReadonlySet<string>>(new Set());
-  const [micStatus, setMicStatus] = useState<'idle' | 'loading' | 'listening' | 'error'>('idle');
   const [voiceLevel, setVoiceLevel] = useState(0);
-  const [loadProgress, setLoadProgress] = useState<LoadProgress | null>(null);
-  const [errorKind, setErrorKind] = useState<ReciteErrorKind | null>(null);
   const [sessionState, setSessionState] = useState<ReciteSessionState>(() => initialReciteState());
   const [endSummaryText, setEndSummaryText] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
-  const [modelTier, setModelTier] = useState<'lite' | 'full'>('full');
 
   const stageRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
@@ -150,13 +142,24 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
   const cacheRef = useRef<Map<number, MushafPagePayload>>(new Map());
   const inflightRef = useRef<Set<number>>(new Set());
   const ayahPageCacheRef = useRef<Map<string, number>>(new Map());
-  const tilawaRef = useRef<Tilawa | null>(null);
-  const sessionRef = useRef<TilawaSession | null>(null);
-  const micRef = useRef<Microphone | null>(null);
-  const unsubRef = useRef<(() => void) | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
+  // Events can arrive faster than renders, and the last ones as the session ends: the ref is the truth.
   const sessionStateRef = useRef(sessionState);
-  sessionStateRef.current = sessionState;
+  const onEvent = (event: EngineEvent, take: number) => {
+    sessionStateRef.current = reduceReciteEvent(sessionStateRef.current, event, take);
+    setSessionState(sessionStateRef.current);
+    if (event.type === 'position' && event.state === 'locked') {
+      const w = event.observed[0]?.word;
+      if (w) void followAyahPage(w.surah, w.ayah);
+    }
+  };
+  const {
+    recitation,
+    phase: micStatus,
+    error: errorKind,
+  } = useRecitationSession({ onEvent, onLevel: setVoiceLevel });
+  const live = micStatus === 'listening' || micStatus === 'paused';
+  const { view: loadView, saved } = useListener();
+  const loadLabel = useLoadLabel(copy);
   const currentPageRef = useRef(currentPage);
   currentPageRef.current = currentPage;
   const twoPageRef = useRef(twoPage);
@@ -167,7 +170,6 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
 
   // Restore last visited page when no `?page=N` query param was given.
   useEffect(() => {
-    setModelTier(estimateModelTier());
     if (initialPage === null) {
       const saved = readLastMushafPage();
       if (saved !== null) {
@@ -473,16 +475,7 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
   }, [micStatus, zoomEnabled, reducedMotion, sessionState.activeWord, currentPage, pages]);
 
   const stopMic = useCallback(async () => {
-    abortRef.current?.abort();
-    abortRef.current = null;
-    unsubRef.current?.();
-    unsubRef.current = null;
-    const mic = micRef.current;
-    micRef.current = null;
-    if (mic) await mic.stop().catch(() => undefined);
-    const sess = sessionRef.current;
-    sessionRef.current = null;
-    if (sess) sess.dispose();
+    await recitation.stop();
 
     const snap = sessionStateRef.current;
     if (snap.recitedAyahs.size > 0) {
@@ -506,27 +499,7 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
       }
       setEndSummaryText(formatMushafSessionSummary(snap.recitedAyahs.size, reviewKeys, copy));
     }
-    setVoiceLevel(0);
-    setMicStatus('idle');
-  }, [copy]);
-
-  const disposeAll = useCallback(async () => {
-    await stopMic();
-    const tilawa = tilawaRef.current;
-    tilawaRef.current = null;
-    if (tilawa) await tilawa.dispose().catch(() => undefined);
-  }, [stopMic]);
-
-  useEffect(() => {
-    const onVis = () => {
-      if (document.visibilityState === 'hidden') void disposeAll();
-    };
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      document.removeEventListener('visibilitychange', onVis);
-      void disposeAll();
-    };
-  }, [disposeAll]);
+  }, [copy, recitation]);
 
   // Look up the QF page_number for a locked ayah and turn to its spread automatically.
   const followAyahPage = useCallback(
@@ -556,73 +529,14 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
     [goToPage, surahStartPages],
   );
 
-  const toggleMic = useCallback(async () => {
-    if (micStatus === 'listening' || micStatus === 'loading') {
-      await stopMic();
-      return;
-    }
-    if (!isBrowserSupported()) {
-      setErrorKind('unsupported');
-      setMicStatus('error');
-      return;
-    }
-    if (typeof window !== 'undefined' && !window.isSecureContext) {
-      setErrorKind('insecure-context');
-      setMicStatus('error');
-      return;
-    }
-
+  const startMic = () => {
     // First, while the tap is fresh: iOS asks for the microphone only now (D-125).
-    const prepared = prepareMicrophone();
+    const started = recitation.start((tilawa) => tilawa.startFreeRecitation());
     setEndSummaryText(null);
-    setErrorKind(null);
-    setSessionState(initialReciteState());
-
-    try {
-      let tilawa = tilawaRef.current;
-      if (!tilawa) {
-        setMicStatus('loading');
-        setLoadProgress(null);
-        const controller = new AbortController();
-        abortRef.current = controller;
-        tilawa = await initTilawa({
-          signal: controller.signal,
-          onProgress: (p) => setLoadProgress(p),
-        });
-        tilawaRef.current = tilawa;
-        abortRef.current = null;
-      }
-
-      const session = tilawa.startFreeRecitation();
-      sessionRef.current = session;
-
-      unsubRef.current = session.subscribe((event) => {
-        setSessionState((prev) => reduceReciteEvent(prev, event));
-        if (event.type === 'position' && event.state === 'locked') {
-          const w = event.observed[0]?.word;
-          if (w) void followAyahPage(w.surah, w.ayah);
-        }
-      });
-
-      const mic = await tilawa.listen(session, {
-        ...(prepared ? { prepared } : {}),
-        onLevel: (db) => {
-          const normalized = Math.max(0, Math.min(1, (db + 55) / 45));
-          setVoiceLevel(normalized);
-        },
-      });
-      micRef.current = mic;
-      setMicStatus('listening');
-    } catch (error) {
-      prepared?.release();
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        setMicStatus('idle');
-        return;
-      }
-      setErrorKind(classifyReciteError(error));
-      setMicStatus('error');
-    }
-  }, [followAyahPage, micStatus, stopMic]);
+    sessionStateRef.current = initialReciteState();
+    setSessionState(sessionStateRef.current);
+    void started;
+  };
 
   // Keyboard navigation: ArrowLeft advances forward (RTL), ArrowRight goes back, ? opens shortcuts, Escape closes popovers or stops mic.
   useEffect(() => {
@@ -649,14 +563,14 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
           setSelectedAyah(null);
         } else if (jumpOpen) {
           setJumpOpen(false);
-        } else if (micStatus === 'listening' || micStatus === 'loading') {
+        } else if (live || micStatus === 'loading') {
           void stopMic();
         }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [backdropOpen, goNext, goPrev, jumpOpen, micStatus, selectedAyah, shortcutsOpen, stopMic]);
+  }, [backdropOpen, goNext, goPrev, jumpOpen, live, micStatus, selectedAyah, shortcutsOpen, stopMic]);
 
   const rightPayload = pages.get(spread.rightPage) ?? null;
   const leftPayload = spread.leftPage !== null ? (pages.get(spread.leftPage) ?? null) : null;
@@ -752,7 +666,6 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
     }
   };
 
-  const sizeLabel = modelTier === 'lite' ? (copy.sizeLite ?? '25 MB') : (copy.sizeFull ?? '68 MB');
   const stacks = computePageStackThickness(currentPage);
   const listeningWord = sessionState.activeWord;
   const listeningSurah = listeningWord ? surahByNumber.get(listeningWord.surah) : null;
@@ -869,7 +782,7 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
       <div className={styles.stage}>
         {/* Slim veiled pill above the book: surah context from content/surahs. */}
         <div className={styles.topRow}>
-          {micStatus === 'listening' ? (
+          {live ? (
             <div className={styles.liveStatus} role="status" aria-live="polite">
               <span className={styles.voiceBars} aria-hidden="true">
                 <span
@@ -888,7 +801,9 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
               <span className={styles.liveLabel}>
                 {listeningSurah && listeningWord
                   ? `${listeningSurah.name} ${listeningWord.surah}:${listeningWord.ayah}`
-                  : copy.listeningPrompt}
+                  : micStatus === 'paused'
+                    ? copy.pausedTitle
+                    : copy.listeningPrompt}
               </span>
             </div>
           ) : activeSurahMeta ? (
@@ -987,24 +902,18 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
           {micStatus === 'loading' ? (
             <div className={styles.loadingVeil} role="status">
               <div className={styles.loadingCard}>
-                <p className={styles.loadingTitle}>
-                  {loadProgress?.fromCache
-                    ? copy.loadingCached
-                    : fill(copy.loadingTitle ?? '', { size: sizeLabel })}
-                </p>
+                <p className={styles.loadingTitle}>{loadLabel}</p>
                 <div className={styles.loadingTrack} aria-hidden="true">
                   <span
                     className={styles.loadingFill}
-                    style={{
-                      transform: `scaleX(${Math.max(0.04, Math.min(1, loadProgress?.fraction ?? 0.04))})`,
-                    }}
+                    style={{ transform: `scaleX(${loadView.kind === 'download' ? loadView.fraction : 1})` }}
                   />
                 </div>
                 <button type="button" className={styles.stripAction} onClick={() => void stopMic()}>
                   {copy.loadingCancel}
                 </button>
               </div>
-              {!loadProgress?.fromCache && data.waitItems.length > 0 ? (
+              {loadView.kind === 'download' && data.waitItems.length > 0 ? (
                 <WaitReel items={data.waitItems} copy={data.waitCopy} />
               ) : null}
             </div>
@@ -1136,19 +1045,29 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
           <div className={styles.stripDock}>
             {micStatus === 'error' ? (
               <div className={styles.statusStrip} role="alert">
-                <span>
-                  {errorKind === 'mic-denied'
-                    ? copy.errorMicDeniedBody
-                    : errorKind === 'mic-unavailable'
-                      ? copy.errorMicUnavailableBody
-                      : errorKind === 'insecure-context'
-                        ? copy.errorInsecureBody
-                        : copy.errorDownloadBody}
-                </span>
-                <button type="button" className={styles.stripAction} onClick={() => setMicStatus('idle')}>
+                <span>{errorText(errorKind ?? 'download-failed', copy).body}</span>
+                {errorText(errorKind ?? 'download-failed', copy).retryable ? (
+                  <button type="button" className={styles.stripAction} onClick={startMic}>
+                    {copy.errorRetry}
+                  </button>
+                ) : null}
+                <button type="button" className={styles.stripAction} onClick={() => recitation.abandon()}>
                   {copy.errorDismiss}
                 </button>
               </div>
+            ) : null}
+
+            {micStatus === 'paused' ? (
+              <div className={styles.statusStrip} role={errorKind ? 'alert' : 'status'}>
+                <span>
+                  <strong className={styles.stripTitle}>{copy.pausedTitle}</strong>{' '}
+                  {errorKind ? errorText(errorKind, copy).body : copy.pausedBody}
+                </span>
+              </div>
+            ) : null}
+
+            {micStatus === 'idle' && saved === false && !endSummaryText ? (
+              <DownloadNotice copy={copy} className={styles.notice ?? ''} />
             ) : null}
 
             {endSummaryText && micStatus === 'idle' ? (
@@ -1206,16 +1125,43 @@ export function MushafClient({ data, initialPage, shortcuts }: MushafClientProps
               </button>
             </div>
 
-            <button
-              type="button"
-              className={styles.micCapBtn}
-              data-live={micStatus === 'listening' || undefined}
-              aria-pressed={micStatus === 'listening'}
-              aria-label={micStatus === 'listening' ? copy.mushafMicStopAria : copy.mushafMicStartAria}
-              onClick={() => void toggleMic()}
-            >
-              <Icon name="mic" size={24} />
-            </button>
+            {live ? (
+              <div className={styles.liveControls}>
+                {/* One button that changes its job, so keyboard focus stays on it. */}
+                <button
+                  type="button"
+                  className={styles.micCapBtn}
+                  data-live={micStatus === 'listening' || undefined}
+                  aria-label={micStatus === 'paused' ? copy.continueAria : copy.capsulePause}
+                  onClick={() => {
+                    if (micStatus === 'paused') void recitation.resume();
+                    else recitation.pause();
+                  }}
+                >
+                  <Icon name={micStatus === 'paused' ? 'play' : 'pause'} size={24} />
+                </button>
+                <button
+                  type="button"
+                  className={styles.stopCapBtn}
+                  aria-label={copy.mushafMicStopAria}
+                  onClick={() => void stopMic()}
+                >
+                  <Icon name="stop" size={20} />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className={styles.micCapBtn}
+                aria-label={copy.mushafMicStartAria}
+                disabled={micStatus === 'loading'}
+                onPointerEnter={warmListenerCode}
+                onFocus={warmListenerCode}
+                onClick={startMic}
+              >
+                <Icon name="mic" size={24} />
+              </button>
+            )}
 
             <div className={styles.capSide} data-side="end">
               <button

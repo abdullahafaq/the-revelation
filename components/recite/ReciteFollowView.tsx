@@ -12,11 +12,13 @@ import { useProgress } from '@/lib/progress/ProgressProvider';
 import type { ReaderPrefs } from '@/lib/progress/types';
 import type { Verse } from '@/lib/qf/types';
 import type { ReaderCopy } from '@/lib/reader/types';
+import { errorText } from '@/lib/recite/error-text';
 import { isRecitedWord, type RecitedRun, resolveHighlight, type WordKey, wordKey } from '@/lib/recite/state';
 import { computeAutoScrollTarget, computePillGeometry, type PillGeometry } from '@/lib/recite/tracking';
 import type {
   ConfirmedSlip,
   PracticePassage,
+  ReciteErrorKind,
   ReciteMode,
   ReciteSurahMeta,
   VisibilityMode,
@@ -41,10 +43,15 @@ interface ReciteFollowViewProps {
   stuckHint: WordPosition | null;
   skippedAyah: number | null;
   elapsedSeconds: number;
+  paused: boolean;
+  /** Why the microphone didn't come back, if Continue was tried. */
+  pausedError: ReciteErrorKind | null;
   copy: Record<string, string>;
   /** The reader's display copy, so the Aa panel here is the Quran page's own. */
   displayCopy: { surah: ReaderCopy['surah']; close: string };
   onVisibilityChange(mode: VisibilityMode): void;
+  onPause(): void;
+  onContinue(): void;
   onStop(): void;
   onRetryVerses(): void;
 }
@@ -78,9 +85,13 @@ export function ReciteFollowView({
   stuckHint,
   skippedAyah,
   elapsedSeconds,
+  paused,
+  pausedError,
   copy,
   displayCopy,
   onVisibilityChange,
+  onPause,
+  onContinue,
   onStop,
   onRetryVerses,
 }: ReciteFollowViewProps) {
@@ -403,6 +414,12 @@ export function ReciteFollowView({
       </div>
 
       <div className={styles.capsuleWrap}>
+        {paused ? (
+          <p className={styles.pausedNote} role={pausedError ? 'alert' : 'status'}>
+            <strong>{copy.pausedTitle}</strong>{' '}
+            {pausedError ? errorText(pausedError, copy).body : copy.pausedBody}
+          </p>
+        ) : null}
         <div className={styles.capsule} role="toolbar" aria-label={title}>
           <button
             type="button"
@@ -437,6 +454,18 @@ export function ReciteFollowView({
           >
             {elapsedFormatted}
           </span>
+
+          {/* One button that changes its job, so keyboard focus stays on it through pause and continue. */}
+          <button
+            type="button"
+            className={styles.pauseBtn}
+            data-paused={paused || undefined}
+            aria-label={paused ? copy.continueAria : copy.capsulePause}
+            onClick={paused ? onContinue : onPause}
+          >
+            <Icon name={paused ? 'play' : 'pause'} size={16} />
+            <span className={styles.pauseLabel}>{paused ? copy.pausedContinue : copy.capsulePause}</span>
+          </button>
 
           <button type="button" className={styles.stopBtn} onClick={onStop}>
             <span>{copy.capsuleStop}</span>

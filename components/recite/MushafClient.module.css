@@ -303,9 +303,7 @@
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--ambient-bar-edge);
   border-radius: var(--radius-pill);
-  background: var(--ambient-bar-bg);
-  -webkit-backdrop-filter: var(--ambient-panel-blur);
-  backdrop-filter: var(--ambient-panel-blur);
+  background: var(--navy-800);
   color: var(--ambient-ink);
   font-size: var(--text-sm);
 }
@@ -607,8 +605,9 @@
 }
 
 .stripAction {
-  min-height: 32px;
-  padding: 0 var(--space-2-5);
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-pill);
   background: rgb(255 255 255 / 0.12);
@@ -639,8 +638,9 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-4));
   transform: translateX(-50%);
-  white-space: nowrap;
 }
 
 .stripDock:empty {
@@ -748,6 +748,65 @@
 
 .metaShort {
   display: none;
+}
+
+.micCapBtn:disabled {
+  cursor: default;
+}
+
+/* Reciting: Pause (or Continue) and Stop take the microphone's place. */
+.liveControls {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+  margin: calc(var(--mushaf-mic-lift) * -1) var(--space-2) 0;
+}
+
+.liveControls .micCapBtn {
+  margin: 0;
+}
+
+.stopCapBtn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--mushaf-mic-size);
+  height: var(--mushaf-mic-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--navy-700);
+  box-shadow:
+    inset 0 0 0 1px var(--ambient-bar-edge),
+    0 0 0 6px var(--ambient-panel-bg);
+  color: var(--on-dark);
+  cursor: pointer;
+  transition: transform var(--dur-fast) ease;
+}
+
+.stopCapBtn:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 10px;
+}
+
+.stopCapBtn:active {
+  transform: scale(var(--press-scale));
+}
+
+.stripTitle {
+  color: var(--gold-300);
+}
+
+/* The size of the first download, floating over the toolbar until the listener is saved. */
+.notice {
+  margin: 0;
+  padding: var(--space-1-5) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--navy-800);
+  color: var(--ambient-ink);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .capSide {
@@ -951,8 +1010,12 @@
     display: inline;
   }
 
-  .micCapBtn {
+  .micCapBtn,
+  .stopCapBtn {
     --mushaf-mic-size: 56px;
+  }
+
+  .micCapBtn {
     margin-inline: var(--space-1);
   }
 

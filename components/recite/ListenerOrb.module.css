@@ -1,0 +1,129 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 152px;
+  height: 152px;
+}
+
+.orb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--recite-orb-size);
+  height: var(--recite-orb-size);
+  border: 0;
+  border-radius: 50%;
+  background: var(--recite-mic-bg);
+  box-shadow: var(--recite-mic-shadow);
+  color: var(--recite-mic-ink);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.orb:disabled {
+  cursor: default;
+}
+
+.orb:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.orb:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ring {
+  position: absolute;
+  inset: -16px;
+  border: 2px solid var(--recite-mic-ring);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: breathe var(--dur-recite-breathe) ease-in-out infinite;
+}
+
+.orb[data-state="listening"] .ring {
+  border-color: var(--recite-mic-ring-live);
+  animation: none;
+  transform: scale(var(--voice-scale, 1));
+  transition: transform 90ms ease-out;
+}
+
+.orb[data-state="paused"] .ring {
+  animation: none;
+  opacity: 0.45;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+
+  50% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+}
+
+.progress {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: rotate(-90deg);
+}
+
+/* Starting the model holds the page for a moment; a turn made of `transform` keeps moving through it. */
+.progress[data-busy] {
+  animation: turn var(--dur-recite-turn) linear infinite;
+}
+
+@keyframes turn {
+  from {
+    transform: rotate(-90deg);
+  }
+
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+.track,
+.arc {
+  fill: none;
+  stroke-width: 4;
+}
+
+.track {
+  stroke: var(--recite-progress-track);
+}
+
+.arc {
+  stroke: var(--recite-progress-fill);
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--dur-base) ease;
+}
+
+@media (hover: hover) {
+  .orb:hover:not(:disabled) {
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .progress[data-busy] {
+    animation: none;
+  }
+
+  .orb[data-state="listening"] .ring {
+    transform: none;
+    transition: none;
+  }
+}

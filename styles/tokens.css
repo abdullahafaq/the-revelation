@@ -1575,6 +1575,7 @@
   --recite-ayah-mark-stroke: var(--story-ayah-mark-stroke);
   --recite-ayah-mark-ink: var(--on-art);
   --dur-recite-breathe: 3.4s;
+  --dur-recite-turn: 1.6s;
   --dur-recite-reveal: 180ms;
   --dur-recite-glide: 160ms;
   --dur-recite-scene: 700ms;

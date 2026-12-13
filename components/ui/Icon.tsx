@@ -31,6 +31,7 @@ const PATHS = {
   arrow: 'M5 12h14 M13 6l6 6-6 6',
   play: 'M7 4.5v15l13-7.5z',
   pause: 'M7 5h3.5v14H7z M13.5 5H17v14h-3.5z',
+  stop: 'M6.5 6.5h11v11h-11z',
   plus: 'M12 5v14 M5 12h14',
   minus: 'M5 12h14',
   more: 'M5 12h.01 M12 12h.01 M19 12h.01',

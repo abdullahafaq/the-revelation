@@ -19,7 +19,9 @@ export interface ReciteSessionState {
    * latest word. Recognition locks a few seconds in, so this is what reveals the words said before it.
    */
   recitedRuns: readonly RecitedRun[];
-  /** Currently active confirmed slips, keyed by CheckerEvent.id. */
+  /** The session the latest run came from: a later one never rewrites it. */
+  runsTake: number;
+  /** Currently active confirmed slips, keyed by take and CheckerEvent.id. */
   activeSlips: ReadonlyMap<string, ConfirmedSlip>;
   /** Unresolved confirmed slips indexed by wordKey for fast rendering. */
   slipsByWord: ReadonlyMap<WordKey, ConfirmedSlip>;
@@ -57,8 +59,13 @@ export function isRecitedWord(
  * The runs after a locked event: the same take (same start) grows in place; a take whose start moved
  * (the tracker withdrew words) replaces the last run; anything else starts a new run.
  */
-function nextRuns(runs: readonly RecitedRun[], run: RecitedRun, withdrew: boolean): RecitedRun[] {
-  const last = runs.at(-1);
+function nextRuns(
+  runs: readonly RecitedRun[],
+  run: RecitedRun,
+  withdrew: boolean,
+  sameTake: boolean,
+): RecitedRun[] {
+  const last = sameTake ? runs.at(-1) : undefined;
   if (last && (withdrew || compareWords(last.start, run.start) === 0)) return [...runs.slice(0, -1), run];
   return [...runs, run];
 }
@@ -71,6 +78,7 @@ export function initialReciteState(): ReciteSessionState {
     hypotheses: [],
     clearedWords: new Set(),
     recitedRuns: [],
+    runsTake: 0,
     activeSlips: new Map(),
     slipsByWord: new Map(),
     unresolvedSlipAyahs: new Set(),
@@ -116,7 +124,7 @@ function rebuildSlipsDerived(activeSlips: ReadonlyMap<string, ConfirmedSlip>): {
   return { slipsByWord, unresolvedSlipAyahs, skippedAyah };
 }
 
-function applyPosition(state: ReciteSessionState, event: PositionEvent): ReciteSessionState {
+function applyPosition(state: ReciteSessionState, event: PositionEvent, take: number): ReciteSessionState {
   const top = event.observed[0]?.word ?? null;
   const nextCleared = new Set(state.clearedWords);
   const nextRecited = new Set(state.recitedAyahs);
@@ -129,7 +137,10 @@ function applyPosition(state: ReciteSessionState, event: PositionEvent): ReciteS
 
   if (event.state === 'locked' && top) {
     nextCleared.add(wordKey(top));
-    nextRecited.add(top.ayah);
+    // Recognition can jump ahead by more than an ayah, so everything in the stretch it heard counts.
+    const start = event.observed[0]?.span?.start;
+    const first = start && start.surah === top.surah ? Math.min(start.ayah, top.ayah) : top.ayah;
+    for (let ayah = first; ayah <= top.ayah; ayah++) nextRecited.add(ayah);
     // Clear words within the same ayah up to the observed word so fast recitation doesn't leave gaps.
     const span = event.observed[0]?.span;
     if (span && span.start.surah === top.surah && span.start.ayah === top.ayah) {
@@ -141,14 +152,14 @@ function applyPosition(state: ReciteSessionState, event: PositionEvent): ReciteS
 
   const heard = event.state === 'locked' ? event.observed[0]?.span : undefined;
   const withdrew = (event.withdrawn?.length ?? 0) > 0;
-  const recitedRuns =
-    top && heard && compareWords(heard.start, top) <= 0
-      ? nextRuns(state.recitedRuns, { start: heard.start, end: top }, withdrew)
-      : state.recitedRuns;
+  const run = top && heard && compareWords(heard.start, top) <= 0 ? { start: heard.start, end: top } : null;
 
   return {
     ...state,
-    recitedRuns,
+    recitedRuns: run
+      ? nextRuns(state.recitedRuns, run, withdrew, take === state.runsTake)
+      : state.recitedRuns,
+    runsTake: run ? take : state.runsTake,
     trackerState: event.state,
     activeWord: event.state === 'locked' && top ? top : state.activeWord,
     expectedWord: event.expected ?? state.expectedWord,
@@ -159,12 +170,13 @@ function applyPosition(state: ReciteSessionState, event: PositionEvent): ReciteS
   };
 }
 
-function applyChecker(state: ReciteSessionState, event: CheckerEvent): ReciteSessionState {
+function applyChecker(state: ReciteSessionState, event: CheckerEvent, take: number): ReciteSessionState {
+  const id = `${take}:${event.id}`;
   // Never mark suspected or uncertain; mark only on confirmed, clear on resolved.
   if (event.state === 'confirmed') {
     const nextSlips = new Map(state.activeSlips);
-    nextSlips.set(event.id, {
-      id: event.id,
+    nextSlips.set(id, {
+      id,
       errorClass: event.errorClass,
       location: event.location,
     });
@@ -177,9 +189,9 @@ function applyChecker(state: ReciteSessionState, event: CheckerEvent): ReciteSes
   }
 
   if (event.state === 'resolved') {
-    if (!state.activeSlips.has(event.id)) return state;
+    if (!state.activeSlips.has(id)) return state;
     const nextSlips = new Map(state.activeSlips);
-    nextSlips.delete(event.id);
+    nextSlips.delete(id);
     const derived = rebuildSlipsDerived(nextSlips);
     return {
       ...state,
@@ -191,9 +203,14 @@ function applyChecker(state: ReciteSessionState, event: CheckerEvent): ReciteSes
   return state;
 }
 
-export function reduceReciteEvent(state: ReciteSessionState, event: EngineEvent): ReciteSessionState {
-  if (event.type === 'position') return applyPosition(state, event);
-  if (event.type === 'checker') return applyChecker(state, event);
+/** `take` numbers the sessions inside one recitation, so a later one's events never undo an earlier one's. */
+export function reduceReciteEvent(
+  state: ReciteSessionState,
+  event: EngineEvent,
+  take = 1,
+): ReciteSessionState {
+  if (event.type === 'position') return applyPosition(state, event, take);
+  if (event.type === 'checker') return applyChecker(state, event, take);
   return state;
 }
 

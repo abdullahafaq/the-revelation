@@ -161,7 +161,7 @@ describe('reduceReciteEvent — checker slip marking', () => {
 
     // Confirmed marks the slip
     state = reduceReciteEvent(state, checkerEvent({ id: 's1', state: 'confirmed', location: loc }));
-    expect(state.slipsByWord.get(wordKey(loc))?.id).toBe('s1');
+    expect(state.slipsByWord.get(wordKey(loc))?.id).toBe('1:s1');
     expect(state.unresolvedSlipAyahs.has(2)).toBe(true);
 
     // Resolved clears the slip
@@ -191,6 +191,19 @@ describe('reduceReciteEvent — checker slip marking', () => {
       checkerEvent({ id: 'skip-1', state: 'resolved', errorClass: 'skipped_passage', location: loc }),
     );
     expect(state.skippedAyah).toBeNull();
+  });
+});
+
+describe('reduceReciteEvent — a second take', () => {
+  it('never clears a slip of the first take that happens to share its id', () => {
+    const loc = { surah: 93, ayah: 2, word: 1 };
+    let state = reduceReciteEvent(
+      initialReciteState(),
+      checkerEvent({ id: 's1', state: 'confirmed', location: loc }),
+      1,
+    );
+    state = reduceReciteEvent(state, checkerEvent({ id: 's1', state: 'resolved', location: loc }), 2);
+    expect(state.slipsByWord.size).toBe(1);
   });
 });
 

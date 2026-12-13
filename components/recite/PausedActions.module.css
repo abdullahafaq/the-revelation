@@ -1,0 +1,50 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.body {
+  margin: 0;
+  color: var(--on-art-2);
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  text-shadow: var(--on-art-shadow);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.primary,
+.quiet {
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--gold-500);
+  color: var(--on-gold);
+}
+
+.quiet {
+  background: var(--glass-pill-bg-on-art);
+  box-shadow: inset 0 0 0 1px var(--glass-pill-edge-on-art);
+  color: var(--on-art);
+}
+
+.primary:focus-visible,
+.quiet:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
