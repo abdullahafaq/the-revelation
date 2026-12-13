@@ -24,6 +24,7 @@ import { useFullscreen } from '@/lib/reader/use-fullscreen';
 import { useIdle } from '@/lib/reader/use-idle';
 import { useMediaSession } from '@/lib/reader/use-media-session';
 import { useNow } from '@/lib/reader/use-now';
+import { useSurahStory } from '@/lib/reader/use-surah-story';
 import { useWakeLock } from '@/lib/reader/use-wake-lock';
 import type { SearchChapter } from '@/lib/search/types';
 import { fill } from '@/lib/text/template';
@@ -34,6 +35,7 @@ import { AmbientInfo } from './AmbientInfo';
 import styles from './AmbientPlayer.module.css';
 import { AmbientPrompt } from './AmbientPrompt';
 import { AmbientScene } from './AmbientScene';
+import { AmbientStory } from './AmbientStory';
 import { AmbientTopBar } from './AmbientTopBar';
 import { AmbientUpNext } from './AmbientUpNext';
 import { AmbientVerse } from './AmbientVerse';
@@ -103,6 +105,9 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
   const [overlay, setOverlay] = useState<Window | null>(null);
   const [keyboardIn, setKeyboardIn] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const story = useSurahStory();
+  const [storyFailed, setStoryFailed] = useState(false);
+  const storyFrom = useRef<{ button: HTMLElement; resume: boolean } | null>(null);
   // The listener pressed Cancel on the "Next" card: rest here until they choose.
   const [stayed, setStayed] = useState(false);
   const problem = ambient.failed
@@ -116,11 +121,14 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     keyboardIn ||
       panel !== null ||
       overlay !== null ||
+      story.shown !== null ||
       ambient.ended !== null ||
       problem !== null ||
       ambient.waiting,
   );
   const fullscreen = useFullscreen();
+  const latestAmbient = useRef(ambient);
+  latestAmbient.current = ambient;
 
   const linkTo = (n: number): NextSurah =>
     chapters?.find((c) => c.number === n) ??
@@ -132,7 +140,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     };
   const plan = planNext(upNext.state, surah.number, props.revelationOrder);
   const nextSurah = plan.next === null ? null : linkTo(plan.next);
-  const counting = ambient.ended === 'next' && plan.auto && !stayed;
+  const counting = ambient.ended === 'next' && plan.auto && !stayed && story.shown === null;
   const nextNumber = plan.next;
   const playNext = useCallback(() => {
     if (nextNumber === null) return;
@@ -230,6 +238,32 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     setAnnouncement(s.ambientNextCancelled);
   };
 
+  // A story still loading is dropped once its panel closes or another surah begins.
+  const { close: closeStory } = story;
+  const infoOpen = panel === 'info';
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new surah drops it too.
+  useEffect(() => {
+    setStoryFailed(false);
+    return closeStory;
+  }, [infoOpen, surah.number, closeStory]);
+  const watchStory = (button: HTMLElement) => {
+    setStoryFailed(false);
+    void story.open(surah.number).then((went) => {
+      if (went === 'failed') setStoryFailed(true);
+      if (went !== 'shown') return;
+      storyFrom.current = { button, resume: latestAmbient.current.playing };
+      latestAmbient.current.pause();
+    });
+  };
+  const leaveStory = () => {
+    const from = storyFrom.current;
+    storyFrom.current = null;
+    closeStory();
+    // Back to the same ayah, sounding only if it was.
+    if (from?.resume && !ambient.playing) ambient.toggle();
+    requestAnimationFrame(() => from?.button.focus({ preventScroll: true }));
+  };
+
   /** Escape (or a phone's back gesture) closes one thing at a time. */
   const back = () => {
     if (panel) setPanel(null);
@@ -238,8 +272,8 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
   };
 
   const onKey = (event: KeyboardEvent) => {
-    // The share and shortcuts windows sit above ambient and keep their own keys, the one that closes them included.
-    if (overlay || event.defaultPrevented) return;
+    // The share, shortcuts and story windows sit above ambient and keep their own keys, the one that closes them included.
+    if (overlay || story.shown || event.defaultPrevented) return;
     wake();
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -489,6 +523,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
             surah={surah}
             story={props.story}
             ayah={ambient.ayah}
+            watch={{ loading: story.loading !== null, failed: storyFailed, onOpen: watchStory }}
             onClose={() => setPanel(null)}
             panelRef={panelRef}
           />
@@ -512,6 +547,15 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
           {announcement}
         </span>
       </dialog>
+      {story.shown ? (
+        <AmbientStory
+          t={t}
+          story={story.shown}
+          startLabel={s.ambientStoryBack}
+          onStart={leaveStory}
+          onClose={leaveStory}
+        />
+      ) : null}
       <ShareVerseImageDialog
         verse={overlay === 'share' ? verse : null}
         surahName={surah.name}

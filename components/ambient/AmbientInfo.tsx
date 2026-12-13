@@ -1,6 +1,7 @@
 'use client';
 
 import { type Ref, useState } from 'react';
+import { Icon } from '@/components/ui/Icon';
 import type { Tafsir } from '@/lib/qf/types';
 import { coveredRange, isTafsir, sheetUrl } from '@/lib/reader/sheet-data';
 import type { AmbientCopy, MomentData, ReaderData } from '@/lib/reader/types';
@@ -17,6 +18,7 @@ interface AmbientInfoProps {
   /** Null when the page hasn't got it: the panel then asks our route for it. */
   story: Pick<ReaderData['story'], 'line' | 'behind'> | null;
   ayah: number;
+  watch: { loading: boolean; failed: boolean; onOpen(button: HTMLElement): void };
   onClose(): void;
   panelRef: Ref<HTMLElement>;
 }
@@ -25,7 +27,7 @@ interface AmbientInfoProps {
  * The surah's story and the tafsir of one ayah while the recitation goes on. It stays on the ayah it
  * was opened for, so nothing moves under someone reading, and offers the one now playing.
  */
-export function AmbientInfo({ id, t, surah, story, ayah, onClose, panelRef }: AmbientInfoProps) {
+export function AmbientInfo({ id, t, surah, story, ayah, watch, onClose, panelRef }: AmbientInfoProps) {
   const s = t.surah;
   const [pinned, setPinned] = useState(ayah);
   const key = `${surah.number}:${pinned}`;
@@ -37,6 +39,21 @@ export function AmbientInfo({ id, t, surah, story, ayah, onClose, panelRef }: Am
       onClose={onClose}
       panelRef={panelRef}
     >
+      <div className={styles.part}>
+        <button
+          type="button"
+          className={styles.watch}
+          data-loading={watch.loading || undefined}
+          aria-busy={watch.loading || undefined}
+          onClick={(event) => watch.onOpen(event.currentTarget)}
+        >
+          <Icon name="story" size={17} />
+          {watch.loading ? s.ambientStoryLoading : s.ambientStoryWatch}
+        </button>
+        <p role="status" className={styles.text}>
+          {watch.failed ? s.ambientStoryError : null}
+        </p>
+      </div>
       {story ? <Story t={t} story={story} /> : <FetchedStory key={surah.number} t={t} surah={surah.number} />}
       <section className={styles.part}>
         <h3 className={styles.heading}>{fill(s.ambientInfoTafsir, { key })}</h3>
