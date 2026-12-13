@@ -940,3 +940,9 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 **Across, Calls:** each dot's invisible tap area is 44 px, cut halfway to every neighbour (`tapArea`), so a tap always picks the nearest dot. Where dots are packed on a phone the areas are still small, so a "Chart | List" switch shows the same marks as 44 px rows. Chart is the default.
 
 **They Ask You, phones:** the 16 questions are rows, one open at a time, the first open. Closed answers stay in the HTML, hidden by CSS. Opening a row puts its id in the address; a link with an id opens that row in place instead of moving it to the top. The topic chips are hidden there, since the rows do their job. Computers are unchanged.
+
+### D-173 · 2026-12-14 · Discover's pages start right under their words
+
+Feelings, Duas, Questions, They Ask You, Across and Discover itself had a fixed minimum height for the painted top, so a short title left a large empty band before the content. `PaintedHero fit="words"` drops that minimum: what follows sits 48 px under the text (32 px on a phone), as on the Quran page, however the text wraps. The painting is sized apart from it and fades a little sooner, so dark text on it still reads. The skeletons share the same padding.
+
+Discover's rows have a larger heading with a line on what they hold (`lead` in `content/explore.json`) and a hairline between rows.

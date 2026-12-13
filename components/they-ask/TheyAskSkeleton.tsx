@@ -1,22 +1,15 @@
-import type { CSSProperties } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { heroGeometry } from '@/lib/ui/hero';
 import styles from './TheyAskSkeleton.module.css';
 
 const CHIPS = 8;
 const CARDS = 3;
-
-const HERO = {
-  '--hero-d': `${heroGeometry('feelings', 'desktop').heroHeight}px`,
-  '--hero-m': `${heroGeometry('feelings', 'mobile').heroHeight}px`,
-} as CSSProperties;
 
 /** Loading shape for /they-ask: hero lines, topic chips, and single-column question cards. */
 export function TheyAskSkeleton({ label }: { label: string }) {
   return (
     <div className={styles.page} role="status" aria-busy="true">
       <span className="visually-hidden">{label}</span>
-      <div className={styles.hero} style={HERO}>
+      <div className={styles.hero}>
         <Skeleton width={110} height={36} shape="text" />
         <Skeleton className={styles.title} />
         <Skeleton className={styles.lead} shape="text" />

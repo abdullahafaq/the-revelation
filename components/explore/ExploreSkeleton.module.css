@@ -6,10 +6,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: var(--space-3);
-  min-height: var(--hero-d);
-  padding: var(--nav-reserve) var(--gutter) var(--space-8);
+  padding: calc(var(--nav-reserve) + var(--space-11)) var(--gutter) var(--space-10);
 }
 
 .title {
@@ -25,18 +23,20 @@
 .body {
   box-sizing: border-box;
   max-width: calc(var(--content-max) + 2 * var(--gutter));
-  margin: calc(-1 * var(--space-8)) auto 0;
+  margin: 0 auto;
   padding: 0 var(--gutter) var(--space-12);
 }
 
 .group + .group {
-  margin-top: var(--space-9);
+  margin-top: var(--space-10);
+  padding-top: var(--space-9);
+  border-top: 1px solid var(--hairline);
 }
 
 .heading {
   width: 190px;
-  height: 28px;
-  margin-bottom: var(--space-4);
+  height: 60px;
+  margin-bottom: var(--space-5);
 }
 
 .row {
@@ -54,21 +54,22 @@
 
 @media (max-width: 743px) {
   .hero {
-    min-height: var(--hero-m);
+    padding-top: calc(var(--nav-reserve) + var(--space-8));
+    padding-bottom: var(--space-8);
   }
 
   .body {
-    margin-top: calc(-1 * var(--space-6));
     padding-bottom: var(--space-10);
   }
 
   .group + .group {
     margin-top: var(--space-8);
+    padding-top: var(--space-7);
   }
 
   .heading {
-    height: 23px;
-    margin-bottom: var(--space-3);
+    height: 54px;
+    margin-bottom: var(--space-4);
   }
 
   .row {

@@ -45,7 +45,7 @@ export default async function ExplorePage({ params }: Props) {
   return (
     <div className={styles.page}>
       <JsonLd data={breadcrumb} />
-      <PaintedHero imageKey={explore.hero} size="discover" priority>
+      <PaintedHero imageKey={explore.hero} size="explore" fit="words" priority>
         <div className={styles.head}>
           <p className={styles.eyebrow}>{copy('explore.eyebrow')}</p>
           <h1 className={styles.title}>{copy('explore.heroTitle')}</h1>
