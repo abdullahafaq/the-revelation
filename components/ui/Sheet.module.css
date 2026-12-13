@@ -59,9 +59,12 @@
   border-radius: var(--radius-lg) 0 0 var(--radius-lg);
 }
 
+/* Docked, the panel is part of the page, flush with the window: a rounded corner would cut a notch
+   out of the bars beside it. */
 .dialog[data-docked] .side {
   width: 100%;
   border-left: 1px solid var(--hairline);
+  border-radius: 0;
 }
 
 .bottom {

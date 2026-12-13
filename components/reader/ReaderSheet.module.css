@@ -172,6 +172,19 @@
   font-weight: var(--weight-medium);
 }
 
+.save {
+  flex: none;
+  min-width: 92px;
+}
+
+/* Gold for as long as the journal holds these words; typing again turns it back into Save. */
+.save.saved,
+.save.saved:hover:not(:disabled) {
+  background: var(--gold-500);
+  color: var(--on-gold);
+  cursor: default;
+}
+
 .steps {
   display: flex;
   justify-content: space-between;
