@@ -1,6 +1,6 @@
 .page {
   min-height: 100dvh;
-  /* The bento's glow is wider than a phone; clip, not hidden, so the 23 years can stay sticky. */
+  /* The bento's glow is wider than a phone; clip, not hidden, so this never becomes a scroll container. */
   overflow-x: clip;
   background: var(--navy-900);
   color: var(--on-dark);

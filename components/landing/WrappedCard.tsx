@@ -15,6 +15,8 @@ interface Slide {
 interface WrappedCardProps {
   title: string;
   line: string;
+  /** Says the demo phone isn't the reader's own year. */
+  example: string;
   slides: Slide[];
 }
 
@@ -22,7 +24,7 @@ const TICK_MS = 700;
 const TICKS_PER_SLIDE = 4;
 
 /** "Your year, wrapped": a phone-sized story card turning through three slides. */
-export function WrappedCard({ title, line, slides }: WrappedCardProps) {
+export function WrappedCard({ title, line, example, slides }: WrappedCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const tick = useTicker(TICK_MS, ref);
   const index = Math.floor(tick / TICKS_PER_SLIDE) % slides.length;
@@ -57,6 +59,7 @@ export function WrappedCard({ title, line, slides }: WrappedCardProps) {
             </>
           ) : null}
         </div>
+        <p className={styles.example}>{example}</p>
       </div>
     </LandingCard>
   );

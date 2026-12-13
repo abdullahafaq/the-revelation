@@ -10,7 +10,9 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Changed
 
+- **A shorter top on the Quran list for phones.** The search bar sits just under the title, the filters are one row that scrolls sideways, and the count shows only when you search or filter, so the first surah is on screen sooner.
 - **New iPhone pictures on the landing page (D-156).** They show the planned iOS design, with its own tab bar, instead of the website in a phone frame.
+- **A quicker landing page (D-159).** The opening takes 2.5 seconds and plays once per device, the hero says what the site is with a "Begin reading" button, a returning reader's "Open the app" becomes "Continue" at their ayah, the Wrapped card is marked as an example, and the pinned 23 years slideshow is gone (Journey and Story tell it).
 
 ### Fixed
 
