@@ -882,3 +882,15 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 **Phones:** the page has its own `discover` hero size, so the first heading and two whole cards show above the tab bar at 390 × 844.
 
 **Rejected:** painting thumbnails in the menu (every painting is 2000 px wide with no small size, and the owner preferred icons); a single menu column (too tall, and taller with every tool); CSS anchor positioning for the pill (WebKit neither glides it nor updates it reliably). **Revisit when:** Ambient's page is built, or a row passes four cards.
+
+### D-169 · 2026-12-13 · One shared listener for the visit; a pause keeps the session
+
+**Decision:** the on-device listener lives in `lib/recite/listener.ts`, outside any component: one download, one loaded model, for Recite, Practise and the mushaf. Changing page or tab never cancels or drops it; only the Cancel button stops a download. `Recitation` (`lib/recite/recitation.ts`) runs one recitation from Start to Stop, and `useRecitationSession` gives it to a page.
+
+**Pause:** hiding the tab, or the new Pause button, turns the microphone off and keeps the rest: place, slips, finished ayahs, time. Tilawa's own `listen()` can't do this, because its `stop()` also ends the session. So we open the microphone ourselves (`lib/recite/microphone.ts`, the same raw mono capture) and feed `session.pushAudio()`; a pause stops the microphone, plays 1.2 s of silence into the session so the last words leave the model, and waits. Continue asks for the microphone inside the tap (D-125). Because the session never ended, nothing has to be merged. Tested on two recitations cut at 13 points, continuing from the cut, from 2 s back and from the start: no false slip, and the last word was reached each time. Only a session that died (a model failure) is reopened, at the furthest ayah begun.
+
+**First use, measured in Chrome with an empty cache** (68 MB model): tap to listening took 12.5 to 15.9 s. The host was not the cause: the model took 5.8 to 6.4 s in the browser, as with curl. The 14 MB runtime was fetched only after the model (1.7 to 3.1 s), saving the model held up the next step (0.4 to 1 s), and starting the model took 2.6 s. Now the runtime downloads and starts beside the model (a 63-byte model opens it), and saving happens behind. The result is 9.9 to 10.4 s. The 2.6 s start runs on the page's own thread and stays. A saved model takes 3 to 4 s on the first tap of a visit, and 0.2 s after that.
+
+**Honest progress:** "31 of 68 MB" counts the model's real bytes, then "Getting ready…" with no percentage. A broken download, or 25 s without a byte, offers Try again. `listenerTier()` mirrors Tilawa's `tier: 'auto'` and is passed to it, so the size shown is always the size that downloads: a narrow window on a computer used to say 25 MB and download 68. Tilawa's length and SHA-256 checks are unchanged.
+
+**Why:** `disposeAll()` on a hidden tab aborted the download and left the reciting screen with a dead listener until a reload. **Revisit when:** Tilawa can pause a session, or run its model in a worker.
