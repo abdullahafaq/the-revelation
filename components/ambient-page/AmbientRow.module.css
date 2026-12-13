@@ -3,11 +3,11 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2-5);
   box-sizing: border-box;
   min-width: 0;
   height: var(--ambient-row-h);
-  padding: 0 var(--space-4) 0 var(--space-3-5);
+  padding: 0 var(--space-3);
   border-radius: var(--radius-md);
   background: var(--ivory-50);
   box-shadow: var(--shadow-card);
@@ -34,7 +34,7 @@
     color var(--dur-fast) ease;
 }
 
-/* The whole row plays; only the + sits above it. */
+/* The whole row plays; only the story and the + sit above it. */
 .play::after {
   position: absolute;
   z-index: 1;
@@ -100,7 +100,7 @@
 .arabic {
   flex: none;
   font-family: var(--font-surah-name);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   line-height: var(--leading-snug);
   white-space: nowrap;
 }
@@ -118,7 +118,7 @@
 
 @media (max-width: 743px) {
   .row {
-    gap: var(--space-2-5);
+    gap: var(--space-2);
     padding: 0;
     border-radius: 0;
     background: none;
@@ -134,6 +134,13 @@
   }
 
   .arabic {
-    font-size: var(--text-lg);
+    font-size: var(--text-base);
+  }
+}
+
+/* The narrowest phones keep the name, its meaning and both buttons whole; the Arabic name gives way. */
+@media (max-width: 379px) {
+  .arabic {
+    display: none;
   }
 }

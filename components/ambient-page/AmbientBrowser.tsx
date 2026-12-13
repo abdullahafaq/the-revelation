@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AmbientPlayer } from '@/components/ambient/AmbientPlayer';
+import { AmbientStory } from '@/components/ambient/AmbientStory';
 import { surahNameFont } from '@/components/ui/surah-name-font';
+import { useToast } from '@/components/ui/Toast';
 import { surahFromSearch } from '@/lib/ambient/browse';
 import { totalSeconds } from '@/lib/ambient/length-label';
 import type { AmbientPageCopy, AmbientPageData } from '@/lib/ambient/types';
@@ -18,6 +20,7 @@ import type { AmbientCopy } from '@/lib/reader/types';
 import { useAmbient } from '@/lib/reader/use-ambient';
 import { useChosenTranslation } from '@/lib/reader/use-chosen-translation';
 import { usePlayingTitle } from '@/lib/reader/use-playing-title';
+import { useSurahStory } from '@/lib/reader/use-surah-story';
 import type { SearchChapter } from '@/lib/search/types';
 import { fill } from '@/lib/text/template';
 import styles from './AmbientBrowser.module.css';
@@ -127,14 +130,25 @@ export function AmbientBrowser({ data, t, player }: AmbientBrowserProps) {
     else latest.current.prepare(request.ayah);
   }, [request]);
 
-  const play = useCallback((n: number, ayah = 1) => {
-    if (!latest.current.open)
-      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    // Still inside the tap: this is what lets the one element play now and, later, by itself.
-    latest.current.prime();
-    latest.current.pause();
-    setRequest({ surah: n, ayah, play: true });
-  }, []);
+  const story = useSurahStory();
+  const { open: loadStory, close: closeStory } = story;
+  /** The button a story was opened from, and the place "Start listening" starts at. */
+  const storyFrom = useRef<{ button: HTMLElement; surah: number; ayah: number } | null>(null);
+
+  const play = useCallback(
+    (n: number, ayah = 1, from?: HTMLElement) => {
+      // Someone who plays meanwhile wants to listen: a story still loading never opens over it.
+      closeStory();
+      if (!latest.current.open)
+        opener.current =
+          from ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      // Still inside the tap: this is what lets the one element play now and, later, by itself.
+      latest.current.prime();
+      latest.current.pause();
+      setRequest({ surah: n, ayah, play: true });
+    },
+    [closeStory],
+  );
 
   useEffect(() => {
     const asked = surahFromSearch(window.location.search);
@@ -152,6 +166,29 @@ export function AmbientBrowser({ data, t, player }: AmbientBrowserProps) {
         : document.querySelector<HTMLElement>(`[data-play="${surah.number}"]`);
       target?.focus({ preventScroll: opener.current !== null });
     });
+  };
+
+  const showToast = useToast();
+  const openStory = useCallback(
+    (n: number, button: HTMLElement, ayah = 1) => {
+      storyFrom.current = { button, surah: n, ayah };
+      setAnnouncement(fill(t.storyLoading, { surah: byNumber.get(n)?.name ?? '' }));
+      void loadStory(n).then((went) => {
+        if (went === 'dropped') return;
+        setAnnouncement('');
+        if (went === 'failed') showToast({ message: t.storyError });
+      });
+    },
+    [byNumber, loadStory, showToast, t],
+  );
+  const leaveStory = () => {
+    const button = storyFrom.current?.button;
+    closeStory();
+    requestAnimationFrame(() => button?.focus({ preventScroll: true }));
+  };
+  const listenAfterStory = () => {
+    const from = storyFrom.current;
+    if (from) play(from.surah, from.ayah, from.button);
   };
 
   const queued = useMemo(() => new Set(upNext.state.queue), [upNext.state.queue]);
@@ -187,11 +224,21 @@ export function AmbientBrowser({ data, t, player }: AmbientBrowserProps) {
   // Continue only once there is something to continue: past the first ayah, and not to the end.
   const heard = upNext.heard && upNext.heard.ayah > 1 ? upNext.heard : null;
   const feature = byNumber.get(heard?.surah ?? data.suggested) ?? surah;
+  const featurePainting = data.cards[feature.image] ?? null;
   const surahImage = data.images[surah.image] ?? data.images[0];
 
   return (
     <div className={`${styles.body} ${surahNameFont.variable}`} data-queue={queue.length > 0 || undefined}>
-      <AmbientFeature t={t} surah={feature} heard={heard} ready={upNext.ready} onPlay={play} />
+      <AmbientFeature
+        t={t}
+        surah={feature}
+        painting={featurePainting}
+        heard={heard}
+        ready={upNext.ready}
+        onPlay={play}
+        storyLoading={story.loading === feature.number}
+        onStory={openStory}
+      />
       <AmbientPlaylists
         t={t}
         shelves={data.shelves.map((shelf) => ({
@@ -200,7 +247,15 @@ export function AmbientBrowser({ data, t, player }: AmbientBrowserProps) {
         }))}
         onPlay={playSet}
       />
-      <AmbientSurahs surahs={data.surahs} t={t} queued={queued} onPlay={play} onQueue={toggleQueue} />
+      <AmbientSurahs
+        surahs={data.surahs}
+        t={t}
+        queued={queued}
+        onPlay={play}
+        onQueue={toggleQueue}
+        storyLoading={story.loading}
+        onStory={openStory}
+      />
       {queue.length > 0 ? (
         <AmbientQueueBar
           t={t}
@@ -220,6 +275,15 @@ export function AmbientBrowser({ data, t, player }: AmbientBrowserProps) {
       <span className="visually-hidden" aria-live="polite">
         {announcement}
       </span>
+      {story.shown ? (
+        <AmbientStory
+          t={player}
+          story={story.shown}
+          startLabel={t.storyStart}
+          onStart={listenAfterStory}
+          onClose={leaveStory}
+        />
+      ) : null}
       {ambient.open && surahImage ? (
         <AmbientPlayer
           t={player}

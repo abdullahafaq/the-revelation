@@ -5,6 +5,7 @@ import type { AmbientPageCopy, AmbientSurah } from '@/lib/ambient/types';
 import { fill } from '@/lib/text/template';
 import styles from './AmbientRow.module.css';
 import { QueueButton } from './QueueButton';
+import { StoryButton } from './StoryButton';
 
 interface AmbientRowProps {
   surah: AmbientSurah;
@@ -12,10 +13,14 @@ interface AmbientRowProps {
   added: boolean;
   onPlay(surah: number): void;
   onQueue(surah: number): void;
+  /** Its story has been asked for and is on its way. */
+  storyLoading: boolean;
+  onStory(surah: number, button: HTMLElement): void;
 }
 
-/** One surah in the full list: play, its names and length, and + for the queue. The rest of it plays. */
-export const AmbientRow = memo(function AmbientRow({ surah, t, added, onPlay, onQueue }: AmbientRowProps) {
+/** One surah in the full list: play, its names and length, its story, and + for the queue. The rest of it plays. */
+export const AmbientRow = memo(function AmbientRow(props: AmbientRowProps) {
+  const { surah, t, added, onPlay, onQueue } = props;
   return (
     <li className={styles.row}>
       <button
@@ -42,6 +47,7 @@ export const AmbientRow = memo(function AmbientRow({ surah, t, added, onPlay, on
       <span lang="ar" dir="rtl" className={styles.arabic}>
         {surah.nameArabic}
       </span>
+      <StoryButton t={t} surah={surah} loading={props.storyLoading} onStory={props.onStory} />
       <QueueButton t={t} surah={surah} added={added} onQueue={onQueue} />
     </li>
   );

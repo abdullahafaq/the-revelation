@@ -18,10 +18,14 @@ interface AmbientSurahsProps {
   queued: ReadonlySet<number>;
   onPlay(surah: number): void;
   onQueue(surah: number): void;
+  /** The surah whose story is on its way. */
+  storyLoading: number | null;
+  onStory(surah: number, button: HTMLElement): void;
 }
 
 /** All 114 surahs with search, order and one filter at a time. */
-export function AmbientSurahs({ surahs, t, queued, onPlay, onQueue }: AmbientSurahsProps) {
+export function AmbientSurahs(props: AmbientSurahsProps) {
+  const { surahs, t, queued, onPlay, onQueue, storyLoading, onStory } = props;
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<BrowseFilter>('all');
   const [order, setOrder] = useState<PlayOrder>('mushaf');
@@ -91,6 +95,8 @@ export function AmbientSurahs({ surahs, t, queued, onPlay, onQueue }: AmbientSur
               added={queued.has(surah.number)}
               onPlay={onPlay}
               onQueue={onQueue}
+              storyLoading={storyLoading === surah.number}
+              onStory={onStory}
             />
           ))}
         </ul>
