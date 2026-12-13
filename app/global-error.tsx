@@ -5,7 +5,7 @@ import { useErrorReportHref } from '@/lib/report/use-error-report-href';
 import styles from './global-error.module.css';
 
 /** Shown when the root layout itself fails, so it brings its own document and uses none of the site's. */
-export default function GlobalError({ error, reset }: { error: unknown; reset: () => void }) {
+export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   const reportHref = useErrorReportHref(error);
   const { siteName, site, report } = ERRORS;
   return (
@@ -20,7 +20,7 @@ export default function GlobalError({ error, reset }: { error: unknown; reset: (
             <p className={styles.text}>{site.body}</p>
           </div>
           <div className={styles.actions}>
-            <button type="button" className={styles.retry} onClick={() => reset()}>
+            <button type="button" className={styles.retry} onClick={() => retry()}>
               {site.retry}
             </button>
             {/* A plain link: a full load is what clears a broken shell. */}
