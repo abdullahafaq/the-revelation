@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -28,7 +27,7 @@ export interface NavItem {
   children?: readonly string[];
 }
 
-interface ExploreMenuItem {
+interface DiscoverMenuItem {
   id: string;
   href: string;
   title: string;
@@ -36,15 +35,15 @@ interface ExploreMenuItem {
   icon: IconName;
 }
 
-export interface ExploreMenuCategory {
+export interface DiscoverMenuGroup {
   id: string;
   title: string;
-  items: ExploreMenuItem[];
+  items: DiscoverMenuItem[];
 }
 
 interface NavBarProps {
   items: NavItem[];
-  exploreCategories: ExploreMenuCategory[];
+  menuGroups: DiscoverMenuGroup[];
   exploreMenuLabel: string;
   search: { href: string; label: string };
   recite: { href: string; label: string };
@@ -63,7 +62,7 @@ const CLOSE_DELAY_MS = 200;
 
 export function NavBar({
   items,
-  exploreCategories,
+  menuGroups,
   exploreMenuLabel,
   search,
   recite,
@@ -106,8 +105,9 @@ export function NavBar({
   const closeExplore = useCallback(
     (returnFocus = false) => {
       clearTimers();
-      setExploreOpen(false);
+      // Focusing the link opens the menu, so the close has to come after it.
       if (returnFocus) exploreTriggerRef.current?.focus();
+      setExploreOpen(false);
     },
     [clearTimers],
   );
@@ -207,9 +207,9 @@ export function NavBar({
         <nav aria-label={mainLabel} className={styles.tabs}>
           {tabs.map((item) => {
             const current = isNavItemActive(pathname, item);
-            if (item.id === EXPLORE_ID && exploreCategories.length > 0) {
+            if (item.id === EXPLORE_ID && menuGroups.length > 0) {
               return (
-                // biome-ignore lint/a11y/noStaticElementInteractions: hover/blur container around the interactive Explore link and dropdown nav.
+                // biome-ignore lint/a11y/noStaticElementInteractions: hover/blur container around the interactive Discover link and dropdown nav.
                 <div
                   key={item.id}
                   ref={exploreWrapRef}
@@ -240,34 +240,38 @@ export function NavBar({
                       id={exploreMenuId}
                       aria-label={exploreMenuLabel}
                       className={styles.explorePanel}
-                      style={{ '--cols': exploreCategories.length } as CSSProperties}
                       onKeyDown={handleMenuKeyDown}
                     >
-                      {exploreCategories.map((category) => (
-                        <div key={category.id} className={styles.exploreCol}>
-                          <p className={styles.exploreKicker}>{category.title}</p>
-                          <ul className={styles.exploreList}>
-                            {category.items.map((entry) => (
-                              <li key={entry.id}>
-                                <Link
-                                  href={entry.href}
-                                  className={styles.exploreItem}
-                                  aria-current={pathname === entry.href ? 'page' : undefined}
-                                  onClick={() => closeExplore(false)}
-                                >
-                                  <span className={styles.exploreIcon} aria-hidden="true">
-                                    <Icon name={entry.icon} size={17} />
-                                  </span>
-                                  <span className={styles.exploreText}>
-                                    <span className={styles.exploreTitle}>{entry.title}</span>
-                                    <span className={styles.exploreMeta}>{entry.meta}</span>
-                                  </span>
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
+                      <div className={styles.exploreScroll}>
+                        {menuGroups.map((group) => (
+                          <div key={group.id} className={styles.exploreGroup}>
+                            <p id={`${exploreMenuId}-${group.id}`} className={styles.exploreKicker}>
+                              {group.title}
+                            </p>
+                            <ul
+                              className={styles.exploreList}
+                              aria-labelledby={`${exploreMenuId}-${group.id}`}
+                            >
+                              {group.items.map((entry) => (
+                                <li key={entry.id}>
+                                  <Link
+                                    href={entry.href}
+                                    className={styles.exploreItem}
+                                    aria-current={pathname === entry.href ? 'page' : undefined}
+                                    onClick={() => closeExplore(false)}
+                                  >
+                                    <Icon name={entry.icon} size={22} className={styles.exploreIcon} />
+                                    <span className={styles.exploreText}>
+                                      <span className={styles.exploreTitle}>{entry.title}</span>
+                                      <span className={styles.exploreMeta}>{entry.meta}</span>
+                                    </span>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
                     </nav>
                   ) : null}
                 </div>

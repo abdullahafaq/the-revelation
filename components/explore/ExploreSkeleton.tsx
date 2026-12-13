@@ -1,16 +1,15 @@
 import type { CSSProperties } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { getExplore } from '@/lib/content/explore';
 import { heroGeometry } from '@/lib/ui/hero';
 import styles from './ExploreSkeleton.module.css';
 
-const CARDS = 4;
-
 const HERO = {
-  '--hero-d': `${heroGeometry('feelings', 'desktop').heroHeight}px`,
-  '--hero-m': `${heroGeometry('feelings', 'mobile').heroHeight}px`,
+  '--hero-d': `${heroGeometry('discover', 'desktop').heroHeight}px`,
+  '--hero-m': `${heroGeometry('discover', 'mobile').heroHeight}px`,
 } as CSSProperties;
 
-/** Loading shape for /explore: the hero's lines and the painted card grid. */
+/** Loading shape for /explore: the hero's lines, then each row's heading and cards. */
 export function ExploreSkeleton({ label }: { label: string }) {
   return (
     <div className={styles.page} role="status" aria-busy="true">
@@ -21,12 +20,16 @@ export function ExploreSkeleton({ label }: { label: string }) {
         <Skeleton className={styles.lead} shape="text" />
       </div>
       <div className={styles.body}>
-        <div className={styles.grid}>
-          {Array.from({ length: CARDS }, (_, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: identical placeholders with no identity.
-            <Skeleton key={i} className={styles.card} />
-          ))}
-        </div>
+        {getExplore().rows.map((row) => (
+          <div key={row.id} className={styles.group}>
+            <Skeleton className={styles.heading} />
+            <div className={styles.row}>
+              {row.cards.map((card) => (
+                <Skeleton key={card.id} className={styles.card} />
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

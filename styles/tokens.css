@@ -1446,6 +1446,18 @@
     rgb(26 28 48 / 0.55) 100%
   );
 
+  /* Discover's own card and menu sizes; the --explore-* set above is shared with /recite. */
+  --discover-card-h: 340px;
+  --discover-card-min: 260px;
+  --discover-line-max: 56ch;
+  --discover-foot-line: rgb(245 239 228 / 0.2);
+  --discover-go: 36px;
+  --discover-go-bg: rgb(245 239 228 / 0.1);
+  --discover-go-edge: inset 0 0 0 1px rgb(245 239 228 / 0.24);
+  --discover-menu-w: 460px;
+  --discover-menu-label-w: 156px;
+  --discover-menu-row: 56px;
+
   /* Ambient mode: full-screen calm player over the surah's painting or a dark plain surface. */
   --z-ambient: 60;
   /* Plain is true black; the painting gets a soft veil, not a box (D-107). */
@@ -1710,6 +1722,7 @@
     --nav-top: 10px;
     --nav-pad: var(--space-2);
     --nav-reserve: 76px;
+    --discover-card-h: 208px;
     --reader-nav-band: 70px;
     --reader-hero-scrim: linear-gradient(
       180deg,
