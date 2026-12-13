@@ -51,7 +51,7 @@ export function ProfileTabs({ tabs, selected, onSelect, label }: ProfileTabsProp
     return () => observer.disconnect();
   }, []);
 
-  // On a phone the chips scroll sideways, and the open one (Settings from `#goal`) can start out of view.
+  // With larger text the phone's chips scroll sideways, and the open one (Settings from `#goal`) can start out of view.
   const open = tabs.findIndex((item) => item.id === selected);
   useEffect(() => {
     const row = list.current;

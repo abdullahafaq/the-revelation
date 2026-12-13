@@ -788,8 +788,6 @@
     "pageAria": "Profile",
     "guestName": "Guest",
     "badgeAria": "Profile badge for {name}",
-    "bannerKickerInChapter": "You're in {chapter}",
-    "bannerKickerComplete": "You've walked the whole road",
     "signedInLine": "Signed in with Quran ID",
     "signedOutLine": "Sign in with Quran ID to sync with Quran.com",
     "signInButton": "Sign in with Quran ID",

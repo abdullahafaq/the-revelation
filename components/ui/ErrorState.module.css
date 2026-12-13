@@ -67,3 +67,16 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.report {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--ink-muted);
+  font-size: var(--text-md);
+  text-underline-offset: 3px;
+}
+
+.report:hover {
+  color: var(--ink);
+}

@@ -1,0 +1,107 @@
+/* Every token has its value as a fallback: this page can show without styles/tokens.css or the fonts. */
+
+.body {
+  margin: 0;
+  background: var(--navy-900, #0b0d1e);
+  color: var(--ivory-200, #f5efe4);
+  font-family: var(--font-sans, -apple-system, "SF Pro Text", system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5, 20px);
+  min-height: 100dvh;
+  padding: var(--space-10, 48px) var(--space-5, 20px);
+  text-align: center;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display, "Iowan Old Style", Georgia, serif);
+  font-size: var(--text-xl, 20px);
+}
+
+.rule {
+  width: var(--space-9, 40px);
+  height: 2px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--gold-500, #d9a441);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display, "Iowan Old Style", Georgia, serif);
+  font-size: var(--text-4xl, 36px);
+  font-weight: var(--weight-light, 300);
+  line-height: var(--leading-heading, 1.15);
+  letter-spacing: var(--tracking-tight, -0.02em);
+  text-wrap: balance;
+}
+
+.text {
+  max-width: 36ch;
+  margin: var(--space-3, 12px) auto 0;
+  font-size: var(--text-base, 15px);
+  line-height: var(--leading-relaxed, 1.6);
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3, 12px);
+  margin-top: var(--space-2, 8px);
+}
+
+.retry,
+.home {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap, 44px);
+  padding: 0 var(--space-6, 24px);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill, 999px);
+  font: inherit;
+  font-size: var(--text-base, 15px);
+  font-weight: var(--weight-medium, 500);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.retry {
+  background: var(--ivory-200, #f5efe4);
+  color: var(--navy-900, #0b0d1e);
+}
+
+.home {
+  border-color: rgb(245 239 228 / 0.3);
+  color: inherit;
+}
+
+.report {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap, 44px);
+  color: rgb(245 239 228 / 0.75);
+  font-size: var(--text-md, 14px);
+  text-underline-offset: 3px;
+}
+
+.report:hover {
+  color: var(--ivory-200, #f5efe4);
+}
+
+.retry:focus-visible,
+.home:focus-visible,
+.report:focus-visible {
+  outline: var(--focus-ring, 2px solid #d9a441);
+  outline-offset: var(--focus-offset, 3px);
+}
