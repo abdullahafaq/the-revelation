@@ -205,6 +205,8 @@ test.describe('recite', () => {
       .getByRole('link', { name: copy.practise.tabProgress })
       .click();
     await expect(page.getByRole('heading', { name: copy.practise.progressSurahs })).toBeVisible();
+    // The tab's colours cross over in 200 ms: contrast is judged once they have.
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     await axe(page);
     await page.getByRole('button', { name: /^67/ }).click();
     await expect(page).toHaveURL(/\?tab=recite$/);

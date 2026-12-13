@@ -161,4 +161,12 @@
     display: inline-flex;
     align-items: center;
   }
+
+  .options {
+    margin-top: var(--space-4-5);
+  }
+
+  .right .start {
+    margin-top: var(--space-5);
+  }
 }
