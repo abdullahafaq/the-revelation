@@ -6,6 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **Ambient mode has its own page (D-168).** At `/ambient`, pick any of the 114 surahs and it plays at once, full screen. Carry on where you stopped listening, browse a few short shelves, or search and filter the full list. Up next holds your own queue, and autoplay goes on in mushaf or revelation order.
 - **A fuller, calmer Ambient player (D-167).** A thin gold line and "67:3 · 3 of 30" show where you are; bookmark an ayah, repeat it or the surah, change the speed, or set sleep for the end of the surah. The small i by the surah's name opens its story and the tafsir while the recitation goes on. Customise adds an Auto scene for the time of day, a clock, brightness and the ayahs around. On phones, swipe for the next or previous ayah and tap to hide the controls.
 - **Choose the scene in Ambient mode (D-153).** Display → Scene offers the surah's own painting or any of the mushaf's five (Golden day, Morning, Sunrise, Dusk, Night), remembered on this device.
 - **Reading here counts on Quran.com (D-163).** When you're signed in, the ayahs you read and the time you spend are added to your Quran.com calendar and goal.

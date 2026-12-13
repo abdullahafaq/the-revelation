@@ -898,3 +898,15 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 **Full screen:** leaving it (F, or the browser's Escape) no longer closes ambient. **Touch:** left is the next ayah, right the previous one, a tap shows or hides the controls; `touch-action: pan-y` leaves scrolling a long ayah to the browser. "Clear" loses its dark halo for an even wash and a closer text shadow.
 
 **Share** reuses the verse picture dialog, now with 4:5, 9:16 and 16:9. The picture shrinks its type until every line fits; before, an ayah past seven lines was cut. **Revisit when:** people ask to scrub, or for a second painting set.
+
+### D-168 · 2026-12-13 · `/ambient`: pick a surah and it plays in place, with Up next
+
+**Decision:** a page at `/ambient` (hidden-route pattern, D-036) in Discover's look: a short hero, one feature card (Continue listening, or the suggested surah on a first visit), the shelves in `content/ambient.json`, then all 114 surahs with search, order and one filter. Discover's Ambient card is no longer hidden.
+
+**The player lives on the page** and changes surah in place with one `<audio>` element, which the first tap primes (`prime()`), so the next surah can start by itself where a page change would need a new tap, full screen holds, and Exit returns to the same card and scroll position. The reader still moves to the next surah's own page (D-092); if a phone refuses to start there, a Play button shows. `/ambient?surah=67` opens ready and waits for a tap. Failed words or audio say so and offer Try again and the next surah.
+
+**Up next** (`lib/ambient/up-next.ts`, pure and tested) plays the listener's queue first, then the next surah in mushaf order, or revelation order by choice. This replaces D-092's use of `roadOrder`. Autoplay off stops after the queue on a calm end card; a queued surah still plays, since it was asked for by name. Sleep wins over repeat, and both win over autoplay. The "Next" card now lasts 5 s, not 3, so its new Cancel can be reached.
+
+**Kept on the device** in `rv:v1:ambient`: queue, autoplay, order, and the last surah and ayah listened to. The reader's saved place is never written from ambient. "Delete this device's data" clears it, and the privacy page names it.
+
+**Paintings:** nine paintings cover all 114 surahs, so the list loads at most nine files, lazily. **Rejected:** a tall painted card for every surah (too long on a phone); sending every surah's story with the page (About asks `/api/recite/story` when opened). **Revisit when:** small versions of the nine paintings are made.

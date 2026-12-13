@@ -1,0 +1,111 @@
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+
+const SILENCE = readFileSync(new URL('./fixtures/silence.wav', import.meta.url));
+
+async function silenceAudio(page: Page) {
+  await page.route('https://download.quranicaudio.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'audio/wav', body: SILENCE }),
+  );
+}
+
+async function axe(page: Page) {
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+}
+
+test.describe('/ambient', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await silenceAudio(page);
+  });
+
+  test('lists every surah, filters them, and has no accessibility violations', async ({ page }) => {
+    test.slow();
+    await page.goto('/ambient');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const all = page.getByRole('region', { name: 'All surahs' });
+    await expect(all.getByRole('listitem')).toHaveCount(114);
+    await axe(page);
+    await expect(async () => {
+      await all.getByRole('searchbox').fill('67');
+      await expect(all.getByRole('listitem')).toHaveCount(1, { timeout: 1000 });
+    }).toPass();
+    await expect(all.getByRole('button', { name: 'Play Al-Mulk' })).toBeVisible();
+  });
+
+  test('plays a card in place, goes on to the queue, and Exit returns to the card', async ({ page }) => {
+    test.slow();
+    await page.goto('/ambient');
+    const all = page.getByRole('region', { name: 'All surahs' });
+    const add = all.getByRole('button', { name: 'Add Al-Ikhlas to Up next' });
+    const added = all.getByRole('button', { name: 'Al-Ikhlas is in Up next. Remove it' });
+    await expect(async () => {
+      // A press is a toggle, so a retry must not undo one that landed late.
+      if (!(await added.isVisible())) await add.click({ timeout: 1000 });
+      await expect(added).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    // The queue is kept on the device.
+    await page.reload();
+    await expect(added).toHaveAttribute('aria-pressed', 'true');
+
+    const card = all.getByRole('button', { name: 'Play Al-Kawthar' });
+    await card.click();
+    const before = await page.evaluate(() => window.scrollY);
+    await expect(page.getByRole('dialog', { name: /Ambient mode, Al-Kawthar/ })).toBeVisible();
+    // The silent fixture lasts 3 s, so the Next card comes up and then the queued surah starts.
+    await expect(page.getByRole('heading', { name: 'Next: Al-Ikhlas' })).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'Play now' }).click();
+    const next = page.getByRole('dialog', { name: /Ambient mode, Al-Ikhlas/ });
+    await expect(next).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe('/ambient');
+
+    // Cancel rests on the end card.
+    await next.getByRole('button', { name: 'Cancel' }).click();
+    await expect(next.getByRole('button', { name: 'Play again' })).toBeVisible();
+    await axe(page);
+
+    await page.keyboard.press('Escape');
+    await expect(next).toBeHidden();
+    await expect(card).toBeFocused();
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(3);
+    // The reader's own saved place is left alone.
+    expect(await page.evaluate(() => localStorage.getItem('rv:v1:session'))).toBeNull();
+  });
+
+  test('a link opens ready with a Play button, and the queue can be edited inside', async ({ page }) => {
+    test.slow();
+    await page.goto('/ambient?surah=67');
+    const dialog = page.getByRole('dialog', { name: /Ambient mode, Al-Mulk/ });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('p[lang="ar"]')).not.toBeEmpty();
+    await expect(dialog.getByRole('button', { name: 'Play', exact: true }).first()).toBeVisible();
+
+    await dialog.getByRole('button', { name: /^Up next/ }).click();
+    const panel = dialog.getByRole('region', { name: 'Up next' });
+    const search = panel.getByRole('searchbox', { name: 'Add a surah' });
+    for (const name of ['Yusuf', 'Maryam']) {
+      await search.fill(name);
+      await panel.getByRole('button', { name: `Add ${name} to the queue` }).click();
+    }
+    await search.fill('');
+    await panel.getByRole('button', { name: 'Move Maryam up' }).click();
+    await expect(panel.getByRole('listitem')).toHaveText(['Maryam', 'Yusuf']);
+    await axe(page);
+    await panel.getByRole('button', { name: 'Remove Maryam from the queue' }).click();
+    await expect(panel.getByRole('listitem')).toHaveText(['Yusuf']);
+  });
+
+  test('says so when the words fail, with ways on', async ({ page }) => {
+    await page.route('**/api/verses/**', (route) => route.abort());
+    await page.goto('/ambient?surah=67');
+    const dialog = page.getByRole('dialog', { name: /Ambient mode/ });
+    await expect(dialog.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+    await expect(dialog.getByRole('button', { name: 'Play Al-Qalam' })).toBeVisible();
+    await page.unroute('**/api/verses/**');
+    await dialog.getByRole('button', { name: 'Try again' }).click();
+    await expect(dialog.locator('p[lang="ar"]')).not.toBeEmpty();
+  });
+});
