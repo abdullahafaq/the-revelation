@@ -27,6 +27,7 @@ import {
   landingSchema,
   legalSchema,
   mediaSchema,
+  practiseContentSchema,
   questionsSchema,
   revelationOrderSchema,
   searchContentSchema,
@@ -40,7 +41,7 @@ import {
   todaySchema,
 } from '../lib/content/schemas.ts';
 import { ayahCounts, juzSurahs, qfRevelationOrder, quranMetaSchema } from '../lib/quran/meta.ts';
-import { SURAH_COUNT } from '../lib/quran/verse-key.ts';
+import { SURAH_COUNT, verseKeyProblem } from '../lib/quran/verse-key.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const contentDir = join(root, 'content');
@@ -96,6 +97,7 @@ const search = load('search.json', searchContentSchema);
 const explore = load('explore.json', exploreSchema);
 const theyAsk = load('they-ask.json', theyAskSchema);
 load('shortcuts.json', shortcutsSchema);
+const practise = load('practise.json', practiseContentSchema);
 load('across.json', acrossSchema);
 load('questions.json', questionsSchema);
 load('legal.json', legalSchema);
@@ -152,6 +154,17 @@ if (!meta.success) {
     file: '../lib/quran/meta.json',
     message: 'does not match its schema; re-run pnpm qf:snapshot',
   });
+}
+
+if (practise && meta.success) {
+  const counts = ayahCounts(meta.data);
+  for (const key of practise.quickSets.flatMap((set) => [set.from, set.to])) {
+    const message = verseKeyProblem(key, counts);
+    if (message) problems.push({ level: 'error', file: 'practise.json', message });
+  }
+}
+if (practise && images && !(practise.hero in images)) {
+  problems.push({ level: 'error', file: 'practise.json', message: `no image "${practise.hero}"` });
 }
 
 const parsed =

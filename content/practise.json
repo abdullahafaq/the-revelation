@@ -1,0 +1,9 @@
+{
+  "hero": "scene.safa-sunrise",
+  "quickSets": [
+    { "id": "juz-amma", "title": "Juz Amma", "from": "78:1", "to": "114:6" },
+    { "id": "short-surahs", "title": "Short surahs", "from": "105:1", "to": "114:6" }
+  ],
+  "testAyahs": 5,
+  "testWordsShown": 3
+}

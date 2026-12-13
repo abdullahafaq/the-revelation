@@ -494,6 +494,17 @@ export const searchContentSchema = z.strictObject({
 
 export type SearchContent = z.infer<typeof searchContentSchema>;
 
+/** content/practise.json: the Practise page (/recite/practise). Passages are verse keys only. */
+export const practiseContentSchema = z.strictObject({
+  hero: imageKey,
+  quickSets: z.array(z.strictObject({ id, title: text, from: verseKey, to: verseKey })).min(1),
+  /** How many ayahs Test me asks for, and how many opening words it shows. */
+  testAyahs: z.int().min(1).max(20),
+  testWordsShown: z.int().min(1).max(10),
+});
+
+export type PractiseContent = z.infer<typeof practiseContentSchema>;
+
 /** content/explore.json: the Discover page (/explore): its hero, its cards, and the rows both the page and the nav menu show. */
 const exploreCardSchema = z.strictObject({
   id,
