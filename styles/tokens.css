@@ -579,6 +579,7 @@
   --today-story-min: 420px;
   --today-story-pad: 44px;
   --today-season-min: 280px;
+  --today-revise-min: 98px;
   --today-card-pad: 32px;
   --today-section-gap: 64px;
   --today-hero-gap: 64px;
@@ -1809,6 +1810,7 @@
     --today-story-min: 400px;
     --today-story-pad: 24px;
     --today-season-min: 300px;
+    --today-revise-min: 158px;
     --today-card-pad: 24px;
     --today-section-gap: 48px;
     --today-hero-gap: 56px;
