@@ -1,0 +1,76 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--on-art);
+  text-align: center;
+}
+
+/* Tall enough for the longest state (a failure with its reason), so the page never shifts. */
+.words,
+.failure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.words {
+  width: min(100%, 560px);
+  min-height: var(--recite-words-h);
+}
+
+.lead {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
+  margin: 0;
+  color: var(--on-art);
+  font-size: var(--text-base);
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.primary,
+.quiet {
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--gold-500);
+  color: var(--on-gold);
+}
+
+.quiet {
+  background: var(--recite-quiet-bg);
+  box-shadow: inset 0 0 0 1px var(--glass-pill-edge-on-art);
+  color: var(--on-art);
+}
+
+.primary:focus-visible,
+.quiet:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}

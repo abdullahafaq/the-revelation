@@ -6,22 +6,19 @@ import styles from './ReciteBackdrop.module.css';
 interface ReciteBackdropProps {
   /** Null draws the plain background instead of a painting (the mushaf's Plain choice). */
   image: ReaderImage | null;
-  /** 'start' lifts the veil for the start screen's heading, 'center' for listening/mushaf, 'left' for Moment-style Found/Summary. */
-  variant?: 'center' | 'left' | 'start';
 }
 
 /**
- * Full-bleed daylight or surah painting behind `/recite` and `/recite/mushaf`, using AmbientPlayer's
+ * Full-bleed painting behind `/recite/mushaf`, using AmbientPlayer's
  * soft-focus oval veil so the warm painting stays visible and sharp around the edges.
  */
-export function ReciteBackdrop({ image, variant = 'center' }: ReciteBackdropProps) {
+export function ReciteBackdrop({ image }: ReciteBackdropProps) {
   if (!image) return <div className={styles.scene} aria-hidden="true" data-plain="true" data-recite-scene />;
   return (
     <div
       className={styles.scene}
       aria-hidden="true"
       data-recite-scene
-      data-variant={variant}
       style={image.base ? { backgroundColor: image.base } : undefined}
     >
       <div key={image.src} className={styles.layer}>

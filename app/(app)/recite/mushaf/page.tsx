@@ -4,9 +4,10 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { copy } from '@/lib/content/copy';
 import { getShortcuts } from '@/lib/content/shortcuts';
 import { getSite } from '@/lib/content/site';
-import { parseRouteInt } from '@/lib/quran/route-params';
 import { loadMushafData } from '@/lib/recite/load-mushaf-data';
 import { MUSHAF_PAGES } from '@/lib/recite/mushaf-lines';
+import { pageOfAyah } from '@/lib/recite/page-of-ayah';
+import { parsePageParam } from '@/lib/recite/range';
 import { breadcrumbJsonLd, webAppJsonLd } from '@/lib/seo/json-ld';
 import { pageMetadata, parseKeywords } from '@/lib/seo/metadata';
 
@@ -41,8 +42,7 @@ export default async function MushafPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [data, params] = await Promise.all([loadMushafData(), searchParams]);
-  const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
-  const initialPage = rawPage ? parseRouteInt(rawPage, 1, MUSHAF_PAGES) : null;
+  const initialPage = parsePageParam(params, MUSHAF_PAGES) ?? (await pageOfAyah(params.ayah));
 
   return (
     <>

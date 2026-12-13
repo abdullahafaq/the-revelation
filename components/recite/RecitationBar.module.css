@@ -1,0 +1,167 @@
+.dock {
+  position: fixed;
+  z-index: var(--z-recite-capsule);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-9) var(--space-3) max(var(--space-6), env(safe-area-inset-bottom));
+  /* The ayahs scroll away under the bar into the page's own paper, so the line above it stays readable. */
+  background: linear-gradient(0deg, var(--reader-bg) 74%, transparent);
+  pointer-events: none;
+}
+
+.note,
+.position {
+  margin: 0;
+  color: var(--reader-ink);
+  font-size: var(--text-md);
+  text-align: center;
+}
+
+.note {
+  max-width: 46ch;
+  margin-bottom: var(--space-1);
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+}
+
+.position {
+  margin-bottom: 9px;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-2-5);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3-5);
+  border-radius: var(--radius-pill);
+  background: var(--navy-800);
+  box-shadow: var(--shadow-float);
+  color: var(--ivory-50);
+  pointer-events: auto;
+}
+
+/* Along the bar's top edge, between its round ends; how far, not a control. */
+.progress {
+  position: absolute;
+  top: 0;
+  right: 34px;
+  left: 34px;
+  height: var(--ambient-progress-h);
+  overflow: hidden;
+  background: var(--recite-bar-track);
+  pointer-events: none;
+}
+
+.reached {
+  height: 100%;
+  background: var(--gold-500);
+  transform-origin: left;
+  transition: transform var(--dur-medium) var(--ease-out);
+}
+
+.tool {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: var(--tap);
+  height: 46px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--recite-bar-tool);
+  color: inherit;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    transform var(--dur-fast) ease;
+}
+
+.tool[aria-expanded="true"] {
+  background: var(--recite-bar-tool-on);
+}
+
+.play {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ivory-200);
+  color: var(--navy-800);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+/* Slim bars with air between them at this size. */
+.play path {
+  stroke-width: 0.5;
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 26px;
+  margin: 0 var(--space-0-5);
+  background: var(--recite-bar-tool-on);
+}
+
+.tool:focus-visible,
+.play:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 2px;
+}
+
+.tool:active,
+.play:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) {
+  .tool:hover {
+    background: var(--recite-bar-tool-on);
+  }
+}
+
+@media (max-width: 743px) {
+  .dock {
+    padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  }
+
+  .bar {
+    gap: var(--space-3);
+  }
+
+  .tool {
+    width: 46px;
+    padding: 0;
+  }
+
+  .word {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reached {
+    transition: none;
+  }
+}

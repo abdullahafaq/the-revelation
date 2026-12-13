@@ -21,6 +21,27 @@
   --hero-pad: var(--duas-hero-pad);
 }
 
+.hero[data-pad="short"] {
+  --hero-pad: var(--space-8);
+  --hero-foot: 26px;
+}
+
+/* Cards cover most of the fade here, so the painting needs no mist to settle into the page. */
+.hero[data-pad="short"] .mist {
+  display: none;
+}
+
+.hero[data-pad="short"] .image {
+  object-position: 50% 42%;
+}
+
+@media (max-height: 760px) {
+  .hero[data-pad="short"] {
+    --hero-pad: var(--space-1);
+    --hero-foot: var(--space-4);
+  }
+}
+
 /* As tall as its words: what follows sits the same distance under them on every page. */
 .hero[data-fit="words"] {
   min-height: 0;
@@ -33,6 +54,11 @@
 @media (max-width: 743px) {
   .hero[data-pad="tight"] {
     --hero-pad: var(--space-3);
+  }
+
+  .hero[data-pad="short"] {
+    --hero-pad: var(--space-4);
+    --hero-foot: var(--space-4);
   }
 
   .hero {
@@ -85,6 +111,16 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.soft {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-soft-tint);
+  -webkit-backdrop-filter: var(--hero-soft-blur);
+  backdrop-filter: var(--hero-soft-blur);
+  -webkit-mask-image: var(--hero-soft-mask);
+  mask-image: var(--hero-soft-mask);
 }
 
 .scrim {

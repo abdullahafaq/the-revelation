@@ -254,6 +254,17 @@
     rgb(8 10 24 / 0.2) 62%,
     rgb(8 10 24 / 0) 84%
   );
+  /* Soft focus behind a hero's words: long feathers, and a tint so light it never reads as a shape. */
+  --hero-soft-blur: blur(14px) saturate(108%);
+  --hero-soft-tint: rgb(14 16 36 / 0.2);
+  --hero-soft-mask: radial-gradient(
+    ellipse 620px 400px at 50% 270px,
+    #000 0%,
+    rgb(0 0 0 / 0.92) 34%,
+    rgb(0 0 0 / 0.62) 56%,
+    rgb(0 0 0 / 0.24) 78%,
+    transparent 100%
+  );
   --hero-scrim-deep: linear-gradient(
     180deg,
     rgb(8 10 24 / 0.6) 0%,
@@ -1568,7 +1579,6 @@
 
   /* Recite (/recite) & Mushaf (/recite/mushaf): daylight paintings with ambient soft-focus veil, 120px gold orb, physical ivory book. */
   --recite-orb-size: 120px;
-  --recite-mic-size: 120px;
   --recite-mic-ring: rgb(217 164 65 / 0.42);
   --recite-mic-ring-live: rgb(240 196 106 / 0.78);
   --recite-mic-bg: radial-gradient(circle at 32% 28%, var(--gold-300), var(--gold-550));
@@ -1583,29 +1593,6 @@
     rgb(8 8 12 / 0) 100%
   );
   --recite-veil-mask: radial-gradient(ellipse 56% 52% at 50% 44%, rgb(0 0 0) 30%, rgb(0 0 0 / 0) 100%);
-  --recite-start-veil-tint: radial-gradient(
-    ellipse 72% 62% at 50% 30%,
-    rgb(8 8 12 / 0.56) 0%,
-    rgb(8 8 12 / 0.4) 45%,
-    rgb(8 8 12 / 0.14) 78%,
-    rgb(8 8 12 / 0) 100%
-  );
-  --recite-start-veil-mask: radial-gradient(
-    ellipse 76% 66% at 50% 30%,
-    #000 20%,
-    rgb(0 0 0 / 0.5) 62%,
-    transparent 100%
-  );
-  --recite-veil-left: radial-gradient(
-    ellipse 66% 74% at 30% 48%,
-    rgb(8 8 12 / 0.62) 0%,
-    rgb(8 8 12 / 0.42) 55%,
-    rgb(8 8 12 / 0) 100%
-  );
-  --recite-veil-left-mask: radial-gradient(ellipse 64% 72% at 30% 48%, rgb(0 0 0) 42%, rgb(0 0 0 / 0) 100%);
-  --recite-card-bg: rgb(14 16 34 / 0.78);
-  --recite-card-edge: rgb(245 239 228 / 0.14);
-  --recite-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 28px 64px -24px rgb(0 0 0 / 0.65);
   --recite-blur-word: blur(9px);
   --recite-slip-underline: rgb(217 164 65 / 0.85);
   --recite-slip-bg: rgb(217 164 65 / 0.14);
@@ -1614,18 +1601,26 @@
   --recite-pill-ring: rgb(217 164 65 / 0.48);
   --recite-pill-solid: var(--gold-400);
   --recite-pill-solid-ink: var(--navy-900);
-  /* Practise toolbar: over the page, under the Aa panel's scrim (24) and level with the nav. */
+  /* Practise toolbar: over the page, level with the nav. */
   --z-recite-capsule: 20;
-  /* Room the Aa panel leaves above the Practise toolbar on desktop. */
-  --recite-aa-gap: 84px;
+  /* The floating bar under a recitation: its gold line's track, and its buttons at rest and on. */
+  --recite-bar-track: rgb(255 253 248 / 0.16);
+  --recite-bar-tool: rgb(255 253 248 / 0.09);
+  --recite-bar-tool-on: rgb(255 253 248 / 0.18);
+  --recite-bar-room: 180px;
+  /* Room under the microphone for the longest of its states. */
+  --recite-words-h: 116px;
+  --recite-quiet-bg: rgb(14 16 36 / 0.62);
+  /* A chosen passage, surah or method. */
+  --practise-chosen: #fbf1da;
+  --practise-story-shade: linear-gradient(90deg, rgb(14 16 36 / 0.88), rgb(14 16 36 / 0.6));
+  --radius-story-card: 20px;
   --recite-pill-shadow: 0 2px 14px rgb(217 164 65 / 0.34);
   --recite-progress-track: rgb(245 239 228 / 0.22);
   --recite-progress-fill: var(--gold-400);
   /* Found screen sits on a dark painting: the ayah-end star reads light, like the story page's. */
-  --recite-ayah-mark-fill: var(--story-ayah-mark-fill);
-  --recite-ayah-mark-stroke: var(--story-ayah-mark-stroke);
-  --recite-ayah-mark-ink: var(--on-art);
   --dur-recite-breathe: 3.4s;
+  --dur-recite-turn: 1.6s;
   --dur-recite-reveal: 180ms;
   --dur-recite-glide: 160ms;
   --dur-recite-scene: 700ms;
@@ -1659,6 +1654,15 @@
   --mushaf-pane-shadow: 0 24px 56px -24px rgb(0 0 0 / 0.55);
   --mushaf-pane-hover: rgb(255 248 235 / 0.1);
   --mushaf-pane-art-shade: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.55) 100%);
+  /* One mushaf page, fitted to the screen here and not in a script, so its room is held from the first
+     paint: as tall as the window allows above the bar, as wide as its margins allow. */
+  --mushaf-page-ratio: 1.5333;
+  --mushaf-fit-h: max(248px, calc(min(86svh, 100svh - var(--mushaf-around-h)) / var(--mushaf-page-ratio)));
+  --mushaf-page-w: min(var(--mushaf-fit-h), var(--mushaf-fit-w), 560px);
+  --mushaf-around-h: 244px;
+  --mushaf-fit-w: calc(100vw - 52px);
+  --mushaf-book-w: var(--mushaf-page-w);
+  --mushaf-marker-tap: 32px;
   --mushaf-mic-size: 62px;
   --mushaf-mic-lift: 28px;
   --mushaf-mic-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.5);
@@ -1775,6 +1779,7 @@
     --nav-top: 10px;
     --nav-pad: var(--space-2);
     --nav-reserve: 76px;
+    --mushaf-around-h: 176px;
     --ambient-feature-lift: 28px;
     --ambient-feature-fade: linear-gradient(
       180deg,
@@ -1902,6 +1907,21 @@
     --ambient-tr-boost-long: 0px;
     --mushaf-band-w: 5px;
     --mushaf-corner-size: 14px;
+  }
+}
+
+/* The mushaf: two pages side by side from 1100px, and room for the story beside them from 1280px. */
+@media (min-width: 1100px) {
+  :root {
+    --mushaf-around-h: 272px;
+    --mushaf-fit-w: calc((100vw - 164px) / 2);
+    --mushaf-book-w: calc(2 * var(--mushaf-page-w));
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --mushaf-fit-w: calc((100vw - 2 * (var(--mushaf-pane-w) + 40px) - 44px) / 2);
   }
 }
 

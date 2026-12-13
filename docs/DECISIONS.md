@@ -931,6 +931,56 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 
 **Revisit when:** lengths are wanted for other reciters, or the pause is wanted with the screen locked (browsers stop timers there).
 
+### D-169 · 2026-12-13 · One shared listener for the visit; a pause keeps the session
+
+**Decision:** the on-device listener lives in `lib/recite/listener.ts`, outside any component: one download, one loaded model, for Recite, Practise and the mushaf. Changing page or tab never cancels or drops it; only the Cancel button stops a download. `Recitation` (`lib/recite/recitation.ts`) runs one recitation from Start to Stop, and `useRecitationSession` gives it to a page.
+
+**Pause:** hiding the tab, or the new Pause button, turns the microphone off and keeps the rest: place, slips, finished ayahs, time. Tilawa's own `listen()` can't do this, because its `stop()` also ends the session. So we open the microphone ourselves (`lib/recite/microphone.ts`, the same raw mono capture) and feed `session.pushAudio()`; a pause stops the microphone, plays 1.2 s of silence into the session so the last words leave the model, and waits. Continue asks for the microphone inside the tap (D-125). Because the session never ended, nothing has to be merged. Tested on two recitations cut at 13 points, continuing from the cut, from 2 s back and from the start: no false slip, and the last word was reached each time. Only a session that died (a model failure) is reopened, at the furthest ayah begun.
+
+**First use, measured in Chrome with an empty cache** (68 MB model): tap to listening took 12.5 to 15.9 s. The host was not the cause: the model took 5.8 to 6.4 s in the browser, as with curl. The 14 MB runtime was fetched only after the model (1.7 to 3.1 s), saving the model held up the next step (0.4 to 1 s), and starting the model took 2.6 s. Now the runtime downloads and starts beside the model (a 63-byte model opens it), and saving happens behind. The result is 9.9 to 10.4 s. The 2.6 s start runs on the page's own thread and stays. A saved model takes 3 to 4 s on the first tap of a visit, and 0.2 s after that.
+
+**The host is not always fast.** tilawa.dev sent most downloads at 11 to 19 MB/s, but later the same evening at 25 to 160 KB/s, with up to 9 s before the first byte, while Cloudflare's speed test and our own domain gave 33 to 48 MB/s on the same line. (About 25 full test downloads had gone before it, so a limit on one address can't be ruled out.) `lib/recite/resumable-fetch.ts` makes that survivable: a connection that stops or crawls is replaced and the download carries on from the same byte with a range request, which tilawa.dev supports. What has arrived is kept, so Try again and Cancel never throw it away. It is handed to Tilawa's own `fetchModel`, so its checks still run on the whole file. It can't make a slow host fast, so the files moved:
+
+**Our own domain serves the listener** (owner approved). `pnpm listener:files` writes both models and the reference to `public/listener/`, from a folder or from tilawa.dev, after checking each SHA-256 against Tilawa's registry. They are not in git, CI doesn't need them, and `pnpm run deploy` stops if one is missing or wrong. No R2: Workers takes assets up to 25 MiB, so a model is cut into 8 MB parts (9 and 4), far under the limit because Workers' assets also ignore range requests (measured on the live site: a range gets a 200 and the whole file), so a broken connection repeats one part only. The browser fetches six at a time and joins them, then Tilawa's own `fetchModel` checks the length and SHA-256 (`lib/recite/own-download.ts`). A missing, dead or corrupt part sends the download to tilawa.dev instead. The saved copy keeps Tilawa's key, so nobody downloads it again. Chrome, empty cache, from a local production build: tap to listening took 3.1 s, 7.2 s on a 40 MB/s line, 16.6 s on 5 MB/s, and 9.9 s for the phone model on 5 MB/s.
+
+**Honest progress:** "31 of 68 MB" counts the model's real bytes, then "Getting ready…" with no percentage. A download that new connections can't bring, or a minute without a byte, offers Try again. `listenerTier()` mirrors Tilawa's `tier: 'auto'` and is passed to it, so the size shown is always the size that downloads: a narrow window on a computer used to say 25 MB and download 68. Tilawa's length and SHA-256 checks are unchanged.
+
+**Why:** `disposeAll()` on a hidden tab aborted the download and left the reciting screen with a dead listener until a reload. **Revisit when:** Tilawa can pause a session, or run its model in a worker.
+
+### D-170 · 2026-12-13 · Practise is its own page, and Recite looks like the rest of the site
+
+**Recite:** the painting sits at the top and fades into ivory (`PaintedHero`), with the title and the gold microphone in it. Idle, downloading, listening, paused and failed share one box under the microphone (`ListenerPanel`), so nothing moves between them. The found verse is an ivory card that names its surah. The two doors use Discover's own card styles. The full-page painting and its veil now belong to the mushaf alone. This replaces D-115's and D-117's Recite layout and the Practise pop-up.
+
+The hero is short, so both doors show on a laptop and the first one clears a phone's tab bar, and a light version of Ambient's Soft focus lies behind the words (`PaintedHero`'s `soft`).
+
+**`/recite/practise` has five tabs, one job each** (the owner found the first version, one long page with everything on it, a mess): Home, Learn, Recite, Test, Progress. The tab is in the URL (`?tab=`), so links and Back work; an older link with a passage and no tab opens Recite. **Home** offers the last passage at the verse reached, up to three verses to go over with the plain reason, the week, and the three ways to start; a first visit gets three cards and three passages to begin with, never an empty box. **Learn, Recite and Test share one panel** (`PassagePanel`): the list of surahs, juz or pages on the left, the passage, its From and To, that tab's one option, one gold button and the story on the right. On phones the right side comes first and Change opens the list in a sheet. **Progress** counts verses recited cleanly, surahs complete and verses to go over. Juz ranges are QF's (`lib/quran/meta.json`); `content/juz.json` gives only the names. A page's first and last ayah come from `/api/mushaf/{page}`.
+
+**Passages across surahs:** Tilawa takes one surah at a time, so a passage is a list of parts. When a part's last word is heard, the next session opens with the microphone still on, and one result covers them all. Replaying the last second of sound into the new session was tried and rejected: it caused a false slip.
+
+**The session:** Peek (a tap on a hidden word, or the Peek button, which is also the keyboard's way) shows one word for 2.5 s and counts the verse as hesitated, as does the 4-second hint. While paused, a tap on a word also plays it, straight from QF. A verse counts as finished only once its last word is heard: going on past it may mean it was skipped. The practice ends by itself 1.5 s after the last word. The bar is built like Ambient's: the place above it and along its top edge, one tool, Pause, Finish, and Customise for the rest (`RecitationBar`, also used by Learn, Test and Keep reciting).
+
+**The end page** says it in words ("5 of 7 verses clean"), shows each verse as filled, dashed, ringed or plain, gives the plain reason for the one chosen, and offers one next step ("Practise verse 6"). Past 14 verses only those needing attention show. Hearing nothing says so, with a tip. No score, no red, no sound.
+
+**The story is always optional**, as in Ambient (D-168): the reader's own slides, opened only by a tap on Home, beside the chosen passage or under the result. Closing it returns to the same button, and its last slide never starts the microphone.
+
+**Kept on this device:** the log has each verse's slips (with how many words, or skipped), pauses, and when it was last clean; `practise-last` the passage, way and verse reached; `practise-days` the verses recited each day, for 60 days. A verse is **to go over** if it slipped, or was paused on twice, in the last 30 days and has not been recited cleanly since. Verses practised alone from Home or the end page don't replace the passage to pick up. The mushaf's dots and Today's card keep D-143's rule of two slips.
+
+**Learn:** the reciter says a verse 1, 3 or 5 times with the microphone off; then the reader says it with the words, from the first word, and from memory; every second verse is then joined to the one before. Each verse's turn starts with a tap, because a phone opens the microphone only on one (D-125). Learn is not written to the practice log: a slip while learning is not a slip from memory. **Test me** asks for five verses from a random place, never the same place twice running.
+
+**Revisit when:** readers ask to practise on a schedule (spaced repetition).
+
+### D-171 · 2026-12-13 · The mushaf has a phone's whole screen, and its room is held while it loads
+
+**Phones:** the site's nav and tab bar go away on `/recite/mushaf` with the reader's own `data-reader-away` mark (`useFocusedScreen`, also used while practising). The bar's tools are pictures over one short word, with the page number large above "Page" and Back first. It fits at 360 px, reciting or not (the Scene button steps aside while Pause and Stop show).
+
+**No jump:** the book's size is worked out in `tokens.css` (`--mushaf-page-w`), not in a script after load, so the first paint already holds its room; the client reads that size for StPageFlip. Layout shift on a slow phone went from 0.209 to 0.
+
+**Markers:** each ayah marker has an unseen 32 px target. The words sit a layer above it, so it takes only empty paper: a check of every word found no tap stolen. Where words stand close on both sides, the free paper is narrower than 24 px (15 px at the tightest at 360 px wide), and the target is tall rather than wide.
+
+**Links:** "Practise this page" in Go to (and on the bar from 1280 px) and "Practise from here" on an ayah open Practise's Recite tab with that passage; "Open in the mushaf" under the chosen passage goes back (`/recite/mushaf?ayah=67:3`, whose page comes from QF).
+
+**Why:** the bar was covered by the tab bar's space and its icons had no names. **Revisit when:** the iPhone app has its own mushaf.
+
 ### D-172 · 2026-12-13 · Discover's pages: actions in reach, dots you can hit, and one question at a time on phones
 
 **Feelings:** on computers the action row is sticky at the bottom of the screen too. Its backdrop shows only while it is stuck; at rest the row sits under the card as before.

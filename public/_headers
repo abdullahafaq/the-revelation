@@ -3,6 +3,11 @@
 /ort/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The listener's files (pnpm listener:files) carry their version or checksum in the path, so they never
+# change in place either.
+/listener/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Paintings and brand files keep their names when replaced, so browsers re-check after a day.
 /images/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800

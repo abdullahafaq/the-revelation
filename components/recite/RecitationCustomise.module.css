@@ -1,0 +1,11 @@
+/* Ambient's panel places itself inside the player; here the whole window stands in for it. */
+.layer {
+  position: fixed;
+  z-index: calc(var(--z-recite-capsule) + 1);
+  inset: 0;
+  pointer-events: none;
+}
+
+.layer > section {
+  pointer-events: auto;
+}

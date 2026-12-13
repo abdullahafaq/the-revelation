@@ -1,22 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { searchPickerSurahs } from './picker-search';
-import type { ReciteSurahMeta } from './types';
+import type { PractiseSurah } from './practise-types.ts';
 
-function surah(number: number, name: string, meaning: string): ReciteSurahMeta {
+function surah(number: number, name: string, meaning: string): PractiseSurah {
   return {
     number,
     name,
     nameArabic: '',
     meaning,
     versesCount: 10,
+    pages: [1, 1],
+    story: null,
     place: 'makkah',
-    revealed: number,
-    ordinal: '',
-    year: null,
-    stage: null,
-    line: null,
-    behindFirst: null,
-    image: { src: '', portrait: null, width: 1, height: 1, alt: '', focal: null, base: null },
   };
 }
 
@@ -25,7 +20,7 @@ const SURAHS = [
   surah(36, 'Ya-Sin', 'Ya Sin'),
   surah(67, 'Al-Mulk', 'The Sovereignty'),
 ];
-const numbers = (list: readonly ReciteSurahMeta[]) => list.map((s) => s.number);
+const numbers = (list: readonly PractiseSurah[]) => list.map((s) => s.number);
 
 describe('searchPickerSurahs', () => {
   it('returns every surah for an empty query', () => {

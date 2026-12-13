@@ -1,0 +1,401 @@
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: var(--space-5);
+}
+
+.column {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.resume {
+  padding: var(--space-7) 30px;
+}
+
+.resumeHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.passage {
+  margin: var(--space-1) 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: var(--weight-regular);
+  line-height: 1.25;
+}
+
+.arabic {
+  font-size: 44px;
+}
+
+.meter {
+  margin: var(--space-5) 0 var(--space-5-5);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2-5);
+}
+
+.resumeHead:last-of-type + .actions {
+  margin-top: var(--space-5-5);
+}
+
+.over {
+  padding: 26px 30px var(--space-3-5);
+}
+
+.overHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+.verse,
+.way {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-3-5) 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.key {
+  flex: none;
+  width: 54px;
+  color: var(--gold-700);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.line {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/* The whole row is the button; the pill shows where its action is. */
+.practise {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 var(--space-4-5);
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.goArrow {
+  display: none;
+}
+
+.goArrow,
+.arrow {
+  flex: none;
+  color: var(--gold-700);
+}
+
+.all {
+  width: 100%;
+  min-height: var(--tap);
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--gold-700);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.verse:focus-visible,
+.way:focus-visible,
+.all:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-thumb);
+}
+
+.week {
+  padding: 26px 26px var(--space-6);
+}
+
+.days {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--space-4-5) 0;
+  padding: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  list-style: none;
+  text-align: center;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 7px;
+  border-radius: 50%;
+  background: var(--chip);
+}
+
+.dot[data-done] {
+  background: var(--gold-500);
+  color: var(--navy-800);
+}
+
+.new {
+  padding: 26px 26px var(--space-3);
+}
+
+.new .heading {
+  margin-bottom: var(--space-2);
+}
+
+.new .rows {
+  margin-top: var(--space-2);
+}
+
+.way {
+  gap: var(--space-3-5);
+  padding: 13px 0;
+}
+
+.round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--gold-tint);
+  color: var(--gold-700);
+}
+
+@media (hover: hover) {
+  .verse:hover .practise {
+    background: var(--gold-soft);
+  }
+
+  .way:hover .arrow {
+    transform: translateX(2px);
+  }
+}
+
+.first {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wayCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: 26px;
+}
+
+.wayCard > div {
+  flex: 1;
+}
+
+.wayLine {
+  margin: var(--space-1-5) 0 0;
+  color: var(--ink-2);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.begin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5-5) 26px;
+}
+
+.sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2-5);
+}
+
+@media (max-width: 1023px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) {
+  .ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wayCard {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3-5);
+  }
+
+  .wayCard > button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 743px) {
+  .home,
+  .column,
+  .first,
+  .ways {
+    gap: var(--space-3-5);
+  }
+
+  .resume {
+    padding: var(--space-5);
+  }
+
+  /* The name beside the passage, and the line under both, so it keeps to one line. */
+  .resumeHead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-3);
+  }
+
+  .resumeHead > div {
+    display: contents;
+  }
+
+  .resumeHead > div > p {
+    grid-column: 1 / -1;
+  }
+
+  .passage {
+    margin: var(--space-0-5) 0 var(--space-1);
+    font-size: 28px;
+    line-height: 1.3;
+  }
+
+  .arabic {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: center;
+    font-size: 32px;
+  }
+
+  .meter {
+    margin: var(--space-3-5) 0 var(--space-4);
+  }
+
+  .actions > :first-child {
+    width: 100%;
+  }
+
+  .actions .again,
+  .actions .story {
+    flex: 1;
+    min-height: var(--tap);
+    padding: 0 var(--space-2);
+    font-size: var(--text-md);
+    white-space: nowrap;
+  }
+
+  .over {
+    padding: var(--space-4-5) var(--space-5) var(--space-1-5);
+  }
+
+  .over h2 {
+    font-size: 20px;
+  }
+
+  .overHead {
+    margin-bottom: var(--space-0-5);
+  }
+
+  .overCount {
+    display: none;
+  }
+
+  .verse {
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+  }
+
+  .verse .words span:last-child {
+    font-size: var(--text-sm);
+  }
+
+  .key {
+    width: 46px;
+    font-size: 13.5px;
+  }
+
+  .practise {
+    display: none;
+  }
+
+  .goArrow {
+    display: block;
+  }
+
+  .week,
+  .new,
+  .wayCard,
+  .begin {
+    padding: var(--space-5);
+  }
+
+  .new {
+    padding-bottom: var(--space-2);
+  }
+}

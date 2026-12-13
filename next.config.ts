@@ -37,7 +37,7 @@ const nextConfig: NextConfig = {
           dev,
           // Recitations stream straight from QF's audio hosts; every other QF call is server-side.
           // Google Tag Manager and GA4 need their script, beacon and pixel hosts (D-080).
-          // Tilawa loads its on-device model and WASM from tilawa.dev (D-110).
+          // Tilawa's on-device model falls back to tilawa.dev when our own copy fails (D-110, D-169).
           allow: {
             'media-src': [...QF_AUDIO_HOSTS],
             'script-src': [...GOOGLE_TAG_HOSTS['script-src'], ...TILAWA_HOSTS['script-src']],

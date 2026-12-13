@@ -1,0 +1,189 @@
+.chooser {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4-5);
+}
+
+.by {
+  width: 270px;
+}
+
+.by > div {
+  --pill-shadow: var(--shadow-knob);
+  display: flex;
+}
+
+.by button {
+  flex: 1;
+  min-height: 39px;
+}
+
+.search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  height: 50px;
+  margin-bottom: var(--space-3);
+  padding: 0 var(--space-4-5);
+  border-radius: var(--radius-pill);
+  background: var(--ivory-200);
+  color: var(--ink-muted);
+}
+
+.search:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: var(--tap);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  /* 16px keeps an iPhone from zooming in on the field. */
+  font-size: 16px;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--ink-muted);
+  font-size: var(--text-base);
+  opacity: 1;
+}
+
+/* Takes exactly the room the panel has left, whatever the list's own length. */
+.listBox {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.list {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.list[hidden] {
+  display: none;
+}
+
+.row {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 67px;
+  padding: 11px var(--space-4);
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row[data-highlighted] {
+  background: var(--chip);
+}
+
+.row[aria-selected="true"] {
+  background: var(--gold-tint);
+  box-shadow: inset 0 0 0 1.5px var(--gold-500);
+}
+
+@media (hover: hover) {
+  .row:hover:not([aria-selected="true"]) {
+    background: var(--chip);
+  }
+}
+
+.number {
+  flex: none;
+  min-width: 24px;
+  color: var(--ink-muted);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.line {
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.label[data-over] {
+  background: var(--gold-soft);
+  color: var(--gold-700);
+}
+
+.arabic {
+  width: 72px;
+  font-size: 22px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+}
+
+/* In the phone's sheet. */
+.chooser:not([data-titled]) {
+  height: min(68dvh, 620px);
+}
+
+.chooser:not([data-titled]) .by {
+  width: 100%;
+}
+
+@media (max-width: 743px) {
+  .row {
+    padding-inline: var(--space-3);
+    gap: var(--space-3);
+  }
+}

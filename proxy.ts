@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { isFeelingPath } from './lib/feelings/feeling-paths.ts';
 import { isReaderPath } from './lib/quran/reader-paths.ts';
+import { practiseHref } from './lib/recite/range.ts';
 import { isHiddenPath } from './lib/routes/hidden-pages.ts';
 import { resolveShortLink } from './lib/routes/short-links.ts';
 
@@ -32,6 +33,13 @@ export function proxy(request: NextRequest): NextResponse {
       status: 404,
       headers: { 'Cache-Control': 'no-store' },
     });
+  }
+
+  // Practise lived on /recite until D-170: links to it (the verse menu, Today, bookmarks) still land on
+  // their passage. Here rather than in the page, which has already begun to stream.
+  if (pathname === '/recite' && request.nextUrl.searchParams.get('mode') === 'practise') {
+    const params = Object.fromEntries(request.nextUrl.searchParams);
+    return NextResponse.redirect(new URL(practiseHref(params), request.url), 307);
   }
 
   const target = resolveShortLink(pathname);

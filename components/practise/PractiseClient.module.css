@@ -1,0 +1,15 @@
+.body {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  min-height: 480px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--space-11);
+}
+
+@media (max-width: 743px) {
+  .body {
+    padding-bottom: calc(var(--tabbar-reserve) + var(--space-4));
+  }
+}

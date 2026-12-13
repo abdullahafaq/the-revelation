@@ -16,7 +16,6 @@ interface FoundCardProps {
   surah: ReciteSurahMeta;
   ayahNumber: number;
   verse: Verse | null;
-  versesLoading: boolean;
   versesError: boolean;
   activeWord: number | null;
   bookmarked: boolean;
@@ -25,18 +24,13 @@ interface FoundCardProps {
   onBookmark(): void;
   onRetryVerses(): void;
   onReset(): void;
-  onBack(): void;
 }
 
-/**
- * Moment-style veiled layout for a detected verse: left-aligned text directly over the surah's
- * crossfaded painting, with no floating box borders.
- */
+/** The verse that was found, its story and what to do next, on an ivory card under the painting. */
 export function FoundCard({
   surah,
   ayahNumber,
   verse,
-  versesLoading,
   versesError,
   activeWord,
   bookmarked,
@@ -45,7 +39,6 @@ export function FoundCard({
   onBookmark,
   onRetryVerses,
   onReset,
-  onBack,
 }: FoundCardProps) {
   const reducedMotion = useReducedMotion();
   const placeLabel =
@@ -56,7 +49,6 @@ export function FoundCard({
     : fill(copy.storyMetaShort ?? '', { place: placeLabel, ordinal: surah.ordinal });
   const storyExcerpt = surah.behindFirst ?? surah.line;
 
-  const key = `${surah.number}:${ayahNumber}`;
   const highlight = verse ? resolveHighlight(verse.words.length, activeWord) : { kind: 'none' as const };
 
   return (
@@ -67,38 +59,33 @@ export function FoundCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reducedMotion ? 0.12 : 0.48, ease: [0.22, 1, 0.36, 1] }}
     >
-      <button
-        type="button"
-        className={styles.backBtn}
-        onClick={onBack}
-        aria-label={copy.actionBackToReciteAria}
-      >
-        <Icon name="left" size={16} />
-        <span>{copy.actionBackToRecite}</span>
-      </button>
-      <p className={styles.kicker}>{fill(copy.foundKicker ?? '', { surah: surah.name, key })}</p>
-      <div className={styles.titleRow}>
-        <h2 className={styles.title}>{surah.name}</h2>
+      <header className={styles.head}>
+        <div>
+          <p className={styles.kicker}>{copy.foundLabel}</p>
+          <h2 className={styles.title}>
+            {fill(copy.passageName ?? '', { surah: surah.name, key: `${surah.number}:${ayahNumber}` })}
+          </h2>
+        </div>
         <span lang="ar" dir="rtl" className={styles.arabicName}>
           {surah.nameArabic}
         </span>
-      </div>
+      </header>
 
       <div className={styles.verseBlock} data-whole-highlight={highlight.kind === 'verse' || undefined}>
-        {versesLoading && !verse ? (
-          <div className={styles.skeleton} role="status" aria-label={copy.versesLoading}>
-            <Skeleton width="90%" height={32} shape="text" />
-            <Skeleton width="72%" height={32} shape="text" />
-            <Skeleton width="84%" height={18} shape="text" />
-          </div>
-        ) : versesError && !verse ? (
+        {versesError && !verse ? (
           <div className={styles.errorRow}>
             <p>{copy.versesError}</p>
             <button type="button" className={styles.ghostBtn} onClick={onRetryVerses}>
               {copy.errorRetry}
             </button>
           </div>
-        ) : verse ? (
+        ) : !verse ? (
+          <div className={styles.skeleton} role="status" aria-label={copy.versesLoading}>
+            <Skeleton width="90%" height={32} shape="text" />
+            <Skeleton width="72%" height={32} shape="text" />
+            <Skeleton width="84%" height={18} shape="text" />
+          </div>
+        ) : (
           <>
             <p lang="ar" dir="rtl" translate="no" className={`${styles.arabic} notranslate`}>
               {verse.words.map((w) => {
@@ -119,7 +106,7 @@ export function FoundCard({
               </p>
             ) : null}
           </>
-        ) : null}
+        )}
       </div>
 
       <div className={styles.storyStrip}>

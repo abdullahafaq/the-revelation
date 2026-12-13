@@ -8,8 +8,8 @@
 }
 
 .book {
-  width: min(460px, 86vw);
-  height: min(680px, 72dvh);
+  width: var(--mushaf-book-w);
+  height: calc(var(--mushaf-page-w) * var(--mushaf-page-ratio));
   border-radius: var(--radius-sm);
   overflow: hidden;
 }

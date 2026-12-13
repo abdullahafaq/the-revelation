@@ -1,0 +1,123 @@
+/* The pieces every part of Practise is built from: the card, its words and its three kinds of button. */
+.card {
+  border-radius: var(--radius-lg);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+}
+
+.heading {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: var(--weight-regular);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--gold-700);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.muted {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-md);
+}
+
+.arabic {
+  flex: none;
+  color: var(--ink);
+  font-family: var(--font-aref-ruqaa-names), var(--font-logo);
+  line-height: 1.2;
+}
+
+.gold,
+.quiet,
+.plain {
+  display: inline-flex;
+  flex: none;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--dur-fast) ease;
+}
+
+.gold {
+  background: var(--gold-500);
+  color: var(--on-gold);
+}
+
+.quiet {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.plain {
+  padding: 0 var(--space-3-5);
+  background: transparent;
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+.plain svg {
+  color: var(--gold-550);
+}
+
+.small {
+  min-height: var(--tap);
+  padding: 0 var(--space-4-5);
+  font-size: var(--text-md);
+}
+
+.gold:active,
+.quiet:active,
+.plain:active {
+  transform: scale(var(--press-scale));
+}
+
+.gold:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.gold:focus-visible,
+.quiet:focus-visible,
+.plain:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.meter {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gold-500);
+}
+
+@media (max-width: 743px) {
+  .card {
+    border-radius: var(--radius-md);
+  }
+}

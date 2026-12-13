@@ -509,6 +509,17 @@ export const searchContentSchema = z.strictObject({
 
 export type SearchContent = z.infer<typeof searchContentSchema>;
 
+/** content/practise.json: the Practise page (/recite/practise). Passages are verse keys only. */
+export const practiseContentSchema = z.strictObject({
+  hero: imageKey,
+  quickSets: z.array(z.strictObject({ id, title: text, from: verseKey, to: verseKey })).min(1),
+  /** How many ayahs Test me asks for, and how many opening words it shows. */
+  testAyahs: z.int().min(1).max(20),
+  testWordsShown: z.int().min(1).max(10),
+});
+
+export type PractiseContent = z.infer<typeof practiseContentSchema>;
+
 /** content/surah-lengths.json: seconds per surah for one reciter, written by scripts/surah-lengths.ts. A surah that couldn't be read is absent. */
 export const surahLengthsSchema = z.strictObject({
   reciterId: z.int().positive(),

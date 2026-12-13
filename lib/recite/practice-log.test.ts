@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   frequentSlips,
-  isSameDay,
   PRACTICE_LOG_KEY,
+  passageProgress,
   readPracticeLog,
   recordPracticeRun,
   slipsBySurah,
+  versesToGoOver,
 } from './practice-log.ts';
 
 function memoryStorage(): Storage {
@@ -32,6 +33,50 @@ function memoryStorage(): Storage {
   };
 }
 
+describe('versesToGoOver', () => {
+  const nowMs = Date.parse('2026-12-13T12:00:00.000Z');
+  const at = (day: number) => `2026-12-${String(day).padStart(2, '0')}T00:00:00.000Z`;
+  const log = {
+    67: {
+      runs: 3,
+      lastRunAt: at(12),
+      lastCleanAt: null,
+      slips: [
+        { key: '67:9', at: at(10), words: 2, skipped: false },
+        { key: '67:2', at: at(10) },
+        { key: '67:2', at: at(11), words: 1, skipped: true },
+        { key: '67:4', at: at(10) },
+        { key: '67:5', at: '2026-10-01T00:00:00.000Z' },
+      ],
+      clean: { '67:4': at(11), '67:2': '2026-12-10T12:00:00.000Z', '67:1': at(9), '67:7': at(9) },
+      pauses: [
+        { key: '67:7', at: at(10) },
+        { key: '67:7', at: at(12) },
+        { key: '67:8', at: at(12) },
+        { key: '67:1', at: at(8) },
+        { key: '67:1', at: at(8) },
+      ],
+    },
+  };
+
+  it('lists recent slips and repeated pauses, newest first, until the ayah is recited cleanly', () => {
+    expect(versesToGoOver(log, { nowMs }).map((v) => [v.key, v.reason, v.count])).toEqual([
+      ['67:7', 'paused', 2],
+      ['67:2', 'skipped', 1],
+      ['67:9', 'word', 2],
+    ]);
+  });
+
+  it('counts an ayah to go over again as not yet clean', () => {
+    const over = new Set(versesToGoOver(log, { nowMs }).map((v) => v.key));
+    expect(passageProgress(log, over, [{ surah: 67, fromAyah: 1, toAyah: 10 }])).toEqual({
+      clean: 2,
+      total: 10,
+      toGoOver: 3,
+    });
+  });
+});
+
 describe('practice-log', () => {
   it('records runs and preserves lastCleanAt across non-clean runs', () => {
     const storage = memoryStorage();
@@ -44,6 +89,8 @@ describe('practice-log', () => {
       lastRunAt: '2026-12-11T10:00:00.000Z',
       lastCleanAt: '2026-12-10T10:00:00.000Z',
       slips: [],
+      clean: {},
+      pauses: [],
     });
   });
 
@@ -80,10 +127,5 @@ describe('practice-log', () => {
     const storage = memoryStorage();
     storage.setItem(PRACTICE_LOG_KEY, '{"67":{"runs":"bad"}}');
     expect(readPracticeLog(storage)).toEqual({});
-  });
-
-  it('compares ISO dates by calendar day', () => {
-    expect(isSameDay('2026-12-11T01:00:00.000Z', '2026-12-11T23:59:59.000Z')).toBe(true);
-    expect(isSameDay('2026-12-10T23:59:59.000Z', '2026-12-11T00:00:00.000Z')).toBe(false);
   });
 });
