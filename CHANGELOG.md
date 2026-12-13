@@ -4,8 +4,14 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14 · Discover, Ambient, and a new Recite
+
+Everything since the first full release. Explore became Discover, Ambient has its own page, and Recite was rebuilt with its own place to practise. Reading here now counts on Quran.com, the landing page is quicker, and the surah stories were checked again against their sources.
+
 ### Added
 
+- **Every feature on one page (D-174).** `/features`, linked from the footer, lists what the site can do by category, and each row opens the feature.
+- **Recite on Discover.** A card under "For study", which also puts it in the Discover menu and the footer.
 - **Practise has its own page (D-170).** `/recite/practise` in five tabs. Home picks up where you stopped and lists the verses to go over. Learn, Recite and Test work on any surah, juz or mushaf page. Progress shows what you have recited cleanly, on this device. Watch the surah's story whenever you like, and end on a page that says how each verse went.
 - **Pause and Continue while reciting (D-169).** In Practise and the mushaf. Leaving the tab pauses too, with the microphone off, and your place, slips and time are kept.
 - **Ambient mode has its own page (D-168).** At `/ambient`, pick any of the 114 surahs and it plays at once, full screen. Carry on where you stopped, start one of three short sets, or search the full list, with each surah's real length. Queue surahs and a small bar at the foot of the page says how long they take. In the player: go straight to an ayah, leave a pause between ayahs, and choose how it goes on, in mushaf or revelation order.
@@ -16,6 +22,10 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Changed
 
+- **Explore is now Discover (D-165).** Three labelled rows, For the heart, For study and For quiet moments, with a matching menu on computers and one soft pill that glides between the links. The address is still `/explore`.
+- **Reader controls that are easy to find (D-166).** The small round player now plays and pauses, with its own arrow to open the full player. Settings is a clear gold button, with Word by word and Theme first.
+- **Calmer pages behind Discover (D-172).** The buttons in Feelings stay in reach, Across has larger dots to tap and a Chart or List switch, and They Ask You opens one question at a time on phones.
+- **Less empty space (D-173).** Discover's pages start right under their words, its rows have a heading and a short line, and the footer sits closer to the page above it.
 - **Recite matches the rest of the site (D-170).** A painting that fades into ivory, with the microphone in one place whether it is ready, downloading, listening or paused.
 - **The mushaf on phones (D-171).** It has the whole screen, its buttons have names and the page number is easy to read. It and Practise link to each other.
 - **A shorter top on the Quran list for phones.** The search bar sits just under the title, the filters are one row that scrolls sideways, and the count shows only when you search or filter, so the first surah is on screen sooner.
@@ -24,6 +34,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Fixed
 
+- **One focus ring per search box.** The search and number boxes in Practise and Ambient no longer draw a second square box inside the rounded one.
 - **Recite's first download (D-169).** It now comes from our own site, several times faster, shows real megabytes, carries on after a bad connection or a change of tab or page, and is shared by every Recite page. Switching tabs no longer leaves a screen that can't listen.
 - **Ambient never cuts a word (D-167).** The sleep timer lets the ayah finish as it fades, leaving full screen no longer closes Ambient, and a long ayah shared as a picture shows every line.
 - **Profile on phones and calmer error pages.** All four Profile tabs fit on a phone, the chapter line above the name is gone, a crash of the whole site shows a branded page, and error pages have a "Report this problem" link.

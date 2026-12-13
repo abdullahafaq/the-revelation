@@ -26,7 +26,8 @@ The Revelation lets you read the Quran in the order it was revealed, with the co
 
 - **Journey.** One painted road through 23 years: 114 stops in 9 chapters, lighting up as you read. Switch to mushaf order and it becomes the 30 juz.
 - **The reader.** A clean, familiar reader with word-by-word audio, translation and tafsir, plus _the story behind it_ for every surah: when, where and why. Compare three translations side by side, open translation footnotes in place, loop a passage for memorising, and share any ayah as an image.
-- **Recite.** Recite any part of the Quran aloud to find the surah and ayah with its story, or practise a passage from memory with gentle slip checks. Recognition runs on your device and your voice is never uploaded. Recite in a 604-page Madani mushaf that turns its pages as you go, with the verses you slipped on marked in the margin.
+- **Recite.** Recite any part of the Quran aloud to find the surah and ayah with its story, or practise any surah, juz or page: learn it step by step, recite it from memory, or be tested from anywhere in it. Recognition runs on your device and your voice is never uploaded. Recite in a 604-page Madani mushaf that turns its pages as you go, with the verses you slipped on marked in the margin.
+- **Ambient mode.** Pick a surah and listen, full screen over a painting, one ayah at a time, with a queue, short sets and a sleep timer.
 - **Across the 23 years.** Who the Quran addresses ("O mankind" in Makkah, "O you who believe" in Madinah), ten themes charted across the years, and all 114 surahs grouped by how they open.
 - **Questions Allah asks you.** Twenty-eight of the Quran's direct questions, one at a time, to sit with.
 - **They Ask You…** The questions people brought to the Prophet ﷺ, who asked, and how revelation answered.
@@ -35,6 +36,8 @@ The Revelation lets you read the Quran in the order it was revealed, with the co
 - **Today.** A daily reading that follows the season: Al-Kahf on Fridays, tonight's juz in Ramadan.
 - **Profile.** Your road, your year with the Quran, your journal, bookmarks and folders, and a reading goal. No streaks, no points, no pressure.
 - **Search and short links.** Press <kbd>⌘K</kbd> to jump to any surah, verse or word, or type `quranrevelation.org/2:255`, `/kahf` or `/juz/30`.
+
+See [every feature in one list](https://quranrevelation.org/features).
 
 ## Built on the Quran Foundation
 
@@ -50,7 +53,7 @@ The Revelation lets you read the Quran in the order it was revealed, with the co
 
 Next.js (App Router) · TypeScript · CSS Modules · Motion · zod · Cloudflare Workers (OpenNext) · Vitest · Playwright + axe
 
-Want the details? [Architecture](docs/ARCHITECTURE.md) · [Design system](docs/DESIGN.md) · [Decisions](docs/DECISIONS.md) · [Roadmap](docs/ROADMAP.md) · [Security](SECURITY.md)
+Want the details? [Architecture](docs/ARCHITECTURE.md) · [Design system](docs/DESIGN.md) · [Decisions](docs/DECISIONS.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
 ## Made with AI, honestly
 

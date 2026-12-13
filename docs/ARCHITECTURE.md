@@ -62,6 +62,11 @@ components/
   story/                  Story: StoryPage (the client island), the opener, steps, key ayah and ending screens, the Hijrah map (StoryMap, StoryMapSvg), the painted backdrop, top bar and footer, skeleton
   recite/                 Recite: ReciteClient and its hero, the microphone with its states (ListenerOrb, ListenerPanel), the recited ayahs and their bar (RecitedVerses, RecitationBar), the mushaf book (D-169, D-170)
   practise/               Practise: PractiseClient (the tabs, sessions and results), PractiseHome, PassagePanel with PassageChooser and StoryCard (Learn, Recite, Test), PractiseProgress, PractiseSession, LearnSession, EndPage (D-170)
+  ambient/                the full-screen Ambient player: scene, verse, controls, Customise, sleep, Up next (D-153, D-167, D-168)
+  ambient-page/           /ambient: where to start, the sets and all 114 surahs (D-168)
+  explore/                Discover's rows at /explore, from content/explore.json (D-165, D-173)
+  across/ questions/ they-ask/   the pages behind Discover (D-097, D-139, D-140, D-172)
+  features/               /features: the category rail and the rows, from content/features.json (D-174)
   search/                 Search: SearchProvider (⌘K, /, focus restore, chapter prefetch) and SearchPalette (native top-layer dialog, combobox/listbox, QF word search)
 lib/
   qf/                     Quran Foundation clients (server-only): config, env, token, http, errors, schemas (raw QF shapes), types (ours), content (getters), route-params (pure: route segments → integers), user (the User API: bookmarks, reading session, notes, goal, activity days, preferences), user-schemas (raw User API shapes); __fixtures__/ (redacted, D-025)
