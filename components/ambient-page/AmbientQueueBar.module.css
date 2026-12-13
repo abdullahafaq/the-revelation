@@ -1,0 +1,105 @@
+.bar {
+  position: fixed;
+  z-index: var(--ambient-queue-z);
+  bottom: max(var(--space-6), env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  box-sizing: border-box;
+  max-width: calc(100vw - 2 * var(--space-3));
+  padding: var(--space-1-5);
+  border-radius: var(--radius-pill);
+  background: var(--navy-700);
+  box-shadow: var(--shadow-float);
+  color: var(--on-dark);
+  transform: translateX(-50%);
+  animation: queue-in var(--dur-base) var(--ease-out) both;
+}
+
+@keyframes queue-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+.open,
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--text-md);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.open {
+  min-width: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.open:hover {
+  background: var(--ambient-bar-hover);
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.length {
+  color: var(--on-dark-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.play {
+  flex: none;
+  padding: 0 var(--space-5);
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  font-weight: var(--weight-semibold);
+}
+
+.play:hover {
+  background: var(--pill-bg-hover);
+}
+
+.open:focus-visible,
+.play:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (max-width: 743px) {
+  /* Above the tab bar, which floats at the foot of the screen. */
+  .bar {
+    gap: 0;
+    bottom: calc(max(var(--space-3), env(safe-area-inset-bottom)) + var(--tabbar-h) + var(--space-3));
+  }
+}
+
+@media (max-width: 379px) {
+  .open {
+    gap: var(--space-1);
+    padding: 0 var(--space-2-5);
+    font-size: var(--text-sm);
+  }
+
+  .play {
+    padding: 0 var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}

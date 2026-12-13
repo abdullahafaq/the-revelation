@@ -1,0 +1,55 @@
+/* Above the row's own play area, and above the next row while its tooltip is open. */
+.wrap {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  /* The star is lighter than its tap area: it tucks towards the + beside it. */
+  margin: 0 calc(-1 * var(--space-2));
+}
+
+.wrap:hover,
+.wrap:focus-within {
+  z-index: 5;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gold-600);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease;
+}
+
+.button:hover {
+  color: var(--gold-700);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+
+.button[data-loading] svg {
+  animation: story-breathe var(--dur-story-breathe) ease-in-out infinite alternate;
+}
+
+@keyframes story-breathe {
+  to {
+    opacity: 0.25;
+    transform: scale(0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button[data-loading] svg {
+    opacity: 0.45;
+    animation: none;
+  }
+}

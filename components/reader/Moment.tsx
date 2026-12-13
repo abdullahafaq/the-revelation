@@ -15,6 +15,10 @@ interface MomentProps {
   /** The ayah the Moment asks the reader to listen for, when it is on screen. */
   highlight: Verse | null;
   onClose(): void;
+  /** What the last slide's button does, when that isn't simply closing (D-168). */
+  onStart?(): void;
+  /** The last slide's button and Skip, where what follows isn't reading. */
+  words?: { start: string; skip: string };
 }
 
 interface Step {
@@ -32,7 +36,7 @@ interface Step {
  * the painting. Three steps, each one idea (D-120): when (with the timeline), why, and what to
  * listen for. Skipping or finishing marks it seen; the story sheet replays it.
  */
-export function Moment({ data, t, highlight, onClose }: MomentProps) {
+export function Moment({ data, t, highlight, onClose, onStart = onClose, words }: MomentProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState(0);
   const s = t.surah;
@@ -109,7 +113,7 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
         <div className={styles.topRow}>
           <span />
           <button type="button" className={styles.skip} onClick={onClose}>
-            {s.momentSkip}
+            {words?.skip ?? s.momentSkip}
           </button>
         </div>
       </div>
@@ -162,8 +166,8 @@ export function Moment({ data, t, highlight, onClose }: MomentProps) {
           <Icon name="left" size={20} />
         </button>
         <span className={styles.count}>{fill(s.momentCount, { n: step + 1, total: steps.length })}</span>
-        <button type="button" className={styles.next} onClick={() => (last ? onClose() : go(step + 1))}>
-          {last ? s.momentStart : s.momentNext}
+        <button type="button" className={styles.next} onClick={() => (last ? onStart() : go(step + 1))}>
+          {last ? (words?.start ?? s.momentStart) : s.momentNext}
           <Icon name="right" size={18} />
         </button>
       </div>

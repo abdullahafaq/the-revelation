@@ -60,6 +60,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
         translationId: 1,
         reciteWaitAyahs: ['1:1'],
         mushafBackdrops: [{ id: 'day', image: 'scene.a' }],
+        ambientDayScenes: { dawn: 'day', day: 'day', sunset: 'day', night: 'day' },
         translations: [{ id: 1, name: 'T' }],
         compareTranslations: [1],
         tafsirId: 1,

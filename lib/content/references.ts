@@ -151,7 +151,7 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
   }
 
   for (const [key, entry] of Object.entries(content.images)) {
-    for (const src of [entry.src, entry.portrait]) {
+    for (const src of [entry.src, entry.portrait, entry.card]) {
       if (src !== undefined && !options.publicFileExists(src)) {
         error('images.json', `"${key}" points at ${src}, which isn't in public/`);
       }

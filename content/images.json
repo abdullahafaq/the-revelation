@@ -2,6 +2,7 @@
   "scene.arafat-morning": {
     "src": "/images/scenes/arafat-morning-16x9.webp",
     "portrait": "/images/scenes/arafat-morning-9x16.webp",
+    "card": "/images/scenes/arafat-morning-card.webp",
     "width": 2000,
     "height": 1125,
     "base": "#b9c8d1",
@@ -18,6 +19,7 @@
   "scene.hero-dawn": {
     "src": "/images/scenes/hero-dawn-16x9.webp",
     "portrait": "/images/scenes/hero-dawn-9x16.webp",
+    "card": "/images/scenes/hero-dawn-card.webp",
     "width": 2000,
     "height": 1125,
     "base": "#161b26",
@@ -26,6 +28,7 @@
   "scene.hijr-dusk": {
     "src": "/images/scenes/hijr-dusk-16x9.webp",
     "portrait": "/images/scenes/hijr-dusk-9x16.webp",
+    "card": "/images/scenes/hijr-dusk-card.webp",
     "width": 2000,
     "height": 1125,
     "base": "#a0b2bc",
@@ -34,6 +37,7 @@
   "scene.hijrah-dusk": {
     "src": "/images/scenes/hijrah-dusk-16x9.webp",
     "portrait": "/images/scenes/hijrah-dusk-9x16.webp",
+    "card": "/images/scenes/hijrah-dusk-card.webp",
     "width": 2000,
     "height": 1125,
     "base": "#2d3748",
@@ -42,6 +46,7 @@
   "scene.hira-night": {
     "src": "/images/scenes/hira-night-16x9.webp",
     "portrait": "/images/scenes/hira-night-9x16.webp",
+    "card": "/images/scenes/hira-night-card.webp",
     "focal": "78% 39%",
     "width": 2000,
     "height": 1125,
@@ -51,6 +56,7 @@
   "scene.madinah-golden": {
     "src": "/images/scenes/madinah-golden-16x9.webp",
     "portrait": "/images/scenes/madinah-golden-9x16.webp",
+    "card": "/images/scenes/madinah-golden-card.webp",
     "width": 2000,
     "height": 1125,
     "base": "#bcc5c2",
@@ -59,6 +65,7 @@
   "scene.makkah-night": {
     "src": "/images/scenes/makkah-night-16x9.webp",
     "portrait": "/images/scenes/makkah-night-9x16.webp",
+    "card": "/images/scenes/makkah-night-card.webp",
     "width": 2000,
     "height": 1125,
     "base": "#0d1420",
@@ -75,6 +82,7 @@
   "scene.page-feelings": {
     "src": "/images/scenes/page-feelings-16x9.webp",
     "portrait": "/images/scenes/page-feelings-9x16.webp",
+    "card": "/images/scenes/page-feelings-card.webp",
     "width": 2000,
     "height": 1125,
     "base": "#29384c",
@@ -91,6 +99,7 @@
   "scene.page-quran": {
     "src": "/images/scenes/page-quran-16x9.webp",
     "portrait": "/images/scenes/page-quran-9x16.webp",
+    "card": "/images/scenes/page-quran-card.webp",
     "width": 2000,
     "height": 1125,
     "base": "#a9bfcb",
@@ -115,6 +124,7 @@
   "scene.safa-sunrise": {
     "src": "/images/scenes/safa-sunrise-16x9.webp",
     "portrait": "/images/scenes/safa-sunrise-9x16.webp",
+    "card": "/images/scenes/safa-sunrise-card.webp",
     "width": 2000,
     "height": 1125,
     "base": "#a4b2b9",
@@ -123,6 +133,7 @@
   "scene.shib-night": {
     "src": "/images/scenes/shib-night-16x9.webp",
     "portrait": "/images/scenes/shib-night-9x16.webp",
+    "card": "/images/scenes/shib-night-card.webp",
     "width": 2000,
     "height": 1125,
     "base": "#1b222a",
@@ -131,6 +142,7 @@
   "scene.taif-dusk": {
     "src": "/images/scenes/taif-dusk-16x9.webp",
     "portrait": "/images/scenes/taif-dusk-9x16.webp",
+    "card": "/images/scenes/taif-dusk-card.webp",
     "width": 2000,
     "height": 1125,
     "base": "#414b5b",
