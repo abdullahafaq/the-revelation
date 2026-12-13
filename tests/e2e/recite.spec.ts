@@ -11,6 +11,7 @@ type Copy = {
     pickerSearchLabel: string;
     pickerFromLabel: string;
     pickerToLabel: string;
+    mushafPractisePage: string;
   };
   practise: {
     title: string;
@@ -160,5 +161,26 @@ test.describe('recite', () => {
     await axe(page);
 
     expect(consoleErrors).toEqual([]);
+  });
+
+  test('on a 360 px phone the mushaf has the screen to itself, and it and Practise lead to each other', async ({
+    page,
+  }) => {
+    test.slow();
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/recite/mushaf?ayah=112:1');
+    await expect(page.locator('section[aria-label="Page 604"]')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-reader-away', '');
+
+    const bar = page.getByRole('toolbar');
+    await expect(bar).toBeInViewport({ ratio: 1 });
+    expect(await bar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    await axe(page);
+
+    await bar.getByRole('button', { name: /604/ }).click();
+    await page.getByRole('dialog').getByRole('link', { name: copy.recite.mushafPractisePage }).click();
+    await expect(page).toHaveURL(/\/recite\/practise\?page=604$/);
+    await expect(page.locator('html')).not.toHaveAttribute('data-reader-away');
+    await expect(page.locator('a[href="/recite/mushaf?ayah=112:1"]')).toBeVisible();
   });
 });
