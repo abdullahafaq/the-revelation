@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { activeNeed } from '@/lib/duas/need-spy';
+import { useScrollMore } from '@/lib/ui/use-overflows';
 import { DuaCard } from './DuaCard';
 import { DuasCount } from './DuasCount';
 import { useDuasSession } from './DuasSession';
@@ -24,6 +25,8 @@ export function NeedsView() {
   const sections = useRef<Array<HTMLElement | null>>([]);
   const bar = useRef<HTMLDivElement>(null);
   const lockedUntil = useRef(0);
+  const chips = useRef<HTMLElement>(null);
+  const more = useScrollMore(chips, 1, 'x');
 
   useEffect(() => {
     let frame = 0;
@@ -53,6 +56,19 @@ export function NeedsView() {
     };
   }, []);
 
+  // The row follows the page: the chip of the need being read comes into view, clear of the fade.
+  useEffect(() => {
+    const row = chips.current;
+    const chip = row?.children[active];
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return;
+    const box = row.getBoundingClientRect();
+    const at = chip.getBoundingClientRect();
+    row.scrollTo({
+      left: row.scrollLeft + at.left - box.left - (box.width - at.width) / 2,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  }, [active]);
+
   const jump = (index: number) => {
     const section = sections.current[index];
     if (!section) return;
@@ -68,7 +84,12 @@ export function NeedsView() {
     <>
       <div className={styles.bar} ref={bar}>
         <div className={styles.band} data-on={stuck || undefined} aria-hidden="true" />
-        <nav className={styles.chips} aria-label={t.duas.needJumpAria}>
+        <nav
+          ref={chips}
+          className={styles.chips}
+          data-more={more || undefined}
+          aria-label={t.duas.needJumpAria}
+        >
           {data.needs.map((need, i) => (
             <button
               key={need.id}
