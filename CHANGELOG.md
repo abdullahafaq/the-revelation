@@ -6,16 +6,24 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **Practise has its own page (D-170).** `/recite/practise`: choose a passage by surah, juz or mushaf page, across surahs if you like. Recite it from memory, learn it a verse at a time with the reciter, or be tested from anywhere in it. Peek at one word, see your place, and practise just your slips.
+- **Pause and Continue while reciting (D-169).** In Practise and the mushaf. Leaving the tab pauses too, with the microphone off, and your place, slips and time are kept.
+
 - **Choose the scene in Ambient mode (D-153).** Display → Scene offers the surah's own painting or any of the mushaf's five (Golden day, Morning, Sunrise, Dusk, Night), remembered on this device.
 - **Reading here counts on Quran.com (D-163).** When you're signed in, the ayahs you read and the time you spend are added to your Quran.com calendar and goal.
 
 ### Changed
+
+- **Recite matches the rest of the site (D-170).** A painting that fades into ivory, with the microphone in one place whether it is ready, downloading, listening or paused.
+- **The mushaf on phones (D-171).** It has the whole screen, its buttons have names and the page number is easy to read. It and Practise link to each other.
 
 - **A shorter top on the Quran list for phones.** The search bar sits just under the title, the filters are one row that scrolls sideways, and the count shows only when you search or filter, so the first surah is on screen sooner.
 - **New iPhone pictures on the landing page (D-156).** They show the planned iOS design, with its own tab bar, instead of the website in a phone frame.
 - **A quicker landing page (D-159).** The opening takes 2.5 seconds and plays once per device, the hero says what the site is with a "Begin reading" button, a returning reader's "Open the app" becomes "Continue" at their ayah, the Wrapped card is marked as an example, and the pinned 23 years slideshow is gone (Journey and Story tell it).
 
 ### Fixed
+
+- **Recite's first download (D-169).** It is quicker to start, shows real megabytes, carries on after a bad connection or a change of tab or page, and is shared by every Recite page. Switching tabs no longer leaves a screen that can't listen.
 
 - **Profile on phones and calmer error pages.** All four Profile tabs fit on a phone, the chapter line above the name is gone, a crash of the whole site shows a branded page, and error pages have a "Report this problem" link.
 - **Removing a bookmark on Quran ID (D-158).** Removing a bookmark now detaches it from Favorites and every folder before deleting it, so removed bookmarks stay gone instead of reappearing.

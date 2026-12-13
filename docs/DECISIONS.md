@@ -912,3 +912,15 @@ The mushaf page is typeset in the language of the 15-line printed Madinah mushaf
 **Learn:** the reciter says a verse 1, 3 or 5 times with the microphone off; then the reader says it with the words, from the first word, and from memory; every second verse is then joined to the one before. Each verse's turn starts with a tap, because a phone opens the microphone only on one (D-125). Learn is not written to the practice log: a slip while learning is not a slip from memory. **Test me** asks for five verses from a random place, never the same place twice running.
 
 **Revisit when:** readers ask to practise on a schedule (spaced repetition).
+
+### D-171 · 2026-12-13 · The mushaf has a phone's whole screen, and its room is held while it loads
+
+**Phones:** the site's nav and tab bar go away on `/recite/mushaf` with the reader's own `data-reader-away` mark (`useFocusedScreen`, also used while practising). The bar's tools are pictures over one short word, with the page number large above "Page" and Back first. It fits at 360 px, reciting or not (the Scene button steps aside while Pause and Stop show).
+
+**No jump:** the book's size is worked out in `tokens.css` (`--mushaf-page-w`), not in a script after load, so the first paint already holds its room; the client reads that size for StPageFlip. Layout shift on a slow phone went from 0.209 to 0.
+
+**Markers:** each ayah marker has an unseen 32 px target. The words sit a layer above it, so it takes only empty paper: a check of every word found no tap stolen. Where words stand close on both sides, the free paper is narrower than 24 px (15 px at the tightest at 360 px wide), and the target is tall rather than wide.
+
+**Links:** "Practise this page" in Go to (and on the bar from 1280 px), "Practise from here" on an ayah, and "Open in the mushaf" from a passage or a result (`/recite/mushaf?ayah=67:3`, whose page comes from QF).
+
+**Why:** the bar was covered by the tab bar's space and its icons had no names. **Revisit when:** the iPhone app has its own mushaf.
