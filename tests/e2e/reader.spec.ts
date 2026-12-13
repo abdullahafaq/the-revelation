@@ -71,6 +71,62 @@ test.describe('surah reader', () => {
     await expect(page.locator('#ayah-3')).toHaveAttribute('data-audio', /playing|paused/);
   });
 
+  test('the round player plays and pauses, and its arrow opens the full player', async ({ page }) => {
+    await silenceAudio(page);
+    await page.goto('/quran/68');
+    await page.getByRole('button', { name: 'Play 68:3', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Audio player' })).toBeVisible();
+    // The reader's own scroll down tucks the bar away; the page following the recitation never does.
+    await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { deltaY: 40 })));
+    const round = page.getByRole('group', { name: 'Audio player' });
+    await round.getByRole('button', { name: /^Pause 68:/ }).click();
+    await expect(round.getByRole('button', { name: /^Play 68:/ })).toBeVisible();
+    await round.getByRole('button', { name: /^Play 68:/ }).click();
+    await expect(round.getByRole('button', { name: /^Pause 68:/ })).toBeVisible();
+    for (const button of await round.getByRole('button').all()) {
+      const box = await button.boundingBox();
+      expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    }
+    await axe(page);
+
+    await round.getByRole('button', { name: 'Open the full player' }).click();
+    const full = page.getByRole('region', { name: 'Audio player' });
+    // Either name: the silent clip may have run out during the axe pass.
+    await expect(full.getByRole('button', { name: /^(Play|Pause)$/ })).toBeFocused();
+    await expect(round).toHaveCount(0);
+  });
+
+  test('Aa opens on its first setting, with word by word and theme in view', async ({ page, isMobile }) => {
+    await page.goto('/quran/68');
+    // The streamed page swaps its skeleton for the verses; scrolling before that loses the element.
+    await expect(page.locator('[data-ayah]')).toHaveCount(50);
+    await page.locator('#ayah-4').scrollIntoViewIfNeeded();
+    const opener = page.getByRole('button', { name: 'Reading settings' });
+    await opener.click();
+    const settings = page.getByRole('dialog', { name: 'Reading settings' });
+    const wordByWord = settings.getByRole('switch');
+    // The mode switch is in the panel on phones only; computers have it in the bar.
+    await expect(
+      isMobile ? settings.getByRole('radio', { checked: true }).first() : wordByWord,
+    ).toBeFocused();
+    await expect(wordByWord).toBeInViewport({ ratio: 1 });
+    await expect(settings.getByRole('radiogroup', { name: 'Theme' })).toBeInViewport({ ratio: 1 });
+
+    const link = settings.getByRole('button', { name: 'Keyboard shortcuts' });
+    if (isMobile) {
+      await expect(link).toBeHidden();
+      return;
+    }
+    await link.click();
+    const shortcuts = page.getByRole('dialog', { name: 'Reader shortcuts' });
+    await expect(shortcuts).toBeVisible();
+    await expect(settings).toHaveCount(0);
+    await axe(page);
+    await page.keyboard.press('Escape');
+    await expect(shortcuts).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+
   test('B bookmarks the verse in view, and it is still there after a reload', async ({ page }) => {
     await page.goto('/quran/68');
     const saved = page.getByRole('button', { name: 'Remove bookmark from 68:1', exact: true });
