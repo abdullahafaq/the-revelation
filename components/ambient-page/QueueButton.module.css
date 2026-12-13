@@ -19,18 +19,8 @@
     color var(--dur-fast) ease;
 }
 
-.button[data-tone="art"] {
-  background: var(--ambient-exit-bg);
-  box-shadow: var(--discover-go-edge);
-  color: var(--on-art);
-}
-
 .button:hover {
   background: var(--chip);
-}
-
-.button[data-tone="art"]:hover {
-  background: var(--ambient-exit-hover);
 }
 
 .button[aria-pressed="true"],

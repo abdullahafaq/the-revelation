@@ -1513,9 +1513,12 @@
   --ambient-exit-hover: rgb(12 12 18 / 0.94);
   --ambient-progress-h: 2px;
   /* What the bar and its line of text take at the bottom; the side panels stop above it. */
-  --ambient-dock-h: 124px;
+  --ambient-dock-h: 130px;
+  --ambient-panel-top: 68px;
   --ambient-side-w: 384px;
-  --ambient-sheet-max: 64dvh;
+  --ambient-sheet-max: 72dvh;
+  --ambient-scrollbar: rgb(245 239 228 / 0.24);
+  --ambient-scrollbar-hover: rgb(245 239 228 / 0.4);
   --ambient-around-ink: rgb(245 239 228 / 0.55);
   --ambient-around-size: clamp(20px, 1.9vw, 27px);
   --ambient-glide: 36px;
@@ -1533,22 +1536,13 @@
   --dur-ambient-fade: 380ms;
   --dur-ambient-glide: 620ms;
   --dur-ambient-scene: 700ms;
-  /* /ambient: the feature card, the shelves' cards on phones, and a surah row's painting. */
-  --ambient-feature-h: 320px;
-  --ambient-feature-shade: linear-gradient(
-    90deg,
-    rgb(12 14 30 / 0.86) 0%,
-    rgb(12 14 30 / 0.6) 42%,
-    rgb(12 14 30 / 0) 82%
-  );
-  --ambient-feature-shade-m: linear-gradient(180deg, rgb(12 14 30 / 0.1) 0%, rgb(12 14 30 / 0.84) 62%);
-  --ambient-shelf-w: 236px;
-  --ambient-shelf-h: 260px;
-  --ambient-shelf-h-m: 220px;
-  --ambient-thumb-w: 92px;
-  --ambient-thumb-h: 68px;
-  --ambient-thumb-w-m: 64px;
-  --ambient-thumb-h-m: 48px;
+  /* /ambient: how far the first card rises into the header, its Arabic name, a row's one height, and
+     the room the queue's floating pill needs under the last row. */
+  --ambient-feature-lift: 84px;
+  --ambient-feature-ar: clamp(40px, 6vw, 76px);
+  --ambient-row-h: 72px;
+  --ambient-queue-z: 20;
+  --ambient-queue-reserve: 128px;
   --dur-ambient-controls: 280ms;
 
   /* Recite (/recite) & Mushaf (/recite/mushaf): daylight paintings with ambient soft-focus veil, 120px gold orb, physical ivory book. */
@@ -1760,6 +1754,7 @@
     --nav-top: 10px;
     --nav-pad: var(--space-2);
     --nav-reserve: 76px;
+    --ambient-feature-lift: 28px;
     --discover-card-h: 208px;
     --reader-nav-band: 70px;
     --reader-hero-scrim: linear-gradient(

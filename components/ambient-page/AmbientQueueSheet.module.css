@@ -1,0 +1,4 @@
+.body {
+  padding: var(--space-3) var(--space-6) var(--space-5);
+  color: var(--ink);
+}

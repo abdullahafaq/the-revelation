@@ -1,20 +1,19 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { FilterScroller } from '@/components/quran/FilterScroller';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { BROWSE_FILTERS, type BrowseFilter, browseSurahs } from '@/lib/ambient/browse';
 import type { AmbientPageCopy, AmbientSurah } from '@/lib/ambient/types';
 import type { PlayOrder } from '@/lib/ambient/up-next';
-import type { ReaderImage } from '@/lib/reader/types';
 import { fill } from '@/lib/text/template';
 import { AmbientRow } from './AmbientRow';
 import styles from './AmbientSurahs.module.css';
 
 interface AmbientSurahsProps {
   surahs: readonly AmbientSurah[];
-  images: readonly ReaderImage[];
   t: AmbientPageCopy;
   queued: ReadonlySet<number>;
   onPlay(surah: number): void;
@@ -22,14 +21,14 @@ interface AmbientSurahsProps {
 }
 
 /** All 114 surahs with search, order and one filter at a time. */
-export function AmbientSurahs({ surahs, images, t, queued, onPlay, onQueue }: AmbientSurahsProps) {
+export function AmbientSurahs({ surahs, t, queued, onPlay, onQueue }: AmbientSurahsProps) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<BrowseFilter>('all');
   const [order, setOrder] = useState<PlayOrder>('mushaf');
   const shown = useMemo(() => browseSurahs(surahs, { query, filter, order }), [surahs, query, filter, order]);
   const labels: Record<BrowseFilter, string> = {
     all: t.filterAll,
-    short: t.filterShort,
+    brief: t.filterBrief,
     makkah: t.filterMakkah,
     madinah: t.filterMadinah,
   };
@@ -66,8 +65,7 @@ export function AmbientSurahs({ surahs, images, t, queued, onPlay, onQueue }: Am
         />
       </div>
       <div className={styles.filters}>
-        <fieldset className={styles.chips}>
-          <legend className="visually-hidden">{t.filtersAria}</legend>
+        <FilterScroller label={t.filtersAria}>
           {BROWSE_FILTERS.map((option) => (
             <Chip
               key={option}
@@ -78,7 +76,7 @@ export function AmbientSurahs({ surahs, images, t, queued, onPlay, onQueue }: Am
               {labels[option]}
             </Chip>
           ))}
-        </fieldset>
+        </FilterScroller>
         <p role="status" className={styles.count}>
           {shown.length === 1 ? t.countOne : fill(t.count, { n: shown.length })}
         </p>
@@ -89,7 +87,6 @@ export function AmbientSurahs({ surahs, images, t, queued, onPlay, onQueue }: Am
             <AmbientRow
               key={surah.number}
               surah={surah}
-              image={images[surah.image]}
               t={t}
               added={queued.has(surah.number)}
               onPlay={onPlay}

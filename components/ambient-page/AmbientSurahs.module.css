@@ -6,6 +6,8 @@
   font-weight: var(--weight-regular);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-snug);
+  /* A jump here stops below the floating nav. */
+  scroll-margin-top: calc(var(--nav-reserve) + var(--space-4));
 }
 
 .tools {
@@ -69,16 +71,6 @@
   margin: var(--space-4) 0;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
 .count {
   flex: none;
   margin: 0;
@@ -88,8 +80,8 @@
 
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: var(--space-3-5);
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;

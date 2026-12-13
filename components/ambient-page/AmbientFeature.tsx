@@ -1,64 +1,47 @@
 import { Icon } from '@/components/ui/Icon';
+import { lengthLabel } from '@/lib/ambient/length-label';
 import type { AmbientPageCopy, AmbientSurah } from '@/lib/ambient/types';
-import type { ReaderImage } from '@/lib/reader/types';
+import type { Heard } from '@/lib/ambient/up-next-store';
 import { fill } from '@/lib/text/template';
 import styles from './AmbientFeature.module.css';
 
 interface AmbientFeatureProps {
   t: AmbientPageCopy;
   surah: AmbientSurah;
-  image: ReaderImage;
-  /** Where they stopped on this device, or null for the first-visit suggestion. */
-  ayah: number | null;
+  /** Where they stopped on this device, or null for the suggestion. */
+  heard: Heard | null;
   /** False until this device has been read, so a suggestion never flashes before "Continue". */
   ready: boolean;
   onPlay(surah: number, ayah: number): void;
 }
 
-/** The large card at the top: carry on from last time, or one surah to start with. */
-export function AmbientFeature({ t, surah, image, ayah, ready, onPlay }: AmbientFeatureProps) {
+/** The card under the header: carry on from last time, or one surah to start with. */
+export function AmbientFeature({ t, surah, heard, ready, onPlay }: AmbientFeatureProps) {
+  const seconds = heard ? heard.leftSeconds : surah.seconds;
+  const length = seconds ? lengthLabel(seconds, t) : null;
+  const facts = [
+    heard ? fill(t.featureAyah, { n: heard.ayah, total: surah.versesCount }) : surah.meaning,
+    length ? fill(heard ? t.aboutLeft : t.about, { length }) : null,
+  ].filter(Boolean);
   return (
-    <section
-      className={styles.card}
-      aria-label={t.featureAria}
-      data-ready={ready || undefined}
-      style={image.base ? { backgroundColor: image.base } : undefined}
-    >
-      <picture className={styles.picture}>
-        {image.portrait ? <source media="(max-width: 743px)" srcSet={image.portrait} /> : null}
-        <img
-          src={image.src}
-          alt=""
-          width={image.width}
-          height={image.height}
-          className={styles.image}
-          style={image.focal ? { objectPosition: image.focal } : undefined}
-          decoding="async"
-        />
-      </picture>
+    <section className={styles.card} aria-label={t.featureAria} data-ready={ready || undefined}>
       <div className={styles.words}>
-        <p className={styles.kicker}>{ayah === null ? t.suggestedKicker : t.continueKicker}</p>
-        <h2 className={styles.title}>
-          {surah.name}
-          <span lang="ar" dir="rtl" className={styles.arabic}>
-            {surah.nameArabic}
-          </span>
-        </h2>
-        <p className={styles.meta}>
-          {ayah === null
-            ? fill(t.featureMeta, { meaning: surah.meaning, n: surah.versesCount })
-            : fill(t.featureContinueMeta, { meaning: surah.meaning, n: ayah, total: surah.versesCount })}
-        </p>
+        <p className={styles.kicker}>{heard ? t.continueKicker : t.suggestedKicker}</p>
+        <h2 className={styles.title}>{surah.name}</h2>
+        <p className={styles.meta}>{facts.join(' · ')}</p>
         <button
           type="button"
           className={styles.play}
-          aria-label={fill(t.playAria, { surah: surah.name })}
-          onClick={() => onPlay(surah.number, ayah ?? 1)}
+          aria-label={fill(heard ? t.continueAria : t.playAria, { surah: surah.name })}
+          onClick={() => onPlay(surah.number, heard?.ayah ?? 1)}
         >
-          <Icon name="play" size={16} />
-          {t.featurePlay}
+          <Icon name="play" size={15} />
+          {heard ? t.featureContinue : t.featurePlay}
         </button>
       </div>
+      <p lang="ar" dir="rtl" className={styles.arabic}>
+        {surah.nameArabic}
+      </p>
     </section>
   );
 }

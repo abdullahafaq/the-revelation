@@ -9,7 +9,7 @@ const HERO = {
   '--hero-m': `${heroGeometry('discover', 'mobile').heroHeight}px`,
 } as CSSProperties;
 
-/** Loading shape for /ambient: the hero's lines, the feature card, then each shelf. */
+/** Loading shape for /ambient: the hero's lines, the feature card, then the sets. */
 export function AmbientSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-busy="true">
@@ -20,16 +20,11 @@ export function AmbientSkeleton({ label }: { label: string }) {
       </div>
       <div className={styles.body}>
         <Skeleton className={styles.feature} />
-        {getAmbientContent().shelves.map((shelf) => (
-          <div key={shelf.id}>
-            <Skeleton className={styles.heading} />
-            <div className={styles.row}>
-              {shelf.surahs.map((surah) => (
-                <Skeleton key={surah} className={styles.card} />
-              ))}
-            </div>
-          </div>
-        ))}
+        <div className={styles.row}>
+          {getAmbientContent().shelves.map((shelf) => (
+            <Skeleton key={shelf.id} className={styles.card} />
+          ))}
+        </div>
       </div>
     </div>
   );

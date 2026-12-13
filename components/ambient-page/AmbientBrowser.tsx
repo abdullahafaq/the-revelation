@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { AmbientPlayer } from '@/components/ambient/AmbientPlayer';
 import { surahNameFont } from '@/components/ui/surah-name-font';
 import { surahFromSearch } from '@/lib/ambient/browse';
+import { totalSeconds } from '@/lib/ambient/length-label';
 import type { AmbientPageCopy, AmbientPageData } from '@/lib/ambient/types';
 import { useBookmarkSet } from '@/lib/ambient/use-bookmark-set';
 import { useSurahVerses } from '@/lib/ambient/use-surah-verses';
@@ -21,7 +22,9 @@ import type { SearchChapter } from '@/lib/search/types';
 import { fill } from '@/lib/text/template';
 import styles from './AmbientBrowser.module.css';
 import { AmbientFeature } from './AmbientFeature';
-import { AmbientShelf } from './AmbientShelf';
+import { AmbientPlaylists } from './AmbientPlaylists';
+import { AmbientQueueBar } from './AmbientQueueBar';
+import { AmbientQueueSheet } from './AmbientQueueSheet';
 import { AmbientSurahs } from './AmbientSurahs';
 
 interface AmbientBrowserProps {
@@ -51,6 +54,7 @@ export function AmbientBrowser({ data, t, player }: AmbientBrowserProps) {
   const [prefs, setPrefs] = useState<ReaderPrefs>(DEFAULT_PREFS);
   const [request, setRequest] = useState<Request | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const [queueOpen, setQueueOpen] = useState(false);
   /** The button that opened the player, for the focus on the way back. */
   const opener = useRef<HTMLElement | null>(null);
 
@@ -101,7 +105,12 @@ export function AmbientBrowser({ data, t, player }: AmbientBrowserProps) {
   );
 
   const reciterId = chosenReciterId(data.reciters, prefs.reciterId, data.defaultReciterId);
-  const ambient = useAmbient({ surah, reciterId, ensureLoaded: pages.ensureLoaded });
+  const ambient = useAmbient({
+    surah,
+    reciterId,
+    ensureLoaded: pages.ensureLoaded,
+    restSeconds: prefs.ambientRest,
+  });
   const latest = useRef(ambient);
   latest.current = ambient;
   usePlayingTitle({
@@ -161,44 +170,52 @@ export function AmbientBrowser({ data, t, player }: AmbientBrowserProps) {
     [data.surahs],
   );
 
-  const heard = upNext.heard ? byNumber.get(upNext.heard.surah) : undefined;
-  const feature = heard ?? byNumber.get(data.suggested) ?? surah;
-  const imageOf = (n: number) => data.images[byNumber.get(n)?.image ?? 0] ?? data.images[0];
-  const featureImage = imageOf(feature.number);
-  const surahImage = imageOf(surah.number);
+  const playSet = (set: readonly number[]) => {
+    const first = set[0];
+    if (first === undefined) return;
+    upNext.startSet(set);
+    play(first);
+  };
+  const { queue } = upNext.state;
+  const playQueue = () => {
+    const first = queue[0];
+    if (first === undefined) return;
+    upNext.remove(first);
+    play(first);
+  };
+
+  // Continue only once there is something to continue: past the first ayah, and not to the end.
+  const heard = upNext.heard && upNext.heard.ayah > 1 ? upNext.heard : null;
+  const feature = byNumber.get(heard?.surah ?? data.suggested) ?? surah;
+  const surahImage = data.images[surah.image] ?? data.images[0];
 
   return (
-    <div className={`${styles.body} ${surahNameFont.variable}`}>
-      {featureImage ? (
-        <AmbientFeature
+    <div className={`${styles.body} ${surahNameFont.variable}`} data-queue={queue.length > 0 || undefined}>
+      <AmbientFeature t={t} surah={feature} heard={heard} ready={upNext.ready} onPlay={play} />
+      <AmbientPlaylists
+        t={t}
+        shelves={data.shelves.map((shelf) => ({
+          ...shelf,
+          surahs: shelf.surahs.flatMap((n) => byNumber.get(n) ?? []),
+        }))}
+        onPlay={playSet}
+      />
+      <AmbientSurahs surahs={data.surahs} t={t} queued={queued} onPlay={play} onQueue={toggleQueue} />
+      {queue.length > 0 ? (
+        <AmbientQueueBar
           t={t}
-          surah={feature}
-          image={featureImage}
-          ayah={heard ? (upNext.heard?.ayah ?? 1) : null}
-          ready={upNext.ready}
-          onPlay={play}
+          count={queue.length}
+          seconds={totalSeconds(queue.map((n) => byNumber.get(n)?.seconds))}
+          onOpen={() => setQueueOpen(true)}
+          onPlay={playQueue}
         />
       ) : null}
-      {data.shelves.map((shelf) => (
-        <AmbientShelf
-          key={shelf.id}
-          id={shelf.id}
-          title={shelf.title}
-          surahs={shelf.surahs.flatMap((n) => byNumber.get(n) ?? [])}
-          images={data.images}
-          t={t}
-          queued={queued}
-          onPlay={play}
-          onQueue={toggleQueue}
-        />
-      ))}
-      <AmbientSurahs
-        surahs={data.surahs}
-        images={data.images}
-        t={t}
-        queued={queued}
-        onPlay={play}
-        onQueue={toggleQueue}
+      <AmbientQueueSheet
+        t={player}
+        open={queueOpen}
+        onClose={() => setQueueOpen(false)}
+        upNext={upNext}
+        nameOf={(n) => byNumber.get(n)?.name ?? ''}
       />
       <span className="visually-hidden" aria-live="polite">
         {announcement}
