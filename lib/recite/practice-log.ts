@@ -14,6 +14,8 @@ const surahPracticeSchema = z.object({
   lastCleanAt: z.string().min(1).nullable(),
   /** Confirmed slip verse keys + ISO dates recorded at session end (D-143, migration-safe default). */
   slips: z.array(slipEntrySchema).default([]),
+  /** When each ayah was last recited cleanly: an earlier slip on it is put right (D-170). */
+  clean: z.record(z.string(), z.string()).default({}),
 });
 
 const practiceLogSchema = z.record(z.string(), surahPracticeSchema);
@@ -63,6 +65,7 @@ export function recordPracticeRun(
   nowIso: string = new Date().toISOString(),
   storage: Storage | null = browserStorage(),
   slipKeys: readonly string[] = [],
+  cleanKeys: readonly string[] = [],
 ): PracticeLog {
   const current = readPracticeLog(storage);
   if (!Number.isInteger(surah) || surah < 1 || surah > SURAH_COUNT) return current;
@@ -70,6 +73,10 @@ export function recordPracticeRun(
   const nowMs = Date.parse(nowIso);
   const keptSlips = (prev?.slips ?? []).filter((entry) => {
     const t = Date.parse(entry.at);
+    return Number.isNaN(nowMs) || Number.isNaN(t) || nowMs - t <= RETENTION_MS;
+  });
+  const keptClean = Object.entries(prev?.clean ?? {}).filter(([, at]) => {
+    const t = Date.parse(at);
     return Number.isNaN(nowMs) || Number.isNaN(t) || nowMs - t <= RETENTION_MS;
   });
   const uniqueNew = [...new Set(slipKeys)].filter((key) => /^\d+:\d+$/.test(key));
@@ -82,6 +89,7 @@ export function recordPracticeRun(
       lastRunAt: nowIso,
       lastCleanAt: clean ? nowIso : (prev?.lastCleanAt ?? null),
       slips: nextSlips,
+      clean: { ...Object.fromEntries(keptClean), ...Object.fromEntries(cleanKeys.map((k) => [k, nowIso])) },
     },
   };
   if (storage) {
@@ -120,6 +128,30 @@ export function frequentSlips(
     if (count >= minCount) frequent.set(key, count);
   }
   return frequent;
+}
+
+/**
+ * Ayahs that slipped in the last `days` days and have not been recited cleanly since, in mushaf order: the
+ * Practise page's "Your slips".
+ */
+export function outstandingSlips(
+  log: PracticeLog,
+  { days = SLIP_DAYS, nowMs = Date.now() }: { days?: number; nowMs?: number } = {},
+): string[] {
+  const cutoff = nowMs - days * DAY_MS;
+  const keys = new Set<string>();
+  for (const record of Object.values(log)) {
+    for (const { key, at } of record.slips) {
+      const slipped = Date.parse(at);
+      const clean = Date.parse(record.clean[key] ?? '');
+      if (slipped >= cutoff && !(clean > slipped)) keys.add(key);
+    }
+  }
+  const order = (key: string) => {
+    const [surah = 0, ayah = 0] = key.split(':').map(Number);
+    return surah * 1000 + ayah;
+  };
+  return [...keys].sort((a, b) => order(a) - order(b));
 }
 
 export interface SurahSlipGroup {

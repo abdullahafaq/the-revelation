@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   frequentSlips,
   isSameDay,
+  outstandingSlips,
   PRACTICE_LOG_KEY,
   readPracticeLog,
   recordPracticeRun,
@@ -32,6 +33,29 @@ function memoryStorage(): Storage {
   };
 }
 
+describe('outstandingSlips', () => {
+  const now = Date.parse('2026-12-13T12:00:00.000Z');
+  const log = {
+    67: {
+      runs: 3,
+      lastRunAt: '2026-12-12T00:00:00.000Z',
+      lastCleanAt: null,
+      slips: [
+        { key: '67:9', at: '2026-12-10T00:00:00.000Z' },
+        { key: '67:2', at: '2026-12-10T00:00:00.000Z' },
+        { key: '67:2', at: '2026-12-11T00:00:00.000Z' },
+        { key: '67:4', at: '2026-12-10T00:00:00.000Z' },
+        { key: '67:5', at: '2026-10-01T00:00:00.000Z' },
+      ],
+      clean: { '67:4': '2026-12-11T00:00:00.000Z', '67:2': '2026-12-10T12:00:00.000Z' },
+    },
+  };
+
+  it('lists recent slips once, in order, until the ayah is recited cleanly', () => {
+    expect(outstandingSlips(log, { nowMs: now })).toEqual(['67:2', '67:9']);
+  });
+});
+
 describe('practice-log', () => {
   it('records runs and preserves lastCleanAt across non-clean runs', () => {
     const storage = memoryStorage();
@@ -44,6 +68,7 @@ describe('practice-log', () => {
       lastRunAt: '2026-12-11T10:00:00.000Z',
       lastCleanAt: '2026-12-10T10:00:00.000Z',
       slips: [],
+      clean: {},
     });
   });
 
