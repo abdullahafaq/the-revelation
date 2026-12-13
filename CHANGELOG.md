@@ -4,6 +4,10 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Changed
+
+- **Clearer search results.** The home page's title says what the site is, each feeling has a full description, Discover's mentions Recite and Ambient mode, and the sitemap no longer lists Journey by juz, which points to Journey.
+
 ## [1.1.0] - 2026-12-14 · Discover, Ambient, and a new Recite
 
 Everything since the first full release. Explore became Discover, Ambient has its own page, and Recite was rebuilt with its own place to practise. Reading here now counts on Quran.com, the landing page is quicker, and the surah stories were checked again against their sources.

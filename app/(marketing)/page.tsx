@@ -29,11 +29,10 @@ import styles from './page.module.css';
 export const revalidate = 3600;
 
 const siteMeta = getSite();
-export const metadata: Metadata = pageMetadata({
-  ogTitle: siteMeta.name,
-  description: siteMeta.description,
-  path: '/',
-});
+export const metadata: Metadata = {
+  ...pageMetadata({ ogTitle: siteMeta.name, description: siteMeta.description, path: '/' }),
+  title: { absolute: copy('seo.homeTitle') },
+};
 
 const IDS = {
   inside: 'inside',

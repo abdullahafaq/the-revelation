@@ -1225,6 +1225,8 @@
   },
   "seo": {
     "keywords": "Quran, revelation order, surah stories, asbab al-nuzul, mushaf, Islamic history",
+    "homeTitle": "The Revelation · The Quran in the order it was revealed",
+    "feelingDescription": "Ayahs from the Quran for when you feel {feeling}, with the moment behind each one and a dua to say.",
     "surahTitle": "{name} · Surah {n}",
     "surahDescription": "{era} surah, revealed {ordinal}. {line}",
     "surahDescriptionNoLine": "{era} surah, revealed {ordinal}.",
@@ -1307,7 +1309,7 @@
     "eyebrow": "DISCOVER",
     "heroTitle": "Ways into the Quran",
     "heroLead": "Feelings, duas, questions and the 23-year story.",
-    "metaDescription": "Ways into the Quran: ayahs for how you feel, duas, the questions Allah asks you, what people asked the Prophet ﷺ, the calls and themes of the 23 years, and Story mode."
+    "metaDescription": "Ways into the Quran: ayahs for how you feel, duas, the questions Allah asks you, what people asked the Prophet ﷺ, the calls and themes of the 23 years, reciting aloud, Story mode and Ambient mode."
   },
   "theyAsk": {
     "eyebrow": "THEY ASK YOU",
