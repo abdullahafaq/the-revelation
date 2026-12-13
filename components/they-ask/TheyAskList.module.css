@@ -6,7 +6,7 @@
   gap: var(--space-7);
   box-sizing: border-box;
   max-width: calc(var(--reading-max) + 2 * var(--gutter));
-  margin: calc(-1 * var(--space-7)) auto 0;
+  margin: 0 auto;
   padding: 0 var(--gutter) var(--space-12);
 }
 
@@ -476,7 +476,6 @@
 
 @media (max-width: 743px) {
   .body {
-    margin-top: calc(-1 * var(--space-5));
     padding-bottom: var(--space-10);
   }
 

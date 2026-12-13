@@ -6,6 +6,7 @@ const explore = exploreSchema.parse(data);
 export interface ExploreRow {
   id: string;
   title: string;
+  lead: string;
   cards: ExploreCard[];
 }
 
@@ -13,9 +14,10 @@ export interface ExploreRow {
 export function exploreRows({ cards, categories }: ExploreContent): ExploreRow[] {
   const shown = new Map(cards.filter((card) => !card.hidden).map((card) => [card.id, card]));
   return categories
-    .map(({ id, title, items }) => ({
+    .map(({ id, title, lead, items }) => ({
       id,
       title,
+      lead,
       cards: items.flatMap((item) => shown.get(item) ?? []),
     }))
     .filter((row) => row.cards.length > 0);

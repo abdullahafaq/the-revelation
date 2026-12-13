@@ -69,16 +69,19 @@
     {
       "id": "heart",
       "title": "For the heart",
+      "lead": "Ayahs for how you feel, and words to ask with.",
       "items": ["feelings", "duas", "questions"]
     },
     {
       "id": "study",
       "title": "For study",
+      "lead": "The questions, themes and order behind the revelation.",
       "items": ["they-ask", "across"]
     },
     {
       "id": "quiet",
       "title": "For quiet moments",
+      "lead": "Slow down, and let the Quran fill the screen.",
       "items": ["story", "ambient"]
     }
   ]

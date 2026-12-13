@@ -1267,7 +1267,6 @@
   --feel-title: 60px;
   --feel-lead: 18px;
   --feel-lead-max: 660px;
-  --feel-grid-overlap: 60px;
   --feel-cols: 5;
   --feel-gap: 16px;
   --feel-grid-pad-b: 56px;
@@ -1309,7 +1308,6 @@
   --duas-sub: 18px;
   --duas-sub-max: 620px;
   --duas-seg-gap: 26px;
-  --duas-overlap: 60px;
   --duas-thread-pad: 44px;
   --duas-thread-x: 6px;
   --duas-dot-top: 36px;
@@ -1800,7 +1798,6 @@
     --dusk-h: 150px;
     --feel-title: 40px;
     --feel-lead: 16px;
-    --feel-grid-overlap: 40px;
     --feel-cols: 2;
     --feel-gap: 12px;
     --feel-tile-min: 118px;
@@ -1820,7 +1817,6 @@
     --duas-h1-gap: 14px;
     --duas-sub: 16px;
     --duas-seg-gap: 22px;
-    --duas-overlap: 40px;
     --duas-thread-pad: 24px;
     --duas-thread-x: 4px;
     --duas-dot-top: 30px;

@@ -5,6 +5,7 @@
   --fade-a: var(--d-fade-a);
   --fade-b: var(--d-fade-b);
   --hero-pad: var(--space-11);
+  --hero-foot: var(--space-10);
   position: relative;
   isolation: isolate;
   min-height: var(--hero-h);
@@ -18,6 +19,11 @@
 
 .hero[data-pad="snug"] {
   --hero-pad: var(--duas-hero-pad);
+}
+
+/* As tall as its words: what follows sits the same distance under them on every page. */
+.hero[data-fit="words"] {
+  min-height: 0;
 }
 
 .hero[data-shade="deep"] {
@@ -36,6 +42,10 @@
     --fade-a: var(--m-fade-a);
     --fade-b: var(--m-fade-b);
     --hero-pad: var(--space-8);
+  }
+
+  .hero[data-fit="words"] {
+    --hero-foot: var(--space-8);
   }
 }
 
@@ -99,6 +109,6 @@
   box-sizing: border-box;
   max-width: calc(var(--content-max) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: calc(var(--nav-reserve) + var(--hero-pad)) var(--gutter) var(--space-10);
+  padding: calc(var(--nav-reserve) + var(--hero-pad)) var(--gutter) var(--hero-foot);
   text-shadow: var(--on-art-shadow);
 }

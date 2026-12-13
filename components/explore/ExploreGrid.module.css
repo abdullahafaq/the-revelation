@@ -3,22 +3,35 @@
   z-index: 2;
   box-sizing: border-box;
   max-width: calc(var(--content-max) + 2 * var(--gutter));
-  margin: calc(-1 * var(--space-8)) auto 0;
+  margin: 0 auto;
   padding: 0 var(--gutter) var(--space-12);
 }
 
+.head {
+  margin-bottom: var(--space-5);
+}
+
 .heading {
-  margin: 0 0 var(--space-4);
+  margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: var(--text-3xl);
   font-weight: var(--weight-regular);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-snug);
 }
 
+.lead {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-2);
+  font-size: var(--text-base);
+  line-height: var(--leading-snug);
+}
+
 .body > section + section {
-  margin-top: var(--space-9);
+  margin-top: var(--space-10);
+  padding-top: var(--space-9);
+  border-top: 1px solid var(--hairline);
 }
 
 /* Cards share their row's whole width however many there are, so a new card needs only a JSON entry. */
@@ -209,17 +222,24 @@
 
 @media (max-width: 743px) {
   .body {
-    margin-top: calc(-1 * var(--space-6));
     padding-bottom: var(--space-10);
   }
 
+  .head {
+    margin-bottom: var(--space-4);
+  }
+
   .heading {
-    margin-bottom: var(--space-3);
-    font-size: var(--text-xl);
+    font-size: var(--text-2xl);
+  }
+
+  .lead {
+    font-size: var(--text-md);
   }
 
   .body > section + section {
     margin-top: var(--space-8);
+    padding-top: var(--space-7);
   }
 
   .row {

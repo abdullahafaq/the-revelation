@@ -23,9 +23,12 @@ export function ExploreGrid({ rows }: { rows: readonly ResolvedExploreRow[] }) {
     <div className={styles.body}>
       {rows.map((row) => (
         <section key={row.id} aria-labelledby={`discover-${row.id}`}>
-          <h2 id={`discover-${row.id}`} className={styles.heading}>
-            {row.title}
-          </h2>
+          <div className={styles.head}>
+            <h2 id={`discover-${row.id}`} className={styles.heading}>
+              {row.title}
+            </h2>
+            <p className={styles.lead}>{row.lead}</p>
+          </div>
           <ul className={styles.row}>
             {row.cards.map((card) => {
               const { imageEntry } = card;

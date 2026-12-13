@@ -7,9 +7,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  box-sizing: border-box;
-  height: var(--hero-d);
-  padding: calc(var(--nav-reserve) + var(--duas-hero-pad)) var(--gutter) 0;
+  padding: calc(var(--nav-reserve) + var(--duas-hero-pad)) var(--gutter) var(--space-10);
 }
 
 .call {
@@ -38,7 +36,7 @@
   gap: var(--duas-people-gap);
   box-sizing: border-box;
   max-width: calc(var(--content-max) + 2 * var(--gutter));
-  margin: calc(-1 * var(--duas-overlap)) auto 0;
+  margin: 0 auto;
   padding: 0 var(--gutter);
 }
 
@@ -66,6 +64,6 @@
 
 @media (max-width: 743px) {
   .hero {
-    height: var(--hero-m);
+    padding-bottom: var(--space-8);
   }
 }

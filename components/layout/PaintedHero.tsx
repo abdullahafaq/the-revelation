@@ -15,6 +15,8 @@ interface PaintedHeroProps {
   pad?: 'tight' | 'snug';
   /** Deeper top-to-bottom scrim for pages with bright daylight paintings. */
   shade?: 'deep';
+  /** `words` drops the size's minimum height, so the page starts right under the text; the painting keeps its size. */
+  fit?: 'words';
 }
 
 function vars(prefix: string, g: HeroGeometry): Record<string, string> {
@@ -35,6 +37,7 @@ export function PaintedHero({
   priority = false,
   pad,
   shade,
+  fit,
 }: PaintedHeroProps) {
   const image = getImage(imageKey);
   const style = {
@@ -43,7 +46,13 @@ export function PaintedHero({
     ...(image.base ? { '--hero-base': image.base } : {}),
   };
   return (
-    <section className={styles.hero} style={style as CSSProperties} data-pad={pad} data-shade={shade}>
+    <section
+      className={styles.hero}
+      style={style as CSSProperties}
+      data-pad={pad}
+      data-shade={shade}
+      data-fit={fit}
+    >
       <div className={styles.paint} aria-hidden="true">
         <picture className={styles.picture}>
           {image.portrait ? <source media="(max-width: 743px)" srcSet={image.portrait} /> : null}
