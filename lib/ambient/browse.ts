@@ -1,8 +1,11 @@
-import { matchesQuery, SHORT_BELOW } from '../quran/index-view.ts';
+import { matchesQuery } from '../quran/index-view.ts';
 import type { AmbientSurah } from './types.ts';
 import type { PlayOrder } from './up-next.ts';
 
-export const BROWSE_FILTERS = ['all', 'short', 'makkah', 'madinah'] as const;
+/** "Under 10 min", in seconds. */
+const BRIEF_SECONDS = 600;
+
+export const BROWSE_FILTERS = ['all', 'brief', 'makkah', 'madinah'] as const;
 export type BrowseFilter = (typeof BROWSE_FILTERS)[number];
 
 /** /ambient's list: the surahs that match the search and the filter, in the chosen order. */
@@ -11,7 +14,8 @@ export function browseSurahs(
   { query, filter, order }: { query: string; filter: BrowseFilter; order: PlayOrder },
 ): AmbientSurah[] {
   const shown = surahs.filter((surah) => {
-    if (filter === 'short' && surah.versesCount >= SHORT_BELOW) return false;
+    // One whose length isn't known can't be promised to be brief.
+    if (filter === 'brief' && (surah.seconds === null || surah.seconds >= BRIEF_SECONDS)) return false;
     if ((filter === 'makkah' || filter === 'madinah') && surah.place !== filter) return false;
     return matchesQuery(surah, query);
   });

@@ -9,6 +9,8 @@ interface Options {
   surah: { number: number; versesCount: number };
   reciterId: number;
   ensureLoaded(ayah: number): Promise<boolean>;
+  /** Seconds of silence after each ayah (Customise); 0 is off. */
+  restSeconds: number;
 }
 
 export type Ambient = ReturnType<typeof useAmbient>;
@@ -18,7 +20,7 @@ export type Ambient = ReturnType<typeof useAmbient>;
  * loop, speed and the sleep timer. It knows nothing of the page it opens over, so any page can host
  * it; the surah may change under it and the same audio element carries on (D-167).
  */
-export function useAmbient({ surah, reciterId, ensureLoaded }: Options) {
+export function useAmbient({ surah, reciterId, ensureLoaded, restSeconds }: Options) {
   const [open, setOpen] = useState(false);
   const [ayah, setAyah] = useState(1);
   // Set once the surah is over: whether the next one may follow, or sleep stopped it here.
@@ -32,7 +34,7 @@ export function useAmbient({ surah, reciterId, ensureLoaded }: Options) {
     const then = afterSurah(sleepRef.current, loop);
     if (then === 'repeat') {
       // The last ayah can end with the file, before the per-ayah repeat sees its edge.
-      void recitation.playFrom(`${surah.number}:${loop === 'ayah' ? surah.versesCount : 1}`);
+      recitation.playAgain(`${surah.number}:${loop === 'ayah' ? surah.versesCount : 1}`);
       return;
     }
     sleep.surahEnded();
@@ -45,6 +47,7 @@ export function useAmbient({ surah, reciterId, ensureLoaded }: Options) {
     // The player itself shows the failure with a Try again: a toast would sit under the dialog.
     onError: () => undefined,
     onEnded,
+    restSeconds,
   });
 
   const active = recitation.state === 'playing' || recitation.state === 'loading';
@@ -105,10 +108,10 @@ export function useAmbient({ surah, reciterId, ensureLoaded }: Options) {
     return at;
   }, [heard, ayah, active, sleep.choose, recitation]);
 
-  const step = useCallback(
-    (dir: 1 | -1) => {
+  const goTo = useCallback(
+    (ayah: number) => {
       setEnded(null);
-      const next = Math.min(surah.versesCount, Math.max(1, shown + dir));
+      const next = Math.min(surah.versesCount, Math.max(1, ayah));
       if (next === shown) return;
       setAyah(next);
       sleep.restartFinish();
@@ -117,6 +120,7 @@ export function useAmbient({ surah, reciterId, ensureLoaded }: Options) {
     },
     [shown, surah, active, sleep.restartFinish, ensureLoaded, recitation],
   );
+  const step = useCallback((dir: 1 | -1) => goTo(shown + dir), [goTo, shown]);
 
   const toggle = useCallback(() => {
     // After the end there is nothing to resume: the surah starts again.
@@ -155,6 +159,8 @@ export function useAmbient({ surah, reciterId, ensureLoaded }: Options) {
     prime: recitation.prime,
     close,
     step,
+    goTo,
+    secondsFrom: recitation.secondsFrom,
     toggle,
     pause: recitation.pause,
     setLoop,

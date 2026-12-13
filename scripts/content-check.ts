@@ -36,6 +36,7 @@ import {
   stageSchema,
   storyPartsSchema,
   stretchesSchema,
+  surahLengthsSchema,
   surahSchema,
   theyAskSchema,
   todaySchema,
@@ -98,6 +99,14 @@ const explore = load('explore.json', exploreSchema);
 const theyAsk = load('they-ask.json', theyAskSchema);
 load('shortcuts.json', shortcutsSchema);
 const ambient = load('ambient.json', ambientSchema);
+const lengths = load('surah-lengths.json', surahLengthsSchema);
+if (lengths && site && lengths.reciterId !== site.quran.defaultReciterId) {
+  problems.push({
+    level: 'error',
+    file: 'surah-lengths.json',
+    message: 'measured for another reciter; run node scripts/surah-lengths.ts',
+  });
+}
 if (ambient && images && !(ambient.hero in images)) {
   problems.push({ level: 'error', file: 'ambient.json', message: `image "${ambient.hero}" doesn't exist` });
 }

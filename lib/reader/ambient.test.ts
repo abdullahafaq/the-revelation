@@ -9,6 +9,7 @@ import {
   consumeAmbientContinue,
   dayPart,
   formatSleepRemaining,
+  largestFit,
   markAmbientContinue,
   nextSurahInOrder,
   SLEEP_FADE_MS,
@@ -126,7 +127,9 @@ describe('sleepFinish', () => {
   it('fades with the time the ayah has left and is done at its end', () => {
     expect(sleepFinish(10_000, 10_000, 10_000)).toEqual({ done: false, volume: 1 });
     expect(sleepFinish(5000, 5060, 10_000)).toEqual({ done: false, volume: 0.5 });
-    expect(sleepFinish(100, 160, 10_000).done).toBe(true);
+    expect(sleepFinish(30, 90, 10_000).done).toBe(true);
+    // The last word is still sounding.
+    expect(sleepFinish(100, 160, 10_000).done).toBe(false);
   });
 
   it('is done when a new ayah has begun (more time left than before), but not on timer jitter', () => {
@@ -136,6 +139,14 @@ describe('sleepFinish', () => {
 
   it('starts from full volume when the last ayah is shorter than the fade', () => {
     expect(sleepFinish(3000, 3000, 3000).volume).toBe(1);
+  });
+});
+
+describe('largestFit', () => {
+  it('finds the largest scale that fits, and stays at 1 when none above it does', () => {
+    expect(largestFit((s) => s <= 1.4, 1.8)).toBe(1.4);
+    expect(largestFit(() => true, 1.8)).toBe(1.8);
+    expect(largestFit(() => false, 1.8)).toBe(1);
   });
 });
 

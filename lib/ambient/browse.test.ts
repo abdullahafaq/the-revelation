@@ -2,18 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { browseSurahs, surahFromSearch } from './browse.ts';
 import type { AmbientSurah } from './types.ts';
 
-const surah = (number: number, revealed: number, versesCount: number, place: 'makkah' | 'madinah') =>
+const surah = (number: number, revealed: number, seconds: number | null, place: 'makkah' | 'madinah') =>
   ({
     number,
     revealed,
-    versesCount,
+    seconds,
+    versesCount: 7,
     place,
     name: `S${number}`,
     nameArabic: '',
     meaning: number === 2 ? 'The Cow' : 'Other',
     image: 0,
   }) satisfies AmbientSurah;
-const list = [surah(1, 5, 7, 'makkah'), surah(2, 87, 286, 'madinah'), surah(96, 1, 19, 'makkah')];
+const list = [surah(1, 5, 46, 'makkah'), surah(2, 87, 7264, 'madinah'), surah(96, 1, null, 'makkah')];
 const numbers = (options: Parameters<typeof browseSurahs>[1]) =>
   browseSurahs(list, options).map((s) => s.number);
 
@@ -24,7 +25,7 @@ describe('browseSurahs', () => {
   });
 
   it('filters by length and place, together with a search', () => {
-    expect(numbers({ query: '', filter: 'short', order: 'mushaf' })).toEqual([1, 96]);
+    expect(numbers({ query: '', filter: 'brief', order: 'mushaf' })).toEqual([1]);
     expect(numbers({ query: '', filter: 'madinah', order: 'mushaf' })).toEqual([2]);
     expect(numbers({ query: 'cow', filter: 'all', order: 'mushaf' })).toEqual([2]);
     expect(numbers({ query: 'cow', filter: 'makkah', order: 'mushaf' })).toEqual([]);

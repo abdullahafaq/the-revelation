@@ -20,6 +20,14 @@ export function dequeue(queue: readonly number[], surah: number): readonly numbe
   return queue.includes(surah) ? queue.filter((n) => n !== surah) : queue;
 }
 
+/**
+ * The queue once a set is started: the rest of the set, then whatever the listener had queued, which
+ * is never thrown away. A surah in both keeps its place in the set.
+ */
+export function queueSet(queue: readonly number[], set: readonly number[]): readonly number[] {
+  return [...set.slice(1), ...queue.filter((n) => !set.includes(n))];
+}
+
 /** Moves a surah one place up (-1) or down (1); at either end it stays where it is. */
 export function moveInQueue(queue: readonly number[], surah: number, dir: 1 | -1): readonly number[] {
   const from = queue.indexOf(surah);

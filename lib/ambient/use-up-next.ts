@@ -1,7 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { dequeue, EMPTY_UP_NEXT, enqueue, moveInQueue, type PlayOrder, type UpNext } from './up-next.ts';
+import {
+  dequeue,
+  EMPTY_UP_NEXT,
+  enqueue,
+  moveInQueue,
+  type PlayOrder,
+  queueSet,
+  type UpNext,
+} from './up-next.ts';
 import { type AmbientSaved, type Heard, readAmbientSaved, writeAmbientSaved } from './up-next-store.ts';
 
 export type UpNextControls = ReturnType<typeof useUpNext>;
@@ -47,6 +55,7 @@ export function useUpNext() {
       add: (surah: number) => queue((q) => enqueue(q, surah)),
       remove: (surah: number) => queue((q) => dequeue(q, surah)),
       move: (surah: number, dir: 1 | -1) => queue((q) => moveInQueue(q, surah, dir)),
+      startSet: (set: readonly number[]) => queue((q) => queueSet(q, set)),
       clear: () => setUpNext({ queue: [] }),
       setAutoplay: (autoplay: boolean) => setUpNext({ autoplay }),
       setOrder: (order: PlayOrder) => setUpNext({ order }),

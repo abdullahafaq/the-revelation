@@ -1,4 +1,5 @@
 import type { JourneyMode } from '../journey/layout-types.ts';
+import type { AmbientRest } from '../reader/ambient.ts';
 
 export type ReaderTheme = 'ivory' | 'night';
 type AmbientBackground = 'painting' | 'plain';
@@ -33,6 +34,8 @@ export interface ReaderPrefs {
   ambientAround: boolean;
   /** Ambient's brightness in percent; 100 leaves the painting as it is. */
   ambientBrightness: number;
+  /** Seconds of silence ambient leaves after each ayah; 0 is off. */
+  ambientRest: AmbientRest;
 }
 
 export interface ReadingSession {

@@ -7,6 +7,8 @@ import { EMPTY_UP_NEXT, enqueue, type UpNext } from './up-next.ts';
 export interface Heard {
   surah: number;
   ayah: number;
+  /** Seconds from that ayah to the end of the surah, from the recording that was playing. */
+  leftSeconds?: number | undefined;
 }
 
 export interface AmbientSaved {
@@ -21,7 +23,11 @@ const savedSchema = z.object({
   autoplay: z.boolean().catch(EMPTY_UP_NEXT.autoplay),
   order: z.enum(['mushaf', 'revelation']).catch(EMPTY_UP_NEXT.order),
   heard: z
-    .object({ surah, ayah: z.number().int().min(1) })
+    .object({
+      surah,
+      ayah: z.number().int().min(1),
+      leftSeconds: z.number().int().min(0).optional().catch(undefined),
+    })
     .nullable()
     .catch(null),
 });

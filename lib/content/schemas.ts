@@ -507,6 +507,13 @@ export const searchContentSchema = z.strictObject({
 
 export type SearchContent = z.infer<typeof searchContentSchema>;
 
+/** content/surah-lengths.json: seconds per surah for one reciter, written by scripts/surah-lengths.ts. A surah that couldn't be read is absent. */
+export const surahLengthsSchema = z.strictObject({
+  reciterId: z.int().positive(),
+  measured: z.iso.date(),
+  seconds: z.record(z.string().regex(/^\d{1,3}$/), z.int().positive()),
+});
+
 /** content/ambient.json: the /ambient page's hero, first suggestion and shelves. `status` marks wording still to be reviewed. */
 export const ambientSchema = z.strictObject({
   status,

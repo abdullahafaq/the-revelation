@@ -3,7 +3,7 @@ import type { Reciter } from '../qf/types.ts';
 import type { DayPart } from '../reader/ambient.ts';
 import type { AmbientScene, ReaderImage } from '../reader/types.ts';
 
-/** One surah on /ambient. Names come from Quran Foundation; `image` indexes the page's paintings. */
+/** One surah on /ambient. Names come from Quran Foundation; `image` is the player's painting for it, an index into the page's list. */
 export interface AmbientSurah {
   number: number;
   name: string;
@@ -13,6 +13,8 @@ export interface AmbientSurah {
   place: 'makkah' | 'madinah';
   /** 1-based place in the order of revelation. */
   revealed: number;
+  /** How long the default reciter takes, in seconds; null when it couldn't be measured. */
+  seconds: number | null;
   image: number;
 }
 

@@ -27,6 +27,7 @@ export const DEFAULT_PREFS: ReaderPrefs = {
   ambientClock: false,
   ambientAround: false,
   ambientBrightness: 100,
+  ambientRest: 0,
 };
 
 /** The sizes a reader can pick, in px: the reader's Aa panel and Profile's Settings both offer these. */
@@ -78,6 +79,7 @@ const prefsSchema = z.object({
     .finite()
     .catch(DEFAULT_PREFS.ambientBrightness)
     .transform((n) => clamp(Math.round(n), BRIGHTNESS.min, BRIGHTNESS.max)),
+  ambientRest: z.union([z.literal(0), z.literal(2), z.literal(5)]).catch(DEFAULT_PREFS.ambientRest),
 });
 
 const verseKey = z.string().refine((key) => parseVerseKey(key) !== null);

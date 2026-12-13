@@ -1,5 +1,5 @@
 import 'server-only';
-import { getAmbientContent } from '../content/ambient.ts';
+import { getAmbientContent, getSurahSeconds } from '../content/ambient.ts';
 import { getChapters as getJourneyChapters } from '../content/journey.ts';
 import { getRevelationOrder } from '../content/revelation-order.ts';
 import { getSite } from '../content/site.ts';
@@ -38,6 +38,7 @@ export async function loadAmbientPage(): Promise<AmbientPageData> {
       versesCount: c.versesCount,
       place: c.revelationPlace,
       revealed: order.indexOf(c.number) + 1,
+      seconds: getSurahSeconds(c.number),
       image: keys.indexOf(paintingOf(c.number)),
     })),
     images: keys.map(toReaderImage),

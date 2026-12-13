@@ -5,6 +5,10 @@ import { PREF_LIMITS } from '../progress/local-store.ts';
 export const SLEEP_OPTIONS = [0, 15, 30, 60, 'surah'] as const;
 export type SleepOption = (typeof SLEEP_OPTIONS)[number];
 
+/** Silence after each ayah, in seconds. */
+export const AMBIENT_RESTS = [0, 2, 5] as const;
+export type AmbientRest = (typeof AMBIENT_RESTS)[number];
+
 /** What repeats: nothing, the ayah being recited, or the whole surah. */
 export const AMBIENT_LOOPS = ['off', 'ayah', 'surah'] as const;
 export type AmbientLoop = (typeof AMBIENT_LOOPS)[number];
@@ -49,8 +53,10 @@ export function sleepTimerVolume(remainingMs: number, fadeMs = SLEEP_FADE_MS): n
   return Math.round((remainingMs / fadeMs) * 1000) / 1000;
 }
 
-/** Close enough to an ayah's end to stop: the fade has already taken the sound to nothing. */
-const AYAH_DONE_MS = 160;
+/** Close enough to the end of an ayah's last word to stop: less than one look at the clock away. */
+const AYAH_DONE_MS = 40;
+/** Wobble in the clock that doesn't mean a new ayah. */
+const CLOCK_WOBBLE_MS = 160;
 
 /**
  * Once the timer has run out, the ayah being recited finishes while its sound fades. `lastLeftMs`
@@ -61,7 +67,7 @@ export function sleepFinish(
   lastLeftMs: number,
   fadeMs: number,
 ): { done: boolean; volume: number } {
-  if (leftMs <= AYAH_DONE_MS || leftMs > lastLeftMs + AYAH_DONE_MS) return { done: true, volume: 0 };
+  if (leftMs <= AYAH_DONE_MS || leftMs > lastLeftMs + CLOCK_WOBBLE_MS) return { done: true, volume: 0 };
   return { done: false, volume: sleepTimerVolume(leftMs, fadeMs) };
 }
 
@@ -147,6 +153,21 @@ export function ambientFontFit(
   const arabicPx = Math.max(arMin, Math.round(baseAr * factor));
   const translationPx = Math.max(trMin, Math.round(baseTr * factor));
   return { arabicPx, translationPx, long: weight > 220 };
+}
+
+/**
+ * The largest scale from 1 to `max` that fits, in steps of a twentieth. Bigger words never fit where
+ * smaller ones don't, so it halves the range each time instead of trying them all.
+ */
+export function largestFit(fits: (scale: number) => boolean, max: number): number {
+  let low = 0;
+  let high = Math.round((max - 1) * 20);
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (fits(1 + middle / 20)) low = middle;
+    else high = middle - 1;
+  }
+  return 1 + low / 20;
 }
 
 /** Steps both Arabic and translation text sizes together within PREF_LIMITS. */

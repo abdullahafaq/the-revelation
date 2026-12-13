@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getRevelationOrder } from '@/lib/content/revelation-order';
-import { afterQueue, dequeue, EMPTY_UP_NEXT, enqueue, moveInQueue, planNext } from './up-next.ts';
+import { afterQueue, dequeue, EMPTY_UP_NEXT, enqueue, moveInQueue, planNext, queueSet } from './up-next.ts';
 
 const rev = getRevelationOrder();
 
@@ -21,6 +21,13 @@ describe('the queue', () => {
     expect(moveInQueue([1, 2, 3], 1, -1)).toEqual([1, 2, 3]);
     expect(moveInQueue([1, 2, 3], 3, 1)).toEqual([1, 2, 3]);
     expect(moveInQueue([1, 2, 3], 9, 1)).toEqual([1, 2, 3]);
+  });
+});
+
+describe('queueSet', () => {
+  it('plays the set first and then what was already queued', () => {
+    expect(queueSet([], [93, 97, 108])).toEqual([97, 108]);
+    expect(queueSet([36, 97, 2], [93, 97, 108])).toEqual([97, 108, 36, 2]);
   });
 });
 
