@@ -100,3 +100,9 @@
     font-size: 13.5px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}

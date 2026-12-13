@@ -185,7 +185,6 @@ function GoOver({ data, nameOf, toGoOver, onPractise }: PractiseHomeProps) {
               <button
                 type="button"
                 className={styles.verse}
-                aria-label={`${fill(copy.overAria ?? '', { verse: `${name} ${verse.key}` })}. ${reasonShort(verse, copy)}. ${copy.overPractise}`}
                 onPointerEnter={warmListenerCode}
                 onFocus={warmListenerCode}
                 onClick={() => onPractise(verse.key)}
