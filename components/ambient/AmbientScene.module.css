@@ -1,0 +1,123 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A new surah's painting comes in softly over the last one's colour. */
+.scene {
+  animation: ambient-scene var(--dur-ambient-scene) ease both;
+}
+
+@keyframes ambient-scene {
+  from {
+    opacity: 0;
+  }
+}
+
+.breathe {
+  position: absolute;
+  inset: 0;
+  transform-origin: center center;
+  animation: ambient-breathe var(--dur-ambient-breathe) ease-in-out infinite;
+}
+
+.breathe picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.dim {
+  position: absolute;
+  inset: 0;
+  background: var(--ambient-painting-dim);
+}
+
+.scene[data-backdrop="clear"] .dim {
+  background: var(--ambient-clear-dim);
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  background: var(--ambient-glow);
+  animation: ambient-glow var(--dur-ambient-breathe) ease-in-out infinite;
+}
+
+/* A low shade so the player always reads, whatever the painting's foreground. */
+.scene::after {
+  position: absolute;
+  inset: 0;
+  background: var(--ambient-floor);
+  content: "";
+}
+
+/*
+ * Soft focus: the painting behind the words is blurred and darkened in an oval that melts into the
+ * sharp painting around it, so the words sit in the scene rather than on a box (D-107).
+ */
+.veil {
+  position: absolute;
+  inset: 0;
+  background: var(--ambient-veil-tint);
+  -webkit-backdrop-filter: var(--ambient-veil-blur);
+  backdrop-filter: var(--ambient-veil-blur);
+  -webkit-mask-image: var(--ambient-veil-mask);
+  mask-image: var(--ambient-veil-mask);
+}
+
+.scene[data-backdrop="blur"] .veil {
+  background: var(--ambient-full-tint);
+  -webkit-backdrop-filter: var(--ambient-full-blur);
+  backdrop-filter: var(--ambient-full-blur);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@keyframes ambient-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(var(--ambient-breathe-scale));
+  }
+}
+
+@keyframes ambient-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Brightness: black over the painting only, so the controls never dim with it. */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: var(--ambient-plain-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathe,
+  .glow {
+    animation: none;
+  }
+}

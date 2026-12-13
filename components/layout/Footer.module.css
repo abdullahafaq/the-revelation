@@ -84,15 +84,22 @@
   display: none;
 }
 
+/* Every link keeps the same space on both sides, and the dot takes none of its own: a dot that changed
+   the width could push its link to the next line, lose its dot there, and jump back, for ever. */
 .item {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  padding-inline: var(--space-3);
 }
 
 .item:not([data-line-start])::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
   width: 3px;
   height: 3px;
-  margin: 0 var(--space-3);
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--gold-500);
   opacity: 0.85;
@@ -173,8 +180,8 @@
     max-width: 370px;
   }
 
-  .item:not([data-line-start])::before {
-    margin: 0 var(--space-1-5);
+  .item {
+    padding-inline: var(--space-1-5);
   }
 
   .link {

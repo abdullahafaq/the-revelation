@@ -1,0 +1,146 @@
+/* Every row is one height whatever its names: a long meaning ends in an ellipsis, its length never does. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--ambient-row-h);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--ivory-50);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  scroll-margin: calc(var(--nav-reserve) + var(--space-4)) 0 var(--ambient-queue-reserve);
+  transition: box-shadow var(--dur-base) ease;
+}
+
+.play {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+/* The whole row plays; only the story and the + sit above it. */
+.play::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+}
+
+.play:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.title,
+.meta {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.title {
+  align-items: baseline;
+  gap: var(--space-1-5);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+
+.number {
+  flex: none;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.name,
+.meaning {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.length {
+  flex: none;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+
+.arabic {
+  flex: none;
+  font-family: var(--font-surah-name);
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .row:has(.play:hover) .play {
+    background: var(--navy-700);
+    color: var(--on-dark);
+  }
+}
+
+@media (max-width: 743px) {
+  .row {
+    gap: var(--space-2);
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .row:hover {
+    box-shadow: none;
+  }
+
+  .arabic {
+    font-size: var(--text-base);
+  }
+}
+
+/* The narrowest phones keep the name, its meaning and both buttons whole; the Arabic name gives way. */
+@media (max-width: 379px) {
+  .arabic {
+    display: none;
+  }
+}

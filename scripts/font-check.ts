@@ -16,6 +16,7 @@ const PAGES = [
   '/across',
   '/questions',
   '/search?q=2:255',
+  '/ambient?surah=67',
   '/recite/mushaf',
 ];
 const VIEWPORTS = [

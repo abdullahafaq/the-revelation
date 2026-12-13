@@ -1,0 +1,196 @@
+.stage {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  transition: opacity var(--dur-base) ease;
+}
+
+/* The words sit a little below the middle: the bar is heavier than the corner buttons above. With no
+   room to spare both sides close up and a long ayah has the whole height. */
+.stage::before,
+.stage::after {
+  flex: 1 1 0;
+  content: "";
+}
+
+.stage::before {
+  flex-grow: 1.35;
+}
+
+.centre {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--ambient-panel-max);
+  max-height: 100%;
+  text-align: center;
+}
+
+.scroller {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Sideways is ours (next and previous ayah); up and down stays the browser's. */
+  touch-action: pan-y;
+}
+
+.scroller:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.scroller[data-above],
+.scroller[data-below] {
+  --mask: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0) 0,
+    rgb(0 0 0) var(--fade-top, 0px),
+    rgb(0 0 0) calc(100% - var(--fade-bottom, 0px)),
+    rgb(0 0 0 / 0) 100%
+  );
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+}
+
+.scroller[data-above] {
+  --fade-top: var(--ambient-scroll-fade);
+}
+
+.scroller[data-below] {
+  --fade-bottom: var(--ambient-scroll-fade);
+}
+
+/* The fade would take a ring drawn outside the box with it. */
+.scroller[data-above]:focus-visible,
+.scroller[data-below]:focus-visible {
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+
+.ayah {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--space-5) * min(var(--zoom, 1), 1.4));
+  animation: ambient-fade var(--dur-ambient-fade) var(--ease-out) both;
+}
+
+@keyframes ambient-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* With the ayahs around showing, the column glides by a line instead of only fading. */
+.centre[data-glide] .ayah,
+.neighbour {
+  animation: ambient-glide var(--dur-ambient-glide) var(--ease-out) both;
+}
+
+@keyframes ambient-glide {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--from) * var(--ambient-glide)));
+  }
+}
+
+.arabic {
+  /* Lines of like length, so no word is left alone on the last one. */
+  text-wrap: balance;
+  margin: 0;
+  color: var(--ambient-ink);
+  font-family: var(--font-quran);
+  font-size: calc(
+    (var(--ambient-ar-px, var(--reader-ar-size)) + var(--ambient-ar-boost, 0px)) *
+    var(--grow, 1) *
+    var(--zoom, 1)
+  );
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-quran);
+  text-shadow: var(--ambient-text-shadow);
+}
+
+.translation {
+  text-wrap: balance;
+  max-width: 60ch;
+  margin: 0;
+  color: var(--ambient-tr-ink);
+  font-family: var(--font-display);
+  /* With the Arabic, at two thirds of its pace, so it stays the quieter line. */
+  font-size: calc(
+    (var(--ambient-tr-px, var(--reader-tr-size)) + var(--ambient-tr-boost, 0px)) *
+    (1 + (var(--grow, 1) - 1) * 0.66) *
+    var(--zoom, 1)
+  );
+  font-weight: var(--weight-light);
+  line-height: var(--leading-relaxed);
+  text-shadow: var(--ambient-text-shadow);
+}
+
+.scroller[data-long] .arabic {
+  font-size: calc(
+    (var(--ambient-ar-px, var(--reader-ar-size)) + var(--ambient-ar-boost-long, 0px)) *
+    var(--grow, 1) *
+    var(--zoom, 1)
+  );
+}
+
+.scroller[data-long] .translation {
+  font-size: calc(
+    (var(--ambient-tr-px, var(--reader-tr-size)) + var(--ambient-tr-boost-long, 0px)) *
+    (1 + (var(--grow, 1) - 1) * 0.66) *
+    var(--zoom, 1)
+  );
+}
+
+.neighbour {
+  position: absolute;
+  right: 0;
+  left: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-5) var(--space-4);
+  color: var(--ambient-around-ink);
+  font-family: var(--font-quran);
+  /* Always the smaller line beside the ayah itself. */
+  font-size: calc(var(--ambient-around-size) * var(--zoom, 1));
+  line-height: var(--leading-quran);
+  text-shadow: var(--ambient-text-shadow);
+  visibility: hidden;
+}
+
+.neighbour[data-side="above"] {
+  bottom: 100%;
+}
+
+.neighbour[data-side="below"] {
+  top: 100%;
+}
+
+.neighbour[data-fits] {
+  visibility: visible;
+}
+
+.loading {
+  margin: var(--space-6) 0;
+  color: var(--ambient-meta-ink);
+  font-size: var(--text-base);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ayah,
+  .centre[data-glide] .ayah,
+  .neighbour {
+    animation: ambient-fade var(--dur-base) ease both;
+  }
+}

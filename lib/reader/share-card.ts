@@ -18,7 +18,27 @@ export function wrapLines(text: string, maxWidth: number, measure: (line: string
   return lines;
 }
 
+/** The picture's shapes: a post, a phone story, and a wide screen. */
+export const SHARE_SIZES = {
+  '4:5': { width: 1080, height: 1350 },
+  '9:16': { width: 1080, height: 1920 },
+  '16:9': { width: 1920, height: 1080 },
+} as const;
+export type ShareSize = keyof typeof SHARE_SIZES;
+
+/**
+ * The largest scale (1 downwards) at which the words fit in `room`. Quran text is never cut, so a
+ * long ayah gets smaller type rather than fewer lines.
+ */
+export function fitScale(heightAt: (scale: number) => number, room: number): number {
+  let scale = 1;
+  while (scale > MIN_SCALE && heightAt(scale) > room) scale -= 0.03;
+  return scale;
+}
+const MIN_SCALE = 0.2;
+
 export interface ShareCardInput {
+  size: ShareSize;
   arabic: string;
   translation: string;
   surahName: string;
@@ -38,12 +58,11 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 /**
- * Renders a 1080x1350 verse card onto `canvas` using the surah's painting (softened),
+ * Renders a verse card in one of SHARE_SIZES onto `canvas` using the surah's painting (softened),
  * QF Arabic in our Quran font, translation, reference, and logo mark + domain.
  */
 export async function drawVerseShareCard(canvas: HTMLCanvasElement, input: ShareCardInput): Promise<void> {
-  const W = 1080;
-  const H = 1350;
+  const { width: W, height: H } = SHARE_SIZES[input.size];
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -87,29 +106,35 @@ export async function drawVerseShareCard(canvas: HTMLCanvasElement, input: Share
   const padX = 110;
   const maxW = W - padX * 2;
 
-  // Dynamic sizing for longer verses
+  // Dynamic sizing for longer verses, then smaller still until every line fits.
   const arLen = input.arabic.length;
-  const arSize = arLen > 240 ? 44 : arLen > 140 ? 54 : 66;
+  const arBase = arLen > 240 ? 44 : arLen > 140 ? 54 : 66;
   const trLen = input.translation.length;
-  const trSize = trLen > 320 ? 28 : trLen > 180 ? 34 : 40;
+  const trBase = trLen > 320 ? 28 : trLen > 180 ? 34 : 40;
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // Arabic lines
-  ctx.font = `${arSize}px ${quranFont}`;
-  ctx.direction = 'rtl';
-  const arLines = wrapLines(input.arabic, maxW, (l) => ctx.measureText(l).width).slice(0, 7);
-  const arLineH = arSize * 1.85;
-
-  // Translation lines
-  ctx.font = `400 ${trSize}px ${displayFont}`;
-  ctx.direction = 'ltr';
-  const trLines = wrapLines(input.translation, maxW, (l) => ctx.measureText(l).width).slice(0, 8);
-  const trLineH = trSize * 1.5;
-
-  const blockH = arLines.length * arLineH + 54 + trLines.length * trLineH + 72;
-  let y = Math.max(200, (H - 180 - blockH) / 2 + arLineH / 2);
+  const layout = (scale: number) => {
+    const arSize = arBase * scale;
+    const trSize = trBase * scale;
+    ctx.font = `${arSize}px ${quranFont}`;
+    ctx.direction = 'rtl';
+    const arLines = wrapLines(input.arabic, maxW, (l) => ctx.measureText(l).width);
+    ctx.font = `400 ${trSize}px ${displayFont}`;
+    ctx.direction = 'ltr';
+    const trLines = wrapLines(input.translation, maxW, (l) => ctx.measureText(l).width);
+    const arLineH = arSize * 1.85;
+    const trLineH = trSize * 1.5;
+    const height = arLines.length * arLineH + 62 + trLines.length * trLineH + 60;
+    return { arSize, trSize, arLines, trLines, arLineH, trLineH, height };
+  };
+  // The logo and site name keep the bottom of the card to themselves.
+  const top = 70;
+  const room = H - top - 210;
+  const scale = fitScale((s) => layout(s).height, room);
+  const { arSize, trSize, arLines, trLines, arLineH, trLineH, height } = layout(scale);
+  let y = top + (room - height) / 2 + arLineH / 2;
 
   // Draw Arabic
   ctx.fillStyle = '#fbf6ec';

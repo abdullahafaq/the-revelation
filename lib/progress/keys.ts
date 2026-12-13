@@ -14,4 +14,6 @@ export const PROGRESS_KEYS = {
   surahPositions: 'rv:v1:positions',
   /** The local day "Not today" was pressed on Today's Revise card. */
   reviseHidden: 'rv:v1:revisehidden',
+  /** Ambient's queue, autoplay choice and last place, apart from the reader's own place (D-168). */
+  ambient: 'rv:v1:ambient',
 } as const;

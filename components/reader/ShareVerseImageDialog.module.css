@@ -53,9 +53,8 @@
 }
 
 .canvas {
-  width: 100%;
+  max-width: 100%;
   max-height: 58vh;
-  aspect-ratio: 4 / 5;
   object-fit: contain;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
@@ -65,8 +64,37 @@
 .actions {
   display: flex;
   width: 100%;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+}
+
+.sizes {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+}
+
+.size {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.size[aria-pressed="true"] {
+  background: var(--navy-700);
+  color: var(--on-dark);
 }
 
 .actionBtn {

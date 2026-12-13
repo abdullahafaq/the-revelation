@@ -6,6 +6,9 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
+- **Ambient mode has its own page (D-168).** At `/ambient`, pick any of the 114 surahs and it plays at once, full screen. Carry on where you stopped, start one of three short sets, or search the full list, with each surah's real length. Queue surahs and a small bar at the foot of the page says how long they take. In the player: go straight to an ayah, leave a pause between ayahs, and choose how it goes on, in mushaf or revelation order.
+- **Watch a surah's story before you listen (D-168).** A gold star on every surah at `/ambient` opens the story of when, where and why it came down, and its last slide starts the recitation. It opens only when you ask. Ambient's text now has its own size, 50% to 200%, and the cards at the top have their paintings back.
+- **A fuller, calmer Ambient player (D-167).** A thin gold line and "67:3 · 3 of 30" show where you are; bookmark an ayah, repeat it or the surah, change the speed, or set sleep for the end of the surah. The small i by the surah's name opens its story and the tafsir while the recitation goes on. Customise adds an Auto scene for the time of day, a clock, brightness and the ayahs around. On phones, swipe for the next or previous ayah and tap to hide the controls.
 - **Choose the scene in Ambient mode (D-153).** Display → Scene offers the surah's own painting or any of the mushaf's five (Golden day, Morning, Sunrise, Dusk, Night), remembered on this device.
 - **Reading here counts on Quran.com (D-163).** When you're signed in, the ayahs you read and the time you spend are added to your Quran.com calendar and goal.
 
@@ -17,6 +20,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Fixed
 
+- **Ambient never cuts a word (D-167).** The sleep timer lets the ayah finish as it fades, leaving full screen no longer closes Ambient, and a long ayah shared as a picture shows every line.
 - **Profile on phones and calmer error pages.** All four Profile tabs fit on a phone, the chapter line above the name is gone, a crash of the whole site shows a branded page, and error pages have a "Report this problem" link.
 - **Removing a bookmark on Quran ID (D-158).** Removing a bookmark now detaches it from Favorites and every folder before deleting it, so removed bookmarks stay gone instead of reappearing.
 - **Readable folder buttons and unclipped heatmap tooltips.** The folder Create button now uses dark ink on gold when active and muted ink on chip grey when disabled; the heatmap tooltip flips below the top two rows and stays inside the scroller near the edges.

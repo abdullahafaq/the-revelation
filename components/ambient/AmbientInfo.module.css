@@ -1,0 +1,88 @@
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.part + .part {
+  margin-top: var(--space-6);
+}
+
+.heading {
+  margin: 0;
+  color: var(--gold-300);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.text {
+  margin: 0;
+  color: var(--ambient-tr-ink);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+}
+
+.quote {
+  margin: 0;
+  color: var(--ambient-ink);
+  font-family: var(--font-arabic);
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+}
+
+.source {
+  margin: var(--space-1) 0 0;
+  color: var(--ambient-faint-ink);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.now {
+  align-self: flex-start;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ambient-chip-bg);
+  color: var(--gold-300);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.now:hover {
+  background: var(--ambient-bar-active);
+}
+
+.watch {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-5) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ambient-chip-bg);
+  color: var(--ambient-ink);
+  font: inherit;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.watch svg {
+  color: var(--gold-300);
+}
+
+.watch:hover {
+  background: var(--ambient-bar-active);
+}
+
+.watch[data-loading] svg {
+  opacity: 0.5;
+}
+
+/* Always there for a screen reader to listen to, and no gap until it says something. */
+.part > .text:empty {
+  margin-top: calc(-1 * var(--space-3));
+}

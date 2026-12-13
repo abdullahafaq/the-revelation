@@ -44,3 +44,17 @@ export function adjacentVerse(audio: ChapterAudio, verseKey: string, dir: 1 | -1
   if (index === -1) return null;
   return audio.verses[index + dir]?.key ?? null;
 }
+
+/**
+ * Where the recitation can stop after an ayah without touching a word: QF's ayah edge often falls a
+ * little after the next ayah's first word has begun, so this is the silence between the last word of
+ * one and the first word of the next, and never before that last word has ended.
+ */
+export function ayahStopMs(audio: ChapterAudio, verseKey: string): number | null {
+  const index = audio.verses.findIndex((v) => v.key === verseKey);
+  const verse = audio.verses[index];
+  if (!verse) return null;
+  const nextWord = audio.verses[index + 1]?.words[0]?.fromMs ?? verse.toMs;
+  const lastWordEnd = verse.words.at(-1)?.toMs ?? verse.toMs;
+  return Math.max(lastWordEnd, Math.min(verse.toMs, nextWord));
+}
