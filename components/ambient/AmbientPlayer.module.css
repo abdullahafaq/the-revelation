@@ -18,6 +18,13 @@
   outline: none;
 }
 
+/* Quiet scrollbars: gold is for what is chosen or playing. */
+.overlay,
+.overlay * {
+  --scrollbar-thumb: var(--ambient-scrollbar);
+  --scrollbar-thumb-hover: var(--ambient-scrollbar-hover);
+}
+
 .overlay::backdrop {
   background: transparent;
 }
@@ -85,11 +92,22 @@
   pointer-events: none;
 }
 
-.overlay button:focus-visible,
-.overlay select:focus-visible,
-.overlay input:focus-visible {
+.overlay[data-keyboard] button:focus-visible,
+.overlay[data-keyboard] input:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
+}
+
+/* Select and typed-in fields count as focus-visible after a click too; only the keyboard earns a ring. */
+.overlay:not([data-keyboard]) :focus-visible {
+  outline: none;
+}
+
+/* On a computer a side panel never lies over the words: they move to the space that is left. */
+@media (min-width: 744px) and (max-width: 1799px) {
+  .overlay[data-side] .stage {
+    padding-right: calc(var(--ambient-side-w) + var(--space-9));
+  }
 }
 
 @media (max-width: 743px) {

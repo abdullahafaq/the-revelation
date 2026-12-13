@@ -2,11 +2,23 @@
   display: flex;
   flex: 1;
   align-self: stretch;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   width: 100%;
   min-height: 0;
   transition: opacity var(--dur-base) ease;
+}
+
+/* The words sit a little below the middle: the bar is heavier than the corner buttons above. With no
+   room to spare both sides close up and a long ayah has the whole height. */
+.stage::before,
+.stage::after {
+  flex: 1 1 0;
+  content: "";
+}
+
+.stage::before {
+  flex-grow: 1.35;
 }
 
 .centre {
@@ -22,9 +34,8 @@
 }
 
 .scroller {
-  --scrollbar-thumb: var(--scrollbar-thumb-dark);
-  --scrollbar-thumb-hover: var(--scrollbar-thumb-dark-hover);
   width: 100%;
+  box-sizing: border-box;
   min-height: 0;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
@@ -67,33 +78,48 @@
 }
 
 .arabic {
+  /* Lines of like length, so no word is left alone on the last one. */
+  text-wrap: balance;
   margin: 0;
   color: var(--ambient-ink);
   font-family: var(--font-quran);
-  font-size: calc(var(--ambient-ar-px, var(--reader-ar-size)) + var(--ambient-ar-boost, 0px));
+  font-size: calc(
+    (var(--ambient-ar-px, var(--reader-ar-size)) + var(--ambient-ar-boost, 0px)) *
+    var(--grow, 1)
+  );
   font-weight: var(--weight-regular);
   line-height: var(--leading-quran);
   text-shadow: var(--ambient-text-shadow);
-  overflow-wrap: break-word;
 }
 
 .translation {
+  text-wrap: balance;
   max-width: 60ch;
   margin: 0;
   color: var(--ambient-tr-ink);
   font-family: var(--font-display);
-  font-size: calc(var(--ambient-tr-px, var(--reader-tr-size)) + var(--ambient-tr-boost, 0px));
+  /* With the Arabic, at two thirds of its pace, so it stays the quieter line. */
+  font-size: calc(
+    (var(--ambient-tr-px, var(--reader-tr-size)) + var(--ambient-tr-boost, 0px)) *
+    (1 + (var(--grow, 1) - 1) * 0.66)
+  );
   font-weight: var(--weight-light);
   line-height: var(--leading-relaxed);
   text-shadow: var(--ambient-text-shadow);
 }
 
 .scroller[data-long] .arabic {
-  font-size: calc(var(--ambient-ar-px, var(--reader-ar-size)) + var(--ambient-ar-boost-long, 0px));
+  font-size: calc(
+    (var(--ambient-ar-px, var(--reader-ar-size)) + var(--ambient-ar-boost-long, 0px)) *
+    var(--grow, 1)
+  );
 }
 
 .scroller[data-long] .translation {
-  font-size: calc(var(--ambient-tr-px, var(--reader-tr-size)) + var(--ambient-tr-boost-long, 0px));
+  font-size: calc(
+    (var(--ambient-tr-px, var(--reader-tr-size)) + var(--ambient-tr-boost-long, 0px)) *
+    (1 + (var(--grow, 1) - 1) * 0.66)
+  );
 }
 
 .neighbour {

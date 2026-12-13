@@ -46,6 +46,13 @@
   text-shadow: var(--ambient-text-shadow);
 }
 
+/* On wider screens the Sleep button itself says it. */
+@media (min-width: 744px) {
+  .sleep {
+    display: none;
+  }
+}
+
 /* The clock stays when the controls tuck away: it is there to be glanced at. */
 .bar[data-hidden] .button,
 .bar[data-hidden] .sleep {

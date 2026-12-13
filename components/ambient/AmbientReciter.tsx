@@ -2,7 +2,7 @@ import { Icon } from '@/components/ui/Icon';
 import type { Reciter } from '@/lib/qf/types';
 import type { ReaderCopy } from '@/lib/reader/types';
 import { fill } from '@/lib/text/template';
-import styles from './AmbientSelect.module.css';
+import styles from './AmbientReciter.module.css';
 
 export interface AmbientReciterProps {
   t: ReaderCopy['surah'];
@@ -12,10 +12,17 @@ export interface AmbientReciterProps {
   onChange(id: number): void;
 }
 
-/** The reciter, in the bar on wide screens and in Customise on phones. */
+/**
+ * The reciter, in the bar on wide screens and in Customise on phones. A select is as wide as its
+ * longest choice, so the chosen name is drawn on its own and the select lies over it, unseen.
+ */
 export function AmbientReciter({ t, reciters, calmIds, value, onChange }: AmbientReciterProps) {
   return (
     <label className={styles.wrap}>
+      <span className={styles.name} aria-hidden="true">
+        {reciters.find((r) => r.id === value)?.name}
+      </span>
+      <Icon name="down" size={12} className={styles.chevron} />
       <select
         className={styles.select}
         aria-label={t.playerReciterAria}
@@ -28,7 +35,6 @@ export function AmbientReciter({ t, reciters, calmIds, value, onChange }: Ambien
           </option>
         ))}
       </select>
-      <Icon name="down" size={12} className={styles.chevron} />
     </label>
   );
 }

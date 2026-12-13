@@ -1,19 +1,35 @@
 .group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2-5);
+  gap: var(--space-2);
 }
 
-.group + .group {
-  margin-top: var(--space-5);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--ambient-bar-edge);
+.tabs {
+  display: flex;
+  /* Lines the first tab's word up with the labels below it. */
+  margin-left: calc(-1 * var(--space-3));
+  flex: 1;
+  min-width: 0;
 }
 
-.heading {
-  margin: 0;
+.tab {
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ambient-faint-ink);
+  font: inherit;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--ambient-ink);
+}
+
+.tab[aria-selected="true"] {
   color: var(--gold-300);
-  font-size: var(--text-sm);
   font-weight: var(--weight-medium);
 }
 
@@ -48,8 +64,9 @@
 
 .swatches {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-1-5);
+  /* One line of seven, each still 44px wide on the narrowest phone. */
+  grid-template-columns: repeat(auto-fit, minmax(var(--tap), 1fr));
+  gap: var(--space-0-5);
   min-width: 0;
   margin: 0;
   padding: 0;

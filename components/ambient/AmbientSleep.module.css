@@ -1,0 +1,85 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ambient-chip-bg);
+  color: var(--ambient-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover,
+.button[aria-expanded="true"] {
+  background: var(--ambient-bar-active);
+}
+
+.button[data-on] {
+  color: var(--gold-300);
+}
+
+.menu {
+  position: absolute;
+  bottom: calc(100% + var(--space-3));
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 168px;
+  padding: var(--space-1-5);
+  border-radius: var(--radius-md);
+  background: var(--ambient-sheet-bg);
+  box-shadow: var(--ambient-bar-highlight), var(--ambient-panel-shadow);
+  transform: translateX(-50%);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--tap);
+  padding: 0 var(--space-3-5);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ambient-ink);
+  font: inherit;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--ambient-bar-hover);
+}
+
+.option[aria-checked="true"] {
+  color: var(--gold-300);
+}
+
+@media (max-width: 743px) {
+  .button {
+    width: var(--tap);
+    padding: 0;
+    background: transparent;
+  }
+
+  /* The moon alone; the time left shows at the top. */
+  .label {
+    display: none;
+  }
+}

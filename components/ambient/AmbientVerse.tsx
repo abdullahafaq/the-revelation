@@ -2,7 +2,7 @@
 
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Verse } from '@/lib/qf/types';
-import { ambientFontFit } from '@/lib/reader/ambient';
+import { ambientFontFit, largestFit } from '@/lib/reader/ambient';
 import styles from './AmbientVerse.module.css';
 
 interface AmbientVerseProps {
@@ -23,6 +23,11 @@ interface AmbientVerseProps {
   /** A play or try-again prompt below them, when one is needed. */
   prompt: ReactNode;
 }
+
+/** How much of the height a growing ayah may take; less when its neighbours want some. */
+const GROW_ROOM = 0.62;
+const GROW_ROOM_AROUND = 0.42;
+const GROW_MAX = 1.8;
 
 /** The text as shown: QF's words, or the whole ayah when it sent none. */
 const arabicOf = (verse: Verse) =>
@@ -59,15 +64,49 @@ export function AmbientVerse(props: AmbientVerseProps) {
     if (verseKey && scroller.current) scroller.current.scrollTop = 0;
   }, [verseKey]);
 
+  // A short ayah grows into the space it has, its translation with it, from the listener's own size.
+  const crowded = before !== null || after !== null;
+  const prompted = props.prompt !== null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new words, sizes or neighbours change what fits.
+  useLayoutEffect(() => {
+    const outer = stage.current;
+    const middle = centre.current;
+    const box = scroller.current;
+    if (!outer || !middle || !box) return;
+    const grow = () => {
+      const room = outer.clientHeight * (crowded ? GROW_ROOM_AROUND : GROW_ROOM);
+      const fits = (scale: number) => {
+        middle.style.setProperty('--grow', String(scale));
+        // Never wider than its line either: a long word is never broken to fit.
+        return middle.offsetHeight <= room && box.scrollWidth <= box.clientWidth;
+      };
+      middle.style.setProperty('--grow', String(largestFit(fits, GROW_MAX)));
+    };
+    grow();
+    const observer = new ResizeObserver(() => requestAnimationFrame(grow));
+    observer.observe(outer);
+    let live = true;
+    void document.fonts.ready.then(() => {
+      if (live) grow();
+    });
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
+  }, [verseKey, translation, props.arabicSize, props.translationSize, crowded, prompted]);
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: new neighbours are new elements to watch.
   useLayoutEffect(() => {
     const outer = stage.current;
     const middle = centre.current;
     if (!outer || !middle || (!above.current && !below.current)) return;
     const measure = () => {
-      const space = (outer.clientHeight - middle.offsetHeight) / 2;
-      const fits = (el: HTMLElement | null) => el !== null && el.offsetHeight <= space;
-      const next = { above: fits(above.current), below: fits(below.current) };
+      const o = outer.getBoundingClientRect();
+      const m = middle.getBoundingClientRect();
+      const next = {
+        above: above.current !== null && above.current.offsetHeight <= m.top - o.top,
+        below: below.current !== null && below.current.offsetHeight <= o.bottom - m.bottom,
+      };
       setRoom((was) => (was.above === next.above && was.below === next.below ? was : next));
     };
     measure();

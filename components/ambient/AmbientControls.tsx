@@ -1,9 +1,10 @@
-import type { FocusEvent } from 'react';
+import { type FocusEvent, type Ref, useId } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { ReaderCopy, SurahLink } from '@/lib/reader/types';
 import type { Ambient } from '@/lib/reader/use-ambient';
 import { fill } from '@/lib/text/template';
 import styles from './AmbientControls.module.css';
+import { AmbientGoTo } from './AmbientGoTo';
 import { AmbientReciter, type AmbientReciterProps } from './AmbientReciter';
 import { AmbientSleep } from './AmbientSleep';
 
@@ -18,6 +19,13 @@ interface AmbientControlsProps {
   customiseId: string;
   customiseOpen: boolean;
   onCustomise(): void;
+  sleepOpen: boolean;
+  onSleep(): void;
+  goToOpen: boolean;
+  onGoTo(): void;
+  onClosePanel(): void;
+  /** Whichever of the two small menus is open, so a press inside it isn't taken for one outside. */
+  menuRef: Ref<HTMLElement>;
   onFocus(event: FocusEvent<HTMLElement>): void;
   onBlur(event: FocusEvent<HTMLElement>): void;
 }
@@ -25,6 +33,7 @@ interface AmbientControlsProps {
 /** The bar: place in the surah along its top edge, then only what a listener reaches for often. */
 export function AmbientControls(props: AmbientControlsProps) {
   const { t, ambient, surah } = props;
+  const goToId = useId();
   const key = `${surah.number}:${ambient.ayah}`;
   const position = { n: ambient.ayah, total: surah.versesCount };
   const loopStatus =
@@ -35,10 +44,32 @@ export function AmbientControls(props: AmbientControlsProps) {
         : null;
   return (
     <div className={styles.dock} data-hidden={props.hidden || undefined}>
-      <p className={styles.position} aria-hidden="true">
+      {props.goToOpen ? (
+        <AmbientGoTo
+          id={goToId}
+          t={t}
+          ayah={ambient.ayah}
+          total={surah.versesCount}
+          onGo={(ayah) => {
+            ambient.goTo(ayah);
+            props.onClosePanel();
+          }}
+          panelRef={props.menuRef}
+        />
+      ) : null}
+      <button
+        type="button"
+        className={styles.position}
+        aria-expanded={props.goToOpen}
+        aria-controls={goToId}
+        onClick={props.onGoTo}
+        onFocus={props.onFocus}
+        onBlur={props.onBlur}
+      >
         {fill(t.ambientPosition, { key, ...position })}
         {loopStatus ? <span className={styles.loop}> · {loopStatus}</span> : null}
-      </p>
+        <span className="visually-hidden">. {t.ambientGoToTitle}</span>
+      </button>
       <div
         role="toolbar"
         aria-label={t.ambientControlsAria}
@@ -100,7 +131,14 @@ export function AmbientControls(props: AmbientControlsProps) {
         >
           <Icon name="bookmark" size={18} />
         </button>
-        <AmbientSleep t={t} value={ambient.sleep.option} onChange={ambient.sleep.choose} />
+        <AmbientSleep
+          t={t}
+          sleep={ambient.sleep}
+          open={props.sleepOpen}
+          onToggle={props.onSleep}
+          onClose={props.onClosePanel}
+          menuRef={props.sleepOpen ? props.menuRef : null}
+        />
         <button
           type="button"
           className={styles.customise}

@@ -273,7 +273,12 @@ export function Reader({ data, t }: ReaderProps) {
   });
   // Ambient mode has its own player, so opening and closing it never leaves the reader's verse
   // buttons, highlight and follow-along out of step with what is actually playing (D-094).
-  const ambient = useAmbient({ surah, reciterId, ensureLoaded: pages.ensureLoaded });
+  const ambient = useAmbient({
+    surah,
+    reciterId,
+    ensureLoaded: pages.ensureLoaded,
+    restSeconds: prefs.ambientRest,
+  });
   const ambientOpen = ambient.open;
   const upNext = useUpNext();
   const search = useSearch();

@@ -11,6 +11,7 @@ import { fill } from '@/lib/text/template';
 import { AmbientPanel } from './AmbientPanel';
 import { AmbientSegmented } from './AmbientSegmented';
 import styles from './AmbientUpNext.module.css';
+import { QueueList } from './QueueList';
 
 interface AmbientUpNextProps {
   id: string;
@@ -30,12 +31,6 @@ interface AmbientUpNextProps {
 const AFTER_SHOWN = 3;
 const MATCHES_SHOWN = 5;
 
-/** Keeps the focus on the arrow just pressed, whose row has moved; without it the next press is lost. */
-function keepFocus(event: MouseEvent<HTMLButtonElement>) {
-  const button = event.currentTarget;
-  requestAnimationFrame(() => button.focus({ preventScroll: true }));
-}
-
 /** Now playing, the listener's queue, and what autoplay goes on to after it. */
 export function AmbientUpNext(props: AmbientUpNextProps) {
   const { t, upNext, chapters, nameOf, onAnnounce } = props;
@@ -52,7 +47,7 @@ export function AmbientUpNext(props: AmbientUpNextProps) {
     upNext.remove(surah);
     onAnnounce(fill(t.ambientQueueAnnounceRemoved, { surah: nameOf(surah) }));
   };
-  /** The row goes, and its button with it: the panel itself takes the focus. */
+  /** Clear goes with the list: the panel itself takes the focus. */
   const focusPanel = (event: MouseEvent<HTMLButtonElement>) =>
     event.currentTarget.closest<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
 
@@ -63,6 +58,7 @@ export function AmbientUpNext(props: AmbientUpNextProps) {
       closeLabel={t.ambientUpNextCloseAria}
       onClose={props.onClose}
       panelRef={props.panelRef}
+      from="top"
     >
       <section className={styles.part}>
         <h3 className={styles.heading}>{t.ambientNowPlaying}</h3>
@@ -91,49 +87,7 @@ export function AmbientUpNext(props: AmbientUpNextProps) {
         {queue.length === 0 ? (
           <p className={styles.faint}>{t.ambientQueueEmpty}</p>
         ) : (
-          <ol className={styles.list}>
-            {queue.map((surah, i) => (
-              <li key={surah} className={styles.row}>
-                <span className={styles.name}>{nameOf(surah)}</span>
-                {/* aria-disabled, not disabled: the button keeps focus when its row reaches an end. */}
-                <button
-                  type="button"
-                  className={styles.icon}
-                  aria-label={fill(t.ambientQueueUpAria, { surah: nameOf(surah) })}
-                  aria-disabled={i === 0}
-                  onClick={(event) => {
-                    keepFocus(event);
-                    upNext.move(surah, -1);
-                  }}
-                >
-                  <Icon name="up" size={16} />
-                </button>
-                <button
-                  type="button"
-                  className={styles.icon}
-                  aria-label={fill(t.ambientQueueDownAria, { surah: nameOf(surah) })}
-                  aria-disabled={i === queue.length - 1}
-                  onClick={(event) => {
-                    keepFocus(event);
-                    upNext.move(surah, 1);
-                  }}
-                >
-                  <Icon name="down" size={16} />
-                </button>
-                <button
-                  type="button"
-                  className={styles.icon}
-                  aria-label={fill(t.ambientQueueRemoveAria, { surah: nameOf(surah) })}
-                  onClick={(event) => {
-                    focusPanel(event);
-                    remove(surah);
-                  }}
-                >
-                  <Icon name="close" size={15} />
-                </button>
-              </li>
-            ))}
-          </ol>
+          <QueueList t={t} queue={queue} nameOf={nameOf} onMove={upNext.move} onRemove={remove} />
         )}
         <label className={styles.search}>
           <Icon name="search" size={16} />

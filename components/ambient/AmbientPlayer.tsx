@@ -70,7 +70,9 @@ interface AmbientPlayerProps {
   onExit(): void;
 }
 
-type Panel = 'customise' | 'info' | 'up-next';
+type Panel = 'customise' | 'info' | 'up-next' | 'sleep' | 'go-to';
+/** These stand beside the words on a computer; the two menus open over the bar instead. */
+const SIDE_PANELS: readonly Panel[] = ['customise', 'info', 'up-next'];
 type Window = 'share' | 'shortcuts';
 
 const FOCUSABLE = 'button:not(:disabled), select:not(:disabled), input:not(:disabled), [tabindex="0"]';
@@ -108,6 +110,8 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     : props.versesFailed && verse === null
       ? s.ambientVersesError
       : null;
+  // Rings are for the keyboard: a mouse click on a menu must not leave one behind.
+  const [byKeyboard, setByKeyboard] = useState(false);
   const { idle, wake, hide } = useIdle(
     keyboardIn ||
       panel !== null ||
@@ -171,8 +175,10 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
     else upNext.remember({ surah: surah.number, ayah: 1 });
   }, [ambient.ended, surah.number, upNext.remember]);
   useEffect(() => {
-    if (ambient.playingKey) upNext.remember({ surah: surah.number, ayah: ambient.ayah });
-  }, [ambient.playingKey, ambient.ayah, surah.number, upNext.remember]);
+    if (!ambient.playingKey) return;
+    const leftSeconds = ambient.secondsFrom(ambient.playingKey) ?? undefined;
+    upNext.remember({ surah: surah.number, ayah: ambient.ayah, leftSeconds });
+  }, [ambient.playingKey, ambient.secondsFrom, ambient.ayah, surah.number, upNext.remember]);
 
   const nextName = nextSurah?.name ?? null;
   useEffect(() => {
@@ -241,6 +247,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
       back();
       return;
     }
+    if (event.key === 'Tab' || event.key.startsWith('Arrow')) setByKeyboard(true);
     if (event.key === 'Tab') {
       keepTabInside(event, dialogRef.current);
       return;
@@ -279,6 +286,7 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
   const onBlur = () => setKeyboardIn(false);
 
   const onPointerDown = (event: PointerEvent) => {
+    setByKeyboard(false);
     const target = event.target as Element;
     const onControl = target.closest(CONTROL) !== null;
     const inPanel = panelRef.current?.contains(target) ?? false;
@@ -327,6 +335,8 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
         data-bg={prefs.ambientBackground}
         data-backdrop={prefs.ambientBackdrop}
         data-idle={idle || undefined}
+        data-keyboard={byKeyboard || undefined}
+        data-side={(panel !== null && SIDE_PANELS.includes(panel)) || undefined}
         onCancel={(event) => {
           if (event.target !== event.currentTarget) return;
           event.preventDefault();
@@ -446,6 +456,12 @@ export function AmbientPlayer(props: AmbientPlayerProps) {
           customiseId={`${id}-customise`}
           customiseOpen={panel === 'customise'}
           onCustomise={() => togglePanel('customise')}
+          sleepOpen={panel === 'sleep'}
+          onSleep={() => togglePanel('sleep')}
+          goToOpen={panel === 'go-to'}
+          onGoTo={() => togglePanel('go-to')}
+          onClosePanel={() => setPanel(null)}
+          menuRef={panelRef}
           onFocus={onFocus}
           onBlur={onBlur}
         />

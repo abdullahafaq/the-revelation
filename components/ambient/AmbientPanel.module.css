@@ -1,16 +1,14 @@
 .panel {
-  --scrollbar-thumb: var(--scrollbar-thumb-dark);
-  --scrollbar-thumb-hover: var(--scrollbar-thumb-dark-hover);
   position: absolute;
   z-index: 3;
-  top: calc(var(--tap) + var(--space-9));
+  top: var(--ambient-panel-top);
   right: var(--space-5);
   bottom: var(--ambient-dock-h);
   display: flex;
   flex-direction: column;
   width: var(--ambient-side-w);
   height: fit-content;
-  max-height: calc(100% - var(--ambient-dock-h) - var(--tap) - var(--space-9));
+  max-height: calc(100% - var(--ambient-dock-h) - var(--ambient-panel-top));
   margin-top: auto;
   border: 1px solid var(--ambient-bar-edge);
   border-radius: var(--radius-lg);
@@ -19,6 +17,11 @@
   color: var(--ambient-ink);
   overflow: hidden;
   animation: panel-in var(--dur-base) var(--ease-out) both;
+}
+
+/* Straight under the button that opened it. */
+.panel[data-from="top"] {
+  margin-top: 0;
 }
 
 @keyframes panel-in {
