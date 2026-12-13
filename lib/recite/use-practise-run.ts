@@ -3,7 +3,7 @@
 import type { EngineEvent, Tilawa } from '@tilawa/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Verse } from '../qf/types.ts';
-import { type AyahKey, ayahKey, type Passage } from './passage.ts';
+import { type AyahKey, ayahKey, type Passage, parseAyahKey } from './passage.ts';
 import { type PractiseResult, practiseResult } from './practise-result.ts';
 import { resumeAyah } from './range.ts';
 import { initialReciteState, isRecitedWord, type ReciteSessionState, reduceReciteEvent } from './state.ts';
@@ -35,7 +35,7 @@ export function usePractiseRun({ onDone }: { onDone(): void }) {
   /** Sessions up to this one belonged to a passage already left: what they still report is not this one's. */
   const leftBehind = useRef(0);
   const stateRef = useRef<ReciteSessionState>(initialReciteState());
-  const completed = useRef<Set<AyahKey>>(new Set());
+  const finished = useRef<Set<AyahKey>>(new Set());
   const hesitated = useRef<Set<AyahKey>>(new Set());
   const wordCounts = useRef<Map<AyahKey, number>>(new Map());
   const tail = useRef(0);
@@ -44,17 +44,25 @@ export function usePractiseRun({ onDone }: { onDone(): void }) {
   const [session, setSession] = useState(stateRef.current);
   const [partIndex, setPartIndex] = useState(0);
   /** A copy for rendering; the ref is what events update. */
-  const [completedKeys, setCompletedKeys] = useState<ReadonlySet<AyahKey>>(new Set());
+  const [finishedKeys, setFinishedKeys] = useState<ReadonlySet<AyahKey>>(new Set());
   const [peeked, setPeeked] = useState<WordPosition | null>(null);
   const [level, setLevel] = useState(0);
   const [hiding, setHiding] = useState(true);
   const [lastWordAt, setLastWordAt] = useState<number | null>(null);
   const [now, setNow] = useState(0);
 
-  const complete = (key: AyahKey) => {
-    if (completed.current.has(key)) return;
-    completed.current = new Set(completed.current).add(key);
-    setCompletedKeys(completed.current);
+  /** Marks every ayah whose last word has now been heard. Words can arrive several at once. */
+  const noteFinished = (at: WordPosition, atEnd: boolean) => {
+    const next = new Set(finished.current);
+    if (atEnd) next.add(ayahKey(at));
+    for (const key of stateRef.current.recitedAyahs) {
+      const ref = parseAyahKey(key);
+      const last = wordCounts.current.get(key);
+      if (ref && last && isRecitedWord(stateRef.current, { ...ref, word: last })) next.add(key);
+    }
+    if (next.size === finished.current.size) return;
+    finished.current = next;
+    setFinishedKeys(next);
   };
 
   const onEvent = (event: EngineEvent, take: number) => {
@@ -69,10 +77,9 @@ export function usePractiseRun({ onDone }: { onDone(): void }) {
     if (!word || !part || !range) return;
     setLastWordAt(Date.now());
 
-    const key = ayahKey(word);
     const { end } = part;
     const atEnd = end !== null && word.surah === end.surah && word.ayah === end.ayah && word.word >= end.word;
-    if (atEnd || word.word >= (wordCounts.current.get(key) ?? Number.POSITIVE_INFINITY)) complete(key);
+    noteFinished(word, atEnd);
 
     // Only the newest part can move things on. A jump straight to the end, with the ayah before it unheard,
     // is the listener finding its place, not the reciter finishing.
@@ -115,10 +122,10 @@ export function usePractiseRun({ onDone }: { onDone(): void }) {
     window.clearTimeout(tail.current);
     passage.current = next;
     stateRef.current = initialReciteState();
-    completed.current = new Set();
+    finished.current = new Set();
     hesitated.current = new Set();
     setSession(stateRef.current);
-    setCompletedKeys(completed.current);
+    setFinishedKeys(finished.current);
     setPartIndex(0);
     setPeeked(null);
     setLastWordAt(null);
@@ -155,8 +162,7 @@ export function usePractiseRun({ onDone }: { onDone(): void }) {
     }
     return practiseResult({
       passage: passage.current,
-      recited: stateRef.current.recitedAyahs,
-      completed: completed.current,
+      finished: finished.current,
       hesitated: hesitated.current,
       slips,
       elapsedSeconds,
@@ -215,7 +221,7 @@ export function usePractiseRun({ onDone }: { onDone(): void }) {
     level,
     session,
     partIndex,
-    completed: completedKeys,
+    finished: finishedKeys,
     hint: peeked ?? stuck,
     begin,
     proceed,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AyahKey } from './passage.ts';
-import { finishedAyahs, practiseResult, resultBySurah } from './practise-result.ts';
+import { practiseResult, resultBySurah } from './practise-result.ts';
 
 const keys = (...k: AyahKey[]) => new Set<AyahKey>(k);
 const passage = [
@@ -8,22 +8,10 @@ const passage = [
   { surah: 112, fromAyah: 1, toAyah: 4 },
 ];
 
-describe('finishedAyahs', () => {
-  it('takes an ayah as finished at its last word, or once the reciter has moved past it', () => {
-    const finished = finishedAyahs(passage, keys('112:1', '112:2', '112:3'), keys('112:2'));
-    expect([...finished].sort()).toEqual(['112:1', '112:2']);
-  });
-
-  it('does not let one surah finish another', () => {
-    expect(finishedAyahs(passage, keys('111:4', '112:1'), keys()).size).toBe(0);
-  });
-});
-
 describe('practiseResult', () => {
   const result = practiseResult({
     passage,
-    recited: keys('111:4', '111:5', '112:1', '112:2', '112:3'),
-    completed: keys('111:5', '112:1', '112:2'),
+    finished: keys('111:4', '111:5', '112:1', '112:2'),
     hesitated: keys('111:5', '112:1'),
     slips: new Map<AyahKey, string>([['112:1', 'omitted_word']]),
     elapsedSeconds: 41.6,

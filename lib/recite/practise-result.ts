@@ -25,10 +25,8 @@ export interface PractiseResult {
 
 interface PractiseResultInput {
   passage: Passage;
-  /** Ayahs any word of which was heard. */
-  recited: ReadonlySet<AyahKey>;
-  /** Ayahs whose last word was heard. */
-  completed: ReadonlySet<AyahKey>;
+  /** Ayahs whose last word was heard. Going on past an ayah doesn't finish it: it may have been skipped. */
+  finished: ReadonlySet<AyahKey>;
   /** Ayahs where a word was peeked at or the hint appeared. */
   hesitated: ReadonlySet<AyahKey>;
   /** Ayahs with a confirmed slip that was never put right, and what it was. */
@@ -36,34 +34,14 @@ interface PractiseResultInput {
   elapsedSeconds: number;
 }
 
-/** Ayahs finished: the last word was heard, or the reciter went on past them in the same stretch. */
-export function finishedAyahs(
-  passage: Passage,
-  recited: ReadonlySet<AyahKey>,
-  completed: ReadonlySet<AyahKey>,
-): Set<AyahKey> {
-  const finished = new Set<AyahKey>();
-  for (const part of passage) {
-    let movedOn = false;
-    for (let ayah = part.toAyah; ayah >= part.fromAyah; ayah--) {
-      const key = ayahKey({ surah: part.surah, ayah });
-      if (completed.has(key) || (movedOn && recited.has(key))) finished.add(key);
-      if (recited.has(key)) movedOn = true;
-    }
-  }
-  return finished;
-}
-
 /** What one practice came to. Every ayah has one outcome; a slip outweighs a hesitation. */
 export function practiseResult({
   passage,
-  recited,
-  completed,
+  finished,
   hesitated,
   slips,
   elapsedSeconds,
 }: PractiseResultInput): PractiseResult {
-  const finished = finishedAyahs(passage, recited, completed);
   const ayahs = ayahsOf(passage).map((ref): AyahResult => {
     const key = ayahKey(ref);
     const errorClass = slips.get(key) ?? null;
@@ -78,7 +56,7 @@ export function practiseResult({
     clean: count('clean'),
     hesitated: count('hesitated'),
     slips: ayahs.filter((a) => a.outcome === 'slip'),
-    finished: finished.size,
+    finished: ayahs.filter((a) => finished.has(a.key)).length,
     elapsedSeconds: Math.round(elapsedSeconds),
   };
 }

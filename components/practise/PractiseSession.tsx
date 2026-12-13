@@ -8,7 +8,6 @@ import styles from '@/components/recite/SessionScreen.module.css';
 import type { Verse } from '@/lib/qf/types';
 import { ayahKey, ayahsOf, type Passage, placeInPassage } from '@/lib/recite/passage';
 import { passageLabel } from '@/lib/recite/passage-label';
-import { finishedAyahs } from '@/lib/recite/practise-result';
 import type { PractiseData } from '@/lib/recite/practise-types';
 import { isRecitedWord, type ReciteSessionState } from '@/lib/recite/state';
 import type { VisibilityMode, WordPosition } from '@/lib/recite/types';
@@ -143,7 +142,6 @@ export function PractiseSession({
   };
 
   const ayahs = ayahsOf(passage).map(ayahKey);
-  const finished = finishedAyahs(passage, run.session.recitedAyahs, run.completed);
   // Until the new surah's first word is heard, the reciter is at its start, not at the last one's end.
   const at = run.session.activeWord?.surah === surah.number ? run.session.activeWord : null;
   const place =
@@ -204,7 +202,7 @@ export function PractiseSession({
             session={run.session}
             prompted={prompted}
             hint={run.hint}
-            translated={hideTranslation ? new Set() : shown ? null : finished}
+            translated={hideTranslation ? new Set() : shown ? null : run.finished}
             wordByWord={prefs.wordByWord}
             copy={copy}
             onWord={tapWord}
@@ -226,7 +224,7 @@ export function PractiseSession({
         onPrefs={updatePrefs}
         tools={tools}
         progress={
-          <PassageProgress copy={copy} finished={ayahs.map((key) => finished.has(key))} place={place} />
+          <PassageProgress copy={copy} finished={ayahs.map((key) => run.finished.has(key))} place={place} />
         }
         elapsedSeconds={run.elapsedSeconds}
         paused={paused}
