@@ -1,4 +1,6 @@
 .card {
+  box-sizing: border-box;
+  min-height: var(--today-revise-min);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -15,6 +17,17 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.actions .dismiss {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
 }
 
 .line {
@@ -41,6 +54,13 @@
 
 .cta:active {
   transform: scale(var(--press-scale));
+}
+
+/* Keeps the longest surah names on one line, so the card fits the space held for it. */
+@media (max-width: 743px) {
+  .line {
+    font-size: var(--text-today-body);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

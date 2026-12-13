@@ -10,6 +10,24 @@
   padding: 0 var(--gutter) var(--space-10);
 }
 
+/* The day's reading, with the Revise strip above it and "Somewhere new" under it. */
+.lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* The <head> script marks <html> when the Revise card is coming, so its space is there from the
+   first paint and the cards under it never move. */
+.reviseSpace {
+  display: none;
+  min-height: var(--today-revise-min);
+}
+
+:global(html[data-today-revise]) .reviseSpace {
+  display: block;
+}
+
 .bento {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -29,36 +47,12 @@
 .somewhereRow {
   display: flex;
   justify-content: center;
-  padding-top: var(--space-2);
+  min-height: var(--tap);
 }
 
-.somewhereBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-5);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
-  background: var(--ivory-50);
+.somewhereRow .somewhere {
   color: var(--ink-2);
-  font-family: var(--font-sans);
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
-}
-
-.somewhereBtn:hover {
-  border-color: var(--gold-500);
-  color: var(--ink);
-}
-
-.somewhereBtn:active {
-  transform: scale(var(--press-scale));
 }
 
 @media (max-width: 743px) {

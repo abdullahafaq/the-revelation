@@ -24,7 +24,9 @@ export interface ReadingView {
   hook: string;
   /** Only when the reader can open that surah's story sheet. */
   storyHref: string | null;
-  startHref: string;
+  /** The card's one reading button: it continues when the session is in today's portion. */
+  start: { label: string; href: string };
+  goalLink: string;
 }
 
 export interface ContinueView {
@@ -82,6 +84,7 @@ export interface ProgressView {
   /** The last session with its ayah kept inside the surah (stored data can be stale or bad). */
   session: ReadingSession | null;
   reading: ReadingView;
+  /** Null with no session, and when the reading card itself continues it. */
   continueReading: ContinueView | null;
   journey: JourneyView;
   journal: JournalView;
@@ -133,14 +136,40 @@ function goalLabel(t: T, goal: Goal | null): string {
   }
 }
 
-function readingView(data: TodayData, t: T, portion: Portion, goal: Goal | null): ReadingView {
+function isBefore(a: VersePosition, b: VersePosition): boolean {
+  return a.surah === b.surah ? a.ayah < b.ayah : a.surah < b.surah;
+}
+
+/**
+ * Whether the last session belongs to today's reading, so one button can say both "start" and
+ * "continue" (D-160). Own pace has no end and already starts at the session.
+ */
+export function continuesPortion(portion: Portion, last: VersePosition | null): boolean {
+  if (!last) return false;
+  if (portion.kind === 'own') return true;
+  return !isBefore(last, portion.start) && !isBefore(portion.end, last);
+}
+
+function readingView(
+  data: TodayData,
+  t: T,
+  portion: Portion,
+  goal: Goal | null,
+  resume: VersePosition | null,
+): ReadingView {
   const surah = surahOf(data, portion.start.surah);
   const common = {
     kicker: fill(t.readingKicker, { goal: goalLabel(t, goal) }),
     arabic: surah.nameArabic,
     hook: surah.line,
     storyHref: surah.hasStory ? storyHref(surah.number) : null,
-    startHref: readerHref(portion.start.surah, portion.start.ayah),
+    start: resume
+      ? {
+          label: fill(t.continueFromButton, { surah: surahOf(data, resume.surah).name, ayah: resume.ayah }),
+          href: readerHref(resume.surah, resume.ayah),
+        }
+      : { label: t.startReadingButton, href: readerHref(portion.start.surah, portion.start.ayah) },
+    goalLink: goal ? t.changeGoalLink : t.pickPaceLink,
   };
   switch (portion.kind) {
     case 'surah':
@@ -280,8 +309,9 @@ export function progressView(
     juzDone: done,
   });
 
+  const resume = continuesPortion(portion, last) ? last : null;
   let continueReading: ContinueView | null = null;
-  if (last) {
+  if (last && !resume) {
     const surah = surahOf(data, last.surah);
     const ayah = last.ayah;
     continueReading = {
@@ -366,5 +396,11 @@ export function progressView(
     privacy: data.signIn ? t.journalPrivacyNote : t.journalPrivacyLocal,
   };
 
-  return { session: last, reading: readingView(data, t, portion, goal), continueReading, journey, journal };
+  return {
+    session: last,
+    reading: readingView(data, t, portion, goal, resume),
+    continueReading,
+    journey,
+    journal,
+  };
 }
