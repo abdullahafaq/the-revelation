@@ -21,6 +21,7 @@ import {
   duasSchema,
   errorsSchema,
   exploreSchema,
+  featuresSchema,
   feelingSchema,
   feelingsIndexSchema,
   imagesSchema,
@@ -97,6 +98,7 @@ const feelingsIndex = load('feelings/index.json', feelingsIndexSchema);
 const today = load('today.json', todaySchema);
 const search = load('search.json', searchContentSchema);
 const explore = load('explore.json', exploreSchema);
+load('features.json', featuresSchema);
 const theyAsk = load('they-ask.json', theyAskSchema);
 load('shortcuts.json', shortcutsSchema);
 const practise = load('practise.json', practiseContentSchema);

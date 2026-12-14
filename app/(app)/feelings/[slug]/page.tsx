@@ -35,9 +35,10 @@ async function feelingFrom(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const view = await feelingFrom(params);
+  const feeling = view.label.toLowerCase();
   return pageMetadata({
-    title: fill(copy('feelings.whenYouFeelHeading'), { feeling: view.label.toLowerCase() }),
-    description: view.line,
+    title: fill(copy('feelings.whenYouFeelHeading'), { feeling }),
+    description: fill(copy('seo.feelingDescription'), { feeling }),
     path: `/feelings/${view.slug}`,
   });
 }

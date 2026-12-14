@@ -10,14 +10,13 @@ describe('buildSitemapEntries', () => {
   });
   const urls = entries.map((e) => e.url);
 
-  it('includes landing, main sections, all 114 surahs, both journey orders, feelings, sources and privacy', () => {
+  it('includes landing, main sections, all 114 surahs, journey, feelings, sources and privacy', () => {
     expect(urls).toContain('https://quranrevelation.org/');
     expect(urls).toContain('https://quranrevelation.org/today');
     expect(urls).toContain('https://quranrevelation.org/quran');
     expect(urls).toContain('https://quranrevelation.org/quran/1');
     expect(urls).toContain('https://quranrevelation.org/quran/114');
     expect(urls).toContain('https://quranrevelation.org/journey');
-    expect(urls).toContain('https://quranrevelation.org/journey?order=mushaf');
     expect(urls).toContain('https://quranrevelation.org/explore');
     expect(urls).toContain('https://quranrevelation.org/ambient');
     expect(urls).toContain('https://quranrevelation.org/story');
@@ -33,9 +32,13 @@ describe('buildSitemapEntries', () => {
     expect(urls).toContain('https://quranrevelation.org/recite/practise');
     expect(urls).toContain('https://quranrevelation.org/sources');
     expect(urls).toContain('https://quranrevelation.org/privacy');
-    // 1 landing + today + quran + 114 surahs + 2 journey + explore + ambient + story + feelings + 2 feeling + duas + they-ask + across + questions + 3 recite + features + sources + privacy = 135
-    expect(entries).toHaveLength(135);
+    // 1 landing + today + quran + 114 surahs + journey + explore + ambient + story + feelings + 2 feeling + duas + they-ask + across + questions + 3 recite + features + sources + privacy = 134
+    expect(entries).toHaveLength(134);
     expect(entries.every((e) => e.lastModified === date)).toBe(true);
+  });
+
+  it('lists no address with a query: those pages name another one as canonical', () => {
+    expect(urls.some((url) => url.includes('?'))).toBe(false);
   });
 
   it('excludes /profile, /search, /callback, /styleguide, /welcome and /api', () => {

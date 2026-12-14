@@ -20,7 +20,7 @@ test('sitemap.xml and robots.txt answer with expected routes and disallows', asy
   const sitemap = await sitemapRes.text();
   expect(sitemap).toContain('/quran/1<');
   expect(sitemap).toContain('/quran/114<');
-  expect(sitemap).toContain('/journey?order=mushaf<');
+  expect(sitemap).toContain('/journey<');
   expect(sitemap).toContain('/sources<');
   expect(sitemap).toContain('/privacy<');
   expect(sitemap).not.toContain('/profile<');
