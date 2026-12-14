@@ -139,6 +139,8 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
     if (!(key in content.images)) error(file, `image "${key}" is not in images.json`);
   };
 
+  verse('site.json', content.site.welcomeAyah);
+
   // A missing label would throw while rendering the layout, taking down every page.
   for (const item of content.site.nav) {
     if (!content.copy.nav?.[item.id])

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addSubscriber, sendEmail } from './resend.ts';
+import { addSubscriber, sendEmail, unsubscribe } from './resend.ts';
 
 vi.mock('server-only', () => ({}));
 
@@ -35,9 +35,20 @@ describe('Resend', () => {
     expect(await addSubscriber(EMAIL, 'key')).toEqual({ added: true, isNew: false });
   });
 
+  it('takes someone off the list, and says when it could not', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fetched = resend(200, 200);
+    expect(await unsubscribe(EMAIL, 'key')).toBe(true);
+    expect(JSON.parse(String(fetched.mock.calls[0]?.[1].body))).toEqual({ unsubscribed: true });
+    resend(200, 404);
+    expect(await unsubscribe(EMAIL, 'key')).toBe(true);
+    resend(200, 500);
+    expect(await unsubscribe(EMAIL, 'key')).toBe(false);
+  });
+
   it('never logs the address, and a failed welcome never throws', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const message = { from: 'x', replyTo: 'y', subject: 's', html: 'h', text: 't' };
+    const message = { from: 'x', replyTo: 'y', subject: 's', html: 'h', text: 't', headers: {} };
     resend(404, 500);
     expect(await addSubscriber(EMAIL, 'key')).toEqual({ added: false, isNew: false });
     await sendEmail(EMAIL, message, 'key');

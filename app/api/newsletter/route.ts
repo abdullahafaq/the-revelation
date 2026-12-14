@@ -1,12 +1,9 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { readJsonBody } from '@/lib/auth/json-body';
 import { isAllowedWrite, NO_STORE } from '@/lib/auth/request';
-import { copy } from '@/lib/content/copy';
-import { getLegal } from '@/lib/content/legal';
-import { getSite } from '@/lib/content/site';
-import { addSubscriber, sendEmail } from '@/lib/newsletter/resend';
+import { addSubscriber } from '@/lib/newsletter/resend';
+import { sendWelcome } from '@/lib/newsletter/send-welcome';
 import { signupBody } from '@/lib/newsletter/signup';
-import { welcomeEmail } from '@/lib/newsletter/welcome-email';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,15 +30,7 @@ export async function POST(request: Request): Promise<Response> {
   const { email } = body.data;
   const { added, isNew } = await addSubscriber(email, env.RESEND_API_KEY);
   if (!added) return answer(502, { error: 'upstream' });
-  if (isNew) {
-    const message = {
-      ...welcomeEmail(),
-      from: `${copy('welcomeEmail.from')} <${getSite().emailFrom}>`,
-      // A real inbox, so "reply and we'll take you off" is true.
-      replyTo: getLegal().contactEmail,
-    };
-    // After the answer: the reader shouldn't wait for an email to be sent.
-    ctx.waitUntil(sendEmail(email, message, env.RESEND_API_KEY));
-  }
+  // After the answer: the reader shouldn't wait for an email to be sent.
+  if (isNew && env.SESSION_SECRET) ctx.waitUntil(sendWelcome(email, env.RESEND_API_KEY, env.SESSION_SECRET));
   return answer(200, { ok: true });
 }

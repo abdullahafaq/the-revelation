@@ -12,13 +12,21 @@ interface Message {
   subject: string;
   html: string;
   text: string;
+  headers: Record<string, string>;
 }
 
+const contact = (email: string) => `/contacts/${encodeURIComponent(email)}`;
+
 /** The response, or null when Resend can't be reached. Failures log what and the status, never the address. */
-async function call(what: string, path: string, apiKey: string, body?: unknown): Promise<Response | null> {
+async function call(
+  what: string,
+  [method, path]: ['GET' | 'POST' | 'PATCH', string],
+  apiKey: string,
+  body?: unknown,
+): Promise<Response | null> {
   try {
     return await fetch(`${API}${path}`, {
-      method: body ? 'POST' : 'GET',
+      method,
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
@@ -42,9 +50,9 @@ export async function addSubscriber(
   email: string,
   apiKey: string,
 ): Promise<{ added: boolean; isNew: boolean }> {
-  const known = await call('look up', `/contacts/${encodeURIComponent(email)}`, apiKey);
+  const known = await call('look up', ['GET', contact(email)], apiKey);
   const isNew = known?.status === NOT_FOUND;
-  const response = await call('add', '/contacts', apiKey, { email });
+  const response = await call('add', ['POST', '/contacts'], apiKey, { email });
   const added = response !== null && (response.ok || response.status === ALREADY_THERE);
   if (response && !added) console.error(`newsletter: add, Resend answered ${response.status}`);
   return { added, isNew: added && isNew };
@@ -53,6 +61,14 @@ export async function addSubscriber(
 /** Best effort: someone who signed up stays on the list even if their welcome can't be sent. */
 export async function sendEmail(to: string, message: Message, apiKey: string): Promise<void> {
   const { replyTo, ...rest } = message;
-  const response = await call('send', '/emails', apiKey, { ...rest, to: [to], reply_to: replyTo });
+  const response = await call('send', ['POST', '/emails'], apiKey, { ...rest, to: [to], reply_to: replyTo });
   if (response && !response.ok) console.error(`newsletter: send, Resend answered ${response.status}`);
+}
+
+/** Marks the contact as unsubscribed, so no update reaches it. True when that held, or there was nobody to remove. */
+export async function unsubscribe(email: string, apiKey: string): Promise<boolean> {
+  const response = await call('unsubscribe', ['PATCH', contact(email)], apiKey, { unsubscribed: true });
+  if (response && (response.ok || response.status === NOT_FOUND)) return true;
+  if (response) console.error(`newsletter: unsubscribe, Resend answered ${response.status}`);
+  return false;
 }
