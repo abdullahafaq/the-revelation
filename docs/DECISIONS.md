@@ -1002,3 +1002,13 @@ Discover's rows have a larger heading with a line on what they hold (`lead` in `
 ### D-174 · 2026-12-14 · `/features` lists everything, like API docs
 
 The footer's "All features" opens one page of every feature by category (`content/features.json`): a rail of categories, then a row per feature that goes straight to it, to a tab or an open sheet where there is one. Features inside a menu (compare, share as image, shortcuts) open a surah and say where to look. Recite took They Ask You's place in the footer, and is a card under Discover's "For study".
+
+### D-175 · 2026-12-14 · Email updates in a new footer, through Resend
+
+**The list.** The owner wants to tell people about the iPhone app and new features. The footer's form posts to `/api/newsletter`, which adds the address to our Resend contacts; updates are written and sent from Resend's dashboard. No SDK and no database: one `fetch`, so no new dependency. Resend was chosen over a newsletter service because the form is our own and the app can send its emails from the same account later.
+
+- **One step, no confirmation email.** Resend's free plan sends 100 such emails a day, which a launch could pass, and people over the limit would never be added. Every update carries an unsubscribe link instead.
+- **Abuse:** JSON from our own origin only, five tries a minute per reader (`NEWSLETTER_LIMIT` in `wrangler.jsonc`), and a hidden field that bots fill in. The answer never says whether an address was already there, and a repeat signup never sends `unsubscribed`, so a stranger can't undo someone's choice to leave.
+- **The key** is `RESEND_API_KEY`, a Worker secret with full access, because adding a contact needs it. Without it the route answers 503 and the form asks to try again.
+
+**The footer.** A centred run of links had grown to eleven. They are now three columns (`footerGroups` in `content/site.json`) beside the signup, over the landing's night painting, dim and loaded only when it comes near. Recite keeps its own backdrop.

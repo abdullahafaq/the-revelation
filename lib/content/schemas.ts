@@ -35,12 +35,19 @@ export const siteSchema = z.strictObject({
     .min(1),
   /** Where the nav's search button goes; the ⌘K palette replaces it in M5. */
   search: z.strictObject({ href: z.string().startsWith('/') }),
-  /** Each id needs a label at footer.<id> in copy/en.json. */
-  footerLinks: z
+  /** The footer's link columns. Each group and link id needs a label at footer.<id> in copy/en.json. */
+  footerGroups: z
     .array(
       z.strictObject({
         id,
-        href: z.string().regex(/^(\/|https:\/\/|mailto:)/, 'use a /path, https:// URL, or mailto:'),
+        links: z
+          .array(
+            z.strictObject({
+              id,
+              href: z.string().regex(/^(\/|https:\/\/|mailto:)/, 'use a /path, https:// URL, or mailto:'),
+            }),
+          )
+          .min(1),
       }),
     )
     .min(1),
@@ -52,6 +59,8 @@ export const siteSchema = z.strictObject({
     duasCalligraphy: imageKey,
     theyAsk: imageKey,
     profile: imageKey,
+    /** Behind the footer, dim, on every page but the landing (which paints its own). */
+    footer: imageKey,
   }),
   /** Shows the Sign in links (landing nav and the Quran ID note). Off until Quran ID sign-in lands (M5). */
   signIn: z.boolean(),

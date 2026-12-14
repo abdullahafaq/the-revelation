@@ -35,50 +35,35 @@
   "search": {
     "href": "/search"
   },
-  "footerLinks": [
+  "footerGroups": [
     {
-      "id": "today",
-      "href": "/today"
-    },
-    {
-      "id": "quran",
-      "href": "/quran"
-    },
-    {
-      "id": "journey",
-      "href": "/journey"
+      "id": "read",
+      "links": [
+        { "id": "today", "href": "/today" },
+        { "id": "quran", "href": "/quran" },
+        { "id": "journey", "href": "/journey" },
+        { "id": "story", "href": "/story" },
+        { "id": "ambient", "href": "/ambient" }
+      ]
     },
     {
       "id": "explore",
-      "href": "/explore"
+      "links": [
+        { "id": "feelings", "href": "/feelings" },
+        { "id": "duas", "href": "/duas" },
+        { "id": "questions", "href": "/questions" },
+        { "id": "across", "href": "/across" },
+        { "id": "recite", "href": "/recite" }
+      ]
     },
     {
-      "id": "feelings",
-      "href": "/feelings"
-    },
-    {
-      "id": "duas",
-      "href": "/duas"
-    },
-    {
-      "id": "recite",
-      "href": "/recite"
-    },
-    {
-      "id": "sources",
-      "href": "/sources"
-    },
-    {
-      "id": "report",
-      "href": "mailto:report@quranrevelation.org"
-    },
-    {
-      "id": "privacy",
-      "href": "/privacy"
-    },
-    {
-      "id": "features",
-      "href": "/features"
+      "id": "about",
+      "links": [
+        { "id": "features", "href": "/features" },
+        { "id": "sources", "href": "/sources" },
+        { "id": "report", "href": "mailto:report@quranrevelation.org" },
+        { "id": "privacy", "href": "/privacy" }
+      ]
     }
   ],
   "heroes": {
@@ -87,7 +72,8 @@
     "duas": "scene.page-duas",
     "duasCalligraphy": "calligraphy.duas",
     "theyAsk": "scene.makkah-night",
-    "profile": "scene.page-profile"
+    "profile": "scene.page-profile",
+    "footer": "scene.footer-night"
   },
   "signIn": true,
   "googleTagId": "GTM-PSSF4LJ2",

@@ -23,7 +23,7 @@ const REPORT_LINK_ID = 'report';
 
 /** Where "Report an error" goes: the footer's report link, or the site itself if it was removed. */
 function getReportHref(): string {
-  return site.footerLinks.find((l) => l.id === REPORT_LINK_ID)?.href ?? site.url;
+  return site.footerGroups.flatMap((g) => g.links).find((l) => l.id === REPORT_LINK_ID)?.href ?? site.url;
 }
 
 /** Standard report email template from site.json and copy/en.json. */
