@@ -4,14 +4,20 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-14 · The film, email updates and a new footer
+
+The last changes for the buildathon, with the film on the home page.
+
 ### Added
 
-- **Email updates (D-175).** Leave your email in the footer to hear when the iPhone app is ready or something new opens. Your address goes only to the service that sends the emails, and every update has an unsubscribe link. A welcome email comes first.
+- **The film on the landing page (D-176).** Four minutes on how the site works, under "What's inside". It plays on the page, and nothing loads from YouTube until you press play.
+- **Email updates (D-175).** Leave your email in the footer to hear when the iPhone app is ready or something new opens. Your address goes only to the service that sends the emails, and every update has an unsubscribe link. A short welcome email comes first, with one ayah.
 
 ### Changed
 
 - **A new footer (D-175).** Every section in three columns, Read, Discover and About, over the night painting the landing page ends on.
 - **Clearer search results.** The home page's title says what the site is, each feeling has a full description, Discover's mentions Recite and Ambient mode, and the sitemap no longer lists Journey by juz, which points to Journey.
+- **A new picture when you share a link (D-176).** It shows Journey on a computer and a phone. Surah links keep their own pictures.
 
 ### Fixed
 

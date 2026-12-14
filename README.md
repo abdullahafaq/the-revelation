@@ -6,7 +6,7 @@
 
 **The Quran, as it unfolded.**
 
-[**quranrevelation.org**](https://quranrevelation.org)
+[**quranrevelation.org**](https://quranrevelation.org) · [Watch the film](https://youtu.be/xfkgbvakxOs) (4 min)
 
 [![CI](https://github.com/abdullahafaq/the-revelation/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullahafaq/the-revelation/actions/workflows/ci.yml)
 
@@ -16,7 +16,7 @@
 
 ## Why I built this
 
-I've read Al-Qalam many times without knowing it was the second surah ever revealed, sent to a Prophet ﷺ whose own people were calling him mad. Once you know that, you read it completely differently.
+I've read Al-Qalam many times without knowing it was the second surah ever revealed, at a time when the Prophet ﷺ was being called mad by his own people. Once you know that, you read it completely differently.
 
 Quran apps give you the text. Tafsir gives you the detail. But nothing really walks you through the story: what came down when, where the Prophet ﷺ was, and what was happening around him. So I built that.
 
@@ -61,7 +61,7 @@ I designed it in Claude Design and built it with Claude Code; a few later featur
 
 ## Credits
 
-Quran text, translation, tafsir, recitations and fonts: [Quran Foundation](https://quran.foundation). Revelation order: Tanzil. On-device recitation: Tilawa. Stories drawn from Ibn Hisham's _Sirah_, Sahih al-Bukhari, Sahih Muslim and Tafsir Ibn Kathir.
+Quran text, translation, tafsir, recitations and fonts: [Quran Foundation](https://quran.foundation). Revelation order: Tanzil. On-device recitation: Tilawa. Stories drawn from Ibn Hisham's _Sirah_, Sahih al-Bukhari, Sahih Muslim, Tafsir Ibn Kathir and Ibn Ashur's _al-Tahrir wa al-Tanwir_.
 
 Built in one week for the **BuildGood × LaunchGood** buildathon (7 to 13 December 2026), Quran track.
 

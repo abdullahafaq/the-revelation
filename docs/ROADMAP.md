@@ -71,13 +71,13 @@ Never start a Tier 2 page while a Tier 1 page has a known bug.
 - [x] Ambient mode page at `/ambient`, with Up next and autoplay in the player (D-168)
 - [x] Discover's pages: actions in reach, tighter tops (D-172, D-173)
 - [x] All features page at `/features` (D-174)
-- [x] Release notes: `v1.0.0` (11 Dec) and `v1.1.0` (14 Dec)
+- [x] Release notes: `v1.0.0` (11 Dec), `v1.1.0` and `v1.2.0` (14 Dec)
 - [ ] Ambient: the owner reviews the set titles, picks and paintings in `content/ambient.json` (`status: draft`)
 - [ ] Ambient: try autoplay to the next surah, the lock screen and full screen on a real iPhone and Android phone
 - [ ] ✂ Wrapped
 - [ ] Full pass: axe, keyboard, mobile 390, reduced motion, Lighthouse
-- [ ] The demo video (≤ 4 min)
-- [ ] Submit by Sun evening (owner's time: Mon morning)
+- [x] The demo video (≤ 4 min), also on the landing page (D-176)
+- [x] Submitted Mon 14 Dec (owner's time), Quran track
 
 ## Build leftovers from the design rounds
 
