@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { StaticDoc } from '@/components/static/StaticDoc';
+import styles from '@/components/static/StaticDoc.module.css';
 import { Button } from '@/components/ui/Button';
 import { copy } from '@/lib/content/copy';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -24,8 +26,8 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
         title={copy('unsubscribe.doneTitle')}
         lead={copy('unsubscribe.doneLead')}
       >
-        <div>
-          <Button href="/today">{copy('unsubscribe.doneButton')}</Button>
+        <div className={styles.links}>
+          <Link href="/today">{copy('unsubscribe.doneButton')}</Link>
         </div>
       </StaticDoc>
     );
