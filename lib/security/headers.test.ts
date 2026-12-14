@@ -25,6 +25,12 @@ describe('contentSecurityPolicy', () => {
     expect(directive(csp, 'connect-src')).toBe("connect-src 'self'");
   });
 
+  it('frames nothing but our own pages and the hosts allowed', () => {
+    expect(directive(contentSecurityPolicy({ dev: false }), 'frame-src')).toBe("frame-src 'self'");
+    const csp = contentSecurityPolicy({ dev: false, allow: { 'frame-src': ['https://film.example'] } });
+    expect(directive(csp, 'frame-src')).toBe("frame-src 'self' https://film.example");
+  });
+
   it('adds allowlisted script hosts after the base sources', () => {
     const csp = contentSecurityPolicy({ dev: false, allow: { 'script-src': ['https://tag.example'] } });
     expect(directive(csp, 'script-src')).toBe("script-src 'self' 'unsafe-inline' https://tag.example");

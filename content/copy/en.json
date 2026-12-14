@@ -203,6 +203,11 @@
     "wrappedStatPrayerTime": "You're a {prayer} reader",
     "signInNote": "Sign in with Quran ID to sync bookmarks and progress with Quran.com",
     "walkYearsButton": "Walk the 23 years",
+    "filmEyebrow": "THE FILM",
+    "filmHeading": "See how it works",
+    "filmHeadingEmphasis": "in four minutes.",
+    "filmPlay": "Play the film, 4 minutes",
+    "filmTitle": "The Revelation, the film",
     "allYearEyebrow": "ALL YEAR",
     "allYearHeading": "A gentle portion every day.",
     "ramadanHeading": "Thirty nights in Ramadan.",
@@ -1274,7 +1279,7 @@
     "surahDescription": "{era} surah, revealed {ordinal}. {line}",
     "surahDescriptionNoLine": "{era} surah, revealed {ordinal}.",
     "breadcrumbHome": "Home",
-    "shareImageAlt": "The Revelation — the gold eight-pointed star with the Arabic calligraphy الوحي, softly haloed over the hills near Makkah at sunrise."
+    "shareImageAlt": "The Revelation: Every surah met a real moment. Journey's road of surahs on a computer and a phone, over a wall of navy and gold stars."
   },
   "features": {
     "metaTitle": "All features",

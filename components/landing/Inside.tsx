@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { FeelingsCard } from './FeelingsCard';
@@ -30,6 +30,8 @@ export interface InsideProps {
   orders: ComponentProps<typeof OrdersCard>;
   feelings: ComponentProps<typeof FeelingsCard>;
   wrapped: ComponentProps<typeof WrappedCard>;
+  /** The film, which shares this section's night before the dawn. */
+  children: ReactNode;
 }
 
 /** "What's inside": the intro and the five-card bento (Landing board §2). */
@@ -43,6 +45,7 @@ export function Inside({
   orders,
   feelings,
   wrapped,
+  children,
 }: InsideProps) {
   return (
     <section id={id} className={styles.section} aria-labelledby={`${id}-heading`}>
@@ -78,6 +81,8 @@ export function Inside({
             linkClassName={styles.noteLink}
           />
         </p>
+
+        {children}
       </div>
       <div className={styles.dawn} aria-hidden="true" />
     </section>

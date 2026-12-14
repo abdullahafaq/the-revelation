@@ -314,6 +314,13 @@
     "height": 48,
     "alt": "Sign in with Quran ID"
   },
+  "app.film-poster": {
+    "src": "/images/app/film-poster.webp",
+    "portrait": "/images/app/film-poster-small.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Every surah met a real moment: The Revelation's Journey on a computer and a phone"
+  },
   "app.iphone-fan": {
     "src": "/images/app/iphone-fan.webp",
     "portrait": "/images/app/iphone-kahf.webp",

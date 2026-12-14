@@ -468,6 +468,8 @@ export const landingSchema = z.strictObject({
   /** Feeling slugs, in chip order; each card shows the feeling's first ayah. */
   feelings: z.array(id).min(1).max(6),
   wrapped: z.array(z.strictObject({ value: text, line: copyKey, image: imageKey })).length(3),
+  /** The film under "What's inside" (D-176). */
+  film: z.strictObject({ youtubeId: z.string().regex(/^[\w-]{11}$/), poster: imageKey }),
   everyDay: z.strictObject({ surah: surahNumber, minutes: z.int().positive() }),
   ramadan: z.strictObject({ nights: z.int().positive(), tonight: z.int().positive() }),
   iphone: z.strictObject({ image: imageKey }),

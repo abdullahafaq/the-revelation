@@ -9,7 +9,9 @@ interface CspOptions {
   /** `next dev` needs eval for React's debugging and Fast Refresh; production never gets it. */
   dev: boolean;
   /** Extra origins per directive, e.g. the Quran Foundation hosts from M2. */
-  allow?: Partial<Record<'script-src' | 'connect-src' | 'img-src' | 'media-src', readonly string[]>>;
+  allow?: Partial<
+    Record<'script-src' | 'connect-src' | 'img-src' | 'media-src' | 'frame-src', readonly string[]>
+  >;
 }
 
 /**
@@ -30,6 +32,7 @@ export function contentSecurityPolicy({ dev, allow = {} }: CspOptions): string {
     'font-src': ["'self'"],
     'connect-src': ["'self'", ...(dev ? ['ws:'] : []), ...(allow['connect-src'] ?? [])],
     'media-src': ["'self'", ...(allow['media-src'] ?? [])],
+    'frame-src': ["'self'", ...(allow['frame-src'] ?? [])],
     'frame-ancestors': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],

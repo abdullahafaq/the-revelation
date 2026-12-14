@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { AllYear } from '@/components/landing/AllYear';
 import { BuiltWithCare } from '@/components/landing/BuiltWithCare';
 import { ComingSoonIphone } from '@/components/landing/ComingSoonIphone';
+import { Film } from '@/components/landing/Film';
 import { Hero } from '@/components/landing/Hero';
 import { Inside } from '@/components/landing/Inside';
 import { LandingFooter } from '@/components/landing/LandingFooter';
@@ -36,6 +37,7 @@ export const metadata: Metadata = {
 
 const IDS = {
   inside: 'inside',
+  film: 'film',
   allYear: 'all-year',
   trust: 'trust',
   iphone: 'iphone',
@@ -219,7 +221,18 @@ export default async function LandingPage() {
               image: picture(slide.image),
             })),
           }}
-        />
+        >
+          <Film
+            id={IDS.film}
+            eyebrow={copy('landing.filmEyebrow')}
+            heading={copy('landing.filmHeading')}
+            emphasis={copy('landing.filmHeadingEmphasis')}
+            youtubeId={landing.film.youtubeId}
+            playLabel={copy('landing.filmPlay')}
+            title={copy('landing.filmTitle')}
+            poster={picture(landing.film.poster)}
+          />
+        </Inside>
         <AllYear
           id={IDS.allYear}
           eyebrow={copy('landing.allYearEyebrow')}
