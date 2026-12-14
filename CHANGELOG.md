@@ -6,7 +6,7 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ### Added
 
-- **Email updates (D-175).** Leave your email in the footer to hear when the iPhone app is ready or something new opens. Your address goes only to the service that sends the emails, and every one has an unsubscribe link.
+- **Email updates (D-175).** Leave your email in the footer to hear when the iPhone app is ready or something new opens. Your address goes only to the service that sends the emails, and every update has an unsubscribe link. A welcome email comes first.
 
 ### Changed
 

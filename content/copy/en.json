@@ -57,6 +57,29 @@
     "failed": "That didn't go through. Please try again in a moment.",
     "done": "You're on the list. Thank you."
   },
+  "welcomeEmail": {
+    "from": "The Revelation",
+    "subject": "You're on the list for The Revelation",
+    "preview": "You'll be the first to know when The Revelation comes to iPhone.",
+    "heroAlt": "You're on the list.",
+    "promise": "You'll be the first to know when The Revelation comes to iPhone, and when something new opens.",
+    "ayahReference": "{surah} · {key}",
+    "button": "Open The Revelation",
+    "reply": "Spotted a mistake, have an idea, or just want to say salam? Reply to this email. I read every one.",
+    "why": "This address was entered at quranrevelation.org.",
+    "unsubscribe": "Unsubscribe",
+    "privacy": "Privacy"
+  },
+  "unsubscribe": {
+    "eyebrow": "Email updates",
+    "title": "Leave the list?",
+    "lead": "Press the button and we won't send you any more updates.",
+    "button": "Unsubscribe",
+    "failedLead": "That didn't work. Try again, or reply to any of our emails and we'll take you off ourselves.",
+    "doneTitle": "You're off the list",
+    "doneLead": "We won't send you any more updates. The site is here whenever you need it.",
+    "doneButton": "Open Today"
+  },
   "common": {
     "loading": "Loading",
     "errorTitle": "Something went wrong",

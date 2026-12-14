@@ -43,6 +43,8 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       tagline: 't',
       description: 'd',
       url: 'https://x.test',
+      emailFrom: 'a@x.test',
+      welcomeAyah: '1:1',
       quranFoundationUrl: 'https://qf.test/',
       nav: [{ id: 'quran', href: '/quran', icon: 'quran' }],
       search: { href: '/search' },

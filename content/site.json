@@ -3,6 +3,8 @@
   "tagline": "The Quran, as it unfolded.",
   "description": "The Quran with the context behind each surah, in the order it was revealed.",
   "url": "https://quranrevelation.org",
+  "emailFrom": "hello@quranrevelation.org",
+  "welcomeAyah": "93:5",
   "quranFoundationUrl": "https://quran.foundation/",
   "nav": [
     {

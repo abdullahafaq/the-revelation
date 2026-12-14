@@ -20,6 +20,10 @@ export const siteSchema = z.strictObject({
   tagline: text,
   description: text,
   url: z.url({ protocol: /^https$/ }),
+  /** Who our emails come from; its domain is verified in Resend (D-175). */
+  emailFrom: z.email(),
+  /** The ayah in the welcome email; its words come from QF when it is sent. */
+  welcomeAyah: verseKey,
   /** QF's site, linked from the font credit QF's terms ask for (D-029). */
   quranFoundationUrl: z.url({ protocol: /^https$/ }),
   /** Each id needs a label at nav.<id> in copy/en.json; icon is a name from components/ui/Icon. */

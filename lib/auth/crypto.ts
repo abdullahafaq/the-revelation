@@ -1,7 +1,7 @@
 import 'server-only';
 import type { z } from 'zod';
 
-type Purpose = 'login' | 'session';
+type Purpose = 'login' | 'session' | 'unsubscribe';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
