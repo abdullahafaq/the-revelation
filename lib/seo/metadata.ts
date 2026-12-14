@@ -5,7 +5,7 @@ import { ordinal } from '../text/ordinal.ts';
 import { fill } from '../text/template.ts';
 
 /** Bump when the share image changes: link previews (WhatsApp, X, iMessage) cache by URL (D-126). */
-const SHARE_IMAGE_VERSION = 'v=2';
+const SHARE_IMAGE_VERSION = 'v=3';
 
 export interface PageMetadataInput {
   /** Page title; omit on the landing page to keep the root default title. */

@@ -22,6 +22,7 @@ const landing = (): Landing => ({
   wrapped: Array.from({ length: 3 }, () => ({ value: '1', line: 'stat', image: 'scene.a' })),
   everyDay: { surah: 93, minutes: 3 },
   ramadan: { nights: 30, tonight: 12 },
+  film: { youtubeId: 'xfkgbvakxOs', poster: 'scene.a' },
   iphone: { image: 'scene.a' },
   footer: { painting: 'scene.a', word: 'scene.a' },
 });

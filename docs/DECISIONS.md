@@ -1014,3 +1014,9 @@ The footer's "All features" opens one page of every feature by category (`conten
 - **The key** is `RESEND_API_KEY`, a Worker secret with full access, because adding a contact needs it. Without it the route answers 503 and the form asks to try again.
 
 **The footer.** A centred run of links had grown to eleven. They are now three columns (`footerGroups` in `content/site.json`) beside the signup, over the landing's night painting, dim and loaded only when it comes near. Recite keeps its own backdrop.
+
+### D-176 · 2026-12-14 · The film on the landing page
+
+The four-minute film sits under "What's inside", on the same night sky before the dawn (`film` in `content/landing.json`). Until it is pressed it is our own poster, so nothing loads from YouTube and the page stays as fast as it was. It then plays in place from `youtube-nocookie.com`, the only host in `frame-src`. The poster is a link, so it still opens the film on YouTube without JavaScript. The privacy policy says so in section 8.
+
+The link preview (`opengraph-image.jpg`, `twitter-image.jpg`) is now the film's picture too, in place of the sunrise star (D-126), and its version is `v=3` so apps fetch it again. Surah pages keep their own.

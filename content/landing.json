@@ -36,6 +36,10 @@
       "image": "scene.today-fajr"
     }
   ],
+  "film": {
+    "youtubeId": "xfkgbvakxOs",
+    "poster": "app.film-poster"
+  },
   "everyDay": {
     "surah": 93,
     "minutes": 3

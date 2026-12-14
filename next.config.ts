@@ -5,6 +5,7 @@ import { GOOGLE_TAG_HOSTS } from './lib/security/google-tag.ts';
 import { securityHeaders } from './lib/security/headers.ts';
 import { QF_AUDIO_HOSTS } from './lib/security/qf-hosts.ts';
 import { TILAWA_HOSTS } from './lib/security/tilawa-hosts.ts';
+import { YOUTUBE_HOSTS } from './lib/security/youtube.ts';
 
 const dev = process.env.NODE_ENV === 'development';
 
@@ -42,6 +43,8 @@ const nextConfig: NextConfig = {
             'media-src': [...QF_AUDIO_HOSTS],
             'script-src': [...GOOGLE_TAG_HOSTS['script-src'], ...TILAWA_HOSTS['script-src']],
             'img-src': [...GOOGLE_TAG_HOSTS['img-src']],
+            // The landing page's film plays from YouTube's no-cookie host (D-176).
+            'frame-src': [...YOUTUBE_HOSTS['frame-src']],
             'connect-src': [...GOOGLE_TAG_HOSTS['connect-src'], ...TILAWA_HOSTS['connect-src']],
           },
         }),

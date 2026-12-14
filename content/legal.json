@@ -86,6 +86,7 @@
         "Quran Foundation provides the Quran text, translations, tafsir, recitation timings and Quran ID. Most of this is fetched by our servers; recitation audio is streamed to your browser directly from Quran Foundation's audio hosts, which therefore see your IP address.",
         "Google provides analytics, as described in section 6.",
         "Resend stores the email addresses of people who subscribe to updates and sends those emails, as described in section 7.",
+        "YouTube plays the film on our home page, from its privacy-enhanced address (youtube-nocookie.com). Nothing loads from YouTube until you press play; then YouTube receives your IP address and browser details, as described in Google's privacy policy.",
         "Tilawa provides the on-device recognition model. Its server, tilawa.dev, delivers it only when our own copy can't be reached, as described in section 4."
       ],
       "after": [
