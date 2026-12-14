@@ -46,8 +46,9 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
       quranFoundationUrl: 'https://qf.test/',
       nav: [{ id: 'quran', href: '/quran', icon: 'quran' }],
       search: { href: '/search' },
-      footerLinks: [{ id: 'privacy', href: '/privacy' }],
+      footerGroups: [{ id: 'about', links: [{ id: 'privacy', href: '/privacy' }] }],
       heroes: {
+        footer: 'scene.a',
         quran: 'scene.a',
         feelings: 'scene.a',
         duas: 'scene.a',
@@ -72,7 +73,7 @@ function bundle(patch: Partial<ContentBundle> = {}): ContentBundle {
     },
     copy: {
       nav: { quran: 'Quran' },
-      footer: { privacy: 'Privacy' },
+      footer: { about: 'About', privacy: 'Privacy' },
       landing: { stat: 'Stat' },
       today: { hello: 'Hello' },
       search: { storyTitle: 'Story', storySub: 'Sub', pageSub: 'Page' },

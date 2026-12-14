@@ -72,6 +72,12 @@
   --on-dark-2: rgb(245 239 228 / 0.7);
   --on-dark-muted: rgb(245 239 228 / 0.55);
   --hairline-on-dark: rgb(245 239 228 / 0.12);
+  --footer-field-edge: rgb(242 237 226 / 0.24);
+  /* Words over the footer's painting: a step brighter than on flat navy. */
+  --footer-ink: rgb(245 239 228 / 0.84);
+  --footer-ink-small: rgb(245 239 228 / 0.74);
+  --footer-painting-opacity: 0.55;
+  --footer-painting-mask: linear-gradient(180deg, transparent 0%, #000 45%, #000 70%, rgb(0 0 0 / 0.35) 100%);
   --on-art: #fbf6ec;
   --on-art-2: rgb(251 246 236 / 0.9);
   --on-art-shadow: 0 2px 24px rgb(8 10 24 / 0.55);

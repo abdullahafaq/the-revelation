@@ -1,5 +1,5 @@
 {
-  "updated": "13 December 2026",
+  "updated": "14 December 2026",
   "contactEmail": "report@quranrevelation.org",
   "privacy": [
     {
@@ -19,6 +19,7 @@
         "Your reading progress, bookmarks, notes and settings are stored in your own browser, not on our servers.",
         "Recite listens through your microphone only after you tap it, and your audio is processed on your device. It is never recorded, stored or uploaded.",
         "If you choose to sign in with Quran ID, your account data stays with Quran Foundation. We keep only an encrypted session cookie in your browser.",
+        "If you subscribe to email updates, we use your address only to send them, and you can unsubscribe at any time.",
         "We use Google Analytics to count visits and see which pages are read, with advertising features turned off.",
         "We do not sell or rent personal information, show advertising, or build profiles about you."
       ]
@@ -67,8 +68,16 @@
       ]
     },
     {
+      "id": "newsletter",
+      "heading": "7. Email updates",
+      "paragraphs": [
+        "If you enter your email address in the footer and choose Subscribe, we use it only to send you news about the Site, such as the iPhone app and new features. We don't connect it to your reading, your Quran ID account or analytics, and we never sell or share it for anyone else's marketing.",
+        "The address is stored by Resend, the service that sends our emails. Every update has a link to unsubscribe, and you can ask us to delete your address at any time at report@quranrevelation.org."
+      ]
+    },
+    {
       "id": "providers",
-      "heading": "7. Service providers and third-party content",
+      "heading": "8. Service providers and third-party content",
       "paragraphs": [
         "The Site relies on a small number of providers, each of which receives only what it needs to do its job:"
       ],
@@ -76,6 +85,7 @@
         "Cloudflare hosts and delivers the Site. Like any web host, it processes your IP address and request details to serve pages and protect the Site against abuse, and keeps short-lived logs for security and reliability.",
         "Quran Foundation provides the Quran text, translations, tafsir, recitation timings and Quran ID. Most of this is fetched by our servers; recitation audio is streamed to your browser directly from Quran Foundation's audio hosts, which therefore see your IP address.",
         "Google provides analytics, as described in section 6.",
+        "Resend stores the email addresses of people who subscribe to updates and sends those emails, as described in section 7.",
         "Tilawa provides the on-device recognition model. Its server, tilawa.dev, delivers it only when our own copy can't be reached, as described in section 4."
       ],
       "after": [
@@ -84,7 +94,7 @@
     },
     {
       "id": "cookies",
-      "heading": "8. Cookies and similar technologies",
+      "heading": "9. Cookies and similar technologies",
       "paragraphs": ["The Site uses the following cookies:"],
       "items": [
         "rv_session: keeps you signed in with Quran ID. Strictly necessary for that feature, encrypted and httpOnly. Up to 30 days.",
@@ -98,24 +108,25 @@
     },
     {
       "id": "legal-bases",
-      "heading": "9. Legal bases for processing",
+      "heading": "10. Legal bases for processing",
       "paragraphs": [
-        "Where the EU or UK General Data Protection Regulation applies, we rely on: our legitimate interests in operating and securing a free public website (hosting and security logs); the performance of the service you ask for (Quran ID features when you choose to sign in); and your consent for analytics, which you can withdraw at any time with Cookie settings, without affecting the Site's other features."
+        "Where the EU or UK General Data Protection Regulation applies, we rely on: our legitimate interests in operating and securing a free public website (hosting and security logs); the performance of the service you ask for (Quran ID features when you choose to sign in); and your consent for analytics and for email updates, which you can withdraw at any time with Cookie settings or the unsubscribe link, without affecting the Site's other features."
       ]
     },
     {
       "id": "retention",
-      "heading": "10. How long information is kept",
+      "heading": "11. How long information is kept",
       "items": [
         "Information in your browser stays until you clear it, either in your browser or with Delete this device's data in Profile → Settings.",
         "The Quran ID session cookie lasts up to 30 days, or until you sign out.",
         "Analytics data is kept for the retention period configured in Google Analytics, after which Google deletes it.",
+        "Your email address is kept until you unsubscribe or ask us to delete it. After you unsubscribe, it may stay marked as unsubscribed so we don't email you again.",
         "Hosting logs are kept by Cloudflare for short periods for security and reliability."
       ]
     },
     {
       "id": "rights",
-      "heading": "11. Your rights and choices",
+      "heading": "12. Your rights and choices",
       "paragraphs": [
         "Depending on where you live, you may have the right to access, correct, delete or receive a copy of your personal information, to object to or restrict its processing, and to withdraw consent. Because almost everything is stored on your own device or in your Quran ID account, you can exercise most of these rights directly: clear this device's data in Profile → Settings, and manage your account data on quran.com.",
         "For anything else, write to report@quranrevelation.org. We will respond within the time required by applicable law (for example, one month under the GDPR, or 45 days under California law), and we may need to verify your request first.",
@@ -124,28 +135,28 @@
     },
     {
       "id": "transfers",
-      "heading": "12. International transfers",
+      "heading": "13. International transfers",
       "paragraphs": [
         "Our providers operate globally, so information such as your IP address may be processed in countries other than your own, including the United States. Where required, these transfers rely on safeguards such as the European Commission's Standard Contractual Clauses or an adequacy decision, as offered by each provider."
       ]
     },
     {
       "id": "security",
-      "heading": "13. Security",
+      "heading": "14. Security",
       "paragraphs": [
         "The Site is served only over HTTPS, uses strict security headers, keeps Quran Foundation credentials on the server, and stores your sign-in tokens only in an encrypted, httpOnly cookie that page scripts cannot read. No system is perfectly secure, but we work to protect the little information we handle and to keep collection to a minimum."
       ]
     },
     {
       "id": "children",
-      "heading": "14. Children",
+      "heading": "15. Children",
       "paragraphs": [
         "The Site is suitable for readers of all ages, but it is not directed at children under 13 and we do not knowingly collect personal information from them. Quran ID accounts are subject to Quran Foundation's own age requirements. If you believe a child has given us personal information, contact us and we will delete it."
       ]
     },
     {
       "id": "changes",
-      "heading": "15. Changes to this policy",
+      "heading": "16. Changes to this policy",
       "paragraphs": [
         "We may update this policy as the Site changes. The date at the top shows when it was last revised. If a change materially affects how we handle personal information, we will make it clear on the Site."
       ]

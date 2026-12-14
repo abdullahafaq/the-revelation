@@ -15,8 +15,36 @@
 }
 
 .footer {
+  position: relative;
+  overflow: hidden;
   background: var(--navy-800);
   color: var(--on-dark);
+}
+
+/* The landing's closing night, dim and rising out of the sunset's navy, so the words stay easy to read. */
+.painting {
+  position: absolute;
+  inset: 0;
+  opacity: var(--footer-painting-opacity);
+  -webkit-mask-image: var(--footer-painting-mask);
+  mask-image: var(--footer-painting-mask);
+}
+
+.painting img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 78%;
+}
+
+.inner {
+  position: relative;
+}
+
+/* Recite has a painting of its own behind the whole page. */
+:global(:root:has([data-recite-scene])) .painting {
+  display: none;
 }
 
 /* Recite's fixed painting sits behind its whole page: lift the footer above it on dark glass, and drop
@@ -42,157 +70,85 @@
   box-sizing: border-box;
   max-width: calc(var(--content-max) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 44px var(--gutter) var(--space-8);
+  padding: var(--space-11) var(--gutter) var(--space-8);
 }
 
-.row {
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 620px);
+  justify-content: space-between;
+  gap: var(--space-11);
+}
+
+.lead {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-7);
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
   justify-content: space-between;
   gap: var(--space-8);
 }
 
-.brand {
+.groupTitle {
   display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
-.tagline {
-  color: var(--on-dark-2);
+  align-items: center;
+  min-height: 34px;
+  margin-bottom: var(--space-3);
+  color: var(--gold-300);
   font-family: var(--font-display);
-  font-size: var(--text-base);
-}
-
-.nav {
-  flex: 1;
-  max-width: 720px;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-regular);
 }
 
 .links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  row-gap: var(--space-1);
   list-style: none;
 }
 
-.rowBreak {
-  display: none;
-}
-
-/* Every link keeps the same space on both sides, and the dot takes none of its own: a dot that changed
-   the width could push its link to the next line, lose its dot there, and jump back, for ever. */
-.item {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding-inline: var(--space-3);
-}
-
-.item:not([data-line-start])::before {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 3px;
-  height: 3px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: var(--gold-500);
-  opacity: 0.85;
-  content: "";
-}
-
 .link {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: var(--tap);
-  color: var(--on-dark-2);
-  font-size: var(--text-md);
-  text-decoration: none;
-  transition: color var(--dur-base) ease;
+  min-height: 38px;
+  color: var(--footer-ink);
+  font-size: var(--text-base);
+  text-decoration: underline transparent;
+  text-underline-offset: 5px;
+  transition:
+    color var(--dur-base) ease,
+    text-decoration-color var(--dur-base) ease;
 }
 
-.link::after {
-  position: absolute;
-  right: 0;
-  bottom: 11px;
-  left: 0;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-medium) var(--ease-out);
-  content: "";
+@media (pointer: coarse) {
+  .link {
+    min-height: var(--tap);
+  }
 }
 
 .link:hover,
 .link:focus-visible {
-  color: var(--on-dark);
+  color: var(--on-art);
+  text-decoration-color: var(--gold-500);
 }
 
-@media (hover: hover) {
-  .link:hover::after {
-    transform: scaleX(1);
-  }
+.base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-top: var(--space-10);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--hairline-on-dark);
 }
 
 .credit {
-  margin-top: var(--space-7);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--hairline-on-dark);
-  color: var(--on-dark-muted);
+  color: var(--footer-ink-small);
   font-size: var(--text-xs);
   line-height: 1.7;
-  text-align: center;
-}
-
-:global(:root:has([data-recite-scene])) .credit {
-  color: var(--on-dark-2);
-}
-
-@media (max-width: 1023px) {
-  .row {
-    flex-direction: column;
-    gap: var(--space-5-5);
-    text-align: center;
-  }
-
-  .brand {
-    align-items: center;
-  }
-
-  .credit {
-    margin-top: var(--space-6);
-  }
-}
-
-@media (max-width: 743px) {
-  .inner {
-    padding-bottom: calc(var(--space-7) + var(--tabbar-reserve));
-  }
-
-  .nav {
-    max-width: 370px;
-  }
-
-  .item {
-    padding-inline: var(--space-1-5);
-  }
-
-  .link {
-    font-size: var(--text-sm);
-  }
-
-  .rowBreak {
-    display: block;
-    flex-basis: 100%;
-    height: 0;
-  }
+  text-wrap: pretty;
 }
 
 .creditLink {
@@ -200,4 +156,41 @@
   text-decoration: underline;
   text-decoration-color: currentColor;
   text-underline-offset: 3px;
+}
+
+@media (max-width: 1023px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+}
+
+@media (max-width: 743px) {
+  .inner {
+    padding-top: var(--space-10);
+    padding-bottom: calc(var(--space-7) + var(--tabbar-reserve));
+  }
+
+  .nav {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    gap: var(--space-7) var(--space-4);
+  }
+
+  /* The last group takes the full width, its links in the same two columns. */
+  .group:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .group:last-child .links {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    column-gap: var(--space-4);
+  }
+
+  .base {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+    margin-top: var(--space-8);
+  }
 }

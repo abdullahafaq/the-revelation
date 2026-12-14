@@ -121,7 +121,7 @@ if (site && errorPages) {
   if (errorPages.siteName !== site.name) {
     problems.push({ level: 'error', file: 'errors.json', message: 'siteName is not the name in site.json' });
   }
-  const reportLink = site.footerLinks.find((link) => link.id === 'report')?.href;
+  const reportLink = site.footerGroups.flatMap((g) => g.links).find((link) => link.id === 'report')?.href;
   if (reportLink && errorPages.report.to !== reportLink) {
     problems.push({
       level: 'error',

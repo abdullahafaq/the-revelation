@@ -7,7 +7,7 @@ The design was finished and locked in Claude Design on 8 Dec 2026. **`design/ref
 - **Gold accents only.** No red anywhere (not even for errors: use navy text with a gold rule). No blue or green.
 - **No moons, ghost watermarks, grid patterns or hard edges** between sections. Painted heroes fade into ivory.
 - **One card system:** ivory cards. **One primary action per area:** the ivory pill. Everything else is a glass pill or a teal text link.
-- **App pages:** a painted hero at the top fading into ivory, and the sunset gradient footer (ivory → amber → navy). The full painted الوحي footer is on the landing page only.
+- **App pages:** a painted hero at the top fading into ivory, and the sunset gradient footer (ivory → amber → navy) over the night painting, dim (D-175). The full painted الوحي footer is on the landing page only.
 - **Panels and switches on paintings:** frosted navy glass (navy at 72%, `blur(24px) saturate(150%)` as in the boards' `rvGlass`, a 1px highlight on the top edge).
 - **Navigation lists use the sans**, never the display serif (the serif at small sizes looks generated).
 - **Never truncate Quran text** (Arabic or translation). Clamp other long text with a soft fade, never "…".

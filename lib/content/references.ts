@@ -144,9 +144,11 @@ export function checkReferences(content: ContentBundle, options: CheckOptions): 
     if (!content.copy.nav?.[item.id])
       error('site.json', `nav "${item.id}" needs a label at nav.${item.id} in copy/en.json`);
   }
-  for (const link of content.site.footerLinks) {
-    if (!content.copy.footer?.[link.id]) {
-      error('site.json', `footer link "${link.id}" needs a label at footer.${link.id} in copy/en.json`);
+  for (const group of content.site.footerGroups) {
+    for (const { id } of [group, ...group.links]) {
+      if (!content.copy.footer?.[id]) {
+        error('site.json', `footer "${id}" needs a label at footer.${id} in copy/en.json`);
+      }
     }
   }
 

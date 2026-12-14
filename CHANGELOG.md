@@ -4,8 +4,13 @@ All notable changes, newest first. Follows [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Added
+
+- **Email updates (D-175).** Leave your email in the footer to hear when the iPhone app is ready or something new opens. Your address goes only to the service that sends the emails, and every one has an unsubscribe link.
+
 ### Changed
 
+- **A new footer (D-175).** Every section in three columns, Read, Discover and About, over the night painting the landing page ends on.
 - **Clearer search results.** The home page's title says what the site is, each feeling has a full description, Discover's mentions Recite and Ambient mode, and the sitemap no longer lists Journey by juz, which points to Journey.
 
 ## [1.1.0] - 2026-12-14 · Discover, Ambient, and a new Recite

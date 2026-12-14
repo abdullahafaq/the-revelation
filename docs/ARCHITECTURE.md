@@ -171,12 +171,13 @@ Scopes requested: `openid offline_access bookmark reading_session goal note acti
 
 ## Environments and config
 
-| Name                               | Where                                                | Notes                                  |
-| ---------------------------------- | ---------------------------------------------------- | -------------------------------------- |
-| `QF_CLIENT_ID`, `QF_CLIENT_SECRET` | `.dev.vars` locally, `wrangler secret` in production | server only                            |
-| `SESSION_SECRET`                   | same                                                 | 32 random bytes                        |
-| `QF_ENV`                           | `wrangler.jsonc` vars                                | `production` (QF access granted 8 Dec) |
-| `APP_URL`                          | `wrangler.jsonc` vars                                | `https://quranrevelation.org`          |
+| Name                               | Where                                                | Notes                                        |
+| ---------------------------------- | ---------------------------------------------------- | -------------------------------------------- |
+| `QF_CLIENT_ID`, `QF_CLIENT_SECRET` | `.dev.vars` locally, `wrangler secret` in production | server only                                  |
+| `RESEND_API_KEY`                   | `.dev.vars` locally, `wrangler secret` in production | server only: adds newsletter signups (D-175) |
+| `SESSION_SECRET`                   | same                                                 | 32 random bytes                              |
+| `QF_ENV`                           | `wrangler.jsonc` vars                                | `production` (QF access granted 8 Dec)       |
+| `APP_URL`                          | `wrangler.jsonc` vars                                | `https://quranrevelation.org`                |
 
 QF endpoints: see "Quran Foundation endpoints" above. User APIs are at `https://apis.quran.foundation/auth/v1`. In the app, `lib/qf/env.ts` reads the credentials from `getCloudflareContext()` (`.dev.vars` under `pnpm dev`, secrets on Workers); scripts load `.dev.vars` themselves (D-024). `bindings.d.ts` types our secrets on `CloudflareEnv`.
 

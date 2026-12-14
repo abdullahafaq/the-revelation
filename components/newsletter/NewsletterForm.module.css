@@ -1,0 +1,122 @@
+.signup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.title {
+  color: var(--on-art);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-heading);
+}
+
+.body {
+  max-width: 40ch;
+  margin-top: var(--space-2-5);
+  color: var(--footer-ink);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  text-wrap: balance;
+}
+
+.form {
+  width: 100%;
+  max-width: 420px;
+  margin-top: var(--space-5);
+}
+
+/* One pill holds the field and its button. */
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1-5);
+  border-radius: var(--radius-pill);
+  background: var(--glass-pill-bg-on-art);
+  box-shadow: inset 0 0 0 1px var(--footer-field-edge);
+  transition: box-shadow var(--dur-base) ease;
+}
+
+.field:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--gold-500);
+}
+
+.field[data-problem] {
+  box-shadow: inset 0 0 0 1.5px var(--amber-400);
+}
+
+/* 16px or more, or iPhones zoom the page when the field is tapped. */
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--on-dark);
+  font: inherit;
+  font-size: max(16px, var(--text-base));
+}
+
+/* The pill around it carries the focus ring. */
+.input:focus {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--footer-ink-small);
+  opacity: 1;
+}
+
+.input:-webkit-autofill {
+  -webkit-text-fill-color: var(--on-dark);
+  caret-color: var(--on-dark);
+  transition: background-color 9999s;
+}
+
+.submit {
+  flex: none;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 420px;
+  color: var(--amber-400);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.status:not(:empty) {
+  margin-top: var(--space-3);
+}
+
+.status[data-state="done"] {
+  margin-top: var(--space-5);
+  color: var(--gold-300);
+  font-size: var(--text-base);
+}
+
+.note {
+  margin-top: var(--space-3);
+  color: var(--footer-ink-small);
+  font-size: var(--text-sm);
+}
+
+.noteLink {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

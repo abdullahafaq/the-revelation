@@ -10,6 +10,9 @@
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "the-revelation" }],
   "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "668a497e0cd7404e90bddd9d3492c2ab" }],
+  "ratelimits": [
+    { "name": "NEWSLETTER_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ],
   "routes": [{ "pattern": "quranrevelation.org", "custom_domain": true }],
   "vars": {
     "QF_ENV": "production",
