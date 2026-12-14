@@ -57,6 +57,26 @@
     "failed": "That didn't go through. Please try again in a moment.",
     "done": "You're on the list. Thank you."
   },
+  "welcomeEmail": {
+    "from": "The Revelation",
+    "subject": "Welcome. The journey begins here",
+    "preview": "Three good places to start, and what we'll send you.",
+    "heroAlt": "The Revelation. The journey begins here.",
+    "greeting": "Assalamu alaikum,",
+    "thanks": "Thank you for joining us. Every surah came down at a real moment, and The Revelation helps you read each one beside its story.",
+    "promise": "We'll write when the iPhone app is ready, and when something new opens. Nothing more.",
+    "startTitle": "Three good places to begin",
+    "firstTitle": "The first words",
+    "firstBody": "Al-'Alaq, and the night in the cave of Hira when it all began.",
+    "journeyTitle": "Journey",
+    "journeyBody": "All 114 surahs on one road, from Makkah to Madinah.",
+    "listenTitle": "Ambient mode",
+    "listenBody": "Choose a surah, put the phone down, and just listen.",
+    "button": "Open The Revelation",
+    "why": "You're getting this because this address was entered at quranrevelation.org.",
+    "leave": "Not you, or changed your mind? Reply to this email and we'll take you off the list.",
+    "privacy": "Privacy"
+  },
   "common": {
     "loading": "Loading",
     "errorTitle": "Something went wrong",

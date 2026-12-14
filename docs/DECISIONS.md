@@ -1008,6 +1008,7 @@ The footer's "All features" opens one page of every feature by category (`conten
 **The list.** The owner wants to tell people about the iPhone app and new features. The footer's form posts to `/api/newsletter`, which adds the address to our Resend contacts; updates are written and sent from Resend's dashboard. No SDK and no database: one `fetch`, so no new dependency. Resend was chosen over a newsletter service because the form is our own and the app can send its emails from the same account later.
 
 - **One step, no confirmation email.** Resend's free plan sends 100 such emails a day, which a launch could pass, and people over the limit would never be added. Every update carries an unsubscribe link instead.
+- **A welcome email**, once, to an address Resend didn't know (`lib/newsletter/welcome-email.ts`, words in `content/copy/en.json`, pictures in `public/email/` as JPEG, which every email app shows). It goes out after the answer, and someone past the daily 100 is still on the list, just without it.
 - **Abuse:** JSON from our own origin only, five tries a minute per reader (`NEWSLETTER_LIMIT` in `wrangler.jsonc`), and a hidden field that bots fill in. The answer never says whether an address was already there, and a repeat signup never sends `unsubscribed`, so a stranger can't undo someone's choice to leave.
 - **The key** is `RESEND_API_KEY`, a Worker secret with full access, because adding a contact needs it. Without it the route answers 503 and the form asks to try again.
 
